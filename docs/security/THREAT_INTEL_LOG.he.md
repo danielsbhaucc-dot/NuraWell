@@ -2,6 +2,27 @@
 
 כל רשומה: מה נבדק, מה רלוונטי לנו, מה תוקן ומה נשאר. הכי חדש למעלה. בלי סודות ובלי נתוני משתמשים.
 
+## 2026-12-02 (סריקה לילית, 03:00 שעון ישראל)
+- main ‏8aab0761 ללא שינוי קוד מאז 25.11 (אין סריקות לילה ב-27.11–1.12; המודיעין כאן מכסה את כל התקופה מ-26.11; רשומת 26.11 שלא מוזגה נכללת כאן). gitleaks על כל ההיסטוריה: נקי. TruffleHog: אפס סודות מאומתים. Semgrep ‏(p/default): ‏28 ממצאים, זהה לבסיס.
+- **ממצאים חדשים בתלויות (ייעוצים שפורסמו ב-1.12):** ‏ws ‏8.21.0 – ‏GHSA-37g9-w4hg-h9qr (גבוהה, DoS בזיכרון ע"י הצפת Ping מעמית זדוני; אצלנו דרך openai ו-@supabase/realtime-js, שמתחברים רק לשרתים מוכרים – חשיפה נמוכה). ‏cross-spawn ‏7.0.6 – ‏GHSA-ghv9-86vm-4v8m (קריטית, הזרקת פקודות רק ב-Windows בהרצת קובצי batch; אצלנו דרך @ai-sdk/mcp ו-eslint, והשרת רץ על Linux – לא ניתן לניצול אצלנו). ‏fast-xml-parser ‏5.12.0 – ‏GHSA-7cfw-w2rf-f3jc (בינונית, ReDoS במאמת XML). **תוקן:** ws ‏8.23.1, ‏cross-spawn ‏7.1.2, ‏fast-xml-parser ‏5.12.1 (override עודכן), עם בדיקה חדשה `security-dep-floors` שנכשלת אם גרסה פגיעה חוזרת ל-lockfile. המתחזקים זהים לגרסאות הקודמות ואין סקריפטי התקנה. אחרי התיקון: npm audit – ‏9 בינוניות (minimatch דרך eslint, כלי פיתוח), 0 גבוהות, 0 קריטיות; OSV – רק minimatch (ידוע, ועוד GHSA-c859-jr93-m5j4 בינונית בכלי פיתוח בלבד).
+- ייעוצי npm אחרים מאז 25.11 ‏(47 סה"כ): minimatch ‏11.x ‏(לא בגרסה שלנו מלבד הנ"ל), ‏vite רק בגרסת beta, ‏vite-plus – לא בשימוש. ‏377 חבילות זדוניות חדשות – אף אחת לא ב-lockfile.
+- Next.js: הודעה מוקדמת (1.12) על עדכון אבטחה ב-15.12 – שמונה פגיעויות גבוהות, על קו 16.5.x בלבד. אצלנו 16.4.5 – יידרש מעבר ל-16.5.x כשהתיקון ייצא; מומלץ לבדוק build על 16.5.0 לפני כן. React2Keys (ניצול React2Shell לגניבת סודות) – מתוקן אצלנו מזמן.
+- CISA KEV ‏(26.11–30.11): ‏TYPO3, ‏Rejetto HFS, ‏GeoServer, ‏Drupal – לא בשימוש אצלנו.
+- Node: אין עדכון אבטחה חדש מאז 11.11 (Vercel מריץ 24.x מעודכן). Supabase: תקלת Auth אחרי שחזור (1.12) – תפעולית, לא אבטחה. OpenRouter/AI SDK, ‏SimpleWebAuthn ‏(14.0.3), ‏Telegram (וידג'טים לא בשימוש), תולעי npm (@fedfub, ‏Miasma), חדשות OAuth/הזרקת פרומפטים – אין דבר חדש שחל עלינו.
+- Dependabot: אין PR אבטחה. פתוחים PR-ים לגרסאות ראשיות: ‏#511 ‏(isomorphic-dompurify ‏4.9.0), ‏#510 ‏(@types/node ‏26), ‏#504 ‏(jsdom ‏31) – לא מוזגו, אינם תיקוני אבטחה. התראה פתוחה אחת (minimatch, בינונית, כלי פיתוח). אין התראות CodeQL חדשות מאז 25.11, אין התראות סריקת סודות.
+- Supabase: ‏NuraWell ‏169/169 טבלאות עם RLS, ‏storage ‏8/8, אין ERROR. מיגרציה חדשה אחת (26.11, enc_enforce_challenge_interview_sessions – אכיפת הצפנה, לא טבלה חדשה). האזהרות על פונקציות SECURITY DEFINER – מכוונות ומתועדות. במרכז: אין ERROR; נשארו search_path ב-identity.host_ok ו-central.is_sealed_v1 (ידוע, אצל אברהם).
+
+## 2026-11-26 (סריקה לילית, 02:50 שעון ישראל)
+- main ‏8aab0761 (מאז f3273c20 רק שינויי יומן). gitleaks על כל ההיסטוריה: נקי. TruffleHog: אפס סודות. Semgrep ‏(p/default): ‏28 ממצאים, זהה לבסיס. npm audit: ‏9 בינוניות (minimatch דרך eslint, כלי פיתוח בלבד), 0 גבוהות. OSV: רק GHSA-g3hv-75wg-m249 הידוע.
+- ייעוצי npm חדשים מאז 24.11: ‏GHSA-crj3-q72p-ggqm ‏(@waline/client) ו-GHSA-c4hm-4h84-2cf3 ‏(ruflo) – לא ב-lockfile. ‏208 חבילות זדוניות חדשות – אף אחת לא אצלנו.
+- React ‏CVE-2026-130165 ‏(DoS בפונקציות שרת, רשומת CVE מ-23.11 לייעוץ GHSA-h3gv-c5rc-p453 מ-14.10): אין אצלנו react-server-dom ישיר; ה-React המובנה ב-Next מתוקן דרך GHSA-p3m5-59mp-jv5r ‏(תוקן ב-16.4.1, אצלנו 16.4.5). לא חל.
+- תולעת PolinRider ‏(טוען נסתר ב-api.js, ב-jest/postcss config ובקובצי פונט מזויפים, דרך PR-ים שעברו force-push): אין במאגר api.js, אין `node api.js` ב-package.json, אין קובצי .vscode/.cursor/.claude חשודים, וקובצי ה-config נקיים.
+- CISA KEV ‏(24–25.11): ‏Juniper Session Smart, ‏Xen Orchestra, ‏Danfoss, ‏Mitel MiCollab, ‏Optimizely, ‏Idunno AntiCsrf, ‏Drupal – לא בשימוש אצלנו.
+- Better Auth ‏(עדכון אבטחה, נובמבר) – לא בשימוש. pgjdbc ו-pgactive – לא בשימוש. Vercel, ‏Supabase, ‏Node, ‏Telegram, ‏SimpleWebAuthn ‏(14.0.3) – אין ייעוץ חדש שחל. OpenRouter: אין חדש מעבר לאירוע GMI Cloud מאתמול (טיוטת החסימה ב-PR ‏#508 עדיין פתוחה).
+- Dependabot: אין PR אבטחה; התראה פתוחה אחת (minimatch, בינונית, כלי פיתוח). אין התראות חדשות של CodeQL או של סריקת סודות.
+- Supabase: ‏NuraWell ‏169/169 טבלאות עם RLS, אין מיגרציה חדשה מאז 20.11, אין ERROR, אזהרות ידועות ומכוונות בלבד. במרכז: אין ERROR, וההערה על central.console_sync בלי RLS כבר לא מופיעה; נשארו search_path ב-identity.host_ok ו-central.is_sealed_v1 (ידוע, אצל אברהם).
+- פריסת הייצור היא 8aab0761 (=main), האתר מחזיר 200. לא נדרש תיקון בקוד.
+
 ## 2026-11-25 (סריקה לילית, 03:00 שעון ישראל)
 - main ‏f3273c20 ללא שינוי מאז 21.11 (אין סריקות לילה ב-22–24.11; המודיעין כאן מכסה את כל התקופה מ-21.11). gitleaks על כל ההיסטוריה (1,406 קומיטים): נקי. TruffleHog: אפס סודות מאומתים. Semgrep: ‏28 ממצאים, זהה לבסיס. npm audit: ‏9 בינוניות (minimatch דרך eslint, כלי פיתוח בלבד), 0 גבוהות. OSV: רק GHSA-g3hv-75wg-m249 הידוע.
 - ייעוצי npm חדשים מאז 21.11 (4): ‏ruflo, ‏xo-server, ‏isomorphic-git, ‏i18next – אף אחת לא ב-lockfile. ‏262 חבילות זדוניות חדשות – אף אחת לא אצלנו. אין ייעוץ חדש ל-Next.js, ‏React, ‏Supabase, ‏SimpleWebAuthn ‏(14.0.3, כבר מעל התיקון של GHSA-j3h4-m3m2-7p7j), ‏undici או ‏dompurify ‏(3.4.17, מתוקן).
