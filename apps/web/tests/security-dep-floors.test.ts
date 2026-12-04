@@ -4,12 +4,14 @@ import { describe, expect, it } from 'vitest';
 
 // Every copy of these packages in the lockfile must be at or above the patched version.
 // Nightly scan 2026-12-02: GHSA-37g9-w4hg-h9qr (ws, pong flood DoS), GHSA-ghv9-86vm-4v8m (cross-spawn),
-// GHSA-7cfw-w2rf-f3jc (fast-xml-parser ReDoS). Older floors kept so a lockfile refresh can't regress them.
+// GHSA-7cfw-w2rf-f3jc (fast-xml-parser ReDoS). Nightly 2026-12-04: GHSA-hrxw-jjj6-2g2j + GHSA-qm7q-q8h9-jg8q
+// (dompurify SAFE_FOR_TEMPLATES bypass). Older floors kept so a lockfile refresh can't regress them.
 const FLOORS: Record<string, string> = {
   ws: '8.23.0',
   'cross-spawn': '7.1.0',
   'fast-xml-parser': '5.12.1',
   joi: '18.3.1',
+  dompurify: '3.5.0',
 };
 
 const cmp = (a: string, b: string) => {
