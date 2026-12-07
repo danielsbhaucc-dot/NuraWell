@@ -6,9 +6,24 @@
 # (tests, module manifests/docs, module tooling, CI, docs) — saves Vercel build quota.
 set -u
 NON_RUNTIME='^(docs/|scripts/vercel-ignore-build\.sh$|\.github/|\.agents/|plans/|apps/web/tests/|scripts/modules/|modules/)|\.md$|(^|/)module\.json$|(^|/)identity\.json$'
+# Compare against the last SUCCESSFUL production deployment (VERCEL_GIT_PREVIOUS_SHA), not just
+# HEAD^: when several commits land in one push (e.g. a runtime fix followed by a tests-only commit),
+# HEAD^..HEAD alone would skip the build and leave the runtime fix undeployed (seen 2026-12-06:
+# 5a72db89 regenerated security-docs.generated.ts, tip 3692a956 was tests-only -> prod stayed stale).
+# If the previous SHA is set but not present in Vercel's shallow clone, BUILD (fail safe).
 if [ "${VERCEL_ENV:-}" = "production" ]; then
-  if git rev-parse HEAD^ >/dev/null 2>&1; then
-    CHANGED=$(git diff --name-only HEAD^ HEAD)
+  BASE=""
+  if [ -n "${VERCEL_GIT_PREVIOUS_SHA:-}" ]; then
+    if git cat-file -e "${VERCEL_GIT_PREVIOUS_SHA}^{commit}" 2>/dev/null; then
+      BASE="$VERCEL_GIT_PREVIOUS_SHA"
+    else
+      echo "Build: previous production SHA not in clone"; exit 1
+    fi
+  elif git rev-parse HEAD^ >/dev/null 2>&1; then
+    BASE="HEAD^"
+  fi
+  if [ -n "$BASE" ]; then
+    CHANGED=$(git diff --name-only "$BASE" HEAD)
     if [ -n "$CHANGED" ] && ! echo "$CHANGED" | grep -qvE "$NON_RUNTIME"; then
       echo "Skip: production commit touches only non-runtime files"; exit 0
     fi
