@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { JSDOM } from 'jsdom';
 import axe from 'axe-core';
-import { applyAccessibilityPreferencesToElement } from '@/lib/a11y/apply-preferences';
-import { DEFAULT_ACCESSIBILITY_PREFERENCES } from '@/lib/a11y/types';
 
 type AxeWindow = Window & typeof globalThis & { axe: typeof axe };
 
@@ -20,7 +18,7 @@ function injectAxeIntoWindow(window: Window & typeof globalThis): typeof axe {
   return axeInstance;
 }
 
-async function runAxe(html: string) {
+function runAxe(html: string) {
   const dom = new JSDOM(html, { url: 'https://nurawell.test/' });
   const axeInstance = injectAxeIntoWindow(dom.window as unknown as Window & typeof globalThis);
 
@@ -37,7 +35,7 @@ describe('axe smoke — HTML fixtures', () => {
         <main id="main-content" tabindex="-1"><h1>בית</h1><p>תוכן</p></main>
       </body></html>
     `);
-    const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    const serious = results.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical');
     expect(serious).toEqual([]);
   });
 
