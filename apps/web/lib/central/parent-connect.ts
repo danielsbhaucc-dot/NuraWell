@@ -10,8 +10,10 @@ export const DEFAULT_PARENT_ORIGIN = 'https://platform-core-preview.vercel.app';
 /**
  * Product origins whose callback is registered with the parent identity client (exact match on the parent side).
  * The first entry is canonical: a start on any other host is sent there before a transaction cookie is set.
+ * Today the app is served only on nurawell.vercel.app. Moving to an owned domain (e.g. nurawell.ai) means adding its
+ * callback on the parent client first, then listing it in PLATFORM_ID_APP_ORIGINS.
  */
-export const DEFAULT_APP_ORIGINS: readonly string[] = ['https://nurawell.co.il', 'https://www.nurawell.co.il', 'https://nurawell.vercel.app'];
+export const DEFAULT_APP_ORIGINS: readonly string[] = ['https://nurawell.vercel.app'];
 export const CALLBACK_PATH = '/api/v1/central/callback';
 
 const LOOPBACK_RE = /^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}$/;

@@ -1,7 +1,8 @@
 /**
- * The parent link on the real domain: every flow (connect, sign-in, QR, callback) runs on nurawell.co.il and on
- * nurawell.vercel.app with that host's own registered callback. The request host is only matched against the
- * allowlist; an unlisted host is moved to the canonical origin before a cookie is set, and never reaches /id/token.
+ * The parent link from config, not hard-coded hosts. Today the app runs only on nurawell.vercel.app (the default).
+ * A second allowlisted host (here nurawell.ai, as when the owned domain goes live via PLATFORM_ID_APP_ORIGINS) runs
+ * every flow (connect, sign-in, QR, callback) with its own registered callback. The request host is only matched
+ * against the allowlist; an unlisted host is moved to the canonical origin before a cookie is set, and never reaches /id/token.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
@@ -30,7 +31,8 @@ import { GET as signinGET } from '@/app/api/v1/central/signin/route';
 import { GET as callbackGET } from '@/app/api/v1/central/callback/route';
 import { POST as qrPOST } from '@/app/api/v1/central/qr/route';
 
-const HOSTS = ['https://nurawell.co.il', 'https://nurawell.vercel.app'] as const;
+const HOSTS = ['https://nurawell.vercel.app', 'https://nurawell.ai'] as const;
+const TWO_HOSTS = HOSTS.join(',');
 const SECRET = 'x'.repeat(40);
 const b64u = (b: Uint8Array | string) => Buffer.from(b).toString('base64url');
 
@@ -41,11 +43,11 @@ const cookieValue = (res: Response, name: string): string | undefined => {
 };
 
 describe('allowlisted product origins', () => {
-  it('defaults put the real domain first and keep the vercel.app host', () => {
-    expect(appOrigins({})).toEqual([...DEFAULT_APP_ORIGINS]);
-    expect(canonicalAppOrigin({})).toBe('https://nurawell.co.il');
-    expect(appOrigins({})).toContain('https://nurawell.vercel.app');
+  it('defaults to the one host the app runs on today', () => {
+    expect(appOrigins({})).toEqual(['https://nurawell.vercel.app']);
+    expect(canonicalAppOrigin({})).toBe('https://nurawell.vercel.app');
     expect(parentOrigin({})).toBe('https://platform-core-preview.vercel.app');
+    for (const unowned of ['https://nurawell.co.il', 'https://nurawell.ai', 'https://ops.nurawell.ai']) expect(appOriginForRequest(`${unowned}/x`, {}), unowned).toBeNull();
   });
 
   it('reads PLATFORM_ID_APP_ORIGINS and PLATFORM_PARENT_ORIGIN, and falls back as a whole on any bad entry', () => {
@@ -57,22 +59,24 @@ describe('allowlisted product origins', () => {
   });
 
   it('accepts only bare https origins; loopback http only outside production', () => {
-    for (const bad of ['http://nurawell.co.il', 'https://nurawell.co.il:8443', 'https://u:p@nurawell.co.il', 'https://nurawell.co.il/x', 'https://nurawell.co.il?x=1',
-      'https://nurawell.co.il#x', 'javascript:alert(1)', 'https://localhost', 'https://127.0.0.1', 'https://NURAWELL.co.il', '', 'nurawell.co.il']) {
+    for (const bad of ['http://nurawell.ai', 'https://nurawell.ai:8443', 'https://u:p@nurawell.ai', 'https://nurawell.ai/x', 'https://nurawell.ai?x=1',
+      'https://nurawell.ai#x', 'javascript:alert(1)', 'https://localhost', 'https://127.0.0.1', 'https://NURAWELL.ai', '', 'nurawell.ai']) {
       expect(strictOrigin(bad, {}), bad).toBeNull();
     }
-    expect(strictOrigin('https://nurawell.co.il/', {})).toBe('https://nurawell.co.il');
+    expect(strictOrigin('https://nurawell.ai/', {})).toBe('https://nurawell.ai');
     expect(strictOrigin('http://localhost:3000', { NODE_ENV: 'test' })).toBe('http://localhost:3000');
     expect(strictOrigin('http://localhost:3000', { NODE_ENV: 'production' })).toBeNull();
   });
 
   it('matches the request origin exactly and never echoes an unlisted host', () => {
-    for (const host of HOSTS) expect(appOriginForRequest(`${host}/api/v1/central/connect`, {})).toBe(host);
-    for (const bad of ['https://nurawell.co.il.evil.example/x', 'https://evil.example/x', 'http://nurawell.co.il/x', 'https://nurawell.co.il:444/x', 'https://nurawell-git-x.vercel.app/x', 'not a url']) {
-      expect(appOriginForRequest(bad, {}), bad).toBeNull();
+    const env = { PLATFORM_ID_APP_ORIGINS: TWO_HOSTS };
+    for (const host of HOSTS) expect(appOriginForRequest(`${host}/api/v1/central/connect`, env)).toBe(host);
+    for (const bad of ['https://nurawell.vercel.app.evil.example/x', 'https://evil.example/x', 'http://nurawell.vercel.app/x', 'https://nurawell.vercel.app:444/x',
+      'https://nurawell-git-x.vercel.app/x', 'https://ops.nurawell.ai/x', 'https://nurawell.co.il/x', 'not a url']) {
+      expect(appOriginForRequest(bad, env), bad).toBeNull();
     }
-    expect(onCanonicalOrigin('https://nurawell-git-x.vercel.app/api/v1/central/signin?intent=signup', {})).toBe('https://nurawell.co.il/api/v1/central/signin?intent=signup');
-    expect(redirectUriFor('https://nurawell.co.il')).toBe('https://nurawell.co.il/api/v1/central/callback');
+    expect(onCanonicalOrigin('https://nurawell-git-x.vercel.app/api/v1/central/signin?intent=signup', {})).toBe('https://nurawell.vercel.app/api/v1/central/signin?intent=signup');
+    expect(redirectUriFor('https://nurawell.vercel.app')).toBe('https://nurawell.vercel.app/api/v1/central/callback');
   });
 });
 
@@ -84,6 +88,7 @@ describe.each(HOSTS)('parent flows on %s', (host) => {
 
   beforeEach(async () => {
     vi.stubEnv('PLATFORM_ID_CLIENT_SECRET', SECRET);
+    vi.stubEnv('PLATFORM_ID_APP_ORIGINS', TWO_HOSTS);
     updates.length = 0; fetches.length = 0;
     keys = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']) as CryptoKeyPair;
     jwk = await crypto.subtle.exportKey('jwk', keys.publicKey);
@@ -174,14 +179,13 @@ describe.each(HOSTS)('parent flows on %s', (host) => {
   });
 });
 
-describe('a host outside the allowlist', () => {
-  const evil = 'https://nurawell-git-feature.vercel.app';
+describe.each(['https://nurawell-git-feature.vercel.app', 'https://nurawell.co.il'])('a host outside the default allowlist: %s', (evil) => {
   afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
   it('connect and sign-in restart on the canonical origin and set no cookie', async () => {
     for (const [handler, path] of [[connectGET, '/api/v1/central/connect'], [signinGET, '/api/v1/central/signin?mode=qr']] as const) {
       const res = await handler(new Request(`${evil}${path}`));
-      expect(res.headers.get('location')).toBe(`https://nurawell.co.il${path}`);
+      expect(res.headers.get('location')).toBe(`https://nurawell.vercel.app${path}`);
       expect((res.headers as Headers & { getSetCookie(): string[] }).getSetCookie()).toEqual([]);
     }
   });
