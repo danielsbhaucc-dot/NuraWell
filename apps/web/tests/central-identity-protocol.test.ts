@@ -120,7 +120,7 @@ describe('parent identity protocol (local fixture, not a helper mock)', () => {
     const started = await fetch(url, { redirect: 'manual', headers: { cookie: 'id_sess=1' } });
     const location = new URL(started.headers.get('location') ?? '', REDIRECT_URI);
     const code = location.searchParams.get('code') ?? '';
-    const token = tokenRequest(fx.origin, { code, verifier, secret: SECRET });
+    const token = tokenRequest(fx.origin, { code, verifier, secret: SECRET, redirectUri: REDIRECT_URI });
     const res = await fetch(token.url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(token.body) });
     return { res, code, token, nonce, verifier };
   };
@@ -160,7 +160,7 @@ describe('parent identity protocol (local fixture, not a helper mock)', () => {
   it('binds a QR to its state, hides email, and expires it', async () => {
     const state = 'q'.repeat(43);
     const started = await startParentQr({
-      origin: fx.origin, secret: SECRET, state, nonce: 'n'.repeat(32), challenge: await pkceChallenge('v'.repeat(64)), fetchImpl: fetch,
+      origin: fx.origin, secret: SECRET, redirectUri: REDIRECT_URI, state, nonce: 'n'.repeat(32), challenge: await pkceChallenge('v'.repeat(64)), fetchImpl: fetch,
     });
     expect(started.ok).toBe(true);
     if (!started.ok) return;
@@ -178,7 +178,7 @@ describe('parent identity protocol (local fixture, not a helper mock)', () => {
     const expired = await pollParentQr({ origin: fx.origin, secret: SECRET, state, pollToken: started.value.pollToken, fetchImpl: fetch });
     expect(expired.ok && expired.value.status).toBe('expired');
     fx.setKind('qr-nested');
-    const nested = await startParentQr({ origin: fx.origin, secret: SECRET, state, nonce: 'n'.repeat(32), challenge: await pkceChallenge('v'.repeat(64)), fetchImpl: fetch });
+    const nested = await startParentQr({ origin: fx.origin, secret: SECRET, redirectUri: REDIRECT_URI, state, nonce: 'n'.repeat(32), challenge: await pkceChallenge('v'.repeat(64)), fetchImpl: fetch });
     expect(nested.ok).toBe(true);
     expect(readFileSync('app/api/v1/central/qr/route.ts', 'utf8')).not.toMatch(/poll_token/);
     expect(fx.paths.some((path) => /mail|auth\/v1|rpc/.test(path))).toBe(false);

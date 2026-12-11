@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { authorizeUrl, packSigninTx, pkceChallenge, randomToken, SIGNIN_COOKIE, type AuthorizeMode } from '@/lib/central/parent-connect';
+import { appOriginForRequest, authorizeUrl, onCanonicalOrigin, packSigninTx, pkceChallenge, randomToken, redirectUriFor, SIGNIN_COOKIE, type AuthorizeMode } from '@/lib/central/parent-connect';
 import { accessClosed, centralAuthOn, signinMode } from '@/lib/central/parent-signin';
 
 export const runtime = 'nodejs';
@@ -18,6 +18,9 @@ export async function GET(request: Request) {
   const on = accessClosed(mode);
   if (url.searchParams.get('probe') === '1') return NextResponse.json({ on }, { headers: { 'cache-control': 'no-store' } });
   if (!centralAuthOn(mode)) return NextResponse.redirect(new URL('/login?e=parent_unavailable', request.url));
+  // Host-only cookie: start on an allowlisted host, otherwise restart on the canonical origin before setting it.
+  const appOrigin = appOriginForRequest(request.url);
+  if (!appOrigin) return NextResponse.redirect(onCanonicalOrigin(request.url));
   const rawMode = url.searchParams.get('mode');
   const modeParam: AuthorizeMode | undefined = rawMode === 'passkey' || rawMode === 'qr' ? rawMode : undefined;
   if (rawMode && !modeParam) return NextResponse.redirect(new URL('/login?e=parent_unsupported', request.url));
@@ -26,6 +29,7 @@ export async function GET(request: Request) {
   const res = NextResponse.redirect(authorizeUrl(state, await pkceChallenge(verifier), nonce, {
     mode: modeParam,
     screen: intent === 'signup' ? 'signup' : undefined,
+    redirectUri: redirectUriFor(appOrigin),
   }));
   res.cookies.set(SIGNIN_COOKIE, packSigninTx(state, verifier, nonce, intent), { httpOnly: true, secure: true, sameSite: 'lax', path: '/api/v1/central', maxAge: 600 });
   res.headers.set('cache-control', 'no-store');

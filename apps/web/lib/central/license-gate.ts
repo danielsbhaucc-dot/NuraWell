@@ -11,7 +11,12 @@ import { createAdminClient } from '@/lib/supabase/admin';
  * stale beyond MAX_STALE + grace (stale_status), any error. The license id lives in app_metadata.pl_lic
  * (server-written only; users cannot edit app_metadata).
  */
-const PRODUCT_ID = 'nurawell';
+const DEFAULT_PRODUCT_ID = 'nurawell';
+/** Product id on the parent registry: PLATFORM_PRODUCT_ID when it is a well-formed id, else 'nurawell'. */
+export function productIdFrom(env: Record<string, string | undefined>): string {
+  const raw = env.PLATFORM_PRODUCT_ID?.trim() ?? '';
+  return /^[a-z0-9-]{2,40}$/.test(raw) ? raw : DEFAULT_PRODUCT_ID;
+}
 const SETTINGS_TTL_MS = 30_000;
 const STATUS_PUBLIC_JWK = { kty: 'EC', crv: 'P-256', x: 'BBkaKRyCVQGtBwmLHmXFF0FnX-5LQZayAbZIjW3stvw', y: 'X_ed_4mON3I-7bSob8rreWnP48DldEZNTPNc1fBI1KM' } as const;
 
@@ -69,7 +74,7 @@ function getLink(env: Record<string, string | undefined>): Promise<ProductLink |
     if (!base.startsWith('https://') || !env.PRODUCT_LINK_KEY_ID || !env.PRODUCT_LINK_SECRET) return null;
     const publicKey = await crypto.subtle.importKey('jwk', statusPublicJwk(env), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
     return new ProductLink({
-      productId: PRODUCT_ID, keyId: env.PRODUCT_LINK_KEY_ID, secret: env.PRODUCT_LINK_SECRET, version: '0.0.0', instance: 'web',
+      productId: productIdFrom(env), keyId: env.PRODUCT_LINK_KEY_ID, secret: env.PRODUCT_LINK_SECRET, version: '0.0.0', instance: 'web',
       mode: 'enforce', enforceApproved: true, timeoutMs: 3000,
       endpoint: `${base}/functions/v1/product-link`, statusUrl: `${base}/functions/v1/admin-api/license-status`, publicKey,
     });

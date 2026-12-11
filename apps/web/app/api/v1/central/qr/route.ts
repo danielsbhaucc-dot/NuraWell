@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { PARENT, packSigninTx, pkceChallenge, randomToken, SIGNIN_COOKIE, unpackSigninTx } from '@/lib/central/parent-connect';
+import { appOriginForRequest, PARENT, packSigninTx, pkceChallenge, randomToken, redirectUriFor, SIGNIN_COOKIE, unpackSigninTx } from '@/lib/central/parent-connect';
 import { pollParentQr, startParentQr } from '@/lib/central/parent-ceremony';
 import { QR_POLL_COOKIE } from '@/lib/central/parent-session';
 import { centralAuthOn, errorFor, signinMode } from '@/lib/central/parent-signin';
@@ -16,10 +16,13 @@ export async function POST(request: NextRequest) {
   if (!centralAuthOn(await signinMode())) return NextResponse.json({ error: 'parent_unavailable' }, { status: 403, headers: noStore });
   const body = await request.json().catch(() => null) as { op?: string; t?: string } | null;
   if (body?.op === 'start') {
+    // The code is redeemed by /callback on this same host, so the ceremony registers this host's callback.
+    const appOrigin = appOriginForRequest(request.url);
+    if (!appOrigin) return NextResponse.json({ error: 'parent_unavailable' }, { status: 403, headers: noStore });
     const state = randomToken(32);
     const verifier = randomToken(48);
     const nonce = randomToken(24);
-    const started = await startParentQr({ origin: PARENT, secret: productSecret(), state, nonce, challenge: await pkceChallenge(verifier) });
+    const started = await startParentQr({ origin: PARENT, secret: productSecret(), redirectUri: redirectUriFor(appOrigin), state, nonce, challenge: await pkceChallenge(verifier) });
     if (!started.ok) return NextResponse.json({ error: shown(started.error) }, { status: 403, headers: noStore });
     const res = NextResponse.json({ url: started.value.url, expires_at: started.value.expiresAt }, { headers: noStore });
     res.cookies.set(SIGNIN_COOKIE, packSigninTx(state, verifier, nonce), { httpOnly: true, secure: true, sameSite: 'lax', path: '/api/v1/central', maxAge: 600 });
