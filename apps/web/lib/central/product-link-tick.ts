@@ -1,6 +1,7 @@
 import { ProductLink, signRequest, sha256hex, checkUsage, checkHeartbeat, VERSION, type Health, type UsageEvent } from '@core/product-link';
 import { createAdminClient } from '@/lib/supabase/admin';
 import pkg from '../../package.json';
+import { linkCreds, dropLinkCreds } from '@/lib/central/link-creds';
 
 /**
  * Phase 2a — NuraWell ↔ parent platform link in SHADOW mode (platform-core product-link).
@@ -160,16 +161,6 @@ const shadowDecision = async (link: { base: string; keyId: string; secret: strin
 
 type LinkConf = { base: string; keyId: string; secret: string };
 
-const asText = (value: string | undefined): string => value ?? '';
-
-const trimSlash = (url: string | undefined): string => asText(url).replace(/\/$/, '');
-
-const isLinkConf = (conf: LinkConf): boolean => [conf.base.startsWith('https://'), conf.keyId !== '', conf.secret !== ''].every(Boolean);
-
-const readLinkConf = (env: Env): LinkConf | null => {
-  const conf = { base: trimSlash(env.CENTRAL_SUPABASE_URL), keyId: asText(env.PRODUCT_LINK_KEY_ID), secret: asText(env.PRODUCT_LINK_SECRET) };
-  return isLinkConf(conf) ? conf : null;
-};
 
 const makePoster = (conf: LinkConf, fetchImpl: typeof fetch, nowMs: number) => async (path: string, payload: unknown): Promise<number> => {
   try {
@@ -179,6 +170,7 @@ const makePoster = (conf: LinkConf, fetchImpl: typeof fetch, nowMs: number) => a
       method: 'POST', body: bytes, signal: AbortSignal.timeout(8000), headers: { 'content-type': 'application/json', ...signed },
     });
     await response.body?.cancel().catch(() => null);
+    if (response.status === 401) dropLinkCreds();
     return response.status;
   } catch {
     return 0;
@@ -205,7 +197,7 @@ const sendHeartbeat = (beat: { instance: string; version: string; health: Health
 // skipcq: JS-0067 -- ES module export
 export async function runLinkTick(env: Env, fetchImpl: typeof fetch, nowMs: number): Promise<TickResult> {
   const version = linkVersion(env);
-  const conf = readLinkConf(env);
+  const conf: LinkConf | null = await linkCreds(env, fetchImpl);
   if (!conf) return { ...SKIPPED_BASE, decisions: [], version };
   const post = makePoster(conf, fetchImpl, nowMs);
   const heavy = shouldRunHeavyLinkTick(nowMs, env);
