@@ -1,5 +1,6 @@
 import 'server-only';
 import { sha256hex, signRequest } from '@core/product-link';
+import { linkCreds, dropLinkCreds } from '@/lib/central/link-creds';
 
 /**
  * Honor the parent-platform AI controls (kill switch, caps, journal) around NuraWell's existing
@@ -21,13 +22,9 @@ const PATH = '/v1/central';
 const PURPOSE = /^[a-z][a-z0-9_.-]{1,40}$/;
 const TIMEOUT_MS = 2_500;
 
-function conf(env: Env) {
-  const base = (env.CENTRAL_SUPABASE_URL ?? '').replace(/\/$/, ''), keyId = env.PRODUCT_LINK_KEY_ID ?? '', secret = env.PRODUCT_LINK_SECRET ?? '';
-  return base.startsWith('https://') && keyId && secret ? { base, keyId, secret } : null;
-}
 
 async function rpc(fn: string, args: Record<string, unknown>, env: Env, fetchImpl: typeof fetch, timeoutMs = TIMEOUT_MS): Promise<{ data: unknown; error: string | null }> {
-  const c = conf(env);
+  const c = await linkCreds(env, fetchImpl);
   if (!c) return { data: null, error: 'central_not_configured' };
   try {
     const bytes = new TextEncoder().encode(JSON.stringify({ fn, args }));
@@ -37,6 +34,7 @@ async function rpc(fn: string, args: Record<string, unknown>, env: Env, fetchImp
       headers: { 'content-type': 'application/json', ...signed }, cache: 'no-store',
     });
     const j = (await r.json().catch(() => null)) as { data?: unknown; error?: string } | null;
+    if (r.status === 401) dropLinkCreds();
     if (!r.ok) return { data: null, error: typeof j?.error === 'string' ? j.error.slice(0, 64) : `http_${r.status}` };
     return { data: j?.data ?? null, error: null };
   } catch {

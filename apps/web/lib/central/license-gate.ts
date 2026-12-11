@@ -1,5 +1,6 @@
 import { ProductLink, type Verdict } from '@core/product-link';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { linkCreds, dropLinkCreds } from '@/lib/central/link-creds';
 
 /**
  * Phase 2b — parent-platform license enforcement for NuraWell.
@@ -13,10 +14,10 @@ import { createAdminClient } from '@/lib/supabase/admin';
  */
 const DEFAULT_PRODUCT_ID = 'nurawell';
 /** Product id on the parent registry: PLATFORM_PRODUCT_ID when it is a well-formed id, else 'nurawell'. */
-export function productIdFrom(env: Record<string, string | undefined>): string {
+export const productIdFrom = (env: Record<string, string | undefined>): string => {
   const raw = env.PLATFORM_PRODUCT_ID?.trim() ?? '';
   return /^[a-z0-9-]{2,40}$/.test(raw) ? raw : DEFAULT_PRODUCT_ID;
-}
+};
 const SETTINGS_TTL_MS = 30_000;
 const STATUS_PUBLIC_JWK = { kty: 'EC', crv: 'P-256', x: 'BBkaKRyCVQGtBwmLHmXFF0FnX-5LQZayAbZIjW3stvw', y: 'X_ed_4mON3I-7bSob8rreWnP48DldEZNTPNc1fBI1KM' } as const;
 
@@ -70,11 +71,12 @@ let link: Promise<ProductLink | null> | null = null;
 let lastForced = 0;
 function getLink(env: Record<string, string | undefined>): Promise<ProductLink | null> {
   link ??= (async () => {
-    const base = (env.CENTRAL_SUPABASE_URL ?? '').replace(/\/$/, '');
-    if (!base.startsWith('https://') || !env.PRODUCT_LINK_KEY_ID || !env.PRODUCT_LINK_SECRET) return null;
+    const creds = await linkCreds(env);
+    if (!creds) { link = null; return null; }
+    const base = creds.base;
     const publicKey = await crypto.subtle.importKey('jwk', statusPublicJwk(env), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
     return new ProductLink({
-      productId: productIdFrom(env), keyId: env.PRODUCT_LINK_KEY_ID, secret: env.PRODUCT_LINK_SECRET, version: '0.0.0', instance: 'web',
+      productId: productIdFrom(env), keyId: creds.keyId, secret: creds.secret, version: '0.0.0', instance: 'web',
       mode: 'enforce', enforceApproved: true, timeoutMs: 3000,
       endpoint: `${base}/functions/v1/product-link`, statusUrl: `${base}/functions/v1/admin-api/license-status`, publicKey,
     });

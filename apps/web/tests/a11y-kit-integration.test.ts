@@ -12,38 +12,39 @@ const web = path.resolve(__dirname, '..');
 const read = (p: string) => readFileSync(path.join(web, p), 'utf8');
 
 describe('NuraWell runs the shared widget (@core/a11y-kit)', () => {
-  let w: A11yWidgetHandle | null = null;
+  let widget: A11yWidgetHandle | null = null;
   beforeEach(() => {
     localStorage.clear();
     document.documentElement.lang = 'he'; document.documentElement.dir = 'rtl'; document.title = 'NuraWell';
     document.body.innerHTML = '<a href="#main-content">דלג לתוכן הראשי</a><main id="main-content" tabindex="-1"><h1>בית</h1><p class="text-[13px]">טקסט</p></main><nav aria-label="ניווט ראשי" data-a11y-avoid><a href="/home">בית</a></nav>';
   });
-  afterEach(() => { w?.destroy(); w = null; });
+  afterEach(() => { widget?.destroy(); widget = null; });
 
   it('mounts with the NuraWell theme, links the statement, and passes axe open and closed', async () => {
-    w = mountA11yWidget({ theme: NURAWELL_THEME, storageKey: A11Y_STORAGE_KEY, statementHref: '/accessibility' });
+    const opened = mountA11yWidget({ theme: NURAWELL_THEME, storageKey: A11Y_STORAGE_KEY, statementHref: '/accessibility' });
+    widget = opened;
     expect(document.querySelector('#ca11y-root a[href="/accessibility"]')).not.toBeNull();
     for (const step of ['closed', 'open']) {
-      if (step === 'open') w.open();
-      const r = await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'], rules: { 'color-contrast': { enabled: false } } });
-      expect(r.violations.map((v) => `${step}:${v.id}`)).toEqual([]);
+      if (step === 'open') opened.open();
+      const results = await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'], rules: { 'color-contrast': { enabled: false } } });
+      expect(results.violations.map((violation) => `${step}:${violation.id}`)).toEqual([]);
     }
   });
 
   it('StrictMode double mount leaves exactly one widget', () => {
-    const a = mountA11yWidget({ theme: NURAWELL_THEME, storageKey: A11Y_STORAGE_KEY });
-    a.destroy();
-    w = mountA11yWidget({ theme: NURAWELL_THEME, storageKey: A11Y_STORAGE_KEY });
-    const b = mountA11yWidget({ theme: NURAWELL_THEME, storageKey: A11Y_STORAGE_KEY });
+    const first = mountA11yWidget({ theme: NURAWELL_THEME, storageKey: A11Y_STORAGE_KEY });
+    first.destroy();
+    widget = mountA11yWidget({ theme: NURAWELL_THEME, storageKey: A11Y_STORAGE_KEY });
+    const second = mountA11yWidget({ theme: NURAWELL_THEME, storageKey: A11Y_STORAGE_KEY });
     expect(document.querySelectorAll('#ca11y-root')).toHaveLength(1);
-    b.destroy();
+    second.destroy();
     expect(document.querySelectorAll('#ca11y-root')).toHaveLength(1);
   });
 
   it('the bootstrap script reads the widget key, so saved settings paint before hydration', () => {
-    w = mountA11yWidget({ theme: NURAWELL_THEME, storageKey: A11Y_STORAGE_KEY });
-    w.set({ contrast: 'blackYellow' });
-    w.destroy(); w = null;
+    const saved = mountA11yWidget({ theme: NURAWELL_THEME, storageKey: A11Y_STORAGE_KEY });
+    saved.set({ contrast: 'blackYellow' });
+    saved.destroy();
     new Function(accessibilityBootstrapScript())();
     expect(document.getElementById('ca11y-effects')?.textContent).toContain('#FFE600');
   });
@@ -69,12 +70,12 @@ describe('one-time migration from the old widget', () => {
     localStorage.clear();
     localStorage.setItem(LEGACY_A11Y_STORAGE_KEY, JSON.stringify({ fontScale: 'lg', reduceMotion: true }));
     migrateLegacyStorage(localStorage);
-    expect(JSON.parse(localStorage.getItem(A11Y_STORAGE_KEY)!)).toEqual({ fontSize: 2, stopAnimations: true });
+    expect(JSON.parse(localStorage.getItem(A11Y_STORAGE_KEY) ?? 'null')).toEqual({ fontSize: 2, stopAnimations: true });
     expect(localStorage.getItem(LEGACY_A11Y_STORAGE_KEY)).toBeNull();
 
     localStorage.setItem(LEGACY_A11Y_STORAGE_KEY, JSON.stringify({ highContrast: true }));
     migrateLegacyStorage(localStorage);
-    expect(JSON.parse(localStorage.getItem(A11Y_STORAGE_KEY)!)).toEqual({ fontSize: 2, stopAnimations: true });
+    expect(JSON.parse(localStorage.getItem(A11Y_STORAGE_KEY) ?? 'null')).toEqual({ fontSize: 2, stopAnimations: true });
 
     localStorage.clear();
     localStorage.setItem(LEGACY_A11Y_STORAGE_KEY, '{not json');
@@ -87,9 +88,9 @@ describe('one-time migration from the old widget', () => {
     localStorage.clear();
     localStorage.setItem(LEGACY_A11Y_STORAGE_KEY, JSON.stringify({ largeCursor: true }));
     migrateLegacyStorage(localStorage);
-    const w = mountA11yWidget({ theme: NURAWELL_THEME, storageKey: A11Y_STORAGE_KEY });
-    expect(w.get().bigCursor).toBe(true);
-    w.destroy();
+    const loaded = mountA11yWidget({ theme: NURAWELL_THEME, storageKey: A11Y_STORAGE_KEY });
+    expect(loaded.get().bigCursor).toBe(true);
+    loaded.destroy();
   });
 });
 
@@ -97,16 +98,18 @@ describe('host wiring', () => {
   it('serves the Alef dyslexia font from /a11y-fonts, byte-identical to the kit', () => {
     const kit = path.resolve(web, '../../packages/@core/a11y-kit/assets/fonts');
     const files = readdirSync(kit);
-    expect(files.filter((f) => f.endsWith('.woff2'))).toHaveLength(4);
-    for (const f of files) expect(readFileSync(path.join(web, 'public/a11y-fonts', f)).equals(readFileSync(path.join(kit, f)))).toBe(true);
+    expect(files.filter((file) => file.endsWith('.woff2'))).toHaveLength(4);
+    // Fonts byte for byte; the licence text ignoring line endings (a Windows checkout may turn it to CRLF).
+    const bytes = (dir: string, file: string) => (file.endsWith('.txt') ? Buffer.from(readFileSync(path.join(dir, file), 'utf8').replace(/\r\n/g, '\n')) : readFileSync(path.join(dir, file)));
+    for (const file of files) expect(bytes(path.join(web, 'public/a11y-fonts'), file).equals(bytes(kit, file))).toBe(true);
   });
   it('BottomNav is an obstacle the FAB lifts above', () => {
     expect(read('components/shared/BottomNav.tsx')).toMatch(/<nav [^>]*data-a11y-avoid/);
   });
   it('legal pages use main#main-content, so the global skip link works there', () => {
-    for (const f of ['components/legal/LegalShell.tsx', 'components/legal/v2/LegalDoc.tsx']) {
-      expect(read(f)).toContain('<main id="main-content"');
-      expect(read(f)).not.toContain('id="ld-main"');
+    for (const file of ['components/legal/LegalShell.tsx', 'components/legal/v2/LegalDoc.tsx']) {
+      expect(read(file)).toContain('<main id="main-content"');
+      expect(read(file)).not.toContain('id="ld-main"');
     }
     expect(read('components/legal/v2/LdChrome.tsx')).toContain('href="#main-content"');
   });
@@ -114,8 +117,12 @@ describe('host wiring', () => {
     const css = read('app/globals.css');
     expect(css).not.toMatch(/html\.a11y-(high-contrast|font-lg|monochrome|reduce-motion)/);
     expect(read('app/layout.tsx')).not.toContain('apply-preferences');
-    for (const f of ['components/a11y/AccessibilityWidget.tsx', 'components/a11y/AccessibilityProvider.tsx', 'lib/a11y/apply-preferences.ts']) {
-      expect(() => read(f)).toThrow();
+    for (const file of ['components/a11y/AccessibilityWidget.tsx', 'components/a11y/AccessibilityProvider.tsx', 'lib/a11y/apply-preferences.ts']) {
+      expect(() => read(file)).toThrow();
+    }
+    // No test may still import the removed helpers (an unused import is dropped at build time, so it would not fail).
+    for (const file of readdirSync(path.join(web, 'tests')).filter((name) => /\.tsx?$/.test(name))) {
+      expect(read(path.join('tests', file))).not.toMatch(/from '@\/lib\/a11y\/(apply-preferences|constants|storage|count-active-preferences)'/);
     }
   });
   it('the wrapper mounts once and destroys on unmount, with the statement link', () => {

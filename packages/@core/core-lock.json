@@ -1,6 +1,6 @@
 {
   "repo": "danielsbhaucc-dot/platform-core",
-  "sha": "de662f459ad33ad78d3c78a646b3bcdb6924af5c",
+  "sha": "5dcd9aaca916b358aad899f7295827a23a2f48fd",
   "files": {
     "a11y-kit/CHANGELOG.md": "c8185e81b9c4f1d9de16c7f11e96175cfa293ad29cf13d17b59cabed466e861c",
     "a11y-kit/README.he.md": "a8c48accff5ff1d810ca317da632f1233647d90c8a082d61704b19dd59b3b070",
@@ -34,11 +34,12 @@
     "crypto/src/index.ts": "36197a6f6b78fd96c73a26e01d7d0c7b3cb67a6b5abc8d914a3fea635532ce3b",
     "licensing/package.json": "28c94e37062c374fb61e3a39fe9f7fc847d99c82723ce60bdf2d3dfaf4a06f10",
     "licensing/src/index.ts": "46d1a594c9994bc657570f90fc4aa6814e1e61458e156a2759e30740c42712b0",
-    "product-link/README.md": "4f502eae8019b41c84837700c46f05cefe50dc915c9e21129d312b3d993cb332",
+    "product-link/README.md": "4d7d397744a87549bdc8175ef8e8868f2256edf60d5134e7d539c2dc4c3020ac",
     "product-link/package.json": "cbab6d67e53699ff102a7136f8d3b09bf41fd05688f2ed8a09622b00c4e408d4",
-    "product-link/src/index.ts": "9236613cf0d391c6aa4405d47f6c9a3275354d15cfdd4759f9ad4239f96c0569",
+    "product-link/src/index.ts": "3f518c59d64fb9cefd122dd2f232680e42bb64620c8a2f1bf98464d569f36fe6",
     "product-link/src/manifest.ts": "e8685c2de7a6c4f99d7e4a4529d2d984a5b6d9d5c92a1401828885f69f782790",
-    "product-link/src/schema.ts": "068ba30ace6d290f4ad82d805d03a079efa0bae8f6e9684354323299f1510d7c",
+    "product-link/src/oidc.ts": "79f15355ed12a9c91e5ad48eb2ff57db5a0dfbe070aa9c8cc00de63321193516",
+    "product-link/src/schema.ts": "aded7dcd1ac0e9c40e263d6589218dca7a247364dccd901b13471b526ada8b5c",
     "product-link/src/sign.ts": "b7ba46afb37dcbbe36a071742292388842864fca7f672383a09df0e174ba7ced",
     "security-privacy/CHANGELOG.md": "ce1b193eb615ec02128a9e4a9d94c9c1ff707160a0807a13b44bbad30bf4584b",
     "security-privacy/README.he.md": "b5a76d6d3c9703eb39ffcfdcef6793b507948e698e24eb0fb5fc2922beae8edb",

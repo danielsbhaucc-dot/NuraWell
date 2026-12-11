@@ -41,6 +41,7 @@ export function readQrStart(body: Record<string, unknown>, nowMs: number): QrSta
 }
 
 /** Parent QR ceremony. Body uses only authorize fields plus mode and the product client secret. */
+// skipcq: JS-0067 -- module export (ES module scope), not a global
 export async function startParentQr(input: {
   origin: string;
   secret: string;
