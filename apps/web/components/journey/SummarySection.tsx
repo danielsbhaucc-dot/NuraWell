@@ -81,11 +81,11 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
 
   const glassPanelStyle: CSSProperties = {
     background:
-      'linear-gradient(165deg, rgba(242,242,246,0.92) 0%, rgba(232,232,237,0.55) 38%, rgba(242,242,246,0.88) 100%)',
+      'linear-gradient(165deg, rgba(246,242,233,0.92) 0%, rgba(232,232,237,0.55) 38%, rgba(246,242,233,0.88) 100%)',
     backdropFilter: 'blur(28px) saturate(1.35)',
     WebkitBackdropFilter: 'blur(28px) saturate(1.35)',
     boxShadow:
-      '0 32px 64px rgba(6,78,59,0.14), 0 0 0 1px rgba(16,185,129,0.12) inset, inset 0 1px 1px rgba(255,255,255,0.5)',
+      '0 32px 64px rgba(6,78,59,0.14), 0 0 0 1px rgba(16,185,129,0.12) inset, inset 0 1px 1px rgba(246,242,233,0.5)',
     border: '1px solid rgba(16,185,129,0.18)',
   };
 
@@ -132,7 +132,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
             className="max-w-[min(100%,380px)] mx-auto rounded-[26px] overflow-hidden"
             style={{
               boxShadow:
-                '0 16px 42px rgba(4,120,87,0.35), 0 0 0 1px rgba(255,255,255,0.35) inset, 0 0 32px rgba(52,211,153,0.25)',
+                '0 16px 42px rgba(4,120,87,0.35), 0 0 0 1px rgba(246,242,233,0.35) inset, 0 0 32px rgba(52,211,153,0.25)',
             }}
           >
             <div
@@ -163,8 +163,8 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
               <div
                 className="px-3 py-2.5 rounded-2xl flex-1 min-w-[calc(50%-6px)] sm:min-w-[120px] text-center border border-primary-900/10 shadow-xs"
                 style={{
-                  background: 'rgba(242,242,246,0.72)',
-                  boxShadow: '0 4px 14px rgba(6,78,59,0.06), inset 0 1px 0 rgba(242,242,246,0.9)',
+                  background: 'rgba(246,242,233,0.72)',
+                  boxShadow: '0 4px 14px rgba(6,78,59,0.06), inset 0 1px 0 rgba(246,242,233,0.9)',
                 }}
               >
                 <span className="text-ink-600 block text-xs mb-0.5">שאלות</span>
@@ -173,8 +173,8 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
               <div
                 className="px-3 py-2.5 rounded-2xl flex-1 min-w-[calc(50%-6px)] sm:min-w-[120px] text-center border border-primary-900/10 shadow-xs"
                 style={{
-                  background: 'rgba(242,242,246,0.68)',
-                  boxShadow: '0 4px 14px rgba(6,78,59,0.06), inset 0 1px 0 rgba(242,242,246,0.88)',
+                  background: 'rgba(246,242,233,0.68)',
+                  boxShadow: '0 4px 14px rgba(6,78,59,0.06), inset 0 1px 0 rgba(246,242,233,0.88)',
                 }}
               >
                 <span className="text-ink-600 block text-xs mb-0.5">משחק</span>
@@ -185,9 +185,9 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                   className="px-3 py-2.5 rounded-2xl flex-1 min-w-full sm:min-w-[120px] text-center border border-primary-900/10 shadow-xs"
                   style={{
                     background: progress.commitment_accepted
-                      ? 'rgba(242,242,246,0.92)'
-                      : 'rgba(242,242,246,0.92)',
-                    boxShadow: '0 4px 14px rgba(6,78,59,0.06), inset 0 1px 0 rgba(242,242,246,0.85)',
+                      ? 'rgba(246,242,233,0.92)'
+                      : 'rgba(246,242,233,0.92)',
+                    boxShadow: '0 4px 14px rgba(6,78,59,0.06), inset 0 1px 0 rgba(246,242,233,0.85)',
                   }}
                 >
                   {progress.commitment_accepted ? (
@@ -233,7 +233,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
               <p
                 className="m-0 text-[16px] sm:text-[17px] leading-[1.85] text-ink-700 wrap-anywhere wrap-break-word hyphens-auto antialiased"
                 lang="he"
-                style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+                style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
               >
                 {step.summary_text}
               </p>
@@ -274,16 +274,16 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
 
                 const ringGradient =
                   status === 'accepted'
-                    ? 'linear-gradient(135deg, rgba(16,185,129,0.55), rgba(110,231,183,0.35), rgba(242,242,246,0.7))'
+                    ? 'linear-gradient(135deg, rgba(16,185,129,0.55), rgba(110,231,183,0.35), rgba(246,242,233,0.7))'
                     : status === 'rejected'
-                      ? 'linear-gradient(135deg, rgba(251,113,133,0.5), rgba(253,186,116,0.35), rgba(242,242,246,0.65))'
-                      : 'linear-gradient(135deg, rgba(242,242,246,0.95), rgba(207,208,214,0.4), rgba(232,232,237,0.5))';
+                      ? 'linear-gradient(135deg, rgba(251,113,133,0.5), rgba(253,186,116,0.35), rgba(246,242,233,0.65))'
+                      : 'linear-gradient(135deg, rgba(246,242,233,0.95), rgba(207,208,214,0.4), rgba(232,232,237,0.5))';
 
                 const innerBg =
                   status === 'accepted'
-                    ? 'linear-gradient(180deg, rgba(242,242,246,0.72) 0%, rgba(232,232,237,0.38) 100%)'
+                    ? 'linear-gradient(180deg, rgba(246,242,233,0.72) 0%, rgba(232,232,237,0.38) 100%)'
                     : status === 'rejected'
-                      ? 'linear-gradient(180deg, rgba(242,242,246,0.68) 0%, rgba(255,241,242,0.42) 100%)'
+                      ? 'linear-gradient(180deg, rgba(246,242,233,0.68) 0%, rgba(255,241,242,0.42) 100%)'
                       : 'linear-gradient(180deg, rgba(248,251,246,0.58) 0%, rgba(236,253,245,0.28) 100%)';
 
                 const accentBar =
@@ -306,7 +306,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                         backdropFilter: 'blur(22px) saturate(1.25)',
                         WebkitBackdropFilter: 'blur(22px) saturate(1.25)',
                         boxShadow:
-                          '0 18px 48px rgba(6,78,59,0.11), 0 0 0 1px rgba(255,255,255,0.5) inset, inset 0 1px 1px rgba(242,242,246,0.9)',
+                          '0 18px 48px rgba(6,78,59,0.11), 0 0 0 1px rgba(246,242,233,0.5) inset, inset 0 1px 1px rgba(246,242,233,0.9)',
                       }}
                     >
                       <div
@@ -318,9 +318,9 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                             <div
                               className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[18px] text-[26px]"
                               style={{
-                                background: 'linear-gradient(145deg, rgba(242,242,246,0.92), rgba(242,242,246,0.5))',
-                                border: '1px solid rgba(242,242,246,0.85)',
-                                boxShadow: '0 6px 20px rgba(6,78,59,0.08), inset 0 1px 0 rgba(242,242,246,0.95)',
+                                background: 'linear-gradient(145deg, rgba(246,242,233,0.92), rgba(246,242,233,0.5))',
+                                border: '1px solid rgba(246,242,233,0.85)',
+                                boxShadow: '0 6px 20px rgba(6,78,59,0.08), inset 0 1px 0 rgba(246,242,233,0.95)',
                               }}
                               aria-hidden
                             >
@@ -330,11 +330,11 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                               <div className="flex items-center justify-end gap-2 flex-wrap">
                                 {isRecurring ? (
                                   <span
-                                    className="text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-full border border-primary-400/45 text-primary-900"
+                                    className="text-xs font-bold tracking-wide px-2 py-0.5 rounded-full border border-primary-400/45 text-primary-900"
                                     style={{
                                       background:
                                         'linear-gradient(135deg, rgba(232,232,237,0.95), rgba(207,208,214,0.4))',
-                                      boxShadow: 'inset 0 1px 0 rgba(242,242,246,0.7)',
+                                      boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.7)',
                                     }}
                                   >
                                     תזמון · {scheduleText}
@@ -343,7 +343,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                               </div>
                               <p
                                 className="font-black text-[16px] sm:text-[17px] leading-snug text-ink-800 wrap-anywhere wrap-break-word tracking-tight"
-                                style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+                                style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                               >
                                 {task.title}
                               </p>
@@ -368,7 +368,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                                   setTaskBusyId(null);
                                 }
                               }}
-                              className={`flex min-h-[48px] items-center justify-center gap-1.5 rounded-2xl px-2 py-2.5 text-[11px] sm:text-xs font-black transition active:scale-[0.98] disabled:opacity-60 ${
+                              className={`flex min-h-[48px] items-center justify-center gap-1.5 rounded-2xl px-2 py-2.5 text-xs sm:text-xs font-black transition active:scale-[0.98] disabled:opacity-60 ${
                                 status === 'accepted'
                                   ? 'bg-primary-600 text-on-dark shadow-lg ring-1 ring-on-dark/25'
                                   : 'border border-primary-400/45 bg-background-card/60 text-primary-900 hover:bg-primary-50/95'
@@ -382,9 +382,9 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                               type="button"
                               disabled={taskBusyId === task.id}
                               onClick={() => void onTaskDecisionChange(task.id, 'rejected')}
-                              className={`flex min-h-[48px] items-center justify-center gap-1.5 rounded-2xl px-2 py-2.5 text-[11px] sm:text-xs font-black transition active:scale-[0.98] disabled:opacity-60 ${
+                              className={`flex min-h-[48px] items-center justify-center gap-1.5 rounded-2xl px-2 py-2.5 text-xs sm:text-xs font-black transition active:scale-[0.98] disabled:opacity-60 ${
                                 status === 'rejected'
-                                  ? 'bg-coral-600 text-on-dark shadow-lg shadow-coral-900/15 ring-1 ring-on-dark/20'
+                                  ? 'bg-coral-700 text-on-dark shadow-lg shadow-coral-900/15 ring-1 ring-on-dark/20'
                                   : 'border border-coral-300/65 bg-background-card/55 text-coral-900 hover:bg-coral-50/95'
                               }`}
                               style={{ backdropFilter: 'blur(8px)' }}
@@ -397,27 +397,27 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                           <div className="flex justify-end flex-wrap gap-2 border-t border-primary-900/[0.07] px-3 py-3 bg-background-card/12">
                             {status === 'accepted' && (
                               <span
-                                className="text-[10px] sm:text-[11px] font-bold tracking-wide text-primary-900 bg-linear-to-r from-primary-50 to-secondary-50/90 border border-primary-300/50 rounded-full px-3 py-1.5 shadow-xs shadow-primary-900/5"
-                                style={{ boxShadow: 'inset 0 1px 0 rgba(242,242,246,0.65)' }}
+                                className="text-xs sm:text-xs font-bold tracking-wide text-primary-900 bg-linear-to-r from-primary-50 to-secondary-50/90 border border-primary-300/50 rounded-full px-3 py-1.5 shadow-xs shadow-primary-900/5"
+                                style={{ boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.65)' }}
                               >
                                 נשמר · מקובל
                               </span>
                             )}
                             {status === 'rejected' && (
                               <span
-                                className="text-[10px] sm:text-[11px] font-bold tracking-wide text-coral-900 bg-linear-to-r from-coral-50 to-energy-50/90 border border-coral-300/45 rounded-full px-3 py-1.5 shadow-xs shadow-coral-900/5"
-                                style={{ boxShadow: 'inset 0 1px 0 rgba(242,242,246,0.65)' }}
+                                className="text-xs sm:text-xs font-bold tracking-wide text-coral-900 bg-linear-to-r from-coral-50 to-energy-50/90 border border-coral-300/45 rounded-full px-3 py-1.5 shadow-xs shadow-coral-900/5"
+                                style={{ boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.65)' }}
                               >
                                 נשמר · לא מקובל כרגע
                               </span>
                             )}
                             {status === 'pending' && (
-                              <span className="text-[10px] sm:text-[11px] font-semibold text-accent-950/95 bg-accent-100/85 border border-accent-300/55 rounded-full px-3 py-1.5 shadow-xs">
+                              <span className="text-xs sm:text-xs font-semibold text-accent-950/95 bg-accent-100/85 border border-accent-300/55 rounded-full px-3 py-1.5 shadow-xs">
                                 נא לבחור למעלה
                               </span>
                             )}
                             {status === 'accepted' && !isRecurring && decision?.execution_done && (
-                              <span className="text-[10px] sm:text-[11px] font-bold text-secondary-900 bg-secondary-50/95 border border-secondary-300/50 rounded-full px-3 py-1.5 shadow-xs">
+                              <span className="text-xs sm:text-xs font-bold text-secondary-900 bg-secondary-50/95 border border-secondary-300/50 rounded-full px-3 py-1.5 shadow-xs">
                                 דווח: בוצע ✓
                               </span>
                             )}
@@ -479,15 +479,15 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                         className="flex w-[32%] max-w-[130px] shrink-0 flex-col items-center justify-center gap-1 px-2 py-3 text-center"
                         style={{
                           background: 'linear-gradient(180deg, rgba(52,211,153,0.85) 0%, rgba(5,150,105,0.92) 100%)',
-                          borderLeft: '1px solid rgba(255,255,255,0.35)',
+                          borderLeft: '1px solid rgba(246,242,233,0.35)',
                         }}
                       >
                         <span className="text-2xl drop-shadow-xs" aria-hidden>
                           {habitEmoji}
                         </span>
                         <span
-                          className="text-[10px] font-black leading-tight text-on-dark/95 wrap-anywhere wrap-break-word px-0.5"
-                          style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+                          className="text-xs font-black leading-tight text-on-dark/95 wrap-anywhere wrap-break-word px-0.5"
+                          style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                         >
                           {shortTitle}
                         </span>
@@ -495,12 +495,12 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                       <div
                         className="min-w-0 flex-1 px-4 py-3.5 flex flex-col justify-center text-start"
                         style={{
-                          background: 'linear-gradient(180deg, rgba(242,242,246,0.78) 0%, rgba(240,253,250,0.5) 100%)',
+                          background: 'linear-gradient(180deg, rgba(246,242,233,0.78) 0%, rgba(240,253,250,0.5) 100%)',
                         }}
                       >
                         <p
                           className="font-black text-[16px] leading-snug text-ink-800 wrap-anywhere wrap-break-word"
-                          style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+                          style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                         >
                           {habit.title}
                         </p>
@@ -511,10 +511,10 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                         ) : null}
                         <div className="mt-3 flex justify-start">
                           <span
-                            className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide px-3 py-1.5 rounded-full border border-primary-400/35 text-primary-900"
+                            className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide px-3 py-1.5 rounded-full border border-primary-400/35 text-primary-900"
                             style={{
                               background: 'linear-gradient(135deg, rgba(232,232,237,0.95), rgba(207,208,214,0.35))',
-                              boxShadow: '0 4px 14px rgba(16,185,129,0.12), inset 0 1px 0 rgba(242,242,246,0.75)',
+                              boxShadow: '0 4px 14px rgba(16,185,129,0.12), inset 0 1px 0 rgba(246,242,233,0.75)',
                             }}
                           >
                             תדירות · {getHabitFrequencyLabel(habit.frequency)}
@@ -578,10 +578,10 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
               rel="noopener noreferrer"
               className="flex items-center gap-3 p-4 rounded-2xl transition-all hover:scale-[1.01] border border-on-dark/55 shadow-md"
               style={{
-                background: 'rgba(242,242,246,0.62)',
+                background: 'rgba(246,242,233,0.62)',
                 backdropFilter: 'blur(14px)',
                 WebkitBackdropFilter: 'blur(14px)',
-                boxShadow: 'inset 0 1px 0 rgba(242,242,246,0.85), 0 8px 24px rgba(6,78,59,0.08)',
+                boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.85), 0 8px 24px rgba(6,78,59,0.08)',
               }}
             >
               <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
@@ -589,12 +589,12 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                 <Download className="w-5 h-5 text-coral-500" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[16px] font-bold text-ink-800" style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}>
+                <p className="text-[16px] font-bold text-ink-800" style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}>
                   הורד סיכום PDF
                 </p>
                 <p className="mt-0.5 text-[13px] text-ink-600">{step.pdf_name || 'סיכום השיעור'}</p>
               </div>
-              <ExternalLink className="w-4 h-4 text-ink-400 shrink-0" />
+              <ExternalLink className="w-4 h-4 text-ink-500 shrink-0" />
             </a>
             </AccordionSummarySection>
           </TimelineRailRow>
@@ -611,13 +611,13 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
             className="max-w-lg mx-auto w-full rounded-[24px] overflow-hidden space-y-3 p-4"
             style={{
               border: '1px solid rgba(248,251,246,0.55)',
-              background: 'linear-gradient(165deg, rgba(255,255,255,0.48) 0%, rgba(242,242,246,0.4) 100%)',
+              background: 'linear-gradient(165deg, rgba(246,242,233,0.48) 0%, rgba(246,242,233,0.4) 100%)',
               backdropFilter: 'blur(22px)',
               WebkitBackdropFilter: 'blur(22px)',
-              boxShadow: '0 14px 40px rgba(6,78,59,0.12), inset 0 1px 0 rgba(242,242,246,0.75)',
+              boxShadow: '0 14px 40px rgba(6,78,59,0.12), inset 0 1px 0 rgba(246,242,233,0.75)',
             }}
           >
-          <p className="text-center text-[11px] font-bold text-primary-900/80">רוצה לעבור שוב? אני איתך.</p>
+          <p className="text-center text-xs font-bold text-primary-900/80">רוצה לעבור שוב? אני איתך.</p>
           <button
             type="button"
             onClick={onReplay}
@@ -679,7 +679,7 @@ function SummaryGlassSection({
       style={{
         border: '1px solid rgba(248,251,246,0.58)',
         boxShadow:
-          '0 16px 48px rgba(6,78,59,0.13), 0 0 0 1px rgba(255,255,255,0.22) inset',
+          '0 16px 48px rgba(6,78,59,0.13), 0 0 0 1px rgba(246,242,233,0.22) inset',
       }}
     >
       <div
@@ -692,9 +692,9 @@ function SummaryGlassSection({
         <div
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
           style={{
-            background: 'rgba(255,255,255,0.22)',
-            border: '1px solid rgba(255,255,255,0.38)',
-            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.4)',
+            background: 'rgba(246,242,233,0.22)',
+            border: '1px solid rgba(246,242,233,0.38)',
+            boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.4)',
           }}
         >
           {icon}
@@ -707,7 +707,7 @@ function SummaryGlassSection({
             {title}
           </h3>
           {subtitle ? (
-            <p className="text-[11px] sm:text-xs font-semibold text-on-dark/90 mt-1 leading-relaxed">
+            <p className="text-xs sm:text-xs font-semibold text-on-dark/90 mt-1 leading-relaxed">
               {subtitle}
             </p>
           ) : null}
@@ -717,11 +717,11 @@ function SummaryGlassSection({
         className="px-3.5 py-4 sm:px-4 sm:py-[18px]"
         style={{
           background:
-            'linear-gradient(165deg, rgba(248,251,246,0.58) 0%, rgba(242,242,246,0.4) 52%, rgba(255,255,255,0.52) 100%)',
+            'linear-gradient(165deg, rgba(248,251,246,0.58) 0%, rgba(246,242,233,0.4) 52%, rgba(246,242,233,0.52) 100%)',
           backdropFilter: 'blur(24px) saturate(1.25)',
           WebkitBackdropFilter: 'blur(24px) saturate(1.25)',
-          borderTop: '1px solid rgba(242,242,246,0.62)',
-          boxShadow: 'inset 0 1px 0 rgba(242,242,246,0.75)',
+          borderTop: '1px solid rgba(246,242,233,0.62)',
+          boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.75)',
         }}
       >
         {children}
@@ -820,7 +820,7 @@ function AccordionSummarySection({
       style={{
         border: '1px solid rgba(248,251,246,0.58)',
         boxShadow:
-          '0 16px 48px rgba(6,78,59,0.13), 0 0 0 1px rgba(255,255,255,0.22) inset',
+          '0 16px 48px rgba(6,78,59,0.13), 0 0 0 1px rgba(246,242,233,0.22) inset',
       }}
     >
       <button
@@ -844,9 +844,9 @@ function AccordionSummarySection({
           <div
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
             style={{
-              background: 'rgba(255,255,255,0.22)',
-              border: '1px solid rgba(255,255,255,0.38)',
-              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.4)',
+              background: 'rgba(246,242,233,0.22)',
+              border: '1px solid rgba(246,242,233,0.38)',
+              boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.4)',
             }}
           >
             {icon}
@@ -859,7 +859,7 @@ function AccordionSummarySection({
               {title}
             </h3>
             {subtitle ? (
-              <p className="mt-1 text-[11px] font-semibold leading-relaxed text-on-dark/90 sm:text-xs">{subtitle}</p>
+              <p className="mt-1 text-xs font-semibold leading-relaxed text-on-dark/90 sm:text-xs">{subtitle}</p>
             ) : null}
           </div>
         </div>
@@ -879,13 +879,13 @@ function AccordionSummarySection({
             <div
               className="px-4 py-5 sm:px-5 sm:py-6 text-[16px] sm:text-[17px] leading-relaxed text-ink-700 antialiased [&_p]:leading-[1.8] [&_li]:leading-relaxed"
               style={{
-                fontFamily: "'Rubik','Heebo',sans-serif",
+                fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
                 background:
-                  'linear-gradient(165deg, rgba(242,242,246,0.78) 0%, rgba(242,242,246,0.92) 40%, rgba(242,242,246,0.45) 100%)',
+                  'linear-gradient(165deg, rgba(246,242,233,0.78) 0%, rgba(246,242,233,0.92) 40%, rgba(246,242,233,0.45) 100%)',
                 backdropFilter: 'blur(24px) saturate(1.25)',
                 WebkitBackdropFilter: 'blur(24px) saturate(1.25)',
-                borderTop: '1px solid rgba(242,242,246,0.62)',
-                boxShadow: 'inset 0 1px 0 rgba(242,242,246,0.85)',
+                borderTop: '1px solid rgba(246,242,233,0.62)',
+                boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.85)',
               }}
             >
               {children}
@@ -911,7 +911,7 @@ function LessonScoreRing({ percent }: { percent: number }) {
       className="relative h-[104px] w-[104px] shrink-0 rounded-full p-[3px]"
       style={{
         background: 'linear-gradient(145deg, #059669 0%, #10b981 55%, #34d399 100%)',
-        boxShadow: '0 10px 32px rgba(4,120,87,0.35), inset 0 1px 0 rgba(255,255,255,0.25)',
+        boxShadow: '0 10px 32px rgba(4,120,87,0.35), inset 0 1px 0 rgba(246,242,233,0.25)',
       }}
     >
       <div className="relative flex h-full w-full items-center justify-center rounded-full bg-primary-950/50 p-1.5">
@@ -923,8 +923,8 @@ function LessonScoreRing({ percent }: { percent: number }) {
               <stop offset="100%" stopColor="#10b981" />
             </linearGradient>
             <linearGradient id={trackId} x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="rgba(255,255,255,0.12)" />
-              <stop offset="100%" stopColor="rgba(255,255,255,0.22)" />
+              <stop offset="0%" stopColor="rgba(246,242,233,0.12)" />
+              <stop offset="100%" stopColor="rgba(246,242,233,0.22)" />
             </linearGradient>
           </defs>
           <circle cx="50" cy="50" r={r} fill="none" stroke={`url(#${trackId})`} strokeWidth="8" />
@@ -943,7 +943,7 @@ function LessonScoreRing({ percent }: { percent: number }) {
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-on-dark">
           <span className="text-2xl font-black leading-none tracking-tight drop-shadow-md">{clamped}%</span>
-          <span className="text-[10px] font-bold text-primary-100 mt-0.5">התקדמות</span>
+          <span className="text-xs font-bold text-primary-100 mt-0.5">התקדמות</span>
         </div>
       </div>
     </div>
@@ -956,11 +956,11 @@ function ResearchItem({ research, isExpanded, onToggle }: { research: Research; 
       className="rounded-[18px] overflow-hidden border border-on-dark/70 ring-1 ring-primary-900/5"
       style={{
         background:
-          'linear-gradient(165deg, rgba(242,242,246,0.62) 0%, rgba(239,246,255,0.48) 40%, rgba(255,255,255,0.45) 100%)',
+          'linear-gradient(165deg, rgba(246,242,233,0.62) 0%, rgba(239,246,255,0.48) 40%, rgba(246,242,233,0.45) 100%)',
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
         boxShadow:
-          '0 8px 28px rgba(6,78,59,0.08), inset 0 1px 0 rgba(242,242,246,0.85)',
+          '0 8px 28px rgba(6,78,59,0.08), inset 0 1px 0 rgba(246,242,233,0.85)',
       }}
     >
       <button

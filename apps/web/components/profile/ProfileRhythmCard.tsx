@@ -135,7 +135,7 @@ export function ProfileRhythmCard({
             <UtensilsCrossed className="w-3.5 h-3.5 inline me-1 text-primary-600" />
             {mealsSummary}
           </p>
-          <p className="text-[11px] text-ink-500 leading-relaxed">
+          <p className="text-xs text-ink-500 leading-relaxed">
             ארוחות עיקריות וגדולות — משימות במסע מסתנכרנות לפי הזמנים האלה.
           </p>
         </div>
@@ -177,8 +177,8 @@ export function ProfileRhythmCard({
                   onClick={() => updateMealCount(n)}
                   className="rounded-full px-3 py-1 text-xs font-bold"
                   style={{
-                    background: mealCount === n ? '#10b981' : '#f2f2f6',
-                    color: mealCount === n ? '#f2f2f6' : '#065f46',
+                    background: mealCount === n ? '#10b981' : '#f6f2e9',
+                    color: mealCount === n ? '#f6f2e9' : '#065f46',
                     border: '1px solid rgba(16,185,129,0.35)',
                   }}
                 >

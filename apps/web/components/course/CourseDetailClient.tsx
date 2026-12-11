@@ -169,7 +169,7 @@ export function CourseDetailClient({
         <div className="container-mobile absolute inset-x-0 top-0 z-3 px-4 pt-5">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold backdrop-blur-md"
-              style={{ background: 'rgba(255,255,255,0.18)', border: '1px solid rgba(255,255,255,0.35)', color: '#f2f2f6' }}>
+              style={{ background: 'rgba(246,242,233,0.18)', border: '1px solid rgba(246,242,233,0.35)', color: '#f6f2e9' }}>
               <BookOpen className="w-3.5 h-3.5" /> מדריך
             </span>
             {viewMode === 'read' && (
@@ -177,7 +177,7 @@ export function CourseDetailClient({
                 type="button"
                 onClick={() => setViewMode('cover')}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold backdrop-blur-md transition hover:bg-background-card/25"
-                style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.3)', color: '#f2f2f6' }}
+                style={{ background: 'rgba(246,242,233,0.12)', border: '1px solid rgba(246,242,233,0.3)', color: '#f6f2e9' }}
               >
                 <Sparkles className="w-3.5 h-3.5" /> שער כניסה
               </button>
@@ -190,13 +190,13 @@ export function CourseDetailClient({
             )}
             {isEnrolled && progress === 100 && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold backdrop-blur-md"
-                style={{ background: 'rgba(16,185,129,0.34)', border: '1px solid rgba(207,208,214,0.55)', color: '#e8e8ed' }}>
+                style={{ background: 'rgba(16,185,129,0.34)', border: '1px solid rgba(207,208,214,0.55)', color: '#ece8e0' }}>
                 <CheckCircle2 className="w-3.5 h-3.5" /> הושלם
               </span>
             )}
             {isEnrolled && progress > 0 && progress < 100 && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold backdrop-blur-md"
-                style={{ background: 'rgba(20,184,166,0.32)', border: '1px solid rgba(94,234,212,0.55)', color: '#e8e8ed' }}>
+                style={{ background: 'rgba(20,184,166,0.32)', border: '1px solid rgba(94,234,212,0.55)', color: '#ece8e0' }}>
                 <BookOpen className="w-3.5 h-3.5" /> בלמידה
               </span>
             )}
@@ -305,10 +305,10 @@ export function CourseDetailClient({
                 className="w-full justify-center mb-6 text-base py-4 inline-flex items-center gap-2 rounded-2xl font-black text-on-dark transition active:scale-[0.99]"
                 style={{
                   background: 'linear-gradient(135deg, #047857 0%, #14b8a6 60%, #2dd4bf 100%)',
-                  boxShadow: '0 10px 30px rgba(20,184,166,0.35), inset 0 1px 0 rgba(255,255,255,0.25)',
+                  boxShadow: '0 10px 30px rgba(20,184,166,0.35), inset 0 1px 0 rgba(246,242,233,0.25)',
                 }}
               >
-                <Play className="w-5 h-5" fill="#f2f2f6" />
+                <Play className="w-5 h-5" fill="#f6f2e9" />
                 {guideLearnCta(gender, progress === 0)}
               </Link>
             ) : (
@@ -489,7 +489,7 @@ function GuideCover({
         >
           <span
             className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold backdrop-blur-md"
-            style={{ background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.3)', color: '#f2f2f6' }}
+            style={{ background: 'rgba(246,242,233,0.14)', border: '1px solid rgba(246,242,233,0.3)', color: '#f6f2e9' }}
           >
             <BookOpen className="h-3.5 w-3.5" /> מדריך
           </span>
@@ -511,7 +511,7 @@ function GuideCover({
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] as const, delay: 0.2 }}
             className="max-w-full px-1 text-[clamp(1.75rem,7vw,3.5rem)] leading-[1.15] text-on-dark wrap-break-word hyphens-none"
             style={{
-              fontFamily: "'Rubik','Heebo',sans-serif",
+              fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
               fontWeight: 900,
               textShadow: '0 6px 40px rgba(0,0,0,0.6), 0 2px 10px rgba(0,0,0,0.5)',
             }}
@@ -568,7 +568,7 @@ function GuideCover({
             className="flex w-full items-center justify-center gap-2.5 rounded-2xl py-4 text-base font-black text-on-dark transition hover:brightness-110"
             style={{
               background: 'linear-gradient(135deg, #047857 0%, #14b8a6 60%, #2dd4bf 100%)',
-              boxShadow: '0 14px 38px rgba(20,184,166,0.4), inset 0 1px 0 rgba(255,255,255,0.25)',
+              boxShadow: '0 14px 38px rgba(20,184,166,0.4), inset 0 1px 0 rgba(246,242,233,0.25)',
             }}
           >
             <Sparkles className="h-5 w-5 shrink-0" />
@@ -582,16 +582,16 @@ function GuideCover({
             dir="rtl"
             className="flex w-full items-center justify-center gap-2.5 rounded-2xl border py-3.5 text-sm font-black text-on-dark backdrop-blur-md transition hover:bg-background-card/10"
             style={{
-              background: 'rgba(255,255,255,0.12)',
-              borderColor: 'rgba(255,255,255,0.35)',
-              boxShadow: '0 8px 24px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.18)',
+              background: 'rgba(246,242,233,0.12)',
+              borderColor: 'rgba(246,242,233,0.35)',
+              boxShadow: '0 8px 24px rgba(0,0,0,0.18), inset 0 1px 0 rgba(246,242,233,0.18)',
             }}
           >
             <BookOpen className="h-4 w-4 shrink-0" />
             <span>קרא במדריך</span>
           </motion.button>
 
-          <p className="pt-1 text-center text-[11px] font-semibold text-on-dark/45">
+          <p className="pt-1 text-center text-xs font-semibold text-on-dark/45">
             בחר מצב — תמיד אפשר לעבור ביניהם
           </p>
         </motion.div>
@@ -612,7 +612,7 @@ function CoverStat({
   return (
     <span
       className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm backdrop-blur-md whitespace-nowrap"
-      style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.25)' }}
+      style={{ background: 'rgba(246,242,233,0.12)', border: '1px solid rgba(246,242,233,0.25)' }}
     >
       <Icon className="h-4 w-4 text-primary-200 shrink-0" />
       <span className="font-bold text-on-dark">{value}</span>
@@ -653,7 +653,7 @@ function LessonCardContent({
         </p>
         <div className="flex items-center gap-2 mt-1">
           <span
-            className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full"
+            className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full"
             style={{ color: config.color, background: `${config.color}1a`, border: `1px solid ${config.color}55` }}
           >
             <IconComp className="w-3 h-3" />

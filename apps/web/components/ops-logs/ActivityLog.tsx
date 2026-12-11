@@ -53,7 +53,7 @@ function StoryRow({ s }: { s: Story }) {
           <span className="flex items-center gap-2"><Dot status={s.outcome} /><span className="truncate text-[14px] font-medium text-ink-900 dark:text-gc">{s.headline}</span></span>
           <span className="mt-0.5 block ps-4 text-[12.5px] text-ink-500">{s.events.length} שלבים · {fmtIl(s.start)}</span>
         </span>
-        <ChevronLeft size={16} className={cn('shrink-0 text-ink-300 transition', open && '-rotate-90')} />
+        <ChevronLeft size={16} className={cn('shrink-0 text-ink-500 transition', open && '-rotate-90')} />
       </button>
       {open ? (
         <ol className="mb-3 me-4 ms-[1.6rem] border-s border-forest-950/10 ps-5 dark:border-gc/15">

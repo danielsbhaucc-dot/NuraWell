@@ -71,7 +71,7 @@ export function LegalHub({ initialTab = 'overview' }: { initialTab?: HubTab }) {
 
   return (
     <div dir="rtl" className="space-y-4 sm:space-y-5" data-testid="legal-hub">
-      <button type="button" onClick={() => setSearchOpen(true)} className="group flex w-full items-center gap-3 rounded-[22px] border border-gc/50 bg-background-card/55 px-4 py-3.5 text-right shadow-[0_14px_40px_rgba(6,60,50,0.10)] backdrop-blur-2xl transition hover:bg-background-card/75" data-testid="hub-search-open">
+      <button type="button" onClick={() => setSearchOpen(true)} className="group flex w-full items-center gap-3 rounded-[22px] border border-gc/50 bg-background-card/55 px-4 py-3.5 text-start shadow-[0_14px_40px_rgba(6,60,50,0.10)] backdrop-blur-2xl transition hover:bg-background-card/75" data-testid="hub-search-open">
         <Search size={18} className="shrink-0 text-secondary-700" />
         <span className="min-w-0 flex-1 truncate text-[15px] text-ink-faint">חיפוש בכל מקום: שיר, קבלה, ספק, משתמש, ״השיר מהקיץ על הריצה״</span>
         <kbd className="hidden rounded-lg border border-secondary-700/20 px-2 py-0.5 text-[11px] font-bold text-secondary-800 sm:inline">⌘K</kbd>
@@ -196,7 +196,7 @@ function Stat({ eyebrow, value, sub, tone, bar, className }: { eyebrow: string; 
 export function AssetTile({ a, onOpen }: { a: HubAsset; onOpen: (k: string) => void }) {
   const st = statusChip(a);
   return (
-    <button type="button" onClick={() => onOpen(a.key)} className="group overflow-hidden rounded-[20px] border border-gc/40 bg-glass/30 text-right shadow-[0_8px_24px_rgba(6,60,50,0.08)] backdrop-blur-md transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(6,60,50,0.14)]" data-testid="hub-asset-tile">
+    <button type="button" onClick={() => onOpen(a.key)} className="group overflow-hidden rounded-[20px] border border-gc/40 bg-glass/30 text-start shadow-[0_8px_24px_rgba(6,60,50,0.08)] backdrop-blur-md transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(6,60,50,0.14)]" data-testid="hub-asset-tile">
       <AssetThumb thumb={a.thumb} kind={a.kind} className="aspect-[4/3] w-full" />
       <div className="p-2.5">
         <p className="truncate font-[Rubik] text-[13.5px] font-bold text-ink">{a.title || a.key.split('/').pop()}</p>

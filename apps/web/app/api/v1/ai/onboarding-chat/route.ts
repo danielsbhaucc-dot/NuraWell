@@ -3,6 +3,11 @@ import { sealProfilePatch } from '@/lib/crypto/pii-seal';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { enterAiUsage } from '@/lib/ai/usage-meter';
 import { NextResponse } from 'next/server';
+import { aiRouteGuard } from '@/lib/ai/ai-route-guard';
+import { clientUserTurnsOnly } from '@/lib/ai/server-history';
+import { detectCrisisSignals } from '@/lib/safety/crisis-detector';
+import { recordCrisisSignal } from '@/lib/safety/record-crisis';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { z } from 'zod';
 
 import { readJsonBody } from '../../../../../lib/api/json-request';
@@ -104,6 +109,10 @@ export async function POST(request: Request) {
     if (parsed.data.user_id && parsed.data.user_id !== user.id) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
+    if (!parsed.data.persist) {
+      const guarded = await aiRouteGuard(user, 'onboarding_chat', { windows: [{ limit: 20, windowSeconds: 60 }, { limit: 200, windowSeconds: 86_400 }] });
+      if (guarded) return guarded;
+    }
 
     const publicExtracted = (parsed.data.extracted_public ?? {}) as OnboardingExtracted;
     const fieldFlags = (parsed.data.field_flags ?? {}) as ProfileFieldFlags;
@@ -128,9 +137,36 @@ export async function POST(request: Request) {
 
     const resolvedFlags = mergeProfileFlags(fieldFlags, dbFlags);
 
-    const messages = (parsed.data.messages ?? []) as OnboardingChatTurn[];
+    /**
+     * Only the user's own turns go to the model. This route keeps no server transcript, so client-supplied
+     * 'assistant' turns cannot be verified — a forged "Almog said …" could steer extraction into the profile.
+     * The model still knows what is collected (knownExtracted + field flags) and what to ask next.
+     */
+    const messages = clientUserTurnsOnly((parsed.data.messages ?? []) as OnboardingChatTurn[]);
     if (!parsed.data.is_opening && messages.length === 0 && !parsed.data.persist) {
       return NextResponse.json({ error: 'messages required' }, { status: 400 });
+    }
+
+    /** crisis safety net — same as the main chat: deterministic reply, category recorded (never the text), no model. */
+    const lastUserTurn = messages[messages.length - 1]?.content ?? '';
+    const crisis = parsed.data.persist ? null : detectCrisisSignals(lastUserTurn);
+    if (crisis?.redFlag) {
+      void recordCrisisSignal(createAdminClient(), user.id, 'onboarding', crisis).catch(() => {});
+      return NextResponse.json({
+        reply: crisis.escalationMessage ?? '',
+        extracted_public: redactExtractedForClient(knownExtracted),
+        field_flags: buildOnboardingResponseFlags(knownExtracted, dbFlags),
+        request_discrete_field: null,
+        ready_for_summary: false,
+        summary: null,
+        persisted: false,
+        profile_session_id: null,
+        used_fallback: true,
+        model: null,
+        blocked_sensitive_leak: false,
+        crisis: true,
+        crisis_resources: crisis.resources,
+      });
     }
 
     let result: OnboardingChatResult = {

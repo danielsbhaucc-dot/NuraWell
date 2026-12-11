@@ -92,7 +92,7 @@ export function AdminCostLedger() {
                 <div className="h-3 flex-1 overflow-hidden rounded-full bg-surface">
                   <div className={`h-full rounded-full ${m.partial ? 'bg-primary-300' : 'bg-primary-500'}`} style={{ width: `${(v / maxMonth) * 100}%` }} />
                 </div>
-                <span className="w-36 shrink-0 text-left font-bold text-ink" dir="ltr">{ils(m.totalIls)}{m.partial ? ` → ${ils(data.projectedCurrentIls, 0)}` : ''}</span>
+                <span className="w-36 shrink-0 text-start font-bold text-ink" dir="ltr">{ils(m.totalIls)}{m.partial ? ` → ${ils(data.projectedCurrentIls, 0)}` : ''}</span>
                 <span className="hidden w-28 shrink-0 text-ink-faint sm:block">{m.activeUsers} פעילים · {ils(m.perActiveMedianIls)}</span>
               </div>
             );
@@ -102,8 +102,8 @@ export function AdminCostLedger() {
 
       <div className="overflow-x-auto rounded-2xl border border-gc/60 bg-background-card/55 backdrop-blur-xl">
         <table className="w-full min-w-[560px] text-sm">
-          <caption className="p-3 text-right text-sm font-black text-ink">על מה אני משלם — {monthLabel(cur.month)}</caption>
-          <thead className="text-xs text-ink-faint"><tr><th className="p-2 text-right">ספק</th><th className="p-2 text-right">שירות</th><th className="p-2 text-right">סוג</th><th className="p-2 text-right">מקור המספר</th><th className="p-2 text-left">החודש</th></tr></thead>
+          <caption className="p-3 text-start text-sm font-black text-ink">על מה אני משלם — {monthLabel(cur.month)}</caption>
+          <thead className="text-xs text-ink-faint"><tr><th className="p-2 text-start">ספק</th><th className="p-2 text-start">שירות</th><th className="p-2 text-start">סוג</th><th className="p-2 text-start">מקור המספר</th><th className="p-2 text-end">החודש</th></tr></thead>
           <tbody>
             {cur.byVendor.map((v) => (
               <tr key={v.vendor} className="border-t border-gc/40">
@@ -111,11 +111,11 @@ export function AdminCostLedger() {
                 <td className="p-2 text-xs text-ink-soft">{v.service}</td>
                 <td className="p-2 text-xs">{CAT_LABEL[v.category]} · {v.kind === 'fixed' ? 'קבוע' : 'לפי שימוש'}</td>
                 <td className="p-2 text-xs text-ink-soft">{SOURCE_LABEL[v.source]}{v.cashOutIls > 0 ? ` · טעינת קרדיט ${ils(v.cashOutIls)}` : ''}</td>
-                <td className="p-2 text-left font-bold" dir="ltr">{ils(v.ils)}</td>
+                <td className="p-2 text-start font-bold" dir="ltr">{ils(v.ils)}</td>
               </tr>
             ))}
           </tbody>
-          <tfoot><tr className="border-t border-gc/60 font-black"><td className="p-2" colSpan={4}>סה״כ (קבוע {ils(cur.fixedIls)} · משתנה {ils(cur.variableIls)})</td><td className="p-2 text-left" dir="ltr">{ils(cur.totalIls)}</td></tr></tfoot>
+          <tfoot><tr className="border-t border-gc/60 font-black"><td className="p-2" colSpan={4}>סה״כ (קבוע {ils(cur.fixedIls)} · משתנה {ils(cur.variableIls)})</td><td className="p-2 text-start" dir="ltr">{ils(cur.totalIls)}</td></tr></tfoot>
         </table>
       </div>
 

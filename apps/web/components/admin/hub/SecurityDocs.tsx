@@ -26,7 +26,7 @@ export function SecurityDocs() {
       {docs.map((d) => (
         <section key={d.slug} className={cn(opsGlassCardClass, 'overflow-hidden')}>
           <button type="button" onClick={() => setOpen(open === d.slug ? null : d.slug)} aria-expanded={open === d.slug}
-            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-right text-[15px] font-bold text-ink">
+            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start text-[15px] font-bold text-ink">
             {d.title}
             <ChevronLeft size={16} className={cn('shrink-0 transition', open === d.slug && '-rotate-90')} />
           </button>

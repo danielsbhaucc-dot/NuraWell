@@ -4,7 +4,7 @@ import type { FrictionCategory } from '@/lib/module-api/reminders/lib-ai-almog-c
 
 /** רקע גוף הפופאפ — חם וניטרלי */
 export const SOS_BODY_BG =
-  'linear-gradient(180deg, #f2f2f6 0%, #f2f2f6 55%, #f2f2f6 100%)';
+  'linear-gradient(180deg, #f6f2e9 0%, #f6f2e9 55%, #f6f2e9 100%)';
 
 export const SOS_CREAM_TEXT = '#faf6ef';
 
@@ -93,5 +93,5 @@ export const SOS_TRIGGER_BG: Record<SosQuickTriggerId, CSSProperties> = {
   physiological: { background: 'linear-gradient(135deg, #f43f5e 0%, #e11d48 100%)' },
 };
 
-export const SOS_TRIGGER_HELPER = 'text-[11px] font-semibold leading-5 text-on-dark/90';
+export const SOS_TRIGGER_HELPER = 'text-xs font-semibold leading-5 text-on-dark/90';
 export const SOS_TRIGGER_LABEL = 'text-sm font-black text-on-dark';

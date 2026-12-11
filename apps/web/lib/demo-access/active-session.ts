@@ -19,12 +19,13 @@ export async function hasActiveDemoAccessSession(userId: string): Promise<boolea
       .maybeSingle();
     if (error) {
       console.error('[demo-access] hasActiveDemoAccessSession', error.message);
-      return false;
+      // fail-closed: every caller uses this to BLOCK (Ops/admin gates, export, delete)
+      return true;
     }
     return Boolean(session);
   } catch (err) {
     console.error('[demo-access] hasActiveDemoAccessSession', err);
-    return false;
+    return true;
   }
 }
 

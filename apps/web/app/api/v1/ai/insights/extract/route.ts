@@ -1,3 +1,4 @@
+import { aiRouteGuard } from '@/lib/ai/ai-route-guard';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
@@ -33,6 +34,8 @@ export async function POST(request: Request) {
   const auth = await requireApiSession(request);
   if (!auth.ok) return auth.response;
   const { user } = auth;
+  const guarded = await aiRouteGuard(user, 'insights_extract');
+  if (guarded) return guarded;
 
   let raw: unknown = {};
   try {

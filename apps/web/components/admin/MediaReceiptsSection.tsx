@@ -111,7 +111,7 @@ export function ReceiptsSection({ onChanged, defaultOpen = false }: { onChanged:
   const pending = (data?.receipts ?? []).filter((r) => r.trust === 'review' && r.source !== 'gmail_confirmation').length;
   return (
     <section id="receipts" className={cn(opsGlassCardClass, 'p-4')}>
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center justify-between text-right">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center justify-between text-start">
         <span className="flex items-center gap-2 font-bold text-ink"><Mail size={16} className="text-secondary-700" />קבלות ומנויים{pending ? <span className="rounded-full bg-energy-100 px-2 text-xs text-energy-800">{pending} לבדיקה</span> : null}</span>
         <ChevronDown size={16} className={cn('text-ink-faint transition', open && 'rotate-180')} />
       </button>

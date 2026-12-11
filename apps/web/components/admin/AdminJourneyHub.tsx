@@ -304,6 +304,14 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
               <Plus className="h-4 w-4" />
               צעד חדש
             </Link>
+            <Link href={`${opsBase}/journey/import`} className={opsGlassBtnClass}>
+              <Plus className="h-4 w-4" />
+              ייבוא שיעורים מקובץ
+            </Link>
+            <Link href={`${opsBase}/journey/lessons`} className={opsGlassBtnClass}>
+              <Footprints className="h-4 w-4" />
+              רשימת שיעורים ופרסום
+            </Link>
           </div>
         }
       />

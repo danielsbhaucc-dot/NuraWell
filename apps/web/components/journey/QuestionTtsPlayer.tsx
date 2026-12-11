@@ -159,7 +159,7 @@ export function QuestionTtsPlayer({
         </button>
 
         {playing && !muted && (
-          <span className="text-[11px] font-semibold text-primary-700 animate-pulse">מקריא…</span>
+          <span className="text-xs font-semibold text-primary-700 animate-pulse">מקריא…</span>
         )}
       </div>
     </div>

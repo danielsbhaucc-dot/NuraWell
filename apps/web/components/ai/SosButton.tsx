@@ -46,17 +46,17 @@ export function SosButton({ focusTasks = [], firstName = '', gender = '' }: SosB
         className="touch-manipulation relative flex w-full items-center gap-3.5 p-4 text-start transition active:scale-[0.99] outline-hidden focus-visible:ring-2 focus-visible:ring-iris-400/35"
         style={{
           borderRadius: '22px',
-          background: 'linear-gradient(165deg, #f2f2f6 0%, #f2f2f6 55%, #f2f2f6 100%)',
+          background: 'linear-gradient(165deg, #f6f2e9 0%, #f6f2e9 55%, #f6f2e9 100%)',
           border: '1px solid rgba(148, 130, 180, 0.18)',
           boxShadow:
-            'inset 0 1px 0 rgba(242,242,246,0.95), 0 8px 28px rgba(55, 45, 75, 0.07)',
+            'inset 0 1px 0 rgba(246,242,233,0.95), 0 8px 28px rgba(55, 45, 75, 0.07)',
         }}
       >
         <span
           className="flex h-[52px] w-[52px] flex-shrink-0 items-center justify-center rounded-2xl"
           style={{
             background: 'linear-gradient(145deg, #a78bfa 0%, #8b5cf6 55%, #7c3aed 100%)',
-            boxShadow: '0 6px 18px rgba(124, 58, 237, 0.28), inset 0 1px 0 rgba(255,255,255,0.25)',
+            boxShadow: '0 6px 18px rgba(124, 58, 237, 0.28), inset 0 1px 0 rgba(246,242,233,0.25)',
           }}
         >
           <HandHeart className="h-6 w-6 text-on-dark" strokeWidth={2.2} />

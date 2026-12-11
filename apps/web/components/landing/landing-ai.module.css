@@ -8,8 +8,8 @@
   position: relative;
   min-height: 100dvh;
   overflow-x: hidden;
-  color: #f2f2f6;
-  font-family: 'Heebo', 'Rubik', sans-serif;
+  color: #f6f2e9;
+  font-family: var(--font-heebo), var(--font-rubik), sans-serif;
   background:
     radial-gradient(120% 90% at 12% -10%, rgba(20, 255, 236, 0.18), transparent 55%),
     radial-gradient(110% 80% at 110% 10%, rgba(56, 189, 248, 0.16), transparent 55%),
@@ -85,8 +85,8 @@
   z-index: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    linear-gradient(rgba(246, 242, 233, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(246, 242, 233, 0.035) 1px, transparent 1px);
   background-size: 46px 46px;
   mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, #000 30%, transparent 80%);
   -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, #000 30%, transparent 80%);
@@ -99,31 +99,31 @@
   z-index: 0;
   pointer-events: none;
   opacity: 0.04;
-  background-image: radial-gradient(rgba(242,242,246,0.9) 0.5px, transparent 0.5px);
+  background-image: radial-gradient(rgba(246,242,233,0.9) 0.5px, transparent 0.5px);
   background-size: 3px 3px;
 }
 
 /* ---------- Glass primitives ---------- */
 .glass {
   position: relative;
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(150deg, rgba(246, 242, 233, 0.1), rgba(246, 242, 233, 0.03));
+  border: 1px solid rgba(246, 242, 233, 0.14);
   backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
   box-shadow:
     0 10px 40px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 1px 0 rgba(246, 242, 233, 0.22),
     inset 0 -1px 0 rgba(0, 0, 0, 0.15);
 }
 
 .glassStrong {
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(150deg, rgba(246, 242, 233, 0.16), rgba(246, 242, 233, 0.05));
+  border: 1px solid rgba(246, 242, 233, 0.22);
   backdrop-filter: blur(30px) saturate(180%);
   -webkit-backdrop-filter: blur(30px) saturate(180%);
   box-shadow:
     0 20px 60px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    inset 0 1px 0 rgba(246, 242, 233, 0.3);
 }
 
 /* animated conic border ring for the "wow" hero card */
@@ -160,7 +160,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.16) 48%, transparent 60%);
+  background: linear-gradient(115deg, transparent 30%, rgba(246, 242, 233, 0.16) 48%, transparent 60%);
   background-size: 250% 100%;
   animation: sheen 5.5s ease-in-out infinite;
   pointer-events: none;
@@ -173,7 +173,7 @@
 
 /* ---------- Text effects ---------- */
 .shimmer {
-  background: linear-gradient(100deg, #f2f2f6 0%, #14ffec 25%, #7dd3fc 50%, #14ffec 75%, #f2f2f6 100%);
+  background: linear-gradient(100deg, #f6f2e9 0%, #14ffec 25%, #7dd3fc 50%, #14ffec 75%, #f6f2e9 100%);
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -382,7 +382,7 @@
 /* strike-through line for "this is not a diet" */
 .strike {
   position: relative;
-  color: rgba(242,242,246,0.45);
+  color: rgba(246,242,233,0.45);
 }
 .strike::after {
   content: '';

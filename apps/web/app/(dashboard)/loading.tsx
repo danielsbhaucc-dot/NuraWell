@@ -6,20 +6,20 @@ export default function DashboardLoading() {
         style={{ background: 'linear-gradient(160deg, #047857 0%, #059669 50%, #10b981 80%, #34d399 100%)' }}>
         <div style={{ padding: '12px 20px 40px' }}>
           <div className="flex items-end gap-3.5">
-            <div className="flex-shrink-0 w-[82px] h-[82px] rounded-full animate-pulse" style={{ background: 'rgba(255,255,255,0.15)' }} />
-            <div className="flex-1 rounded-[18px] h-[70px] animate-pulse" style={{ background: 'rgba(255,255,255,0.10)' }} />
+            <div className="flex-shrink-0 w-[82px] h-[82px] rounded-full animate-pulse" style={{ background: 'rgba(246,242,233,0.15)' }} />
+            <div className="flex-1 rounded-[18px] h-[70px] animate-pulse" style={{ background: 'rgba(246,242,233,0.10)' }} />
           </div>
         </div>
       </div>
 
       {/* White body skeleton */}
       <div style={{
-        background: '#f2f2f6', borderRadius: '26px 26px 0 0', marginTop: '-18px',
+        background: '#f6f2e9', borderRadius: '26px 26px 0 0', marginTop: '-18px',
         padding: '22px 16px 20px', position: 'relative', zIndex: 3, minHeight: '55vh',
       }}>
         {/* Progress card skeleton */}
         <div className="flex gap-3.5 items-center mb-3.5 p-4 animate-pulse"
-          style={{ background: 'rgba(242,242,246,0.92)', borderRadius: '22px', border: '1px solid rgba(242,242,246,0.8)', boxShadow: '0 4px 20px rgba(6,78,59,0.08)' }}>
+          style={{ background: 'rgba(246,242,233,0.92)', borderRadius: '22px', border: '1px solid rgba(246,242,233,0.8)', boxShadow: '0 4px 20px rgba(6,78,59,0.08)' }}>
           <div className="w-[58px] h-[58px] rounded-[18px]" style={{ background: 'linear-gradient(145deg, #047857, #10b981)' }} />
           <div className="flex-1 space-y-2">
             <div className="h-4 w-32 rounded-lg" style={{ background: 'rgba(6,78,59,0.12)' }} />
@@ -32,7 +32,7 @@ export default function DashboardLoading() {
 
         {/* Badge skeleton */}
         <div className="flex items-center gap-3.5 mb-4 p-3.5 px-4 animate-pulse"
-          style={{ background: '#f2f2f6', borderRadius: '20px', border: '1.5px solid rgba(245,166,35,0.2)' }}>
+          style={{ background: '#f6f2e9', borderRadius: '20px', border: '1.5px solid rgba(245,166,35,0.2)' }}>
           <div className="w-[50px] h-[50px] rounded-[16px]" style={{ background: 'rgba(245,166,35,0.3)' }} />
           <div className="space-y-1.5 flex-1">
             <div className="h-3.5 w-28 rounded-lg" style={{ background: 'rgba(245,166,35,0.15)' }} />
@@ -48,14 +48,14 @@ export default function DashboardLoading() {
           <div key={i} className="mb-3.5 overflow-hidden animate-pulse"
             style={{ borderRadius: '22px', boxShadow: '0 4px 20px rgba(6,78,59,0.12)', animationDelay: `${i * 100}ms` }}>
             <div style={{ background: 'linear-gradient(145deg, #047857, #059669, #10b981)', padding: '18px 16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
-              <div className="w-12 h-12 rounded-[15px]" style={{ background: 'rgba(255,255,255,0.15)' }} />
+              <div className="w-12 h-12 rounded-[15px]" style={{ background: 'rgba(246,242,233,0.15)' }} />
               <div className="flex-1 space-y-1.5">
-                <div className="h-2.5 w-20 rounded-md" style={{ background: 'rgba(255,255,255,0.15)' }} />
-                <div className="h-4 w-40 rounded-lg" style={{ background: 'rgba(255,255,255,0.2)' }} />
+                <div className="h-2.5 w-20 rounded-md" style={{ background: 'rgba(246,242,233,0.15)' }} />
+                <div className="h-4 w-40 rounded-lg" style={{ background: 'rgba(246,242,233,0.2)' }} />
               </div>
-              <div className="w-[42px] h-[42px] rounded-full" style={{ background: 'rgba(255,255,255,0.1)' }} />
+              <div className="w-[42px] h-[42px] rounded-full" style={{ background: 'rgba(246,242,233,0.1)' }} />
             </div>
-            <div style={{ background: 'rgba(242,242,246,0.97)', padding: '12px 16px' }}>
+            <div style={{ background: 'rgba(246,242,233,0.97)', padding: '12px 16px' }}>
               <div className="h-3 w-full rounded-md mb-2" style={{ background: 'rgba(6,78,59,0.07)' }} />
               <div className="flex justify-between items-center">
                 <div className="h-3 w-20 rounded-md" style={{ background: 'rgba(6,78,59,0.08)' }} />

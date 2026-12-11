@@ -26,7 +26,7 @@ export function MentorEmojiReactionBadge({
 
   return (
     <motion.span
-      className="inline-flex h-7 min-w-7 items-center justify-center rounded-full border border-[#f2f2f6] bg-[#f2f2f6] px-1.5 text-[15px] leading-none text-[#1f3a2a] shadow-[0_3px_10px_rgba(0,0,0,0.28)] ring-1 ring-forest-950/10"
+      className="inline-flex h-7 min-w-7 items-center justify-center rounded-full border border-[#f6f2e9] bg-[#f6f2e9] px-1.5 text-[15px] leading-none text-[#1f3a2a] shadow-[0_3px_10px_rgba(0,0,0,0.28)] ring-1 ring-forest-950/10"
       title={label}
       aria-label={label}
       initial={reduceMotion ? false : { opacity: 0, scale: 0.35, y: 8 }}

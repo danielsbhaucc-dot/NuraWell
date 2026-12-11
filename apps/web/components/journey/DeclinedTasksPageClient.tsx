@@ -67,7 +67,7 @@ export function DeclinedTasksPageClient() {
         <div
           className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl"
           style={{
-            background: 'linear-gradient(145deg, rgba(242,242,246,0.9), rgba(207,208,214,0.45))',
+            background: 'linear-gradient(145deg, rgba(246,242,233,0.9), rgba(207,208,214,0.45))',
             border: '1px solid rgba(16,185,129,0.25)',
           }}
         >
@@ -120,19 +120,19 @@ export function DeclinedTasksPageClient() {
               <div
                 className="rounded-[21px] px-4 py-3.5 text-start"
                 style={{
-                  background: 'linear-gradient(180deg, rgba(242,242,246,0.78) 0%, rgba(255,241,242,0.38) 100%)',
-                  border: '1px solid rgba(242,242,246,0.65)',
-                  boxShadow: 'inset 0 1px 0 rgba(242,242,246,0.88)',
+                  background: 'linear-gradient(180deg, rgba(246,242,233,0.78) 0%, rgba(255,241,242,0.38) 100%)',
+                  border: '1px solid rgba(246,242,233,0.65)',
+                  boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.88)',
                   backdropFilter: 'blur(12px)',
                 }}
               >
-                <p className="text-[11px] font-bold text-coral-800/85 mb-1">
+                <p className="text-xs font-bold text-coral-800/85 mb-1">
                   צעד {row.stepNumber}: {row.stepTitle}
                 </p>
                 <p className="text-[15px] font-black text-[#1A1730] leading-snug wrap-anywhere wrap-break-word">
                   {row.taskTitle}
                 </p>
-                <p className="text-[11px] font-semibold text-primary-800/70 mt-2">פתיחת השיעור ←</p>
+                <p className="text-xs font-semibold text-primary-800/70 mt-2">פתיחת השיעור ←</p>
               </div>
             </Link>
           </li>

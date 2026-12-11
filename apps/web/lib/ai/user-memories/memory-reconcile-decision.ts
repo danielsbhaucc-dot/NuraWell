@@ -4,13 +4,14 @@ import {
   type ClassifyMemoryReconcileFn,
   type LlmMemoryReconcileDecision,
 } from './classify-memory-reconcile-llm';
+import { modelSlug } from '@/lib/ai/models';
 
 /**
  * תצורת LLM ייעודית ל-reconcile זיכרון ברקע (סגירת סשן בלבד).
  * מבודדת מהמודל הראשי של צ'אט אלמוג — ללא משתני סביבה.
  */
 export const MEMORY_RECONCILE_LLM_CONFIG = {
-  model: 'openai/gpt-4o-mini',
+  model: modelSlug('memoryReconcile'),
   temperature: 0.05,
   maxTokens: 280,
 } as const;

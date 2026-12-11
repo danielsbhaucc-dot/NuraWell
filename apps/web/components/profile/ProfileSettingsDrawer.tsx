@@ -70,7 +70,7 @@ export function ProfileSettingsDrawer({ open, onOpenChange }: Props) {
           data-nura-overlay="1"
           className="fixed inset-x-0 bottom-0 z-61 mx-auto flex w-full max-w-md max-h-[85vh] flex-col rounded-t-3xl outline-hidden"
           style={{
-            background: 'linear-gradient(180deg, rgba(242,242,246,0.97) 0%, rgba(242,242,246,0.95) 100%)',
+            background: 'linear-gradient(180deg, rgba(246,242,233,0.97) 0%, rgba(246,242,233,0.95) 100%)',
             boxShadow: '0 -20px 60px rgba(4,120,87,0.15)',
           }}
         >
@@ -105,7 +105,7 @@ export function ProfileSettingsDrawer({ open, onOpenChange }: Props) {
                   <span className="block text-sm font-bold text-ink-800">{item.label}</span>
                   <span className="block text-xs text-ink-500 mt-0.5">{item.description}</span>
                 </span>
-                <ChevronLeft className="h-4 w-4 text-ink-400 shrink-0" />
+                <ChevronLeft className="h-4 w-4 text-ink-500 shrink-0" />
               </Link>
             ))}
 

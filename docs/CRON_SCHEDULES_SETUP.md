@@ -31,7 +31,7 @@ Upstash QStash הוא queue + scheduler. כשמגדירים שם **Schedule**, Q
 
 | נתיב | תדירות | קובץ |
 |---|---|---|
-| `POST /api/v1/ai/cron/master` | 1× ביום, 05:00 ישראל | `apps/web/app/api/v1/ai/cron/master/route.ts` |
+| `POST /api/v1/ai/cron/master` | 1× ביום, 09:00 ישראל (היה 05:00 — שעות השקט 22:00–07:00 חסמו בו כל חגיגה/נידג') | `apps/web/app/api/v1/ai/cron/master/route.ts` |
 | `POST /api/v1/ai/cron/habit-checkpoints?slot=morning` | יומי 08:00 ישראל | `apps/web/app/api/v1/ai/cron/habit-checkpoints/route.ts` |
 | `POST /api/v1/ai/cron/habit-checkpoints?slot=midday`  | יומי 13:00 ישראל | אותו קובץ |
 | `POST /api/v1/ai/cron/habit-checkpoints?slot=evening` | יומי 20:00 ישראל | אותו קובץ |
@@ -217,18 +217,37 @@ Push, וסגירה אוטומטית של תקופות פוקוס שהגיעו ל
 
 > **חובה Redeploy ל-Production אחרי הוספה / עדכון משתני סביבה**, אחרת השרת לא יראה אותם.
 
-### ב. יצירת 6 Schedules ב-Upstash Console
+### ב. ה-Schedules מוגדרים בקוד (`scripts/qstash-schedules.mjs`)
 
-נכנסים ל-**Upstash → QStash → Schedules → Create**. יוצרים 6 schedules:
+**מקור האמת הוא הקוד, לא הקונסול.** כל ה-schedules מוצהרים ברשימה אחת ב-`scripts/qstash-schedules.mjs`
+(נתיב, cron בשעון ישראל עם `CRON_TZ=Asia/Jerusalem`, POST, `scheduleId` קבוע), ומסונכרנים לחשבון Upstash עם:
 
-#### Schedule 1 — Master Daily (05:00 ישראל)
+```bash
+# dry run (ברירת מחדל): מדפיס את ההבדלים מול החשבון, לא משנה כלום
+QSTASH_TOKEN=... APP_URL=https://<domain> node scripts/qstash-sync-schedules.mjs
+
+# החלה: יוצר/מעדכן לפי scheduleId (אידמפוטנטי — הרצה חוזרת לא משכפלת)
+QSTASH_TOKEN=... APP_URL=https://<domain> node scripts/qstash-sync-schedules.mjs --apply
+
+# schedules שנוצרו ידנית בקונסול על אותם נתיבים מדווחים כ-"unmanaged" וחוסמים את --apply
+# (אחרת כל job היה רץ פעמיים). להחלפה שלהם בשלנו:
+QSTASH_TOKEN=... APP_URL=https://<domain> node scripts/qstash-sync-schedules.mjs --apply --delete-unmanaged
+```
+
+שינוי שעה = שינוי ברשימה + `--apply`. לא עורכים schedules בקונסול. הסקריפט לא מריץ את ה-jobs עצמם.
+הטבלאות למטה מתארות את מה שהרשימה מגדירה (לעיון; אם יש סתירה — הקוד קובע).
+
+> **מעבר מה-schedules הידניים:** הריצה הראשונה של dry run תראה את ה-schedules הקיימים כ-`unmanaged`.
+> מריצים `--apply --delete-unmanaged` פעם אחת — הם נמחקים ונוצרים במקומם עם `scheduleId` קבוע.
+
+#### Schedule 1 — Master Daily (09:00 ישראל)
 
 | שדה | ערך |
 |---|---|
 | Destination URL | `https://nurawell.vercel.app/api/v1/ai/cron/master` |
 | Method | `POST` |
-| Cron | `0 5 * * *` |
-| Timezone | `Asia/Jerusalem` (05:00) |
+| Cron | `CRON_TZ=Asia/Jerusalem 0 9 * * *` |
+| Timezone | `Asia/Jerusalem` (09:00) |
 | Body | ריק |
 | Headers | ריק (QStash מצרף `Upstash-Signature` לבד) |
 
@@ -268,7 +287,9 @@ Push, וסגירה אוטומטית של תקופות פוקוס שהגיעו ל
 | Cron | `0,30 * * * *` |
 | Timezone | `Asia/Jerusalem` |
 
-> **למה כל 30 דקות ולא פעם בשעה?** זמני הבדיקה נשמרים בדיוק (למשל 07:45). Cron שעתי ב-:00 עלול לפספס. `0,30 * * * *` = פעמיים בשעה, חלון ±30 דקות.
+> **למה כל 30 דקות ולא פעם בשעה?** זמני הבדיקה נשמרים בדיוק (למשל 07:45). Cron שעתי ב-:00 עלול לפספס. `0,30 * * * *` = פעמיים בשעה.
+> כל זמן אישי שייך ל-tick אחד בדיוק: חלון חצי-פתוח של ±15 דקות סביב ה-tick (`window_minutes` = מרווח ה-tick, ברירת מחדל 30).
+> לכל משתמש × יום × זמן יש `workflowRunId` קבוע (`checkin-<user>-<date>-<idx>`), וה-workflow תופס את ה-slot (claim) לפני קריאת ה-LLM.
 
 בדיקה יבשה: `POST .../onboarding-check-ins?dryRun=1` עם `Authorization: Bearer <CRON_SECRET>`.
 
@@ -285,6 +306,24 @@ Push, וסגירה אוטומטית של תקופות פוקוס שהגיעו ל
 > `engagement_status='churned'`, עם **קו אדום קשיח** של הודעה אחת ל-7 ימים (מאומת מול
 > טבלת `notifications`). בחירת הסוג (soft / value / trigger) לפי קצב + טריגרים
 > (ראש חודש / יום שני / אחרי חג). בדיקה יבשה: `?dryRun=1` מחזיר `sample_bodies` בלי לשלוח.
+
+### ג. שעות שקט — לילה, שבת, חג, ימי זיכרון
+
+מגעים יזומים של המערכת (master, passive-presence, journey-companion, life-context, task-followup) לא נשלחים:
+- בלילה 22:00–07:00 שעון ישראל;
+- משישי 12:00 עד מוצאי שבת, בחג מלא ובערב חג, ביוה"כ ובת"ב, ביום השואה וביום הזיכרון
+  (`lib/time/hebrew-calendar.ts` `calendarQuietReason`, אותה סמנטיקה כמו `isQuietWindow`).
+
+חריגים מכוונים: תזכורות שהמשתמש עצמו קבע, זמני הבדיקה שהמשתמש בחר, ומגע ה-guardian שלפני מעידה.
+
+### ד. Heartbeat — לדעת כש-job הפסיק לרוץ
+
+כל ריצה מאושרת של job (לא dry run, לא 401) כותבת שורה ל-`cron_runs` (migration 000269):
+`job`, `started_at`, `ok`, `status`, `duration_ms`, ומונים מספריים מהתשובה. `checkCronHeartbeats()`
+(`apps/web/lib/notifications/cron-heartbeat.ts`) מחזיר כל job שלא רץ יותר מפי 2 מהמרווח שלו
+(ה-RPC `cron_jobs_overdue`). מפתח ה-job: `master`, `habit-checkpoints:<slot>`, `onboarding-check-ins`
+(`:<phase>` אם מפצלים), `passive-presence`. רשימת המרווחים `CRON_HEARTBEAT_JOBS` חייבת להתאים ל-
+`scripts/qstash-schedules.mjs` (נבדק ב-`tests/cron-schedules.test.ts`).
 
 ---
 

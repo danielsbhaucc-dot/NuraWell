@@ -165,7 +165,7 @@ export function SummaryCard({ summary }: { summary: PeriodicSummaryRow }) {
             </h3>
           </div>
         </div>
-        <span className="shrink-0 text-[11px] text-ink-500 mt-1">
+        <span className="shrink-0 text-xs text-ink-500 mt-1">
           {formatHebrewRelative(summary.created_at)}
         </span>
       </header>

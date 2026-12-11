@@ -1,3 +1,4 @@
+import { aiRouteGuard } from '@/lib/ai/ai-route-guard';
 import { enterAiUsage } from '@/lib/ai/usage-meter';
 import { createAiProvider } from '@/lib/ai/provider-factory';
 import { z } from 'zod';
@@ -8,6 +9,7 @@ import { insertAiInteraction } from '../../../../../lib/ai/insert-ai-interaction
 import { LESSON_FEEDBACK_PROMPT } from '../../../../../lib/ai/prompts';
 import { readJsonBody } from '../../../../../lib/api/json-request';
 import { requireApiSession } from '../../../../../lib/api/route-guards';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 /** Vercel Edge — תגובת משוב AI מהירה */
 export const runtime = 'nodejs';
@@ -53,6 +55,11 @@ export async function POST(request: Request) {
   try {
     const auth = await requireApiSession(request);
     if (!auth.ok) return auth.response;
+    {
+      const user = auth.user;
+      const guarded = await aiRouteGuard(user, 'lesson_feedback');
+      if (guarded) return guarded;
+    }
 
     const raw = await readJsonBody(request);
     if (!raw.ok) return raw.response;
@@ -100,7 +107,7 @@ export async function POST(request: Request) {
       content: userEventText,
       context_type: 'lesson',
       context_id: contextId,
-      model_name: 'openai/gpt-5-mini',
+      model_name: MODEL_DEFAULTS.cheapCard.slug,
       metadata: {
         interaction_type: payload.interaction_type,
       },
@@ -114,7 +121,7 @@ export async function POST(request: Request) {
 
     try {
       const out = await generateText({
-        model: openrouter.chat('openai/gpt-5-mini'),
+        model: openrouter.chat(MODEL_DEFAULTS.cheapCard.slug),
         temperature: 0.72,
         maxOutputTokens: 180,
         instructions: systemPrompt,
@@ -138,7 +145,7 @@ export async function POST(request: Request) {
       content: assistantReply,
       context_type: 'lesson',
       context_id: contextId,
-      model_name: 'openai/gpt-5-mini',
+      model_name: MODEL_DEFAULTS.cheapCard.slug,
       tokens_used: usage?.totalTokens,
       metadata: {
         interaction_type: payload.interaction_type,

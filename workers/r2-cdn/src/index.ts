@@ -172,6 +172,16 @@ function response503(): Response {
   );
 }
 
+function constantTimeEqual(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const x = enc.encode(a);
+  const y = enc.encode(b);
+  if (x.length !== y.length) return false;
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+}
+
 function baseHeaders(
   object: R2Object,
   pathname: string,
@@ -193,6 +203,15 @@ function baseHeaders(
 
   headers.set('etag', object.httpEtag);
   headers.set('X-Content-Type-Options', 'nosniff');
+  /**
+   * Stored-XSS guard: this host shares the parent domain with the app. Uploaded objects are data,
+   * never documents — no script may run even if an HTML/SVG object slips through upload validation.
+   */
+  headers.set('Content-Security-Policy', "default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'; sandbox");
+  const ct = (headers.get('Content-Type') ?? '').toLowerCase();
+  if (routeLabel === 'files' || ct.includes('html') || ct.includes('svg') || ct.includes('xml') || ct.includes('javascript')) {
+    headers.set('Content-Disposition', 'attachment');
+  }
 
   if (routeLabel === 'files') {
     headers.set('Cache-Control', 'private, no-cache');
@@ -440,7 +459,7 @@ export default {
         const filesAccessKey = env.FILES_ACCESS_KEY?.trim();
         if (filesAccessKey) {
           const queryKey = url.searchParams.get('key');
-          if (!queryKey || queryKey !== filesAccessKey) {
+          if (!queryKey || !constantTimeEqual(queryKey, filesAccessKey)) {
             return new Response('Forbidden', { status: 403 });
           }
         }

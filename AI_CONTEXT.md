@@ -11,13 +11,15 @@
 
 כאשר יש תקלה בצ'אט, זה הבסיס שמוכח שעובד כרגע וצריך לחזור אליו:
 
-- Route: `apps/web/app/api/v1/ai/chat/route.ts`
-  - `runtime = 'edge'`
-  - שימוש ב-`streamText` (Vercel AI SDK) + `toTextStreamResponse`
-  - ספק יחיד בצ'אט: OpenRouter עם `openai/gpt-5-mini`
-  - fallback שרת לתוכן ריק (כדי להימנע מהודעות "שקטות")
+- Route: `apps/web/app/api/v1/ai/chat/route.ts` (עודכן 2026-12-11)
+  - `runtime = 'nodejs'`
+  - writer: SSE ישיר ל-OpenRouter דרך `meteredFetch` (`lib/ai/chat-pipeline/writer-stream.ts`); תור עם כלי זיכרון: `streamText` (`lib/ai/memory-recall/stream-with-tools.ts`)
+  - כותב ברירת מחדל: `openai/gpt-5.6-terra`; צי: terra / claude5 / grok / llama4 (=`openai/gpt-5.6-luna`); safety net: `x-ai/grok-4.5`
+  - לכל היותר ניסיון חוזר אחד + fallback אחד; תשובה ריקה → retry קצר אחד שמוזרם ללקוח
+  - שמירה: `persist-turn.ts` — פעם אחת לתור, גם בשגיאה/ביטול/timeout (טקסט חלקי מסומן `interrupted`)
+  - slugs: `lib/ai/models.ts` (env overrides); `AI_CHAT_CONTEXT_ROUTER=heuristic` מדלג על router ה-LLM
 - UI: `apps/web/components/ai/AIChatWidget.tsx`
-  - שימוש ב-`useChat` עם `TextStreamChatTransport`
+  - שימוש ב-`useChat` עם `NuraWellChatTransport`; חריגת תוכנית → `BillingLimitNotice`
   - שימור `x-session-id` מהשרת
 - תצורת סביבה חובה:
   - `OPENROUTER_API_KEY`

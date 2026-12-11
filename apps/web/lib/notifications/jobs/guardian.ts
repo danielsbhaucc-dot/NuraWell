@@ -233,7 +233,7 @@ export async function handlePost(request: Request) {
     leadMin: payload.leadMin,
   });
 
-  const { data: inserted, error: insertError } = await insertNotification(admin, {
+  const { data: inserted, error: insertError, deduped } = await insertNotification(admin, {
       user_id: payload.userId,
       type: 'ai_message',
       title: touch.title,
@@ -258,13 +258,23 @@ export async function handlePost(request: Request) {
           lead_min: payload.leadMin,
         },
       },
-    }, { select: 'id', single: 'maybeSingle' });
+    }, {
+      select: 'id',
+      single: 'maybeSingle',
+      /** one pre-lapse touch per risk window: QStash retries / a second scan of the same window collapse */
+      idempotencyKey: `guardian:${payload.windowStartIso}`,
+    });
 
+  if (deduped) {
+    return NextResponse.json({ ok: true, sent: false, blocked: 'already_sent', user_id: payload.userId });
+  }
   if (insertError) {
     return NextResponse.json({ ok: false, error: insertError.message }, { status: 500 });
   }
 
-  afterAlmogInAppNotification(payload.userId, touch.title, touch.body);
+  afterAlmogInAppNotification(payload.userId, touch.title, touch.body, {
+    notificationId: (inserted as { id?: string } | null)?.id ?? null,
+  });
 
   return NextResponse.json({
     ok: true,
@@ -274,9 +284,9 @@ export async function handlePost(request: Request) {
   });
 }
 
-export async function handleGet() {
-  return NextResponse.json(
-    { error: 'Method Not Allowed — POST only' },
-    { status: 405, headers: { Allow: 'POST' } }
-  );
+export async function handleGet(request: Request) {
+  /** GET runs the same job behind the same cron auth (handlePost → authorizeCronRequest): some
+   *  Upstash schedules are plain URL calls (GET), and a 405 here meant the job silently never ran.
+   *  An unauthenticated prefetch/monitor GET is still rejected by the auth check. */
+  return handlePost(request);
 }

@@ -116,7 +116,7 @@ export function SiteSettingsForm() {
         </p>
         <p
           dir="ltr"
-          className="mt-3 rounded-xl border border-hairline/80 bg-background-card/70 px-4 py-3 text-left text-sm text-ink"
+          className="mt-3 rounded-xl border border-hairline/80 bg-background-card/70 px-4 py-3 text-start text-sm text-ink"
         >
           {url || '—'}
         </p>

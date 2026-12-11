@@ -383,7 +383,7 @@ export function MediaManager({ open, options, onClose }: MediaManagerProps) {
           />
           <div
             className="absolute inset-x-0 bottom-0 h-px"
-            style={{ background: 'rgba(255,255,255,0.45)' }}
+            style={{ background: 'rgba(246,242,233,0.45)' }}
             aria-hidden
           />
           <div className="relative flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
@@ -605,7 +605,7 @@ export function MediaManager({ open, options, onClose }: MediaManagerProps) {
               ) : null}
 
               {activeKind === 'video' ? (
-                <div className="mt-4 space-y-3 rounded-2xl border border-on-dark/40 p-4" style={{ background: 'rgba(255,255,255,0.12)' }}>
+                <div className="mt-4 space-y-3 rounded-2xl border border-on-dark/40 p-4" style={{ background: 'rgba(246,242,233,0.12)' }}>
                   <p className="text-sm font-bold text-ink-800">הוספת וידאו Bunny (video.nurawell.ai)</p>
                   <input
                     value={videoTitle}

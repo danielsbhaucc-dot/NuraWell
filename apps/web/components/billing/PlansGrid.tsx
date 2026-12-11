@@ -2,29 +2,49 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { buttonClass } from '@/components/ui';
+import { Button, buttonClass } from '@/components/ui';
 import {
   EXTRA_MINUTES,
+  FREE_PLAN_LINES,
   LAUNCH_DISCOUNT,
   MOBILE_FEATURED,
-  PLANS,
+  SOLD_PLANS,
   TRIAL,
   maxAnnualSavePercent,
   planPrice,
   purchaseHref,
   trialEnabled,
+  type PlanId,
   type PlanInterval,
 } from '@/lib/billing/plans';
 
+type WaitState = 'idle' | 'sending' | 'joined' | 'failed';
+
 /**
- * Pricing cards. Every plan links to the parent purchase page (the parent handles identity and payment),
- * with the chosen plan as `?plan=` (basic|whatsapp|phone). A member with a live subscription gets "manage" instead.
- * WhatsApp plan in the middle; first on mobile.
+ * Pricing cards for the sold plans of the unified catalog (lib/billing/catalog.ts); the feature lines are the
+ * plan's entitlements. No payment provider is connected: when the parent purchase page is configured a card
+ * links to it with `?plan=` (basic|phone); otherwise the button says "בקרוב" and a signed-in member can join
+ * the waitlist (POST /api/v1/billing/waitlist). A member with a live subscription gets "manage" instead.
  */
-export function PlansGrid({ purchaseBase, hasActiveSubscription = false }: { purchaseBase: string | null; hasActiveSubscription?: boolean }) {
+export function PlansGrid({ purchaseBase, hasActiveSubscription = false, signedIn = false }: { purchaseBase: string | null; hasActiveSubscription?: boolean; signedIn?: boolean }) {
   const [interval, setInterval] = useState<PlanInterval>('monthly');
+  const [wait, setWait] = useState<Partial<Record<PlanId, WaitState>>>({});
   const maxSave = maxAnnualSavePercent();
   const trialOn = trialEnabled(TRIAL);
+  const joinWaitlist = async (plan: PlanId) => {
+    setWait((w) => ({ ...w, [plan]: 'sending' }));
+    try {
+      const res = await fetch('/api/v1/billing/waitlist', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan, interval }),
+      });
+      setWait((w) => ({ ...w, [plan]: res.ok ? 'joined' : 'failed' }));
+    } catch {
+      setWait((w) => ({ ...w, [plan]: 'failed' }));
+    }
+  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -58,8 +78,8 @@ export function PlansGrid({ purchaseBase, hasActiveSubscription = false }: { pur
           בשלב זה הרכישה היא חודשית בלבד. תשלום שנתי יתווסף בהמשך.
         </p>
       ) : null}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:items-stretch">
-        {PLANS.map((p) => {
+      <div className={`grid grid-cols-1 gap-4 md:items-stretch ${SOLD_PLANS.length === 2 ? 'md:mx-auto md:w-full md:max-w-3xl md:grid-cols-2' : 'md:grid-cols-3'}`}>
+        {SOLD_PLANS.map((p) => {
           const pr = planPrice(p, interval);
           const featured = !!p.highlighted;
           const href = purchaseHref(purchaseBase, p.id);
@@ -74,7 +94,7 @@ export function PlansGrid({ purchaseBase, hasActiveSubscription = false }: { pur
               }`}
             >
               {p.badge ? (
-                <span className="absolute -top-3 right-5 rounded-full bg-linear-to-br from-accent-300 to-accent-500 px-3 py-1 text-xs font-black text-forest-950 shadow-btn">{p.badge}</span>
+                <span className="absolute -top-3 start-5 rounded-full bg-linear-to-br from-accent-300 to-accent-500 px-3 py-1 text-xs font-black text-forest-950 shadow-btn">{p.badge}</span>
               ) : null}
               <h2 className="text-xl font-black text-on-dark">{p.name}</h2>
               <p className="text-sm text-on-dark-soft">{p.tagline}</p>
@@ -124,9 +144,28 @@ export function PlansGrid({ purchaseBase, hasActiveSubscription = false }: { pur
                 <a href={href} className={cta} data-testid="plan-buy">
                   {`בחירה ב${p.name}`}
                 </a>
+              ) : signedIn ? (
+                <>
+                  <Button
+                    type="button"
+                    variant={featured ? 'amber' : 'secondary'}
+                    size="md"
+                    className="mt-2 h-auto min-h-12 w-full rounded-2xl py-2 text-center whitespace-normal"
+                    loading={wait[p.id] === 'sending'}
+                    data-testid="plan-waitlist"
+                    disabled={wait[p.id] === 'sending' || wait[p.id] === 'joined'}
+                    aria-describedby={`wait-${p.id}`}
+                    onClick={() => void joinWaitlist(p.id)}
+                  >
+                    {wait[p.id] === 'joined' ? 'הבקשה נרשמה ✓' : 'בקרוב · לקבל עדכון כשייפתח'}
+                  </Button>
+                  <p id={`wait-${p.id}`} role="status" aria-live="polite" className="min-h-5 text-center text-xs text-on-dark-soft">
+                    {wait[p.id] === 'joined' ? 'נעדכן ברגע שהרכישה תיפתח.' : wait[p.id] === 'failed' ? 'לא הצלחנו לרשום עכשיו. אפשר לנסות שוב.' : 'הרכישה עוד לא פתוחה, בלי חיוב.'}
+                  </p>
+                </>
               ) : (
-                <span aria-disabled="true" className={`${cta} cursor-not-allowed opacity-60`} data-testid="plan-unavailable">
-                  הרכישה עוד לא זמינה
+                <span aria-disabled="true" className={`${cta} cursor-not-allowed opacity-80`} data-testid="plan-unavailable">
+                  בקרוב
                 </span>
               )}
             </section>
@@ -134,9 +173,18 @@ export function PlansGrid({ purchaseBase, hasActiveSubscription = false }: { pur
         })}
       </div>
 
+      <section aria-label="בלי מנוי" data-testid="free-plan" className="mx-auto flex w-full max-w-3xl flex-col gap-2 rounded-3xl border border-on-dark/10 bg-forest-900/60 p-5">
+        <h2 className="text-base font-black text-on-dark">בלי מנוי</h2>
+        <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-on-dark-soft">
+          {FREE_PLAN_LINES.map((f) => (
+            <li key={f}>{f}</li>
+          ))}
+        </ul>
+      </section>
+
       <p className="text-center text-sm text-on-dark-soft">
         דקות שיחה נוספות: {EXTRA_MINUTES.minutes} דקות ב-₪{EXTRA_MINUTES.priceIls}
-        {EXTRA_MINUTES.comingSoon ? ' (בקרוב)' : ''} · המחירים כוללים מע״מ · בשלב זה הרכישה היא לבדיקה, בלי חיוב
+        {EXTRA_MINUTES.comingSoon ? ' (בקרוב)' : ''} · המחירים כוללים מע״מ · אלמוג ב-WhatsApp בקרוב · במסלולים בתשלום חלה מדיניות שימוש הוגן בצ׳אט
       </p>
     </div>
   );

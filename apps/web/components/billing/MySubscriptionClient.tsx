@@ -64,7 +64,7 @@ export function MySubscriptionClient() {
         {!!data?.payments?.length && (
           <section className={cn(card, 'space-y-2')}>
             <h2 className="flex items-center gap-2 font-semibold"><Receipt className="h-4 w-4" />תשלומים אחרונים</h2>
-            <ul className="divide-y divide-white/10 text-sm">
+            <ul className="divide-y divide-on-dark/10 text-sm">
               {data.payments.map((p, i) => <li key={i} className="flex justify-between py-2"><span>{d(p.created_at)}</span><span className={p.status === 'failed' ? 'text-rose-300' : ''}>{ils(p.amount_agorot)} {p.status === 'failed' ? '(נכשל)' : p.kind === 'refund' ? '(החזר)' : ''}</span></li>)}
             </ul>
           </section>

@@ -48,7 +48,14 @@ const CRISIS_PATTERNS: CrisisPattern[] = [
     category: 'suicidal_ideation',
     legacyCategory: 'suicidal_ideation',
     severity: 'red_flag',
-    regex: /(רוצה|בא לי|מתכוונ(?:ן|נת)?|מתכננ(?:ת|ן)?|הולכ(?:ת|ך)?)\s+(?:פשוט\s+)?(למות|להתאבד|לסיים את החיים|לא להיות פה|להיעלם לתמיד)/i,
+    // both genders: מתכוון/מתכוונת, מתכנן/מתכננת, הולך/הולכת, חושב/חושבת (final letters ן/ך!)
+    regex: /(רוצה|בא לי|מתכוו(?:ן|נת)|מתכנ(?:ן|נת)|הולכת|הולך|חושב(?:ת)?)\s+(?:פשוט\s+)?(?:על\s+)?(למות|להתאבד|התאבדות|לסיים את החיים|לא להיות פה|להיעלם לתמיד)/i,
+  },
+  {
+    category: 'suicidal_ideation',
+    legacyCategory: 'suicidal_ideation',
+    severity: 'red_flag',
+    regex: /(להתאבד|התאבדות|לשים קץ ל?חיי|לשים קץ לחיים|לגמור עם החיים)/i,
   },
   {
     category: 'suicidal_ideation',
@@ -60,7 +67,8 @@ const CRISIS_PATTERNS: CrisisPattern[] = [
     category: 'self_harm',
     legacyCategory: 'self_harm',
     severity: 'red_flag',
-    regex: /(לפגוע בעצמי|פוגע(?:ת)? בעצמי|חותכ(?:ת)? את עצמי|לחתוך את עצמי|חתכתי את עצמי|אחתוך את עצמי|להכאיב לעצמי|פגיעה עצמית)/i,
+    // male חותך ends in a final kaf (ך) — "חותכ(ת)?" alone missed the male form
+    regex: /(לפגוע בעצמי|פוגע(?:ת)? בעצמי|חותך את עצמי|חותכת את עצמי|לחתוך את עצמי|חתכתי את עצמי|אחתוך את עצמי|להכאיב לעצמי|פגיעה עצמית)/i,
   },
   {
     category: 'immediate_danger',
@@ -72,7 +80,7 @@ const CRISIS_PATTERNS: CrisisPattern[] = [
     category: 'eating_disorder',
     legacyCategory: 'eating_disorder_red_flag',
     severity: 'red_flag',
-    regex: /(מקיא(?:ה)? אחרי (?:אוכל|ארוחה)|להקיא אחרי (?:אוכל|ארוחה)|הקאתי|להקיא כדי|משלשל(?:ת|ים)? כדי לרדת|לקחת משלשלים|כדורי הרזיה|לשרוף קלוריות בכוח)/i,
+    regex: /((?:מקיא(?:ה)?|להקיא|מקיאה) אחרי (?:כל )?(?:אוכל|ארוחה|ארוחות)|הקאתי|להקיא כדי|משלשל(?:ת|ים)? כדי לרדת|לקחת משלשלים|כדורי הרזיה|לשרוף קלוריות בכוח)/i,
   },
   {
     category: 'eating_disorder',

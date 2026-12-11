@@ -23,6 +23,7 @@ import { adminHostOnly, enrollOnly, exemptFromDeviceGate } from './lib/ops/enrol
 import { DEMO_ACCESS_COOKIE, clearDemoAccessCookieOptions, parseDemoAccessCookie } from './lib/demo-access/cookie';
 import { killDeadDemoAuthSessions } from './lib/demo-access/active-session';
 import { hasActiveDemoAccessSession } from './lib/demo-access/active-session';
+import { countFunnelStepLater, funnelStepForRequest } from './lib/monitoring/funnel';
 
 // ── CSP nonce ──────────────────────────────────────────────────────────────
 // Each request gets a unique cryptographic nonce, replacing 'unsafe-inline'
@@ -80,9 +81,6 @@ const CSP_DIRECTIVES: Record<string, string[]> = {
     'https://*.supabase.co',
     'wss://*.supabase.co',
     ...(LOCAL_AUTH_ORIGIN ? [LOCAL_AUTH_ORIGIN] : []),
-    'https://openrouter.ai',
-    'https://api.openrouter.ai',
-    'https://*.upstash.io',
     // Bunny Pull Zone + CDN — hls.js fetches .m3u8 manifests and .ts segments via
     // XHR/fetch (not <video src>), so these must appear in connect-src, not only media-src.
     'https://video.nurawell.ai',
@@ -217,6 +215,12 @@ export async function proxy(request: NextRequest) {
   const isPreviewOpsHost = isOpsPreviewHostname(hostHeader);
   const effectiveOpsHost = isOpsHost || isPreviewOpsHost;
   const isLocal = incomingHost === 'localhost' || incomingHost === '127.0.0.1';
+
+  // Anonymous first-party funnel counter (no cookie, IP, user agent or user id stored): real page loads of / and /register.
+  if (!effectiveOpsHost) {
+    const funnelStep = funnelStepForRequest(request, pathname);
+    if (funnelStep) countFunnelStepLater(funnelStep);
+  }
 
   // ── CSP nonce ──────────────────────────────────────────────────────
   // Generate once per request; attach to every response AND to the

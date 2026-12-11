@@ -1,6 +1,6 @@
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { withAiUser } from '@/lib/module-api/agent/lib-ai-usage-meter';
-import { insertNotification } from '@/lib/module-api/notifications/lib-notifications-deliver';
+import { insertNotification, israelDayKey } from '@/lib/module-api/notifications/lib-notifications-deliver';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { AI_MODELS } from '@/lib/module-api/agent/lib-ai-client';
 import {
@@ -13,7 +13,10 @@ import { fetchNotifyUserProfile } from '@/lib/module-api/agent/lib-ai-notify-use
 import { buildCoachingStylePromptBlock } from '@/lib/module-api/agent/lib-ai-almog-coaching-style';
 import type { AiUserContext } from '@/lib/module-api/agent/lib-ai-memory';
 import { ALMOG_NOTIFY_MAX_OUTPUT_TOKENS, buildAlmogNotifySystemPrompt } from '@/lib/module-api/agent/lib-ai-prompts';
-import { gateAlmogUserFacingTouch } from '@/lib/module-api/notifications/lib-notifications-almog-touch-send-gate';
+import {
+  gateAlmogUserFacingTouch,
+  releaseAlmogTouchBudget,
+} from '@/lib/module-api/notifications/lib-notifications-almog-touch-send-gate';
 import type { AlmogFollowupUserState } from './almog-followup-state';
 import { habitSlotFromCheckInTime } from './personalized-check-in-journey';
 
@@ -58,7 +61,7 @@ export async function sendAlmogTaskFollowupNotification(
     ...state.ingrainedHabits.map((h) => h.id),
   ].filter((id): id is string => typeof id === 'string' && id.length > 0);
 
-  const touchGate = await gateAlmogUserFacingTouch(admin, userId, { habitIds });
+  const touchGate = await gateAlmogUserFacingTouch(admin, userId, { habitIds, respectQuietHours: true });
   if (!touchGate.ok) return null;
 
   const slot = habitSlotFromCheckInTime(
@@ -106,7 +109,7 @@ ${cooldownBlock ?? ''}
   const title = `${firstName} · מאלמוג`;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { error } = await insertNotification(admin, {
+  const { data: inserted, error, deduped } = await insertNotification(admin, {
     user_id: userId,
     type: 'ai_message',
     title,
@@ -123,12 +126,21 @@ ${cooldownBlock ?? ''}
       habit_ids: habitIds,
       model: AI_MODELS.empathy,
     },
+  }, {
+    select: 'id',
+    single: 'maybeSingle',
+    /** /almog-followup/start schedules one run per user × task × day; a workflow retry must not send twice */
+    idempotencyKey: `followup:${taskId}:${israelDayKey()}`,
   });
 
+  if (deduped) {
+    await releaseAlmogTouchBudget(admin, userId);
+    return null;
+  }
   if (error) throw new Error(error.message);
 
   const { afterAlmogInAppNotification } = await import('@/lib/module-api/notifications/lib-notifications-after-almog-insert');
-  afterAlmogInAppNotification(userId, title, body);
+  afterAlmogInAppNotification(userId, title, body, { notificationId: (inserted as { id?: string } | null)?.id ?? null });
 
   return { body };
 }

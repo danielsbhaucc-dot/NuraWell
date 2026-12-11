@@ -8,9 +8,10 @@ import {
   conversationFileSystemInstructions,
 } from '../chat-conversation-file';
 import { publicAppUrlForAiReferer } from '../../public-app-url';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 const CHAT_ROUTER_MODEL =
-  process.env.AI_CHAT_ROUTER_MODEL?.trim() || 'meta-llama/llama-4-maverick';
+  process.env.AI_CHAT_ROUTER_MODEL?.trim() || MODEL_DEFAULTS.chatRouter.slug;
 
 const CHAT_ROUTER_PROVIDER_ONLY = (() => {
   const raw = process.env.AI_CHAT_ROUTER_PROVIDER_ONLY?.trim();

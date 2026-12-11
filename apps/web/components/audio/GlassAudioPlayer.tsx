@@ -123,7 +123,7 @@ export function GlassAudioPlayer({ src, title }: GlassAudioPlayerProps) {
 
       <div className="min-w-0 flex-1">
         {title && (
-          <div dir="rtl" className="mb-1 truncate text-[11px] font-semibold text-ink-700">
+          <div dir="rtl" className="mb-1 truncate text-xs font-semibold text-ink-700">
             {title}
           </div>
         )}
@@ -140,7 +140,7 @@ export function GlassAudioPlayer({ src, title }: GlassAudioPlayerProps) {
             background: `linear-gradient(to right, rgb(16 185 129), rgb(45 212 191) ${pct}%, rgba(15,23,42,0.1) ${pct}%)`,
           }}
         />
-        <div className="mt-1 flex justify-between text-[10px] font-semibold tabular-nums text-ink-500">
+        <div className="mt-1 flex justify-between text-xs font-semibold tabular-nums text-ink-500">
           <span>{fmt(current)}</span>
           <span>{fmt(duration)}</span>
         </div>

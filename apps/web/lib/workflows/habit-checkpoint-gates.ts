@@ -8,7 +8,8 @@ export type HabitCheckpointGate =
   | { ok: true }
   | {
       ok: false;
-      reason: 'already_sent_this_slot' | 'touch_fatigue' | 'similar_habit_recent' | 'not_notify_recipient' | 'prefs_off' | 'inactivity_fade' | 'safety_pause';
+      reason: 'already_sent_this_slot' | 'touch_fatigue' | 'similar_habit_recent' | 'not_notify_recipient' | 'prefs_off' | 'inactivity_fade' | 'safety_pause'
+    | 'quiet_hours';
     };
 
 export async function gateAlmogHabitCheckpoint(
@@ -44,7 +45,8 @@ export async function gateAlmogHabitCheckpoint(
   if (dup) return { ok: false, reason: 'already_sent_this_slot' };
 
   // תקרת יום + similar-habit — אותו שער כמו כל שולחי אלמוג.
-  const touchGate = await gateAlmogUserFacingTouch(admin, userId, { habitIds });
+  // check only: the send step (sendAlmogHabitCheckpointNotification) gates again and consumes the budget there
+  const touchGate = await gateAlmogUserFacingTouch(admin, userId, { habitIds, consumeBudget: false });
   if (!touchGate.ok) return touchGate;
 
   return { ok: true };

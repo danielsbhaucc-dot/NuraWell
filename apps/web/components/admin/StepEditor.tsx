@@ -954,7 +954,7 @@ export function StepEditor({ step }: StepEditorProps) {
       {/* Header */}
       <div
         className="mb-5 flex flex-col gap-3 rounded-3xl px-3 py-3 backdrop-blur-md sm:flex-row sm:items-center"
-        style={{ background: 'rgba(242,242,246,0.62)', border: '1px solid rgba(242,242,246,0.65)', boxShadow: '0 10px 24px rgba(16,24,40,0.08)' }}
+        style={{ background: 'rgba(246,242,233,0.62)', border: '1px solid rgba(246,242,233,0.65)', boxShadow: '0 10px 24px rgba(16,24,40,0.08)' }}
       >
         <div className="flex min-w-0 items-center gap-3">
         <button onClick={() => router.push(journeyListPath)}
@@ -966,6 +966,17 @@ export function StepEditor({ step }: StepEditorProps) {
           {isNew ? 'צעד חדש' : `עריכת: ${step!.title}`}
         </h1>
         </div>
+        {!isNew ? (
+          <button
+            type="button"
+            onClick={() => router.push(`${pathname.startsWith('/ops') ? '/ops' : ''}/steps/${step!.id}/preview`)}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-gc/55 bg-background-card/40 px-4 py-2 text-sm font-bold text-ink"
+            title="כך המשתמשים יראו את הגרסה השמורה"
+          >
+            <BookOpen className="w-4 h-4" />
+            תצוגה מקדימה
+          </button>
+        ) : null}
         <button onClick={handleSave} disabled={saving}
           className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold text-gc shadow-lg transition-all active:scale-[0.99] disabled:opacity-50 sm:mr-auto sm:w-auto sm:min-h-10 sm:py-2.5"
           style={{ background: 'linear-gradient(135deg, #047857, #10b981)' }}>
@@ -987,7 +998,7 @@ export function StepEditor({ step }: StepEditorProps) {
           <button
             type="button"
             onClick={() => setAiPanelOpen((v) => !v)}
-            className="flex w-full items-center justify-between gap-2 text-right"
+            className="flex w-full items-center justify-between gap-2 text-start"
           >
             <span className="flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-xl" style={{ background: 'linear-gradient(135deg, #7c3aed, #2563eb)' }}>
@@ -1016,8 +1027,8 @@ export function StepEditor({ step }: StepEditorProps) {
         <div
           className="rounded-2xl p-4 space-y-3 backdrop-blur-md"
           style={{
-            background: 'linear-gradient(135deg, rgba(242,242,246,0.75), rgba(242,242,246,0.75))',
-            border: '1px solid rgba(242,242,246,0.9)',
+            background: 'linear-gradient(135deg, rgba(246,242,233,0.75), rgba(246,242,233,0.75))',
+            border: '1px solid rgba(246,242,233,0.9)',
             boxShadow: '0 14px 32px rgba(15,23,42,0.12)',
           }}
         >
@@ -1419,11 +1430,11 @@ export function StepEditor({ step }: StepEditorProps) {
             </p>
           )}
           {quizQuestions.map((q, qi) => (
-            <div key={q.id || qi} className="rounded-xl border border-primary-100 overflow-hidden" style={{ background: 'rgba(242,242,246,0.85)' }}>
+            <div key={q.id || qi} className="rounded-xl border border-primary-100 overflow-hidden" style={{ background: 'rgba(246,242,233,0.85)' }}>
               <button
                 type="button"
                 onClick={() => setExpandedQuiz(expandedQuiz === qi ? null : qi)}
-                className="w-full p-3 flex items-center justify-between gap-2 text-right transition-colors hover:bg-primary-50/80"
+                className="w-full p-3 flex items-center justify-between gap-2 text-start transition-colors hover:bg-primary-50/80"
               >
                 <span className="text-sm font-bold text-ink min-w-0 flex-1 truncate">
                   שאלה {qi + 1}
@@ -1488,11 +1499,11 @@ export function StepEditor({ step }: StepEditorProps) {
             רק טקסט הטענה יוקרא — לא תשובות ולא הסברים. הקובץ נוצר פעם אחת ונשמר ב-R2 תחת תחנה + צעד.
           </p>
           {gameItems.map((g, gi) => (
-            <div key={g.id || gi} className="rounded-xl border border-accent-100 overflow-hidden" style={{ background: 'rgba(242,242,246,0.88)' }}>
+            <div key={g.id || gi} className="rounded-xl border border-accent-100 overflow-hidden" style={{ background: 'rgba(246,242,233,0.88)' }}>
               <button
                 type="button"
                 onClick={() => setExpandedGame(expandedGame === gi ? null : gi)}
-                className="w-full p-3 flex items-center justify-between gap-2 text-right transition-colors hover:bg-accent-50/90"
+                className="w-full p-3 flex items-center justify-between gap-2 text-start transition-colors hover:bg-accent-50/90"
               >
                 <span className="text-sm font-bold text-ink min-w-0 flex-1 truncate">
                   טענה {gi + 1}
@@ -1604,11 +1615,11 @@ export function StepEditor({ step }: StepEditorProps) {
             </button>
           )}
           {researches.map((r, ri) => (
-            <div key={r.id || ri} className="rounded-xl border overflow-hidden" style={{ borderColor: 'rgba(139,92,246,0.18)', background: 'rgba(242,242,246,0.72)' }}>
+            <div key={r.id || ri} className="rounded-xl border overflow-hidden" style={{ borderColor: 'rgba(139,92,246,0.18)', background: 'rgba(246,242,233,0.72)' }}>
               <button
                 type="button"
                 onClick={() => setExpandedResearch(expandedResearch === ri ? null : ri)}
-                className="w-full p-3 flex items-center justify-between text-right"
+                className="w-full p-3 flex items-center justify-between text-start"
                 style={{ background: 'linear-gradient(135deg, rgba(139,92,246,0.12), rgba(99,102,241,0.08))' }}
               >
                 <span className="text-sm font-bold text-iris-900">מחקר {ri + 1}</span>
@@ -1671,7 +1682,7 @@ export function StepEditor({ step }: StepEditorProps) {
                   </div>
 
                   {(r.ai_summary || r.key_findings?.length || r.practical_takeaway || r.limitations) && (
-                    <div className="rounded-xl p-3 space-y-2 text-sm" style={{ background: 'rgba(242,242,246,0.72)', border: '1px solid rgba(124,58,237,0.16)' }}>
+                    <div className="rounded-xl p-3 space-y-2 text-sm" style={{ background: 'rgba(246,242,233,0.72)', border: '1px solid rgba(124,58,237,0.16)' }}>
                       <p className="text-xs font-black text-iris-900">מה אלמוג יקבל מהמחקר</p>
                       {r.ai_summary && <p className="leading-relaxed text-ink-soft">{r.ai_summary}</p>}
                       {r.key_findings?.length ? (
@@ -1727,11 +1738,11 @@ export function StepEditor({ step }: StepEditorProps) {
               t.meal_timing === 'after' ? 'after' : t.meal_timing === 'during' ? 'during' : 'before';
             const mealTarget: 'fixed' | 'all' = t.meal_target === 'all' ? 'all' : 'fixed';
             return (
-            <div key={t.id || ti} className="rounded-xl border overflow-hidden" style={{ borderColor: 'rgba(249,115,22,0.2)', background: 'rgba(242,242,246,0.75)' }}>
+            <div key={t.id || ti} className="rounded-xl border overflow-hidden" style={{ borderColor: 'rgba(249,115,22,0.2)', background: 'rgba(246,242,233,0.75)' }}>
               <button
                 type="button"
                 onClick={() => setExpandedTask(expandedTask === ti ? null : ti)}
-                className="w-full p-3 flex items-center justify-between text-right"
+                className="w-full p-3 flex items-center justify-between text-start"
                 style={{ background: 'linear-gradient(135deg, rgba(249,115,22,0.15), rgba(251,146,60,0.10))' }}
               >
                 <span className="text-sm font-bold text-energy-900">משימה {ti + 1}: {t.title || 'ללא כותרת'}</span>
@@ -2006,7 +2017,7 @@ export function StepEditor({ step }: StepEditorProps) {
                           <div
                             key={lvl.id || li}
                             className="rounded-lg p-2 space-y-1"
-                            style={{ background: 'rgba(242,242,246,0.7)', border: '1px solid rgba(249,115,22,0.12)' }}
+                            style={{ background: 'rgba(246,242,233,0.7)', border: '1px solid rgba(249,115,22,0.12)' }}
                           >
                             <div className="flex flex-wrap items-center gap-2">
                               <input
@@ -2144,11 +2155,11 @@ export function StepEditor({ step }: StepEditorProps) {
             דוגמה: &quot;לפני כל ארוחה שותה כוס מים&quot;.
           </div>
           {habits.map((h, hi) => (
-            <div key={h.id || hi} className="rounded-xl border overflow-hidden" style={{ borderColor: 'rgba(16,185,129,0.24)', background: 'rgba(242,242,246,0.76)' }}>
+            <div key={h.id || hi} className="rounded-xl border overflow-hidden" style={{ borderColor: 'rgba(16,185,129,0.24)', background: 'rgba(246,242,233,0.76)' }}>
               <button
                 type="button"
                 onClick={() => setExpandedHabit(expandedHabit === hi ? null : hi)}
-                className="w-full p-3 flex items-center justify-between text-right"
+                className="w-full p-3 flex items-center justify-between text-start"
                 style={{ background: 'linear-gradient(135deg, rgba(16,185,129,0.16), rgba(6,182,212,0.10))' }}
               >
                 <span className="text-sm font-bold text-primary-900">הרגל {hi + 1}: {h.title || 'ללא כותרת'}</span>
@@ -2271,13 +2282,13 @@ export function StepEditor({ step }: StepEditorProps) {
           </Field>
         </Section>
 
-        <div className="flex items-center justify-between gap-3 rounded-2xl p-3 backdrop-blur-sm" style={{ background: 'rgba(242,242,246,0.68)', border: '1px solid rgba(242,242,246,0.9)' }}>
+        <div className="flex items-center justify-between gap-3 rounded-2xl p-3 backdrop-blur-sm" style={{ background: 'rgba(246,242,233,0.68)', border: '1px solid rgba(246,242,233,0.9)' }}>
           <button
             type="button"
             onClick={goPrevSection}
             disabled={!canGoBack}
             className="px-4 py-2.5 rounded-xl font-bold text-sm border transition disabled:opacity-40"
-            style={{ borderColor: 'rgba(0,0,0,0.12)', background: '#f2f2f6', color: '#374151' }}
+            style={{ borderColor: 'rgba(0,0,0,0.12)', background: '#f6f2e9', color: '#374151' }}
           >
             שלב קודם
           </button>
@@ -2311,7 +2322,7 @@ export function StepEditor({ step }: StepEditorProps) {
         <div className="fixed inset-0 z-60 flex items-center justify-center bg-ink-900/45 backdrop-blur-sm px-4" dir="rtl">
           <div
             className="w-full max-w-sm rounded-3xl p-6 text-center"
-            style={{ background: 'rgba(242,242,246,0.97)', border: '1px solid rgba(242,242,246,0.9)', boxShadow: '0 24px 60px rgba(15,23,42,0.35)' }}
+            style={{ background: 'rgba(246,242,233,0.97)', border: '1px solid rgba(246,242,233,0.9)', boxShadow: '0 24px 60px rgba(15,23,42,0.35)' }}
           >
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: 'linear-gradient(135deg, #047857, #10b981)' }}>
               <Loader2 className="h-7 w-7 animate-spin text-gc" />
@@ -2336,7 +2347,7 @@ export function StepEditor({ step }: StepEditorProps) {
             </p>
 
             {saveHasTts && (
-              <ul className="mt-4 space-y-2 text-right">
+              <ul className="mt-4 space-y-2 text-start">
                 {SAVE_STAGES.map((stage, i) => {
                   const done = i < saveStageIndex || saveProgress >= 100;
                   const active = i === saveStageIndex && saveProgress < 100;
@@ -2374,7 +2385,7 @@ export function StepEditor({ step }: StepEditorProps) {
         <div className="fixed inset-0 z-60 flex items-center justify-center bg-ink-900/45 backdrop-blur-sm px-4" dir="rtl">
           <div
             className="w-full max-w-sm rounded-3xl p-6 text-center"
-            style={{ background: 'rgba(242,242,246,0.97)', border: '1px solid rgba(242,242,246,0.9)', boxShadow: '0 24px 60px rgba(76,29,149,0.35)' }}
+            style={{ background: 'rgba(246,242,233,0.97)', border: '1px solid rgba(246,242,233,0.9)', boxShadow: '0 24px 60px rgba(76,29,149,0.35)' }}
           >
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: 'linear-gradient(135deg, #7c3aed, #2563eb)' }}>
               <Loader2 className="h-7 w-7 animate-spin text-gc" />
@@ -2397,7 +2408,7 @@ export function StepEditor({ step }: StepEditorProps) {
               {aiProgress}%
             </p>
 
-            <ul className="mt-4 space-y-2 text-right">
+            <ul className="mt-4 space-y-2 text-start">
               {AIFILL_STAGES.map((stage, i) => {
                 const done = i < aiStageIndex || aiProgress >= 100;
                 const active = i === aiStageIndex && aiProgress < 100;
@@ -2421,7 +2432,7 @@ export function StepEditor({ step }: StepEditorProps) {
             </ul>
 
             <p className="mt-4 text-xs text-ink-faint leading-relaxed">
-              סריקת קישורי המחקרים עשויה לקחת מספר שניות. אל תסגור/י את החלון.
+              סריקת קישורי המחקרים עשויה לקחת מספר שניות. נא לא לסגור את החלון.
             </p>
           </div>
         </div>
@@ -2469,7 +2480,7 @@ function Section({
 }) {
   if (!isVisible) return null;
   return (
-    <div className="rounded-2xl p-4 sm:p-5 space-y-4 backdrop-blur-md" style={{ background: 'rgba(242,242,246,0.74)', border: '1px solid rgba(242,242,246,0.95)', boxShadow: '0 12px 28px rgba(6,78,59,0.10)' }}>
+    <div className="rounded-2xl p-4 sm:p-5 space-y-4 backdrop-blur-md" style={{ background: 'rgba(246,242,233,0.74)', border: '1px solid rgba(246,242,233,0.95)', boxShadow: '0 12px 28px rgba(6,78,59,0.10)' }}>
       <div className="flex items-center gap-2">
         <div className="w-7 h-7 rounded-full text-gc text-xs font-black flex items-center justify-center" style={{ background: color }}>
           {sectionNumber}
@@ -2501,7 +2512,7 @@ function SectionTab({
     <button
       type="button"
       onClick={onClick}
-      className="flex min-w-54 snap-start items-center gap-2 rounded-xl px-3 py-2.5 text-right backdrop-blur-md transition-all sm:min-w-0 sm:w-full"
+      className="flex min-w-54 snap-start items-center gap-2 rounded-xl px-3 py-2.5 text-start backdrop-blur-md transition-all sm:min-w-0 sm:w-full"
       style={{
         background: active
           ? `linear-gradient(135deg, ${color}18, rgba(248,251,246,0.55))`
@@ -2510,7 +2521,7 @@ function SectionTab({
           ? `1px solid ${color}55`
           : '1px solid rgba(248,251,246,0.55)',
         boxShadow: active
-          ? `0 8px 24px ${color}22, inset 0 1px 0 rgba(242,242,246,0.65)`
+          ? `0 8px 24px ${color}22, inset 0 1px 0 rgba(246,242,233,0.65)`
           : '0 2px 10px rgba(15,23,42,0.06), inset 0 1px 0 rgba(241,244,234,0.45)',
       }}
     >

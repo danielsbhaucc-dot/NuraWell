@@ -395,8 +395,8 @@ function HeroSection({
               transition={{ duration: 0.45, delay: 0.12 }}
               className="flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5"
               style={{
-                background: 'rgba(255,255,255,0.16)',
-                border: '1px solid rgba(255,255,255,0.28)',
+                background: 'rgba(246,242,233,0.16)',
+                border: '1px solid rgba(246,242,233,0.28)',
                 backdropFilter: 'blur(8px)',
                 WebkitBackdropFilter: 'blur(8px)',
               }}
@@ -439,7 +439,7 @@ function HeroSection({
               className="flex items-center justify-center gap-1.5 text-[15px] font-bold tracking-wide text-primary-100/95 sm:text-[16px]"
               style={{
                 textShadow: '0 2px 10px rgba(2,44,34,0.45)',
-                fontFamily: "'Rubik','Heebo',sans-serif",
+                fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
               }}
             >
               {tod ? <TimeOfDayIcon tod={tod} /> : null}
@@ -480,7 +480,7 @@ function HeroSection({
                 transition={{ duration: 0.7, delay: 0.24, ease: [0.22, 1, 0.36, 1] as const }}
                 className="relative text-[56px] font-black leading-[0.98] sm:text-[72px]"
                 style={{
-                  fontFamily: "'Rubik','Heebo',sans-serif",
+                  fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
                   letterSpacing: '-0.03em',
                   filter:
                     'drop-shadow(0 2px 14px rgba(2,44,34,0.6)) drop-shadow(0 0 32px rgba(252,211,77,0.32))',
@@ -497,7 +497,7 @@ function HeroSection({
               transition={{ duration: 0.55, delay: 0.36 }}
               className="flex items-center justify-center gap-2 text-[22px] font-black leading-[1.15] text-on-dark sm:text-[30px]"
               style={{
-                fontFamily: "'Rubik','Heebo',sans-serif",
+                fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
                 textShadow: '0 2px 18px rgba(2,44,34,0.55)',
                 letterSpacing: '-0.015em',
               }}
@@ -526,21 +526,21 @@ function HeroSection({
               className="mx-auto mt-6 flex max-w-md items-center gap-4 rounded-3xl px-4 py-3.5"
               style={{
                 background:
-                  'linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.08))',
-                border: '1px solid rgba(255,255,255,0.22)',
+                  'linear-gradient(135deg, rgba(246,242,233,0.16), rgba(246,242,233,0.08))',
+                border: '1px solid rgba(246,242,233,0.22)',
                 backdropFilter: 'blur(10px)',
                 WebkitBackdropFilter: 'blur(10px)',
-                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18), 0 8px 22px rgba(2,44,34,0.25)',
+                boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.18), 0 8px 22px rgba(2,44,34,0.25)',
               }}
             >
               <ProgressRing pct={overall.pct} reduced={reduced} />
               <div className="min-w-0 flex-1 text-start">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-primary-100/85">
+                <p className="text-xs font-bold uppercase tracking-wide text-primary-100/85">
                   ככה זה נראה אצלי
                 </p>
                 <p
                   className="mt-0.5 text-[18px] font-black text-on-dark"
-                  style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+                  style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                 >
                   <CountUp value={overall.done} reduced={reduced} /> מתוך{' '}
                   <CountUp value={overall.all} reduced={reduced} /> צעדים
@@ -697,7 +697,7 @@ function AnimatedSparkle({ char, reduced }: { char: string; reduced: boolean }) 
       className="inline-block"
       style={{
         textShadow:
-          '0 0 14px rgba(252,211,77,0.7), 0 0 4px rgba(242,242,246,0.85)',
+          '0 0 14px rgba(252,211,77,0.7), 0 0 4px rgba(246,242,233,0.85)',
       }}
       animate={
         reduced
@@ -759,7 +759,7 @@ function ProgressRing({ pct, reduced }: { pct: number; reduced: boolean }) {
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="rgba(255,255,255,0.18)"
+          stroke="rgba(246,242,233,0.18)"
           strokeWidth={stroke}
         />
         <motion.circle
@@ -782,7 +782,7 @@ function ProgressRing({ pct, reduced }: { pct: number; reduced: boolean }) {
       <div className="absolute inset-0 flex items-center justify-center">
         <span
           className="text-[15px] font-black text-on-dark"
-          style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+          style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
         >
           <CountUp value={pct} reduced={reduced} duration={1.1} />%
         </span>
@@ -936,7 +936,7 @@ function SweepingLightBeam() {
         className="absolute -top-1/4 h-[150%] w-[180px]"
         style={{
           background:
-            'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.06) 25%, rgba(167,243,208,0.18) 48%, rgba(252,211,77,0.16) 55%, rgba(255,255,255,0.06) 75%, transparent 100%)',
+            'linear-gradient(90deg, transparent 0%, rgba(246,242,233,0.06) 25%, rgba(167,243,208,0.18) 48%, rgba(252,211,77,0.16) 55%, rgba(246,242,233,0.06) 75%, transparent 100%)',
           filter: 'blur(10px)',
           transform: 'skewX(-14deg)',
           mixBlendMode: 'screen',
@@ -970,9 +970,9 @@ function ShootingStar() {
           width: 140,
           height: 2,
           background:
-            'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(242,242,246,0.95) 60%, rgba(207,208,214,0.95) 100%)',
+            'linear-gradient(90deg, rgba(246,242,233,0) 0%, rgba(246,242,233,0.95) 60%, rgba(207,208,214,0.95) 100%)',
           borderRadius: 9999,
-          filter: 'drop-shadow(0 0 6px rgba(242,242,246,0.95)) drop-shadow(0 0 14px rgba(207,208,214,0.7))',
+          filter: 'drop-shadow(0 0 6px rgba(246,242,233,0.95)) drop-shadow(0 0 14px rgba(207,208,214,0.7))',
           transform: 'rotate(-18deg)',
         }}
         initial={{ x: 0, opacity: 0 }}
@@ -996,9 +996,9 @@ function ShootingStar() {
           width: 110,
           height: 2,
           background:
-            'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(242,242,246,0.85) 60%, rgba(251,191,36,0.9) 100%)',
+            'linear-gradient(90deg, rgba(246,242,233,0) 0%, rgba(246,242,233,0.85) 60%, rgba(251,191,36,0.9) 100%)',
           borderRadius: 9999,
-          filter: 'drop-shadow(0 0 6px rgba(242,242,246,0.9)) drop-shadow(0 0 14px rgba(251,191,36,0.6))',
+          filter: 'drop-shadow(0 0 6px rgba(246,242,233,0.9)) drop-shadow(0 0 14px rgba(251,191,36,0.6))',
           transform: 'rotate(-12deg)',
         }}
         initial={{ x: 0, opacity: 0 }}
@@ -1045,7 +1045,7 @@ function FloatingSparkles() {
             top: s.top,
             width: s.size,
             height: s.size,
-            background: 'rgba(242,242,246,0.9)',
+            background: 'rgba(246,242,233,0.9)',
             boxShadow:
               '0 0 8px rgba(207,208,214,0.85), 0 0 14px rgba(110,231,183,0.6)',
           }}
@@ -1089,7 +1089,7 @@ function SectionHeader({
       <div className="flex-1 text-start">
         <p
           className="text-[17px] font-black"
-          style={{ color: tokens.ink, fontFamily: "'Rubik','Heebo',sans-serif" }}
+          style={{ color: tokens.ink, fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
         >
           התחנות שמחכות לך
         </p>
@@ -1130,7 +1130,7 @@ function CompletedSection({
         <div className="flex-1 text-start">
           <p
             className="text-[17px] font-black"
-            style={{ color: tokens.ink, fontFamily: "'Rubik','Heebo',sans-serif" }}
+            style={{ color: tokens.ink, fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
           >
             כבר סגרנו את אלה
           </p>
@@ -1203,7 +1203,7 @@ function AlmogTouchBanner({
         WebkitBackdropFilter: 'blur(18px) saturate(150%)',
         border: '1px solid rgba(167,243,208,0.32)',
         boxShadow:
-          '0 16px 38px rgba(2,44,34,0.28), 0 2px 10px rgba(2,44,34,0.10), inset 0 1px 0 rgba(255,255,255,0.18)',
+          '0 16px 38px rgba(2,44,34,0.28), 0 2px 10px rgba(2,44,34,0.10), inset 0 1px 0 rgba(246,242,233,0.18)',
       }}
     >
       {/* ✦ זוהר זהב עדין מאחורי האווטאר */}
@@ -1234,15 +1234,15 @@ function AlmogTouchBanner({
         <AlmogAvatarChip size={52} />
         <div className="min-w-0 flex-1">
           <p
-            className="text-[10.5px] font-black uppercase tracking-[0.14em] text-primary-200/90"
-            style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+            className="text-xs font-black uppercase tracking-[0.14em] text-primary-200/90"
+            style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
           >
             ממני, אלמוג
           </p>
           <p
             className="mt-1.5 text-[14.5px] font-bold leading-relaxed text-on-dark"
             style={{
-              fontFamily: "'Rubik','Heebo',sans-serif",
+              fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
               textShadow: '0 1px 6px rgba(2,44,34,0.45)',
             }}
           >
@@ -1334,7 +1334,7 @@ function StationDetailView({
             className="pointer-events-none absolute inset-x-4 top-px h-px"
             style={{
               background:
-                'linear-gradient(90deg, transparent, rgba(242,242,246,0.85), transparent)',
+                'linear-gradient(90deg, transparent, rgba(246,242,233,0.85), transparent)',
             }}
           />
 
@@ -1349,14 +1349,14 @@ function StationDetailView({
               />
               <div className="text-start">
                 <p
-                  className="text-[11px] font-black uppercase tracking-[0.12em] text-primary-700"
-                  style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+                  className="text-xs font-black uppercase tracking-[0.12em] text-primary-700"
+                  style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                 >
                   הצעדים בתחנה
                 </p>
                 <p
                   className="mt-0.5 text-[15px] font-black text-primary-950"
-                  style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+                  style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                 >
                   {completedCount} מתוך {totalCount} הושלמו
                 </p>
@@ -1370,7 +1370,7 @@ function StationDetailView({
                   background:
                     'linear-gradient(135deg, rgba(245,158,11,0.95), rgba(251,191,36,0.95))',
                   boxShadow:
-                    '0 6px 16px rgba(245,158,11,0.4), inset 0 1px 0 rgba(255,255,255,0.35)',
+                    '0 6px 16px rgba(245,158,11,0.4), inset 0 1px 0 rgba(246,242,233,0.35)',
                 }}
               >
                 <Trophy className="h-3.5 w-3.5" />
@@ -1380,7 +1380,7 @@ function StationDetailView({
               <div className="glass-pill flex items-center gap-2 rounded-full px-3 py-1.5">
                 <span
                   className="text-[13px] font-black text-primary-700 tabular-nums"
-                  style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+                  style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                 >
                   {pct}%
                 </span>
@@ -1457,7 +1457,7 @@ function StationHeader({
 
         {allDone ? (
           <div
-            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-black text-on-dark shadow-sm"
+            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-black text-on-dark shadow-sm"
             style={{
               background:
                 'linear-gradient(135deg, rgba(245,158,11,0.95), rgba(251,191,36,0.95))',
@@ -1512,10 +1512,10 @@ function StationHeader({
           >
             <div className="mb-2 flex items-center gap-2">
               <div
-                className="flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-bold text-on-dark"
+                className="flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-bold text-on-dark"
                 style={{
-                  background: 'rgba(255,255,255,0.18)',
-                  border: '1px solid rgba(255,255,255,0.28)',
+                  background: 'rgba(246,242,233,0.18)',
+                  border: '1px solid rgba(246,242,233,0.28)',
                   backdropFilter: 'blur(8px)',
                   WebkitBackdropFilter: 'blur(8px)',
                 }}
@@ -1526,7 +1526,7 @@ function StationHeader({
             </div>
             <h1
               className="text-start text-[28px] font-black leading-tight text-on-dark drop-shadow-lg sm:text-[34px]"
-              style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+              style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
             >
               {group.title}
             </h1>
@@ -1539,7 +1539,7 @@ function StationHeader({
             <div className="mt-4">
               <div
                 className="h-2 overflow-hidden rounded-full"
-                style={{ background: 'rgba(255,255,255,0.22)' }}
+                style={{ background: 'rgba(246,242,233,0.22)' }}
               >
                 <motion.div
                   initial={{ width: 0 }}
@@ -1624,7 +1624,7 @@ function StepsTimeline({
                         transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' as const }}
                       />
                     ) : (
-                      <Lock className="h-2.5 w-2.5 text-ink-400" />
+                      <Lock className="h-2.5 w-2.5 text-ink-500" />
                     )}
                   </div>
                 </div>
@@ -1636,7 +1636,7 @@ function StepsTimeline({
                       ? {
                           border: '1.5px solid rgba(16,185,129,0.45)',
                           boxShadow:
-                            '0 10px 28px rgba(16,185,129,0.22), inset 0 1px 0 rgba(242,242,246,0.65), inset 0 -1px 0 rgba(255,255,255,0.10), 0 0 0 4px rgba(16,185,129,0.08)',
+                            '0 10px 28px rgba(16,185,129,0.22), inset 0 1px 0 rgba(246,242,233,0.65), inset 0 -1px 0 rgba(246,242,233,0.10), 0 0 0 4px rgba(16,185,129,0.08)',
                         }
                       : undefined
                   }
@@ -1657,7 +1657,7 @@ function StepsTimeline({
                         שלב {step.step_number}
                       </span>
                       {step.duration_minutes ? (
-                        <span className="text-xs text-ink-400">
+                        <span className="text-xs text-ink-500">
                           {step.duration_minutes} דקות
                         </span>
                       ) : null}
@@ -1670,7 +1670,7 @@ function StepsTimeline({
 
                     <h3
                       className="mb-1.5 text-[17px] font-black leading-snug"
-                      style={{ color: tokens.ink, fontFamily: "'Rubik','Heebo',sans-serif" }}
+                      style={{ color: tokens.ink, fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                     >
                       {step.title}
                     </h3>
@@ -1714,7 +1714,7 @@ function StepsTimeline({
                             boxShadow: '0 4px 12px rgba(16,185,129,0.3)',
                           }}
                         >
-                          <Play className="h-3.5 w-3.5" fill="#f2f2f6" />
+                          <Play className="h-3.5 w-3.5" fill="#f6f2e9" />
                           <span>בוא נתחיל!</span>
                         </div>
                       </div>

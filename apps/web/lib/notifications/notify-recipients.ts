@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { jerusalemTodayStartIso } from '@/lib/module-api/agent/lib-ai-almog-notify-day-context';
+import { calendarQuietReason, type HebrewMomentKind } from '@/lib/time/hebrew-calendar';
 import {
   decideInactivityFade,
   FADE_DAILY_FROM_DAYS,
@@ -130,7 +131,36 @@ export async function isUserNotifyEligible(admin: SupabaseClient, userId: string
 // Used by gateAlmogUserFacingTouch (all Almog senders) BEFORE touch-fatigue (3/day).
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type NotifyGateReason = 'not_notify_recipient' | 'prefs_off' | 'inactivity_fade' | 'safety_pause';
+export type NotifyGateReason = 'not_notify_recipient' | 'prefs_off' | 'inactivity_fade' | 'safety_pause' | 'quiet_hours';
+
+/** Night window for automatic Almog touches: 22:00–07:00 Israel time (the 08:00 habit slot stays). */
+export function isNotifyNightTime(now: Date): boolean {
+  const hm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now);
+  const [h, m] = hm.split(':').map(Number);
+  const minutes = h * 60 + m;
+  return minutes >= 22 * 60 || minutes < 7 * 60;
+}
+
+/**
+ * Why a system-initiated nudge must wait now, or null. Owner decision: besides nights (22:00–07:00),
+ * Shabbat (Friday 12:00 → Saturday night), Yom Tov (incl. the eve) and memorial days are quiet, using
+ * lib/time/hebrew-calendar.ts isQuietWindow semantics (calendarQuietReason). Only for opt-in callers
+ * (`respectQuietHours`): user-scheduled reminders, user-chosen check-in times and the guardian's
+ * pre-lapse touch stay exempt.
+ */
+export function notifyQuietReason(now: Date): 'night' | HebrewMomentKind | null {
+  if (isNotifyNightTime(now)) return 'night';
+  try {
+    return calendarQuietReason(now);
+  } catch {
+    // calendar lookup failure → be quiet rather than nudge on Shabbat by mistake
+    return 'shabbat';
+  }
+}
+
+export function isNotifyQuietTime(now: Date): boolean {
+  return notifyQuietReason(now) != null;
+}
 export type NotifyGateResult =
   | { ok: true; inactiveDays: number; tier: 'active' | 'daily' | 'weekly' | 'monthly'; prefs: NotificationPrefs }
   | { ok: false; reason: NotifyGateReason; inactiveDays?: number };
@@ -150,9 +180,12 @@ function toMs(v: string | null | undefined): number | null {
 export async function evaluateNotifyGate(
   admin: SupabaseClient,
   userId: string,
-  opts: { now?: Date; isAlmogTouch?: (meta: Record<string, unknown> | null) => boolean } = {}
+  opts: { now?: Date; isAlmogTouch?: (meta: Record<string, unknown> | null) => boolean; respectQuietHours?: boolean } = {}
 ): Promise<NotifyGateResult> {
   const now = opts.now ?? new Date();
+  /** opt-in: only system-initiated nudges. User-scheduled reminders / chosen check-in times and the
+   *  guardian's time-critical pre-lapse touch must still go out at night. */
+  if (opts.respectQuietHours && isNotifyQuietTime(now)) return { ok: false, reason: 'quiet_hours' };
   let row: GateProfileRow | null = null;
   for (const select of [
     'id, role, notify_test_opt_in, notification_prefs, last_active_at, last_responded_at, notify_paused_until',
@@ -164,8 +197,9 @@ export async function evaluateNotifyGate(
       break;
     }
     if (!isMissingColumnError(error)) {
-      console.warn('[notify-gate] profile lookup failed — fail-open', error.message);
-      return { ok: true, inactiveDays: 0, tier: 'active', prefs: parseNotificationPrefs(null) };
+      // fail-closed: a DB error must never bypass the crisis safety pause or the user's opt-out.
+      console.warn('[notify-gate] profile lookup failed — fail-closed', error.message);
+      return { ok: false, reason: 'not_notify_recipient' };
     }
   }
   if (!row) return { ok: false, reason: 'not_notify_recipient' };

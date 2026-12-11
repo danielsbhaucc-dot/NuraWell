@@ -144,13 +144,13 @@ export function ProgramOrchestratorGate({ onAccepted }: { onAccepted?: () => voi
                 <Icon className="h-7 w-7 text-on-dark" strokeWidth={2.2} />
               </div>
               <p
-                className="mt-3 text-[11px] font-bold uppercase tracking-widest text-on-dark/80"
+                className="mt-3 text-xs font-bold uppercase tracking-widest text-on-dark/80"
               >
                 Level Up
               </p>
               <h2
                 className="mt-1 text-xl font-black text-on-dark"
-                style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+                style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
               >
                 {proposal.headline}
               </h2>
@@ -228,7 +228,7 @@ export function ProgramOrchestratorGate({ onAccepted }: { onAccepted?: () => voi
         <div className="min-w-0 flex-1 pe-8 text-start">
           <p
             className="text-[15px] font-extrabold text-primary-950"
-            style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+            style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
           >
             {proposal.headline}
           </p>

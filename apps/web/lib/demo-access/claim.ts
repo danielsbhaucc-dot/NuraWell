@@ -13,6 +13,7 @@ import {
 import { verifyDemoPassword } from './password';
 import { hashDemoAccessToken } from './token';
 import { killDeadDemoAuthSessions } from './active-session';
+import { DEMO_TARGET_PRIVILEGED_ERROR, isPrivilegedDemoTarget } from './privileged-target';
 export { killDeadDemoAuthSessions };
 import type { DemoAccessLinkRow, DemoAccessPublicPreview } from './types';
 
@@ -106,6 +107,10 @@ export async function claimDemoAccessLink(
   }
 
   const admin = createAdminClient();
+  // Staff accounts are never demo targets (a link created before the target became staff stays dead).
+  if (await isPrivilegedDemoTarget(admin, link.target_user_id)) {
+    return { ok: false, status: 403, error: DEMO_TARGET_PRIVILEGED_ERROR };
+  }
   const { data: authUser, error: userErr } = await admin.auth.admin.getUserById(link.target_user_id);
   if (userErr || !authUser.user?.email) {
     return { ok: false, status: 500, error: 'לא ניתן לטעון את משתמש הדמו.' };
@@ -154,7 +159,9 @@ export async function claimDemoAccessLink(
   }
 
   // קשירה לסשן ה-Auth: not_after = תפוגת הקישור, כך ש-Supabase עצמו מפסיק לרענן אחרי התפוגה.
+  // An unbound session would outlive the link, so binding is mandatory: on failure the session is killed.
   const authSessionId = jwtSessionId(sessionData.session.access_token);
+  let bound = false;
   if (authSessionId && demoSessionRow?.id) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { error: bindErr } = await (admin as any).rpc('demo_access_bind_auth_session', {
@@ -163,6 +170,17 @@ export async function claimDemoAccessLink(
       p_not_after: expiresAt,
     });
     if (bindErr) console.error('[demo-access] bind', bindErr.message);
+    else bound = true;
+  }
+  if (!bound) {
+    await admin.auth.admin.signOut(sessionData.session.access_token, 'local').catch((e: unknown) => {
+      console.error('[demo-access] sign out unbound session', e instanceof Error ? e.message : e);
+    });
+    if (demoSessionRow?.id) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await (admin as any).from('demo_access_sessions').update({ revoked_at: new Date().toISOString() }).eq('id', demoSessionRow.id);
+    }
+    return { ok: false, status: 500, error: 'לא ניתן לפתוח סשן דמו כרגע.' };
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

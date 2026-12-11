@@ -45,12 +45,12 @@ export function AdminBillingPanel() {
       <section className={cn(opsGlassCardClass, 'p-4 space-y-2')}>
         <h2 className="font-semibold">חיובים שנכשלו</h2>
         {!data.failed_payments.length ? <p className="text-sm opacity-70">אין</p> : (
-          <ul className="text-sm divide-y divide-white/10">{data.failed_payments.map((f) => <li key={f.id} className="flex justify-between py-1.5"><span>{d(f.created_at)}</span><span>{ils(f.amount_agorot)} · {f.failure_code ?? 'שגיאה'}</span></li>)}</ul>
+          <ul className="text-sm divide-y divide-on-dark/10">{data.failed_payments.map((f) => <li key={f.id} className="flex justify-between py-1.5"><span>{d(f.created_at)}</span><span>{ils(f.amount_agorot)} · {f.failure_code ?? 'שגיאה'}</span></li>)}</ul>
         )}
       </section>
       <section className={cn(opsGlassCardClass, 'p-4 space-y-2')}>
         <h2 className="font-semibold">מנויים</h2>
-        <ul className="text-sm divide-y divide-white/10">
+        <ul className="text-sm divide-y divide-on-dark/10">
           {data.subscriptions.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span className="font-mono text-xs opacity-70" dir="ltr">{s.user_id.slice(0, 8)}</span>

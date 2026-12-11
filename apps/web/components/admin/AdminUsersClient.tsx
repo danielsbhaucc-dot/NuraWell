@@ -469,7 +469,7 @@ export function AdminUsersClient() {
           className="flex flex-col items-center justify-center gap-2 rounded-3xl py-16 text-center"
           style={glassCardStyle}
         >
-          <UserCircle className="h-10 w-10 text-ink-300" />
+          <UserCircle className="h-10 w-10 text-ink-500" />
           <p className="text-sm font-semibold text-ink-faint">לא נמצאו משתמשים</p>
         </div>
       ) : (

@@ -51,7 +51,7 @@ const badgeTones: Record<BadgeTone, string> = {
   dark: 'bg-forest-800 text-on-dark-soft ring-1 ring-glow/20',
 };
 export function Badge({ tone = 'soft', className, ...rest }: HTMLAttributes<HTMLSpanElement> & { tone?: BadgeTone }) {
-  return <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-bold', badgeTones[tone], className)} {...rest} />;
+  return <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold', badgeTones[tone], className)} {...rest} />;
 }
 
 /** Admin/list row: hairline-separated, hover tint, RTL-native (leading = start). */

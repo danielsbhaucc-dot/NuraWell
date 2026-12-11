@@ -1,4 +1,5 @@
 import type { V3Route } from './routing-v3';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 /**
  * Cost guard (server-side, explicit): internal accounts never use the premium writers
  * (Terra / Claude / Grok). That covers profiles.role 'test' or 'admin', and any login
@@ -7,7 +8,7 @@ import type { V3Route } from './routing-v3';
  * the same prompt, tools and voice rules, so e2e still exercises the full pipeline.
  * Real users (role 'user', real email) are untouched and keep the normal router.
  */
-export const TEST_ACCOUNT_WRITER_SLUG = 'openai/gpt-5.6-luna';
+export const TEST_ACCOUNT_WRITER_SLUG: string = MODEL_DEFAULTS.chatWriterEveryday.slug;
 
 const INTERNAL_ROLES = new Set(['test', 'admin']);
 

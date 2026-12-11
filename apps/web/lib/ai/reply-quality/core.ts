@@ -5,13 +5,14 @@
 import { applyPiiDetectors } from '../privacy/pii-patterns';
 import { maskName, unmaskName } from '../privacy/name-mask';
 import { isHealthChatMessage, isRedactedContent } from '@/lib/module-api/privacy-retention/lib-privacy-health-chat-redaction';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 export const REPLY_QC_FEATURE = 'almog_reply_qc';
 /**
  * Cheap + fast tier on OpenRouter: $0.25 / $1.50 per 1M tokens in/out (~$0.00014 per check, measured).
  * gemini-2.5-flash-lite is ~3x cheaper but produced garbled/NUL-byte fixes in Hebrew — rejected.
  */
-export const REPLY_QC_MODEL = 'google/gemini-3.1-flash-lite';
+export const REPLY_QC_MODEL: string = MODEL_DEFAULTS.replyQc.slug;
 /** Only edit a reply that is at most this old (ms since it was stored). */
 export const REPLY_QC_MAX_AGE_MS = 60_000;
 export const REPLY_QC_TIMEOUT_MS = 8_000;

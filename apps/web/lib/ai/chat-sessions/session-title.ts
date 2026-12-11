@@ -7,9 +7,10 @@ import { isHealthText } from '@/lib/module-api/privacy-retention/lib-privacy-hea
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { publicAppUrlForAiReferer } from '../../public-app-url';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 export const CHAT_SESSION_TITLE_MODEL =
-  process.env.CHAT_SESSION_TITLE_MODEL?.trim() || 'meta-llama/llama-4-maverick';
+  process.env.CHAT_SESSION_TITLE_MODEL?.trim() || MODEL_DEFAULTS.chatRouter.slug;
 
 const TITLE_MAX_CHARS = 48;
 const GENERIC_TITLE =

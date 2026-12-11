@@ -14,6 +14,8 @@ type TableFetch = {
   key: string;
   table: string;
   limit?: number;
+  /** Explicit column list (omit internals such as signatures, hashes and IP ciphertext). Default '*'. */
+  columns?: string;
 };
 
 type Row = Record<string, unknown>;
@@ -79,6 +81,16 @@ const USER_TABLES: TableFetch[] = [
   { key: 'pending_chat_logs', table: 'pending_chat_logs', limit: 1000 },
   { key: 'ai_usage_events', table: 'ai_usage_events', limit: 5000 },
   { key: 'chat_transcript_access_requests', table: 'chat_transcript_access_requests' },
+  { key: 'challenge_task_completions', table: 'challenge_task_completions' },
+  { key: 'challenge_success_events', table: 'challenge_success_events' },
+  { key: 'ai_interaction_edits', table: 'ai_interaction_edits', limit: 2000 },
+  { key: 'consent_history', table: 'consent_history' },
+  {
+    key: 'consent_evidence',
+    table: 'consent_evidence',
+    // the consent record as the user saw and signed it; chain hashes, signatures and IP ciphertext stay internal
+    columns: 'id, consent_type, action, source, text_version, rendered_html, typed_word, checkbox_checked, user_agent, created_at',
+  },
 ];
 
 async function fetchUserRows(
@@ -86,14 +98,35 @@ async function fetchUserRows(
   userId: string,
   spec: TableFetch
 ): Promise<unknown[]> {
-  let query = admin.from(spec.table).select('*').eq('user_id', userId);
+  let query = admin.from(spec.table).select(spec.columns ?? '*').eq('user_id', userId);
   if (spec.limit) query = query.limit(spec.limit);
   const { data, error } = await query;
   if (error) {
     console.warn(`[export-user-data] skip ${spec.table}:`, error.message);
     return [];
   }
-  return ((data ?? []) as Row[]).map((r) => decryptForExport(spec.table, r, userId));
+  return ((data ?? []) as unknown as Row[]).map((r) => decryptForExport(spec.table, r, userId));
+}
+
+/** Long-term memory vectors in Upstash (metadata is opened/decrypted by listUserMemoryVectors). */
+async function fetchMemoryVectors(userId: string): Promise<unknown[]> {
+  try {
+    const { isUpstashVectorConfigured, listUserMemoryVectors } = await import('@/lib/module-api/agent/lib-ai-upstash-vector-rest');
+    if (!isUpstashVectorConfigured()) return [];
+    return (await listUserMemoryVectors(userId)).map((v) => ({
+      id: v.id,
+      text: v.text,
+      category: v.category,
+      memory_level: v.memoryLevel ?? null,
+      is_insight: v.isInsight ?? false,
+      first_seen_at: v.firstSeenAt ?? null,
+      last_seen_at: v.lastSeenAt ?? null,
+      updated_at: v.updatedAt,
+    }));
+  } catch (e) {
+    console.warn('[export-user-data] skip memory vectors:', e instanceof Error ? e.message : e);
+    return [];
+  }
 }
 
 export type UserDataExport = {
@@ -120,6 +153,7 @@ export async function buildUserDataExport(
   for (const spec of USER_TABLES) {
     data[spec.key] = await fetchUserRows(admin, userId, spec);
   }
+  data.memory_vectors = await fetchMemoryVectors(userId);
 
   return {
     exported_at: new Date().toISOString(),

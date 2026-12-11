@@ -2,29 +2,29 @@
 # Module inventory
 
 Catalog modules: 21 (core: 8). Packaged modules (module.json): 10.
-App code already modular: 100% (1879/1879 files; the rest is on modules/legacy-app-files.txt and may only shrink).
+App code already modular: 100% (1911/1911 files; the rest is on modules/legacy-app-files.txt and may only shrink).
 
 | id | name | core (cannot disable) | tier | always-on | area manifest | owned app files | packaged |
 |---|---|---|---|---|---|---|---|
-| `security-core` | אבטחה | yes | internal | trusted-device, nightly-scan, step-up-2fa | yes | 96 | not yet |
-| `iam` | הרשאות | yes | shareable | roles, owner-super-access | yes | 221 | yes |
+| `security-core` | אבטחה | yes | internal | trusted-device, nightly-scan, step-up-2fa | yes | 97 | not yet |
+| `iam` | הרשאות | yes | shareable | roles, owner-super-access | yes | 225 | yes |
 | `audit-log` | יומן ביקורת | yes | internal | append-only-audit | yes | 1 | not yet |
 | `incident-response` | תגובה לאירועים | yes | internal | incident-playbook | yes | 6 | not yet |
-| `alerts` | התראות אבטחה | yes | internal | security-alerts | yes | 1 | not yet |
+| `alerts` | התראות אבטחה | yes | internal | security-alerts | yes | 2 | not yet |
 | `field-encryption` | הצפנת שדות | yes | internal | pii-encryption | yes | 8 | not yet |
 | `logs` | יומנים | yes | shareable | error-logs | yes | 16 | not yet |
-| `app-shell` | מעטפת האפליקציה | yes | internal | layout, error-pages | yes | 139 | not yet |
-| `auth-signup` | הרשמה וקליטה | no | shareable | - | yes | 102 | not yet |
+| `app-shell` | מעטפת האפליקציה | yes | internal | layout, error-pages | yes | 140 | not yet |
+| `auth-signup` | הרשמה וקליטה | no | shareable | - | yes | 106 | not yet |
 | `privacy-retention` | פרטיות ושמירה | no | shareable | consents, data-export, deletion-with-approval | yes | 49 | not yet |
-| `billing` | תשלומים | no | shareable | - | yes | 49 | not yet |
-| `notifications` | התראות למשתמשים | no | shareable | - | yes | 71 | not yet |
+| `billing` | תשלומים | no | shareable | - | yes | 51 | not yet |
+| `notifications` | התראות למשתמשים | no | shareable | - | yes | 79 | not yet |
 | `costs` | עלויות | no | internal | - | yes | 3 | not yet |
 | `legal` | משפטי | no | shareable | terms-acceptance, legal-evidence | yes | 133 | not yet |
-| `a11y` | נגישות | no | sellable | - | yes | 16 | not yet |
+| `a11y` | נגישות | no | sellable | - | yes | 15 | not yet |
 | `qc` | בקרת איכות | no | shareable | - | yes | 2 | yes |
-| `agent` | מנוע סוכן | no | internal | - | yes | 395 | not yet |
-| `reminders` | תזכורות | no | internal | - | yes | 95 | not yet |
-| `journey` | מסע, מדריכים ואתגר | no | internal | - | yes | 225 | not yet |
+| `agent` | מנוע סוכן | no | internal | - | yes | 403 | not yet |
+| `reminders` | תזכורות | no | internal | - | yes | 96 | not yet |
+| `journey` | מסע, מדריכים ואתגר | no | internal | - | yes | 222 | not yet |
 | `gideon` | גדעון (בוט מנכ"ל) | no | internal | - | yes | 43 | not yet |
 | `site-content` | תוכן האתר ומדיה | no | internal | - | yes | 78 | not yet |
 

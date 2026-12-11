@@ -1,4 +1,5 @@
 import { RELAY_HEADER } from '@/lib/ai/openrouter-relay';
+import { timingSafeEqualStr } from '@/lib/api/timing-safe-equal';
 
 /** Internal relay: see lib/ai/openrouter-relay.ts. Pinned to iad1, next to OpenRouter / OpenAI. */
 export const runtime = 'nodejs';
@@ -8,8 +9,9 @@ export const dynamic = 'force-dynamic';
 const ALLOWED_FORWARD = new Set(['x-grok-conv-id', 'http-referer', 'x-title', 'x-openrouter-cache']);
 
 export async function POST(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get(RELAY_HEADER) !== secret) {
+  /** LLM_RELAY_SECRET (dedicated) when set; CRON_SECRET kept as fallback so existing deploys keep working. */
+  const secret = process.env.LLM_RELAY_SECRET?.trim() || process.env.CRON_SECRET;
+  if (!secret || !timingSafeEqualStr(req.headers.get(RELAY_HEADER) ?? '', secret)) {
     return new Response('not found', { status: 404 });
   }
   // warm-up: open TLS to OpenRouter from this iad1 isolate (tiny authenticated GET, no generation)

@@ -859,11 +859,11 @@ export function NotificationsProvider({
             data-nura-overlay="1"
             className="fixed bottom-0 left-0 right-0 z-250 mx-auto flex max-h-[88dvh] w-full max-w-md flex-col rounded-t-[26px] outline-hidden overflow-hidden"
             style={{
-              border: '1px solid rgba(255,255,255,0.52)',
+              border: '1px solid rgba(246,242,233,0.52)',
               boxShadow:
-                '0 -24px 64px rgba(6,78,59,0.14), 0 0 0 1px rgba(255,255,255,0.35) inset, inset 0 1px 0 rgba(242,242,246,0.65)',
+                '0 -24px 64px rgba(6,78,59,0.14), 0 0 0 1px rgba(246,242,233,0.35) inset, inset 0 1px 0 rgba(246,242,233,0.65)',
               background:
-                'linear-gradient(168deg, rgba(248,251,246,0.58) 0%, rgba(242,242,246,0.42) 42%, rgba(255,255,255,0.52) 100%)',
+                'linear-gradient(168deg, rgba(248,251,246,0.58) 0%, rgba(246,242,233,0.42) 42%, rgba(246,242,233,0.52) 100%)',
               backdropFilter: 'blur(26px) saturate(1.35)',
               WebkitBackdropFilter: 'blur(26px) saturate(1.35)',
             }}
@@ -882,7 +882,7 @@ export function NotificationsProvider({
                 className="pointer-events-none absolute inset-0 opacity-[0.14]"
                 style={{
                   backgroundImage:
-                    'radial-gradient(circle at 18% 95%, rgba(255,255,255,0.5) 0%, transparent 45%), radial-gradient(circle at 82% 10%, rgba(207,208,214,0.45) 0%, transparent 38%)',
+                    'radial-gradient(circle at 18% 95%, rgba(246,242,233,0.5) 0%, transparent 45%), radial-gradient(circle at 82% 10%, rgba(207,208,214,0.45) 0%, transparent 38%)',
                 }}
                 aria-hidden
               />
@@ -892,7 +892,7 @@ export function NotificationsProvider({
                     className="h-1.5 w-12 rounded-full"
                     style={{
                       background:
-                        'linear-gradient(90deg, rgba(255,255,255,0.45), rgba(207,208,214,0.85), rgba(255,255,255,0.5))',
+                        'linear-gradient(90deg, rgba(246,242,233,0.45), rgba(207,208,214,0.85), rgba(246,242,233,0.5))',
                       boxShadow: '0 1px 8px rgba(0,0,0,0.12), inset 0 1px 0 rgba(248,251,246,0.55)',
                     }}
                   />
@@ -902,7 +902,7 @@ export function NotificationsProvider({
                   {showMarkAll ? (
                     <button
                       type="button"
-                      className="shrink-0 inline-flex items-center gap-1 rounded-full bg-primary-50/95 px-2.5 py-1.5 text-[11px] font-black text-primary-900 shadow-md shadow-primary-950/10 ring-1 ring-primary-100/80 transition active:scale-[0.97]"
+                      className="shrink-0 inline-flex items-center gap-1 rounded-full bg-primary-50/95 px-2.5 py-1.5 text-xs font-black text-primary-900 shadow-md shadow-primary-950/10 ring-1 ring-primary-100/80 transition active:scale-[0.97]"
                       onClick={() => void markAll()}
                     >
                       <CheckCheck className="h-3.5 w-3.5 text-primary-700" strokeWidth={2.5} />
@@ -920,7 +920,7 @@ export function NotificationsProvider({
                       </span>
                       <h2
                         className="text-[18px] sm:text-[19px] font-black text-on-dark leading-tight drop-shadow-xs tracking-tight"
-                        style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+                        style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                       >
                         התראות
                       </h2>
@@ -977,7 +977,7 @@ export function NotificationsProvider({
                         type="button"
                         onClick={() => setFilterKind(k)}
                         className={cn(
-                          'rounded-full px-3 py-1 text-[11px] font-bold transition',
+                          'rounded-full px-3 py-1 text-xs font-bold transition',
                           filterKind === k
                             ? 'bg-primary-950/25 text-on-dark ring-1 ring-on-dark/40'
                             : 'bg-primary-950/10 text-on-dark/90 hover:bg-primary-50/15'
@@ -1006,7 +1006,7 @@ export function NotificationsProvider({
                   </div>
                   <p
                     className="text-sm font-black text-primary-950"
-                    style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+                    style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                   >
                     {viewMode === 'archive' ? 'הארכיון ריק' : 'אין התראות להצגה'}
                   </p>
@@ -1029,7 +1029,7 @@ export function NotificationsProvider({
                       role="separator"
                     >
                       <span className="h-px flex-1 bg-linear-to-l from-transparent via-primary-300/70 to-primary-300/70" />
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-glass/80 px-3 py-1 text-[11px] font-bold text-primary-800 ring-1 ring-primary-200/70 backdrop-blur-sm">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-glass/80 px-3 py-1 text-xs font-bold text-primary-800 ring-1 ring-primary-200/70 backdrop-blur-sm">
                         <History className="h-3.5 w-3.5" aria-hidden />
                         התראות קודמות
                       </span>

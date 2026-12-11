@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { readJsonBody } from '../../../../../lib/api/json-request';
 import { requireApiSession } from '../../../../../lib/api/route-guards';
+import { timingSafeEqualStr } from '../../../../../lib/api/timing-safe-equal';
 import { ingestUserMessageIntoVectorMemory, previewVectorMemoryIngest } from '../../../../../lib/ai/vector-memory-ingest';
 
 export const runtime = 'nodejs';
@@ -8,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export const preferredRegion = 'fra1'; // next to Supabase (Frankfurt, eu-central-1)
 
 const bodySchema = z.object({
-  message: z.string().min(1),
+  message: z.string().min(1).max(4000),
   /** אם true — מבצע upsert אמיתי ל-Upstash אחרי התצוגה המקדימה */
   write: z.boolean().optional(),
 });
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
   }
   if (expectedSecret) {
     const secret = request.headers.get('x-rag-self-test-secret');
-    if (secret !== expectedSecret) {
+    if (!secret || !timingSafeEqualStr(secret, expectedSecret)) {
       return new Response(
         JSON.stringify({
           error: 'Forbidden',

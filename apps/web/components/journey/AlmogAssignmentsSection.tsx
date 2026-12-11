@@ -177,13 +177,13 @@ export function AlmogCompletedSection() {
         <div className="text-start">
           <p
             className="text-[14px] font-black leading-snug"
-            style={{ color: '#1A1730', fontFamily: "'Rubik','Heebo',sans-serif" }}
+            style={{ color: '#1A1730', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
           >
             {completed.length === 1
               ? 'סגרנו משימה אחת ביחד'
               : `סגרנו ${completed.length} משימות ביחד`}
           </p>
-          <p className="text-[11.5px] text-primary-800/65">זה מה שכבר עשית — שווה לזכור</p>
+          <p className="text-xs text-primary-800/65">זה מה שכבר עשית — שווה לזכור</p>
         </div>
       </div>
       <CompletedList items={completed} compact />
@@ -223,7 +223,7 @@ export function AlmogAssignmentsSection() {
         className="overflow-hidden rounded-[24px]"
         style={{
           background:
-            'linear-gradient(135deg, rgba(242,242,246,0.92) 0%, rgba(232,232,237,0.72) 100%)',
+            'linear-gradient(135deg, rgba(246,242,233,0.92) 0%, rgba(232,232,237,0.72) 100%)',
           backdropFilter: 'blur(14px) saturate(160%)',
           WebkitBackdropFilter: 'blur(14px) saturate(160%)',
           border: '1px solid rgba(110,231,183,0.45)',
@@ -241,7 +241,7 @@ export function AlmogAssignmentsSection() {
           <div className="min-w-0 flex-1">
             <p
               className="text-[15px] font-black leading-snug"
-              style={{ color: '#1A1730', fontFamily: "'Rubik','Heebo',sans-serif" }}
+              style={{ color: '#1A1730', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
             >
               {headline.title}
             </p>
@@ -250,7 +250,7 @@ export function AlmogAssignmentsSection() {
           <div className="flex shrink-0 items-center gap-2">
             {summaryCount > 0 ? (
               <span
-                className="rounded-full px-2 py-0.5 text-[10.5px] font-bold text-primary-800"
+                className="rounded-full px-2 py-0.5 text-xs font-bold text-primary-800"
                 style={{ background: 'rgba(16,185,129,0.16)' }}
               >
                 {summaryCount}
@@ -278,7 +278,7 @@ export function AlmogAssignmentsSection() {
                   <Link
                     href="/plans"
                     prefetch
-                    className="shrink-0 rounded-xl px-3 py-1.5 text-[11px] font-bold text-primary-900 no-tap-highlight"
+                    className="shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold text-primary-900 no-tap-highlight"
                     style={{
                       background: 'rgba(207,208,214,0.55)',
                       border: '1px solid rgba(52,211,153,0.45)',
@@ -308,7 +308,7 @@ export function AlmogAssignmentsSection() {
 
                 {proposed.length > 0 ? (
                   <div className="mb-3 space-y-2">
-                    <p className="text-[11px] font-bold text-accent-900/85 px-0.5">
+                    <p className="text-xs font-bold text-accent-900/85 px-0.5">
                       משימות דומות — ממתינות לאישור
                     </p>
                     {proposed.map((a) => (
@@ -391,7 +391,7 @@ function CompletedList({
             className="flex items-start gap-2.5 rounded-2xl px-3 py-2.5"
             style={{
               background:
-                'linear-gradient(135deg, rgba(242,242,246,0.62) 0%, rgba(232,232,237,0.38) 100%)',
+                'linear-gradient(135deg, rgba(246,242,233,0.62) 0%, rgba(232,232,237,0.38) 100%)',
               backdropFilter: 'blur(10px) saturate(140%)',
               WebkitBackdropFilter: 'blur(10px) saturate(140%)',
               border: '1px solid rgba(110,231,183,0.32)',
@@ -410,7 +410,7 @@ function CompletedList({
               {longTitle ? (
                 <button
                   type="button"
-                  className="mt-1 text-[11px] font-bold text-primary-800 underline-offset-2 hover:underline"
+                  className="mt-1 text-xs font-bold text-primary-800 underline-offset-2 hover:underline"
                   onClick={() =>
                     setExpandedIds((prev) => ({ ...prev, [c.id]: !prev[c.id] }))
                   }
@@ -421,7 +421,7 @@ function CompletedList({
               ) : null}
             </div>
             {when ? (
-              <span className="shrink-0 pt-0.5 text-[10.5px] font-semibold text-primary-800/60">
+              <span className="shrink-0 pt-0.5 text-xs font-semibold text-primary-800/60">
                 {when}
               </span>
             ) : null}
@@ -459,11 +459,11 @@ function FocusBanner({
       className="relative mb-3 overflow-hidden rounded-[22px]"
       style={{
         background:
-          'linear-gradient(135deg, rgba(242,242,246,0.92) 0%, rgba(242,242,246,0.88) 55%, rgba(232,232,237,0.82) 100%)',
+          'linear-gradient(135deg, rgba(246,242,233,0.92) 0%, rgba(246,242,233,0.88) 55%, rgba(232,232,237,0.82) 100%)',
         backdropFilter: 'blur(14px) saturate(150%)',
         WebkitBackdropFilter: 'blur(14px) saturate(150%)',
         border: '1px solid rgba(52,211,153,0.42)',
-        boxShadow: '0 8px 22px rgba(6,78,59,0.08), inset 0 1px 0 rgba(242,242,246,0.75)',
+        boxShadow: '0 8px 22px rgba(6,78,59,0.08), inset 0 1px 0 rgba(246,242,233,0.75)',
       }}
     >
       <div
@@ -484,14 +484,14 @@ function FocusBanner({
           </div>
           <div className="min-w-0 flex-1">
             <p
-              className="text-[11px] font-black tracking-wide text-primary-700"
-              style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+              className="text-xs font-black tracking-wide text-primary-700"
+              style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
             >
               {isProposed ? 'הצעה שלי: מצב פוקוס' : 'אנחנו במצב פוקוס'}
             </p>
             <p
               className="mt-1 text-[14px] font-bold leading-relaxed text-primary-950"
-              style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+              style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
             >
               {isProposed
                 ? `אני מציע שנוריד רגע את שאר המשימות מהמסך${focus.reason ? ` ונתמקד ב${focus.reason}` : ''}.`
@@ -528,7 +528,7 @@ function FocusBanner({
               disabled={busy}
               onClick={onDecline}
               className="flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-[13px] font-bold text-primary-800 transition-transform active:scale-95 disabled:opacity-60"
-              style={{ background: 'rgba(242,242,246,0.85)', border: '1px solid rgba(52,211,153,0.35)' }}
+              style={{ background: 'rgba(246,242,233,0.85)', border: '1px solid rgba(52,211,153,0.35)' }}
             >
               לא עכשיו
             </button>
@@ -540,7 +540,7 @@ function FocusBanner({
               disabled={busy}
               onClick={onEnd}
               className="w-full rounded-xl px-3 py-2.5 text-[13px] font-bold text-primary-800 transition-transform active:scale-95 disabled:opacity-60"
-              style={{ background: 'rgba(242,242,246,0.85)', border: '1px solid rgba(52,211,153,0.35)' }}
+              style={{ background: 'rgba(246,242,233,0.85)', border: '1px solid rgba(52,211,153,0.35)' }}
             >
               חזרתי לשגרה
             </button>
@@ -567,14 +567,14 @@ function ProposedAssignmentCard({
       dir="rtl"
       className="rounded-[18px] px-3.5 py-3"
       style={{
-        background: 'linear-gradient(135deg, rgba(242,242,246,0.9) 0%, rgba(242,242,246,0.55) 100%)',
+        background: 'linear-gradient(135deg, rgba(246,242,233,0.9) 0%, rgba(246,242,233,0.55) 100%)',
         border: '1px solid rgba(245,158,11,0.35)',
       }}
     >
-      <p className="text-[10px] font-bold text-accent-900/80 mb-1">דומה למשימה שכבר יש לך</p>
+      <p className="text-xs font-bold text-accent-900/80 mb-1">דומה למשימה שכבר יש לך</p>
       <p
         className="text-[14px] font-black leading-snug text-accent-950"
-        style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+        style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
       >
         {assignment.title}
       </p>
@@ -597,7 +597,7 @@ function ProposedAssignmentCard({
           onClick={onDecline}
           className="rounded-xl py-2 text-[12px] font-black text-accent-950 disabled:opacity-60"
           style={{
-            background: 'rgba(242,242,246,0.75)',
+            background: 'rgba(246,242,233,0.75)',
             border: '1px solid rgba(245,158,11,0.35)',
           }}
         >
@@ -634,30 +634,30 @@ function AssignmentCard({
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] as const }}
       className="relative overflow-hidden rounded-[20px]"
       style={{
-        background: 'linear-gradient(135deg, rgba(242,242,246,0.72) 0%, rgba(242,242,246,0.55) 100%)',
+        background: 'linear-gradient(135deg, rgba(246,242,233,0.72) 0%, rgba(246,242,233,0.55) 100%)',
         backdropFilter: 'blur(14px) saturate(160%)',
         WebkitBackdropFilter: 'blur(14px) saturate(160%)',
         border: '1px solid rgba(110,231,183,0.4)',
-        boxShadow: '0 6px 18px rgba(6,78,59,0.08), inset 0 1px 0 rgba(255,255,255,0.5)',
+        boxShadow: '0 6px 18px rgba(6,78,59,0.08), inset 0 1px 0 rgba(246,242,233,0.5)',
       }}
     >
       <div className="relative p-4">
         <div className="mb-1.5 flex flex-wrap items-center gap-2">
           <span
-            className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold"
+            className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold"
             style={{ background: 'rgba(16,185,129,0.14)', color: '#047857' }}
           >
             {isRecurring ? <Repeat className="h-3 w-3" /> : <Sparkles className="h-3 w-3" />}
             {SCHEDULE_LABEL[assignment.schedule]}
           </span>
           {given ? (
-            <span className="flex items-center gap-1 text-[11px] text-primary-800/70">
+            <span className="flex items-center gap-1 text-xs text-primary-800/70">
               <Clock className="h-3 w-3" />
               נתתי לך {given}
             </span>
           ) : null}
           {assignment.done_count > 0 ? (
-            <span className="ms-auto text-[11px] font-bold text-primary-600">
+            <span className="ms-auto text-xs font-bold text-primary-600">
               עשית {assignment.done_count}×
             </span>
           ) : null}
@@ -665,7 +665,7 @@ function AssignmentCard({
 
         <h3
           className="text-[16px] font-black leading-snug"
-          style={{ color: '#0f3d2e', fontFamily: "'Rubik','Heebo',sans-serif" }}
+          style={{ color: '#0f3d2e', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
         >
           {assignment.title}
         </h3>
@@ -701,7 +701,7 @@ function AssignmentCard({
             disabled={busy}
             onClick={onDrop}
             aria-label="כבר לא רלוונטי"
-            className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl text-on-dark transition-transform active:scale-95 disabled:opacity-50"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-on-dark transition-transform active:scale-95 disabled:opacity-50"
             style={{
               background: 'linear-gradient(135deg, #dc2626, #ef4444)',
               border: 'none',

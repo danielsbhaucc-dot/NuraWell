@@ -15,7 +15,7 @@ import { APP_HOME_PATH } from '../../lib/navigation/app-home-path';
 import { MomentsHeroAvatar } from '@/lib/module-api/journey/components-journey-AlmogPresence';
 
 const HEBREW_HEAD: CSSProperties = {
-  fontFamily: 'Rubik, Heebo, Arial, sans-serif',
+  fontFamily: 'var(--font-rubik), var(--font-heebo), Arial, sans-serif',
 };
 
 const HEADER_GRADIENT =
@@ -23,10 +23,10 @@ const HEADER_GRADIENT =
 
 /** טקסטים בהירים על הירוק — לא לבן חד */
 const HEADER_TEXT = {
-  greeting: '#e8e8ed',
-  title: '#f2f2f6',
-  body: '#cfd0d6',
-  accent: '#e8e8ed',
+  greeting: '#ece8e0',
+  title: '#f6f2e9',
+  body: '#d3cec6',
+  accent: '#ece8e0',
 } as const;
 
 const MEMORY_PAGE_SIZE = 5;
@@ -93,7 +93,7 @@ function outcomeBadge(outcome: string, gender: OnboardingGender | ''): OutcomeBa
   if (outcome === 'passed') {
     return {
       label: 'עזר לך',
-      bg: 'linear-gradient(135deg, #e8e8ed, #cfd0d6)',
+      bg: 'linear-gradient(135deg, #ece8e0, #d3cec6)',
       text: '#065f46',
       border: 'rgba(16,185,129,0.35)',
     };
@@ -101,7 +101,7 @@ function outcomeBadge(outcome: string, gender: OnboardingGender | ''): OutcomeBa
   if (outcome === 'fell') {
     return {
       label: 'עדיין היה קשה',
-      bg: 'linear-gradient(135deg, #f2f2f6, #cfd0d6)',
+      bg: 'linear-gradient(135deg, #f6f2e9, #d3cec6)',
       text: '#92400e',
       border: 'rgba(245,158,11,0.35)',
     };
@@ -125,7 +125,7 @@ function outcomeBadge(outcome: string, gender: OnboardingGender | ''): OutcomeBa
   }
   return {
     label: 'נסגר',
-    bg: 'linear-gradient(135deg, #f2f2f6, #e2e8f0)',
+    bg: 'linear-gradient(135deg, #f6f2e9, #e2e8f0)',
     text: '#475569',
     border: 'rgba(100,116,139,0.25)',
   };
@@ -238,7 +238,7 @@ function OutcomeStatus({ outcome, gender }: { outcome: string; gender: Onboardin
     <div className="min-w-0">
       <div className="flex flex-wrap items-center gap-1.5">
         <span
-          className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold"
+          className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold"
           style={{
             background: badge.bg,
             color: badge.text,
@@ -260,7 +260,7 @@ function OutcomeStatus({ outcome, gender }: { outcome: string; gender: Onboardin
         </span>
       </div>
       {showHint && badge.hint ? (
-        <p className="mt-2 rounded-xl bg-iris-50/90 px-3 py-2 text-[11px] leading-5 text-iris-950">
+        <p className="mt-2 rounded-xl bg-iris-50/90 px-3 py-2 text-xs leading-5 text-iris-950">
           {badge.hint}
         </p>
       ) : null}
@@ -404,7 +404,7 @@ export function SosMomentsClient({ firstName, gender = '' }: SosMomentsClientPro
   const visibleEventDays = paginate(groupedEvents, eventsPage, EVENT_DAYS_PAGE_SIZE);
 
   return (
-    <div className="touch-manipulation min-h-screen bg-linear-to-b from-primary-50 via-[#f2f2f6] to-[#f2f2f6]">
+    <div className="touch-manipulation min-h-screen bg-linear-to-b from-primary-50 via-[#f6f2e9] to-[#f6f2e9]">
       <div
         className="relative overflow-hidden px-4 pb-10 pt-4"
         style={{ background: HEADER_GRADIENT }}
@@ -516,7 +516,7 @@ export function SosMomentsClient({ firstName, gender = '' }: SosMomentsClientPro
                           {m.task_title ? (
                             <p className="mt-1 text-xs text-ink-soft wrap-break-word">בקשר ל: {m.task_title}</p>
                           ) : null}
-                          <p className="mt-1.5 text-[11px] text-ink-faint">
+                          <p className="mt-1.5 text-xs text-ink-faint">
                             {formatHebrewRelative(m.created_at)}
                           </p>
                         </div>
@@ -557,7 +557,7 @@ export function SosMomentsClient({ firstName, gender = '' }: SosMomentsClientPro
                           className="rounded-2xl border border-accent-200/50 px-4 py-3 text-sm text-accent-950"
                           style={{
                             background:
-                              'linear-gradient(135deg, rgba(242,242,246,0.85), rgba(207,208,214,0.5))',
+                              'linear-gradient(135deg, rgba(246,242,233,0.85), rgba(207,208,214,0.5))',
                           }}
                         >
                           <p className="font-bold leading-snug wrap-break-word">{m.strategy}</p>
@@ -566,7 +566,7 @@ export function SosMomentsClient({ firstName, gender = '' }: SosMomentsClientPro
                               בקשר ל: {m.task_title}
                             </p>
                           ) : null}
-                          <p className="mt-1.5 text-[11px] text-accent-900/55">
+                          <p className="mt-1.5 text-xs text-accent-900/55">
                             {formatHebrewRelative(m.created_at)}
                           </p>
                         </div>

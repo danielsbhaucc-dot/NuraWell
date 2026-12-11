@@ -40,7 +40,7 @@ export function ReplyQuoteBubble({
       <span className="flex">
         <span aria-hidden className="w-[3px] shrink-0 bg-gradient-to-b from-accent-300 to-primary-300" />
         <span className="min-w-0 flex-1 px-2.5 py-1.5">
-          <span className="flex items-center gap-1 text-[11px] font-bold text-accent-200">
+          <span className="flex items-center gap-1 text-xs font-bold text-accent-200">
             <CornerUpLeft className="h-3 w-3" aria-hidden />
             {author}
           </span>

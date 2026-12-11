@@ -5,6 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { fallbackLiveConversationFile } from '../chat-conversation-file';
 import { summarizeConversationTurn } from './summarize-conversation-turn';
 import { groqCompatFetch } from '../groq-compat';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 export async function updateSessionLiveConversationFile(
   supabase: SupabaseClient,
@@ -69,7 +70,7 @@ export async function rollupUserChatContext(
         Authorization: `Bearer ${openrouterKey}`,
       },
       body: JSON.stringify({
-        model: process.env.MEMORY_EXTRACTION_MODEL?.trim() || 'openai/gpt-oss-120b',
+        model: process.env.MEMORY_EXTRACTION_MODEL?.trim() || MODEL_DEFAULTS.backgroundStrong.slug,
         temperature: 0,
         max_tokens: 500,
         messages: [

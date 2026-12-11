@@ -54,7 +54,7 @@ const STATUS_STYLE: Record<Status, { bg: string; ring: string; text: string }> =
   off: {
     bg: 'linear-gradient(155deg, rgba(241,245,249,0.55) 0%, rgba(203,213,225,0.4) 100%)',
     ring: 'rgba(148,163,184,0.28)',
-    text: 'text-ink-400',
+    text: 'text-ink-500',
   },
 };
 
@@ -80,7 +80,7 @@ export function TaskHistoryCalendar({ days, onSelect, todayKey, activeKey }: Pro
         {WEEKDAY_LETTERS.map((letter, i) => (
           <span
             key={letter}
-            className={`text-center text-[10px] font-black ${
+            className={`text-center text-xs font-black ${
               i === 6 ? 'text-primary-700/55' : 'text-primary-900/55'
             }`}
           >
@@ -109,20 +109,20 @@ export function TaskHistoryCalendar({ days, onSelect, todayKey, activeKey }: Pro
               style={{
                 background: style.bg,
                 boxShadow: isActive
-                  ? `0 0 0 2px ${style.ring}, 0 6px 16px rgba(6,78,59,0.18), inset 0 1px 0 rgba(255,255,255,0.45)`
+                  ? `0 0 0 2px ${style.ring}, 0 6px 16px rgba(6,78,59,0.18), inset 0 1px 0 rgba(246,242,233,0.45)`
                   : isToday
-                    ? `0 0 0 2px rgba(56,189,248,0.7), 0 4px 12px rgba(6,78,59,0.12), inset 0 1px 0 rgba(255,255,255,0.4)`
-                    : `0 3px 9px rgba(6,78,59,0.08), inset 0 1px 0 rgba(255,255,255,0.35)`,
-                border: '1px solid rgba(255,255,255,0.25)',
+                    ? `0 0 0 2px rgba(56,189,248,0.7), 0 4px 12px rgba(6,78,59,0.12), inset 0 1px 0 rgba(246,242,233,0.4)`
+                    : `0 3px 9px rgba(6,78,59,0.08), inset 0 1px 0 rgba(246,242,233,0.35)`,
+                border: '1px solid rgba(246,242,233,0.25)',
               }}
               aria-label={`פתיחת פירוט ל-${d.d}`}
               aria-pressed={isActive}
             >
-              <span className={`text-[11px] font-black tabular-nums ${style.text}`}>
+              <span className={`text-xs font-black tabular-nums ${style.text}`}>
                 {d.d.slice(8)}
               </span>
               {isToday ? (
-                <span className="absolute -top-1 -inset-e-1 h-2 w-2 rounded-full bg-secondary-400 ring-2 ring-[#f2f2f6]" />
+                <span className="absolute -top-1 -inset-e-1 h-2 w-2 rounded-full bg-secondary-400 ring-2 ring-[#f6f2e9]" />
               ) : null}
             </button>
           );

@@ -759,6 +759,20 @@ export const COLUMN_CLASSIFICATION: Readonly<Record<string, Readonly<Record<stri
     task_name: ["sensitive", "registered"],
     time_of_day: ["non_sensitive", "enum/status/routing code, no personal content"],
   },
+  funnel_daily: {
+    step: ["non_sensitive", "fixed funnel step code (CHECK in 000274), aggregate counter, no identifiers"],
+  },
+  notification_send_claims: {
+    claim_key: ["non_sensitive", "HMAC/sha256 dedupe key, not reversible, no personal content"],
+  },
+  push_subscriptions: {
+    endpoint_hash: ["non_sensitive", "sha256 of the push endpoint URL (unique key), not reversible"],
+    subscription: ["sensitive", "registered"],
+  },
+  cron_runs: {
+    job: ["non_sensitive", "cron job name, no personal content"],
+    counts: ["non_sensitive", "aggregate run counters, no identifiers"],
+  },
   notifications: {
     action_url: ["non_sensitive", "storage/route pointer, no personal content"],
     body: ["sensitive", "registered"],

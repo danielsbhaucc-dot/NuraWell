@@ -28,7 +28,7 @@ const findConfirmed = async (email: string) => {
   return null;
 };
 
-const html = (link: string) => `<!doctype html><html dir="rtl" lang="he"><body dir="rtl" style="font-family:Assistant,Heebo,Arial,sans-serif;text-align:right;line-height:1.6"><p>שלום,</p><p>ביקשת לאפס את הסיסמה לחשבון המרכזי שמשמש גם לכניסה ל־NuraWell. לבחירת סיסמה חדשה אפשר לפתוח את הקישור (תקף ל־30 דקות):</p><p><a href="${link}">${link}</a></p><p>אם לא ביקשת את זה, אפשר להתעלם מההודעה.</p></body></html>`;
+const html = (link: string) => `<!doctype html><html dir="rtl" lang="he"><body dir="rtl" style="font-family:var(--font-assistant),var(--font-heebo),Arial,sans-serif;text-align:right;line-height:1.6"><p>שלום,</p><p>ביקשת לאפס את הסיסמה לחשבון המרכזי שמשמש גם לכניסה ל־NuraWell. לבחירת סיסמה חדשה אפשר לפתוח את הקישור (תקף ל־30 דקות):</p><p><a href="${link}">${link}</a></p><p>אם לא ביקשת את זה, אפשר להתעלם מההודעה.</p></body></html>`;
 
 // skipcq: JS-R1005 -- flat fail-closed guards
 export async function deliverParentMail(request: NextRequest): Promise<NextResponse> {

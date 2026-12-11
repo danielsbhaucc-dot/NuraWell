@@ -191,7 +191,7 @@ export function MediaUploadZone({
         />
       </div>
 
-      <div className="rounded-2xl border border-on-dark/40 p-3" style={{ background: 'rgba(255,255,255,0.1)' }}>
+      <div className="rounded-2xl border border-on-dark/40 p-3" style={{ background: 'rgba(246,242,233,0.1)' }}>
         <p className="mb-2 text-xs font-black text-ink-700">מקור וקרדיט</p>
         <div className="grid gap-2 sm:grid-cols-3">
           <div>

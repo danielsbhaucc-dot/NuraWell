@@ -42,11 +42,11 @@ export function JourneyStationCard({ group, index, onSelect }: JourneyStationCar
       className={cn(
         'group relative block w-full overflow-hidden rounded-[28px] text-start',
         'transition-shadow duration-300',
-        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f2f2f6]'
+        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f2e9]'
       )}
       style={{
         boxShadow:
-          '0 10px 28px rgba(6, 78, 59, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(242,242,246,0.6)',
+          '0 10px 28px rgba(6, 78, 59, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(246,242,233,0.6)',
       }}
       aria-label={`כניסה לתחנה ${index + 1}: ${group.title}`}
     >
@@ -96,14 +96,14 @@ export function JourneyStationCard({ group, index, onSelect }: JourneyStationCar
             className="flex h-10 w-10 items-center justify-center rounded-2xl text-base font-black text-on-dark shadow-lg"
             style={{
               background: 'linear-gradient(135deg, #047857, #10b981)',
-              boxShadow: '0 6px 16px rgba(4,120,87,0.45), inset 0 1px 0 rgba(255,255,255,0.35)',
+              boxShadow: '0 6px 16px rgba(4,120,87,0.45), inset 0 1px 0 rgba(246,242,233,0.35)',
             }}
           >
             {index + 1}
           </div>
           {isCompleted ? (
             <div
-              className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-black text-on-dark"
+              className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-black text-on-dark"
               style={{
                 background: 'linear-gradient(135deg, rgba(16,185,129,0.95), rgba(52,211,153,0.95))',
                 boxShadow: '0 4px 12px rgba(16,185,129,0.45)',
@@ -116,10 +116,10 @@ export function JourneyStationCard({ group, index, onSelect }: JourneyStationCar
 
         <div className="absolute top-3 inset-e-3 z-10">
           <div
-            className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold text-on-dark backdrop-blur-md"
+            className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold text-on-dark backdrop-blur-md"
             style={{
-              background: 'rgba(255,255,255,0.18)',
-              border: '1px solid rgba(255,255,255,0.28)',
+              background: 'rgba(246,242,233,0.18)',
+              border: '1px solid rgba(246,242,233,0.28)',
             }}
           >
             <MapPin className="h-3 w-3" aria-hidden />
@@ -130,7 +130,7 @@ export function JourneyStationCard({ group, index, onSelect }: JourneyStationCar
         <div className="absolute bottom-0 inset-e-0 inset-s-0 z-10 p-4 sm:p-5">
           <h3
             className="mb-1.5 line-clamp-2 text-start text-xl font-black leading-tight text-on-dark drop-shadow-md sm:text-2xl"
-            style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+            style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
           >
             {group.title}
           </h3>
@@ -144,7 +144,7 @@ export function JourneyStationCard({ group, index, onSelect }: JourneyStationCar
             <div className="flex-1">
               <div
                 className="h-2 overflow-hidden rounded-full"
-                style={{ background: 'rgba(255,255,255,0.22)' }}
+                style={{ background: 'rgba(246,242,233,0.22)' }}
               >
                 <motion.div
                   initial={{ width: 0 }}
@@ -153,12 +153,12 @@ export function JourneyStationCard({ group, index, onSelect }: JourneyStationCar
                   className="h-full rounded-full"
                   style={{
                     background:
-                      'linear-gradient(90deg, #cfd0d6, #34d399 60%, #fbbf24)',
+                      'linear-gradient(90deg, #d3cec6, #34d399 60%, #fbbf24)',
                     boxShadow: '0 0 10px rgba(207,208,214,0.6)',
                   }}
                 />
               </div>
-              <p className="mt-1.5 text-start text-[11px] font-bold text-on-dark/90">
+              <p className="mt-1.5 text-start text-xs font-bold text-on-dark/90">
                 {isEmpty ? 'בקרוב' : `${done}/${total} צעדים · ${pct}%`}
               </p>
             </div>
@@ -167,7 +167,7 @@ export function JourneyStationCard({ group, index, onSelect }: JourneyStationCar
               className="glass-pill-dark relative flex items-center gap-1.5 overflow-hidden rounded-2xl px-3.5 py-2 text-xs font-black text-on-dark transition-transform group-hover:scale-105"
               style={{
                 textShadow: '0 1px 4px rgba(2,44,34,0.55)',
-                fontFamily: "'Rubik','Heebo',sans-serif",
+                fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
               }}
             >
               {/* ✦ specular highlight — קו אור עליון */}
@@ -176,7 +176,7 @@ export function JourneyStationCard({ group, index, onSelect }: JourneyStationCar
                 className="pointer-events-none absolute inset-x-2 top-px h-px"
                 style={{
                   background:
-                    'linear-gradient(90deg, transparent, rgba(242,242,246,0.75), transparent)',
+                    'linear-gradient(90deg, transparent, rgba(246,242,233,0.75), transparent)',
                 }}
               />
               {isCompleted ? (

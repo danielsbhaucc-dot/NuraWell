@@ -1,7 +1,7 @@
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { genderFromInstruction } from '@/lib/module-api/notifications/lib-notifications-notify-hebrew-lint';
 import { withAiUser } from '@/lib/module-api/agent/lib-ai-usage-meter';
-import { insertNotification } from '@/lib/module-api/notifications/lib-notifications-deliver';
+import { insertNotification, israelDayKey } from '@/lib/module-api/notifications/lib-notifications-deliver';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { AI_MODELS } from '@/lib/module-api/agent/lib-ai-client';
 import {
@@ -15,7 +15,10 @@ import {
   ALMOG_JOURNEY_MOTIVATION_SYSTEM_PROMPT,
   ALMOG_NOTIFY_MAX_OUTPUT_TOKENS,
 } from '@/lib/module-api/agent/lib-ai-prompts';
-import { gateAlmogUserFacingTouch } from '@/lib/module-api/notifications/lib-notifications-almog-touch-send-gate';
+import {
+  gateAlmogUserFacingTouch,
+  releaseAlmogTouchBudget,
+} from '@/lib/module-api/notifications/lib-notifications-almog-touch-send-gate';
 import {
   formatJourneyCompanionPromptBlock,
   type JourneyCompanionContext,
@@ -128,7 +131,7 @@ export async function sendJourneyCompanionNudge(
   companion: JourneyCompanionContext,
   checkInTime?: string
 ): Promise<{ body: string; inserted: Record<string, unknown> | null } | null> {
-  const touchGate = await gateAlmogUserFacingTouch(admin, userId);
+  const touchGate = await gateAlmogUserFacingTouch(admin, userId, { respectQuietHours: true });
   if (!touchGate.ok) return null;
 
   const time =
@@ -196,7 +199,7 @@ export async function sendJourneyCompanionNudge(
   const actionUrl = `/journey/${stepPath}`;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: inserted, error } = await insertNotification(admin, {
+  const { data: inserted, error, deduped } = await insertNotification(admin, {
       user_id: userId,
       type: 'ai_message',
       title,
@@ -218,8 +221,17 @@ export async function sendJourneyCompanionNudge(
         model: AI_MODELS.empathy,
         mentor: 'almog',
       },
-    }, { select: 'id, user_id, type, title, archived_at, is_read, is_sent, created_at', single: 'single' });
+    }, {
+      select: 'id, user_id, type, title, archived_at, is_read, is_sent, created_at',
+      single: 'single',
+      /** one companion nudge per step × phase × Israel day (cron + check-in branch can both reach here) */
+      idempotencyKey: `companion:${companion.stepId}:${companion.phase}:${israelDayKey()}`,
+    });
 
+  if (deduped) {
+    await releaseAlmogTouchBudget(admin, userId);
+    return { body: '', inserted: null };
+  }
   if (error) throw new Error(error.message);
   return { body, inserted: inserted as Record<string, unknown> | null };
 }

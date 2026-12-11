@@ -83,7 +83,7 @@ export function AdminLegalPrecheck({ userId, onChange }: { userId: string; onCha
             return (
               <li key={it.key} className="relative overflow-hidden rounded-2xl border border-gc/60 bg-glass/60 backdrop-blur">
                 <span className={cn('absolute inset-y-0 right-0 w-1', s.bar)} aria-hidden />
-                <button type="button" onClick={() => setOpen(isOpen ? null : it.key)} aria-expanded={isOpen} className="flex w-full items-start gap-3 px-4 py-3 text-right">
+                <button type="button" onClick={() => setOpen(isOpen ? null : it.key)} aria-expanded={isOpen} className="flex w-full items-start gap-3 px-4 py-3 text-start">
                   <s.Icon size={18} className={cn('mt-0.5 shrink-0', it.severity === 'critical' ? 'text-coral-600' : it.severity === 'warn' ? 'text-accent-600' : 'text-primary-600')} aria-hidden />
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">

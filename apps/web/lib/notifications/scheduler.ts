@@ -64,5 +64,18 @@ export async function runNotificationJob(
     // eslint-disable-next-line no-console
     console.log('[notify-scheduler]', JSON.stringify({ job, status: res.status, ms: Date.now() - started }));
   }
+  /** heartbeat (cron_runs, 000269) — dry runs and auth failures are not runs; never blocks the response */
+  if (!/[?&](dryRun|dry_run)=(1|true)\b/.test(request.url)) {
+    try {
+      const [{ recordCronResponse, heartbeatJobKey }, { createAdminClient }] = await Promise.all([
+        import('./cron-heartbeat'),
+        import('@/lib/supabase/admin'),
+      ]);
+      await recordCronResponse(createAdminClient(), heartbeatJobKey(job, request.url), new Date(started), res);
+    } catch (e) {
+      // eslint-disable-next-line no-console
+      console.warn('[notify-scheduler] heartbeat failed', e instanceof Error ? e.message : String(e));
+    }
+  }
   return res;
 }

@@ -112,7 +112,7 @@ export function AudioPlayer({ src, title, duration }: AudioPlayerProps) {
               background: `linear-gradient(to right, #10b981, #2dd4bf ${progress}%, rgba(15,23,42,0.12) ${progress}%)`,
             }}
           />
-          <div className="flex justify-between text-[11px] font-bold tabular-nums text-ink-soft mt-1.5">
+          <div className="flex justify-between text-xs font-bold tabular-nums text-ink-soft mt-1.5">
             <span>{formatTime(currentTime)}</span>
             <span>{totalDuration ? formatTime(totalDuration) : '--:--'}</span>
           </div>
@@ -136,9 +136,9 @@ export function AudioPlayer({ src, title, duration }: AudioPlayerProps) {
             aria-label={isPlaying ? 'השהה' : 'נגן'}
           >
             {isPlaying ? (
-              <Pause className="w-7 h-7" fill="#f2f2f6" />
+              <Pause className="w-7 h-7" fill="#f6f2e9" />
             ) : (
-              <Play className="w-7 h-7 translate-x-px" fill="#f2f2f6" />
+              <Play className="w-7 h-7 translate-x-px" fill="#f6f2e9" />
             )}
           </button>
 

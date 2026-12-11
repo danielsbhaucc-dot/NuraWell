@@ -1,3 +1,4 @@
+import { aiRouteGuard } from '@/lib/ai/ai-route-guard';
 import { NextResponse } from 'next/server';
 
 import { markMicroWinHabitForUser } from '../../../../../lib/ai/micro-win-habit';
@@ -14,6 +15,11 @@ export const preferredRegion = 'fra1';
 export async function POST(request: Request) {
   const auth = await requireApiSession(request);
   if (!auth.ok) return auth.response;
+  {
+    const user = auth.user;
+    const guarded = await aiRouteGuard(user, 'micro_win');
+    if (guarded) return guarded;
+  }
 
   const raw = await readJsonBody(request);
   if (raw.ok && raw.value != null && typeof raw.value === 'object') {

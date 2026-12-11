@@ -300,9 +300,9 @@ export function ProgressReportProvider({
             className="fixed bottom-0 right-0 left-0 z-230 mx-auto flex w-full max-w-md flex-col rounded-t-[28px] outline-hidden"
             style={{
               height: 'min(90dvh, 720px)',
-              border: '1px solid rgba(255,255,255,0.35)',
+              border: '1px solid rgba(246,242,233,0.35)',
               background:
-                'linear-gradient(165deg, rgba(255,255,255,0.42) 0%, rgba(242,242,246,0.55) 45%, rgba(255,255,255,0.38) 100%)',
+                'linear-gradient(165deg, rgba(246,242,233,0.42) 0%, rgba(246,242,233,0.55) 45%, rgba(246,242,233,0.38) 100%)',
               boxShadow: '0 -20px 50px rgba(6,78,59,0.18)',
               backdropFilter: 'blur(22px)',
               WebkitBackdropFilter: 'blur(22px)',
@@ -329,7 +329,7 @@ export function ProgressReportProvider({
                   <ClipboardCheck className="h-5 w-5" strokeWidth={2.2} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-lg font-black text-[#1A1730]" style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}>
+                  <p className="text-lg font-black text-[#1A1730]" style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}>
                     דיווח מהיר
                   </p>
                   <p className="text-xs font-semibold text-primary-900/70">
@@ -350,7 +350,7 @@ export function ProgressReportProvider({
                   role="tab"
                   aria-selected={activeTab === 'task_execution'}
                   onClick={() => setActiveTab('task_execution')}
-                  className={`min-h-[42px] flex-1 rounded-[16px] px-2 py-2 text-center text-[11px] font-black leading-tight transition sm:text-xs ${
+                  className={`min-h-[42px] flex-1 rounded-[16px] px-2 py-2 text-center text-xs font-black leading-tight transition sm:text-xs ${
                     activeTab === 'task_execution'
                       ? 'bg-linear-to-l from-primary-600 to-secondary-500 text-on-dark shadow-md shadow-primary-900/25 ring-1 ring-on-dark/25'
                       : ' hover:bg-background-card/45'
@@ -363,7 +363,7 @@ export function ProgressReportProvider({
                   role="tab"
                   aria-selected={activeTab === 'habits'}
                   onClick={() => setActiveTab('habits')}
-                  className={`min-h-[42px] flex-1 rounded-[16px] px-2 py-2 text-center text-[11px] font-black leading-tight transition sm:text-xs ${
+                  className={`min-h-[42px] flex-1 rounded-[16px] px-2 py-2 text-center text-xs font-black leading-tight transition sm:text-xs ${
                     activeTab === 'habits'
                       ? 'bg-linear-to-l from-primary-600 to-secondary-500 text-on-dark shadow-md shadow-primary-900/25 ring-1 ring-on-dark/25'
                       : ' hover:bg-background-card/45'
@@ -397,7 +397,7 @@ export function ProgressReportProvider({
                             className="pointer-events-none absolute inset-x-4 top-px h-px"
                             style={{
                               background:
-                                'linear-gradient(90deg, transparent, rgba(242,242,246,0.8), transparent)',
+                                'linear-gradient(90deg, transparent, rgba(246,242,233,0.8), transparent)',
                             }}
                           />
                           <div className="relative flex items-center gap-2 justify-end mb-3">
@@ -407,7 +407,7 @@ export function ProgressReportProvider({
                             </h3>
                           </div>
                           <div className="relative space-y-2">
-                            <p className="text-[11px] font-bold text-primary-800/85 text-start">
+                            <p className="text-xs font-bold text-primary-800/85 text-start">
                               אותן משימות שרואים ב&quot;המשימות שלי&quot;
                             </p>
                             {almogOpen.map((t) => {
@@ -432,7 +432,7 @@ export function ProgressReportProvider({
                                   <span className="flex-1 text-start text-sm font-bold text-primary-950 leading-snug">
                                     {t.title}
                                     {similar > 1 ? (
-                                      <span className="mt-0.5 block text-[10px] font-semibold text-primary-800/65">
+                                      <span className="mt-0.5 block text-xs font-semibold text-primary-800/65">
                                         {similar} ניסוחים דומים · לחיצה מסמנת את כולם
                                       </span>
                                     ) : null}
@@ -462,7 +462,7 @@ export function ProgressReportProvider({
                               className="pointer-events-none absolute inset-x-4 top-px h-px"
                               style={{
                                 background:
-                                  'linear-gradient(90deg, transparent, rgba(242,242,246,0.8), transparent)',
+                                  'linear-gradient(90deg, transparent, rgba(246,242,233,0.8), transparent)',
                               }}
                             />
                             <div className="relative flex items-center gap-2 justify-end mb-3">
@@ -472,7 +472,7 @@ export function ProgressReportProvider({
                               </h3>
                             </div>
                             <div className="relative space-y-2">
-                              <p className="text-[11px] font-bold text-primary-800/85 text-start">משימות שקיבלת</p>
+                              <p className="text-xs font-bold text-primary-800/85 text-start">משימות שקיבלת</p>
                                 {acceptedTasks.map((t) => {
                                   const { schedule, times_per_day, weekly_day, meal_timing, meal_target } =
                                     resolveTaskSchedule(t, userMealProfile);
@@ -490,7 +490,7 @@ export function ProgressReportProvider({
                                         className="glass-inset relative overflow-hidden rounded-2xl px-3 py-2.5 space-y-2"
                                       >
                                         <div className="flex items-center gap-2 justify-end">
-                                          <span className="glass-pill relative overflow-hidden text-[10px] font-bold tracking-wide px-2.5 py-1 rounded-full text-primary-900">
+                                          <span className="glass-pill relative overflow-hidden text-xs font-bold tracking-wide px-2.5 py-1 rounded-full text-primary-900">
                                             {scheduleLabel(
                                               schedule,
                                               times_per_day,
@@ -575,7 +575,7 @@ export function ProgressReportProvider({
                               className="pointer-events-none absolute inset-x-4 top-px h-px"
                               style={{
                                 background:
-                                  'linear-gradient(90deg, transparent, rgba(242,242,246,0.8), transparent)',
+                                  'linear-gradient(90deg, transparent, rgba(246,242,233,0.8), transparent)',
                               }}
                             />
                             <div className="relative flex items-center gap-2 justify-end mb-3">
@@ -585,7 +585,7 @@ export function ProgressReportProvider({
                               </h3>
                             </div>
                             <div className="relative space-y-2">
-                                <p className="text-[11px] font-bold text-primary-800/85 text-start flex items-center justify-end gap-1">
+                                <p className="text-xs font-bold text-primary-800/85 text-start flex items-center justify-end gap-1">
                                   <Leaf className="h-3.5 w-3.5" />
                                   הרגלים בצעד
                                 </p>

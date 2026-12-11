@@ -5,6 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { openrouter } from './client';
 import { buildCoachingStylePromptBlock } from './almog-coaching-style';
 import { buildUserContext } from './memory';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 export type WeightTrendStats = {
   count: number;
@@ -38,7 +39,7 @@ export type TrendInsightResult = {
 
 type MeasurementRow = { measured_at: string; weight_kg: number | null };
 
-const TREND_MODEL = 'openai/gpt-5-mini';
+const TREND_MODEL = MODEL_DEFAULTS.cheapCard.slug;
 
 const TREND_SYSTEM_PROMPT = `${ALMOG_NUTRITION_SAFETY_RULES}
 

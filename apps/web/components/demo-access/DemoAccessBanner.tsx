@@ -68,7 +68,7 @@ export function DemoAccessBanner() {
               מצב משתמש דמו
               {status.guest_name ? ` · ${status.guest_name}` : ''}
             </p>
-            <p className="truncate text-[11px] text-secondary-800/80">
+            <p className="truncate text-xs text-secondary-800/80">
               {status.reason ? `למטרה: ${status.reason}` : 'גישה זמנית למערכת'}
               {ends ? ` · עד ${ends}` : ''}
             </p>

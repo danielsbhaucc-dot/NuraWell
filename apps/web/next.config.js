@@ -2,6 +2,7 @@
 const { securityHeaders, toNextHeaders } = require('../../packages/@core/security-privacy/src/headers.ts');
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   // lab-only override via env; default remains .next
   distDir: process.env.NURA_NEXT_DIST_DIR || '.next',
   transpilePackages: ['@core/security-privacy', '@core/a11y-kit', '@saas/billing', '@platform/iam', '@platform/qc', '@platform/access', '@platform/ui', '@platform/ai-engine', '@platform/auth', '@platform/security-crypto', '@platform/module-library-ui', '@platform/licensing'],

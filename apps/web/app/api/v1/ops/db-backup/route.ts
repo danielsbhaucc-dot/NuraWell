@@ -12,6 +12,12 @@ export const maxDuration = 60;
 const PREFIX = 'backups/db/';
 const RETENTION_DAYS = 30;
 const NAME = /^nurawell-db-(\d{8}T\d{6}Z)\.dump\.age$/;
+/** Objects finalize may prune: exactly a dump or its .sha256 sidecar, directly under PREFIX. */
+const PRUNABLE = /^nurawell-db-(\d{8}T\d{6}Z)\.dump\.age(\.sha256)?$/;
+/** A presigned name must carry a stamp close to now (no pre-claiming or rewriting of old/future names). */
+const STAMP_SKEW_MS = 6 * 3600_000;
+/** Never prune below this many verified dumps, whatever their age. */
+const KEEP_MIN = 7;
 const Body = z.discriminatedUnion('action', [
   z.object({ action: z.literal('presign'), name: z.string().regex(NAME) }),
   z.object({ action: z.literal('presign_latest_get') }),
@@ -24,7 +30,7 @@ function stampToMs(s: string): number {
 }
 
 /**
- * Nightly encrypted DB backup sink (Bearer CRON_SECRET). The dump is age-encrypted in CI before
+ * Nightly encrypted DB backup sink (Bearer DB_BACKUP_SECRET only). The dump is age-encrypted in CI before
  * it leaves the runner; this route only hands out short-lived upload URLs for backups/db/ in the
  * EU legal bucket, then verifies size + SHA-256 server-side and prunes copies older than 30 days.
  */
@@ -39,6 +45,22 @@ export async function POST(request: Request) {
   const b = parsed.data;
 
   if (b.action === 'presign') {
+    const stampMs = stampToMs(NAME.exec(b.name)![1]!);
+    if (!Number.isFinite(stampMs) || Math.abs(Date.now() - stampMs) > STAMP_SKEW_MS) {
+      return NextResponse.json({ error: 'stale_name' }, { status: 422 });
+    }
+    // Write-once: refuse to hand out an upload URL for a key that already exists (dump or sidecar).
+    const { HeadObjectCommand } = await import('@aws-sdk/client-s3');
+    const hc = await legalR2Client();
+    for (const key of [PREFIX + b.name, `${PREFIX}${b.name}.sha256`]) {
+      try {
+        await hc.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+        return NextResponse.json({ error: 'exists' }, { status: 409 });
+      } catch (e) {
+        const status = (e as { $metadata?: { httpStatusCode?: number } })?.$metadata?.httpStatusCode;
+        if (status !== 404) return NextResponse.json({ error: 'head_failed' }, { status: 502 });
+      }
+    }
     const mk = (key: string) => createR2PutPresignedUrl({ bucket, key, expiresSeconds: 900, jurisdiction });
     return NextResponse.json({ url: mk(PREFIX + b.name), sha_url: mk(`${PREFIX}${b.name}.sha256`) }, { headers: { 'Cache-Control': 'no-store' } });
   }
@@ -64,19 +86,30 @@ export async function POST(request: Request) {
   for await (const chunk of obj.Body as AsyncIterable<Uint8Array>) h.update(chunk);
   if (h.digest('hex') !== b.sha256) return NextResponse.json({ error: 'hash_mismatch' }, { status: 422 });
 
+  // Prune only objects this route created: exact dump/sidecar names directly under PREFIX, older than
+  // the retention window, and never the newest KEEP_MIN dumps (a clock or name trick cannot empty the prefix).
   const cutoff = Date.now() - RETENTION_DAYS * 86_400_000;
-  const pruned: string[] = [];
+  const candidates: { key: string; stamp: string; ms: number }[] = [];
+  const dumps: string[] = [];
   let token: string | undefined;
   do {
     const l = await c.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: PREFIX, ContinuationToken: token }));
     for (const o of l.Contents ?? []) {
-      const m = /nurawell-db-(\d{8}T\d{6}Z)\.dump\.age/.exec(o.Key ?? '');
-      if (m && stampToMs(m[1]!) < cutoff && o.Key) {
-        await c.send(new DeleteObjectCommand({ Bucket: bucket, Key: o.Key }));
-        pruned.push(o.Key.slice(PREFIX.length));
-      }
+      const rel = (o.Key ?? '').slice(PREFIX.length);
+      const m = PRUNABLE.exec(rel);
+      if (!m || !o.Key) continue;
+      if (!m[2]) dumps.push(m[1]!);
+      candidates.push({ key: o.Key, stamp: m[1]!, ms: stampToMs(m[1]!) });
     }
     token = l.IsTruncated ? l.NextContinuationToken : undefined;
   } while (token);
+  const keep = new Set(dumps.sort().slice(-KEEP_MIN));
+  keep.add(NAME.exec(b.name)![1]!);
+  const pruned: string[] = [];
+  for (const o of candidates) {
+    if (keep.has(o.stamp) || !(o.ms < cutoff)) continue;
+    await c.send(new DeleteObjectCommand({ Bucket: bucket, Key: o.key }));
+    pruned.push(o.key.slice(PREFIX.length));
+  }
   return NextResponse.json({ ok: true, verified: true, pruned });
 }

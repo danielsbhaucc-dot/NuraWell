@@ -1,11 +1,15 @@
 /**
- * NuraWell subscription plans — THE single place to change prices, launch discount, order and copy.
- * Display-only for now: no payment processing and no limit enforcement. Prices in ILS incl. VAT.
+ * NuraWell paid plans for display (/pricing, profile card) and the parent purchase link.
+ * Plan ids, names, prices and entitlements come from `./catalog.ts` (the single source of truth); this file
+ * adds only presentation: launch discount, trial switch, purchase link, price math. Prices in ILS incl. VAT.
+ * Limits are enforced server-side in `./entitlements.ts` (behind BILLING_ENFORCE).
  */
-export type PlanId = 'basic' | 'whatsapp' | 'premium';
+import { DEFAULT_PAID_PLAN, PLAN_CATALOG, catalogPlan, entitlementLinesHe, planIdFromDbCode, type CatalogPlan, type PaidPlanId, type PlanEntitlements } from './catalog';
+
+export type PlanId = PaidPlanId;
 export type PlanInterval = 'monthly' | 'annual';
 
-export const PLAN_DEFAULT: PlanId = 'basic';
+export const PLAN_DEFAULT: PlanId = DEFAULT_PAID_PLAN;
 /** Launch price: percent off for the first N months. Set percentOff to 0 to turn off. */
 export const LAUNCH_DISCOUNT = { percentOff: 40, months: 3 };
 export const EXTRA_MINUTES = { minutes: 30, priceIls: 129, comingSoon: true };
@@ -20,14 +24,17 @@ export function trialEnabled(t: { days: number } = TRIAL): boolean {
 }
 
 /** Plan value the parent purchase page accepts (`?plan=basic|whatsapp|phone`, agreed with the parent team). */
-export const PURCHASE_PLAN_CODE: Record<PlanId, 'basic' | 'whatsapp' | 'phone'> = { basic: 'basic', whatsapp: 'whatsapp', premium: 'phone' };
+export const PURCHASE_PLAN_CODE = Object.fromEntries(
+  PLAN_CATALOG.filter((c) => c.id !== 'free').map((c) => [c.id, c.dbCode]),
+) as Record<PlanId, 'basic' | 'whatsapp' | 'phone'>;
 
 /**
  * Link from a /pricing card to the parent purchase page, carrying `plan` (and `trial` when the trial is on).
  * The parent ignores unknown values, so the link works before its plan picker ships. Null when no safe https
- * purchase URL is configured.
+ * purchase URL is configured, or when the plan is not sold.
  */
 export function purchaseHref(base: string | null | undefined, plan: PlanId, trial: { days: number } = TRIAL): string | null {
+  if (!catalogPlan(plan).sold) return null;
   if (!base || !/^https:\/\//i.test(base)) return null;
   let u: URL;
   try { u = new URL(base); } catch { return null; }
@@ -45,44 +52,41 @@ export type PlanConfig = {
   annualIls: number;
   badge?: string;
   highlighted?: boolean;
+  /** In the data model but not sold (e.g. WhatsApp: no channel yet). Never shown with a buy button. */
   comingSoon?: boolean;
   includedMinutes?: number;
+  /** Display lines, derived from the plan's entitlements in catalog.ts. */
   features: string[];
+  entitlements: PlanEntitlements;
 };
 
-/** Display order (desktop). The highlighted plan sits in the middle. */
-export const PLANS: PlanConfig[] = [
-  {
-    id: 'basic',
-    name: 'בסיסי',
-    tagline: 'המסע המלא עם אלמוג באפליקציה',
-    monthlyIls: 179,
-    annualIls: 1490,
-    features: ['כל 14 תחנות המסע ושיעורי הווידאו', 'אלמוג זמין 24/7 בצ׳אט', '"התוכנית שלך" — תוכנית אישית שמתעדכנת', 'מעקב יזום ותזכורות באפליקציה', 'כפתור "רגע קשה" תמיד פתוח'],
-  },
-  {
-    id: 'whatsapp',
-    name: 'בסיסי + WhatsApp',
-    tagline: 'אלמוג איתך גם ב-WhatsApp',
-    monthlyIls: 199,
-    annualIls: 1690,
-    badge: 'הכי משתלם',
-    highlighted: true,
-    features: ['כל מה שבבסיסי', 'אלמוג ב-WhatsApp (בקרוב)', 'תזכורות ומעקב יזום ב-WhatsApp (בקרוב)', 'עדכון התוכנית ישירות מהשיחה (בקרוב)'],
-  },
-  {
-    id: 'premium',
-    name: 'פרימיום עם שיחות',
-    tagline: 'ליווי מקסימלי, גם בשיחת טלפון',
-    monthlyIls: 449,
-    annualIls: 3790,
-    includedMinutes: 30,
-    features: ['כל מה שב-WhatsApp', '30 דקות שיחות טלפון עם אלמוג בחודש (בקרוב)', `אפשר להוסיף ${EXTRA_MINUTES.minutes} דקות ב-₪${EXTRA_MINUTES.priceIls}`],
-  },
-];
+function toPlanConfig(c: CatalogPlan, relativeTo?: CatalogPlan): PlanConfig {
+  const features = entitlementLinesHe(c, relativeTo);
+  if (c.entitlements.phoneMinutesMonthly > 0) features.push(`אפשר להוסיף ${EXTRA_MINUTES.minutes} דקות ב-₪${EXTRA_MINUTES.priceIls} (בקרוב)`);
+  return {
+    id: c.id as PlanId,
+    name: c.nameHe,
+    tagline: c.taglineHe,
+    monthlyIls: c.monthlyIls,
+    annualIls: c.annualIls,
+    ...(c.badgeHe ? { badge: c.badgeHe } : {}),
+    ...(c.highlighted ? { highlighted: true } : {}),
+    ...(c.sold ? {} : { comingSoon: true }),
+    ...(c.entitlements.phoneMinutesMonthly > 0 ? { includedMinutes: c.entitlements.phoneMinutesMonthly } : {}),
+    features,
+    entitlements: c.entitlements,
+  };
+}
+
+/** Every paid plan in the data model (catalog order), sold or not. Prices for MRR and the profile card come from here. */
+export const PLANS: PlanConfig[] = PLAN_CATALOG.filter((c) => c.id !== 'free').map((c) => toPlanConfig(c, c.id === 'basic' ? undefined : catalogPlan('basic')));
+/** Plans offered on /pricing (WhatsApp is not sold: there is no WhatsApp channel yet). */
+export const SOLD_PLANS: PlanConfig[] = PLANS.filter((p) => !p.comingSoon);
+/** The free plan's lines, for the "without a subscription" note on /pricing. */
+export const FREE_PLAN_LINES: string[] = entitlementLinesHe(catalogPlan('free'));
 
 /** Plan shown first / pre-selected on mobile. */
-export const MOBILE_FEATURED: PlanId = 'whatsapp';
+export const MOBILE_FEATURED: PlanId = 'basic';
 
 export function getPlan(id: string | null | undefined): PlanConfig {
   return PLANS.find((p) => p.id === id) ?? PLANS.find((p) => p.id === PLAN_DEFAULT)!;
@@ -91,13 +95,10 @@ export function isPlanId(v: unknown): v is PlanId {
   return typeof v === 'string' && PLANS.some((p) => p.id === v);
 }
 
-/** DB plan codes (billing_plans.code) that differ from the display id here. */
-const PLAN_CODE_ALIAS: Record<string, PlanId> = { phone: 'premium' };
-/** Display plan for a DB plan code, or null when the code names no plan. */
+/** Display plan for a DB plan code ('phone' → premium) or plan id, or null when the code names no paid plan. */
 export function planIdFromCode(code: string | null | undefined): PlanId | null {
-  if (!code) return null;
-  const id = PLAN_CODE_ALIAS[code] ?? code;
-  return isPlanId(id) ? id : null;
+  const id = planIdFromDbCode(code);
+  return id && id !== 'free' ? id : null;
 }
 
 export type PlanPrice = {
@@ -118,9 +119,9 @@ export function annualSavePercent(p: PlanConfig): number {
   return Math.round(((yearMonthly - p.annualIls) / yearMonthly) * 100);
 }
 
-/** Largest annual save % across plans — for the interval toggle badge. */
+/** Largest annual save % across sold plans — for the interval toggle badge. */
 export function maxAnnualSavePercent(): number {
-  return Math.max(...PLANS.map(annualSavePercent));
+  return Math.max(...SOLD_PLANS.map(annualSavePercent));
 }
 
 export function planPrice(p: PlanConfig, interval: PlanInterval): PlanPrice {

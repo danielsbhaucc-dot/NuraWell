@@ -170,7 +170,7 @@ export function MediaStockSearch({ folder, onImported, onError }: MediaStockSear
                     onClick={() => void applyHit(hit)}
                     aria-label={`ייבא תמונה: ${stockPreviewAlt(hit.alt, hit.photographer)}`}
                     className="group relative overflow-hidden rounded-xl border border-on-dark/50 text-start disabled:opacity-60"
-                    style={{ background: 'rgba(255,255,255,0.18)' }}
+                    style={{ background: 'rgba(246,242,233,0.18)' }}
                   >
                     <img
                       src={previewUrl}

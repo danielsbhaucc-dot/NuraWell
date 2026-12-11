@@ -39,7 +39,7 @@ export function OpsRow({ href, icon: Icon, tone = 'emerald', title, desc, traili
         {desc ? <span className="block truncate text-[13px] text-ink-faint">{desc}</span> : null}
       </span>
       {trailing}
-      <ChevronLeft className="h-4 w-4 shrink-0 text-ink-300" aria-hidden />
+      <ChevronLeft className="h-4 w-4 shrink-0 text-ink-500" aria-hidden />
     </Link>
   );
 }

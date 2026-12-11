@@ -69,7 +69,17 @@ export function mergeTranscriptWithClientMessages(opts: {
       t.role === 'user' || t.role === 'assistant'
     )
     .map((t) => ({ role: t.role, content: t.content }));
-  const base = fromDb.length >= opts.clientTurns.length ? fromDb : opts.clientTurns;
+  /**
+   * The DB is authoritative: the client cannot rewrite Almog's earlier replies (forged assistant
+   * turns would bypass the nutrition / eating-disorder guardrails). Client turns are used only for
+   * a short tail the DB may not have persisted yet (≤ 2 turns), and with no DB transcript at all
+   * only the client's own user turns are trusted.
+   */
+  const CLIENT_TAIL_MAX = 2;
+  const base =
+    fromDb.length > 0
+      ? [...fromDb, ...opts.clientTurns.slice(fromDb.length).slice(-CLIENT_TAIL_MAX)]
+      : opts.clientTurns.filter((t) => t.role === 'user');
   const next = [...base];
   const last = next[next.length - 1];
   if (!last || last.role !== 'user' || last.content !== opts.lastUserText) {

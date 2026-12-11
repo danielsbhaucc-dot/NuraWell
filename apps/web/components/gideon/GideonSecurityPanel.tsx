@@ -66,7 +66,7 @@ export function GideonSecurityPanel() {
           {st?.disabled ? '⛔ גדעון כבוי' : locked ? `🔒 נעול עד ${fmt(st!.locked_until)}` : '✅ פעיל'} · חלון אמון עד: {fmt(st?.trusted_until ?? null)} · אימות אחרון: {fmt(st?.last_verified_at ?? null)}
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <button className="rounded-2xl bg-coral-600 px-4 py-2.5 font-semibold text-on-dark" onClick={async () => { if (await confirmDialog({ title: 'לכבות את גדעון עכשיו?', message: 'כל הפעולות הממתינות יבוטלו.', danger: true, confirmLabel: 'כבה' })) void post({ action: 'kill', reason: 'Ops kill switch' }); }}>
+          <button className="rounded-2xl bg-coral-700 px-4 py-2.5 font-semibold text-on-dark" onClick={async () => { if (await confirmDialog({ title: 'לכבות את גדעון עכשיו?', message: 'כל הפעולות הממתינות יבוטלו.', danger: true, confirmLabel: 'כבה' })) void post({ action: 'kill', reason: 'Ops kill switch' }); }}>
             ⛔ כיבוי מיידי
           </button>
           {st?.disabled || locked ? (

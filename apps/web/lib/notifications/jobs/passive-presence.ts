@@ -126,7 +126,7 @@ async function runPassivePresenceCron(request: Request) {
 
       await patchPassiveTouch(admin, userId, plan.kind, now);
       const title = typeof inserted.title === 'string' ? inserted.title : `${userId} 🌿`;
-      afterAlmogInAppNotification(userId, title, body);
+      afterAlmogInAppNotification(userId, title, body, { notificationId: typeof inserted.id === 'string' ? inserted.id : null });
       sent++;
     } catch (e) {
       errors.push(`${userId}: ${e instanceof Error ? e.message : String(e)}`);
@@ -152,11 +152,11 @@ async function runPassivePresenceCron(request: Request) {
   return NextResponse.json({ ...summary, errors: errors.length ? errors : undefined });
 }
 
-export async function handleGet() {
-  return NextResponse.json(
-    { error: 'Method Not Allowed — POST only' },
-    { status: 405, headers: { Allow: 'POST' } }
-  );
+export async function handleGet(request: Request) {
+  /** GET runs the same job behind the same cron auth (handlePost → authorizeCronRequest): some
+   *  Upstash schedules are plain URL calls (GET), and a 405 here meant the job silently never ran.
+   *  An unauthenticated prefetch/monitor GET is still rejected by the auth check. */
+  return handlePost(request);
 }
 
 export async function handlePost(request: Request) {

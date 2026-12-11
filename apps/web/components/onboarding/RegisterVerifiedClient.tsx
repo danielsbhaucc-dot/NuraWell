@@ -33,7 +33,7 @@ export function RegisterVerifiedClient({ gender }: RegisterVerifiedClientProps) 
           >
             <CheckCircle2 className="w-10 h-10 text-primary-300" />
           </section>
-          <h1 className="text-2xl font-black text-on-dark mb-3" style={{ fontFamily: 'Rubik, Heebo, sans-serif' }}>
+          <h1 className="text-2xl font-black text-on-dark mb-3" style={{ fontFamily: 'var(--font-rubik), var(--font-heebo), sans-serif' }}>
             האימייל אומת בהצלחה!
           </h1>
           <p className="text-primary-50/90 text-[15px] leading-relaxed mb-6">

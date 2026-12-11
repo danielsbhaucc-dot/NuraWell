@@ -1,5 +1,6 @@
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { filterNotifyEligibleUserIds } from '@/lib/notifications/notify-recipients';
+import { selectAllPages, selectForUserChunksPaged, type RangeQuery } from '@/lib/notifications/paged-select';
 import { NextResponse } from 'next/server';
 import { Client as WorkflowClient } from '@upstash/workflow';
 import { authorizeCronRequest } from '@/lib/api/authorize-cron';
@@ -127,18 +128,16 @@ function deriveSlotFromJerusalemHour(now: Date): 'morning' | 'midday' | 'evening
 
 /**
  * מריץ שאילתה ממוקדת-משתמשים בצ'אנקים (אורך URL של PostgREST) במקביל ומאחד שורות.
+ * כל צ'אנק נקרא בעמודים (.range — max-rows של PostgREST חותך בשקט .limit גדול), והשאילתה חייבת order יציב.
+ * שגיאה בצ'אנק כלשהו זורקת (fail-closed) — לא "מדלגים" על משתמשים ושולחים על סמך תמונה חלקית.
  * רשימה ריקה → אין שאילתה בכלל.
  */
 async function selectForUsersChunked<T>(
   userIds: readonly string[],
-  run: (ids: string[]) => PromiseLike<{ data: T[] | null; error: unknown }>
+  run: (ids: string[]) => unknown,
+  label = 'habit-checkpoints chunk'
 ): Promise<T[]> {
-  if (userIds.length === 0) return [];
-  const CHUNK = 300;
-  const chunks: string[][] = [];
-  for (let i = 0; i < userIds.length; i += CHUNK) chunks.push(userIds.slice(i, i + CHUNK));
-  const results = await Promise.all(chunks.map((c) => run(c)));
-  return results.flatMap((r) => (Array.isArray(r.data) ? r.data : []));
+  return selectForUserChunksPaged<T>(userIds, (ids) => run(ids) as RangeQuery<T>, { label });
 }
 
 async function runHabitCheckpointCron(request: Request) {
@@ -176,13 +175,19 @@ async function runHabitCheckpointCron(request: Request) {
 
   const admin = createAdminClient();
 
-  const { data: progressRows, error: progErr } = await selectWithFallbacks(
-    (select) => admin.from('journey_progress').select(select),
-    PROGRESS_SELECTS
-  );
-
-  if (progErr) {
-    return NextResponse.json({ error: progErr.message }, { status: 500 });
+  /** כל journey_progress, בעמודים (היה: select אחד בלי filter — נחתך בשקט ב-max-rows). שגיאה → 500. */
+  const progressRows: unknown[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data: page, error: progErr } = await selectWithFallbacks(
+      (select) => admin.from('journey_progress').select(select).order('id', { ascending: true }).range(from, from + 999),
+      PROGRESS_SELECTS
+    );
+    if (progErr) {
+      return NextResponse.json({ error: progErr.message }, { status: 500 });
+    }
+    const rows = Array.isArray(page) ? (page as unknown[]) : [];
+    progressRows.push(...rows);
+    if (rows.length < 1000 || progressRows.length >= 100_000) break;
   }
 
   const now = new Date();
@@ -217,8 +222,12 @@ async function runHabitCheckpointCron(request: Request) {
       .select('user_id, task_id, slot, outcome')
       .eq('date_key', todayKey)
       .in('user_id', ids)
-      .limit(20000)
-  );
+      .order('id', { ascending: true }),
+    'journey_task_executions today'
+  ).catch((e: unknown) => e as Error);
+  if (execRows instanceof Error) {
+    return NextResponse.json({ error: execRows.message }, { status: 500 });
+  }
 
   const todayExecutionsByUser = new Map<string, Map<string, Set<string>>>();
   if (Array.isArray(execRows)) {
@@ -257,7 +266,7 @@ async function runHabitCheckpointCron(request: Request) {
       .select('user_id, task_id, date_key, slot, outcome')
       .gte('date_key', sinceKey)
       .in('user_id', ids)
-      .limit(50000)
+      .order('id', { ascending: true })
   );
 
   const recentExecutionsByUser: RecentExecutionsByUser = new Map();
@@ -477,11 +486,21 @@ async function runHabitCheckpointCron(request: Request) {
   }
 
   const recoveryStateByUser = await fetchRecoveryStatesForUsers(admin, progressUserIds);
-  const { data: activeAssignUsers } = await admin
-    .from('almog_assignments')
-    .select('user_id')
-    .eq('status', 'active')
-    .limit(4000);
+  // paged (was .limit(4000), silently cut at max-rows); an error fails the run instead of dropping users
+  let activeAssignUsers: Array<{ user_id?: string }>;
+  try {
+    ({ rows: activeAssignUsers } = await selectAllPages<{ user_id?: string }>(
+      () =>
+        admin
+          .from('almog_assignments')
+          .select('user_id')
+          .eq('status', 'active')
+          .order('id', { ascending: true }) as unknown as RangeQuery<{ user_id?: string }>,
+      { maxRows: 50_000, label: 'almog_assignments active' }
+    ));
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 });
+  }
   const rawPlanTrackUserIds = [
     ...new Set([
       ...progressUserIds,

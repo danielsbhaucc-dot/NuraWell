@@ -409,7 +409,7 @@ export function FullscreenVideoPlayer({
         aria-label="סגור"
         onClick={() => setExitConfirmOpen(true)}
         className="absolute top-4 left-4 z-310 w-11 h-11 rounded-full flex items-center justify-center"
-        style={{ background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.3)' }}
+        style={{ background: 'rgba(246,242,233,0.15)', border: '1px solid rgba(246,242,233,0.3)' }}
       >
         <X className="w-5 h-5 text-on-dark" />
       </button>
@@ -463,9 +463,9 @@ export function FullscreenVideoPlayer({
             style={{ background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}
           >
             {tapFlash === 'play' ? (
-              <Play className="w-9 h-9 text-on-dark ml-1" fill="#f2f2f6" />
+              <Play className="w-9 h-9 text-on-dark ml-1" fill="#f6f2e9" />
             ) : (
-              <Pause className="w-9 h-9 text-on-dark" fill="#f2f2f6" />
+              <Pause className="w-9 h-9 text-on-dark" fill="#f6f2e9" />
             )}
           </div>
         </div>
@@ -479,7 +479,7 @@ export function FullscreenVideoPlayer({
           <div
             className="w-full max-w-sm rounded-3xl p-6 text-center transition-all duration-200"
             style={{
-              background: 'linear-gradient(165deg, #f2f2f6 0%, #f2f2f6 100%)',
+              background: 'linear-gradient(165deg, #f6f2e9 0%, #f6f2e9 100%)',
               border: '1px solid rgba(16,185,129,0.25)',
             }}
             onClick={e => e.stopPropagation()}
@@ -523,9 +523,9 @@ export function FullscreenVideoPlayer({
             <motion.div
               className="w-full max-w-md rounded-3xl p-5 sm:p-6"
               style={{
-                background: 'linear-gradient(165deg, rgba(242,242,246,0.72) 0%, rgba(242,242,246,0.55) 100%)',
+                background: 'linear-gradient(165deg, rgba(246,242,233,0.72) 0%, rgba(246,242,233,0.55) 100%)',
                 border: '1px solid rgba(248,251,246,0.55)',
-                boxShadow: '0 24px 60px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.45)',
+                boxShadow: '0 24px 60px rgba(0,0,0,0.35), inset 0 1px 0 rgba(246,242,233,0.45)',
                 backdropFilter: 'blur(18px)',
               }}
               onClick={e => e.stopPropagation()}
@@ -537,9 +537,9 @@ export function FullscreenVideoPlayer({
               <motion.div
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-4 text-xs font-bold text-primary-700"
                 style={{
-                  background: 'rgba(242,242,246,0.72)',
+                  background: 'rgba(246,242,233,0.72)',
                   border: '1px solid rgba(16,185,129,0.22)',
-                  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.3)',
+                  boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.3)',
                 }}
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -579,13 +579,13 @@ export function FullscreenVideoPlayer({
                         style={idx === 0
                           ? {
                               background: 'linear-gradient(135deg, rgba(5,150,105,0.9), rgba(16,185,129,0.92))',
-                              border: '1px solid rgba(255,255,255,0.28)',
+                              border: '1px solid rgba(246,242,233,0.28)',
                               boxShadow: '0 6px 16px rgba(5,150,105,0.28)',
                             }
                           : {
-                              background: 'rgba(255,255,255,0.5)',
-                              border: '1px solid rgba(255,255,255,0.42)',
-                              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.26)',
+                              background: 'rgba(246,242,233,0.5)',
+                              border: '1px solid rgba(246,242,233,0.42)',
+                              boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.26)',
                             }}
                         whileTap={{ scale: 0.97 }}
                       >
@@ -604,9 +604,9 @@ export function FullscreenVideoPlayer({
                     <div
                       className="mb-4 flex items-start gap-3 rounded-2xl p-3 sm:p-4"
                       style={{
-                        background: 'rgba(255,255,255,0.38)',
+                        background: 'rgba(246,242,233,0.38)',
                         border: '1px solid rgba(16,185,129,0.22)',
-                        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.5)',
+                        boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.5)',
                         backdropFilter: 'blur(12px)',
                       }}
                     >
@@ -623,7 +623,7 @@ export function FullscreenVideoPlayer({
                       <div className="min-w-0 flex-1 text-right">
                         <div className="mb-2 inline-flex flex-wrap items-center gap-2">
                           <span
-                            className="rounded-full px-2.5 py-1 text-[11px] font-black text-primary-950"
+                            className="rounded-full px-2.5 py-1 text-xs font-black text-primary-950"
                             style={{
                               background: 'linear-gradient(135deg, rgba(16,185,129,0.35), rgba(52,211,153,0.45))',
                               border: '1px solid rgba(248,251,246,0.55)',
@@ -632,7 +632,7 @@ export function FullscreenVideoPlayer({
                           >
                             אלמוג
                           </span>
-                          <span className="text-[11px] font-semibold text-primary-900/75">משוב אישי</span>
+                          <span className="text-xs font-semibold text-primary-900/75">משוב אישי</span>
                         </div>
                         <p className="text-[13px] leading-relaxed text-primary-950/90">
                           רגע לפני שממשיכים — זה איך שאני רואה את זה:
@@ -649,8 +649,8 @@ export function FullscreenVideoPlayer({
                         className="w-full sm:flex-1 min-h-[50px] px-4 py-3 rounded-2xl font-black text-[15px] text-on-dark"
                         style={{
                           background: 'linear-gradient(135deg, #059669, #10b981)',
-                          border: '1px solid rgba(255,255,255,0.28)',
-                          boxShadow: '0 10px 22px rgba(5,150,105,0.3), inset 0 1px 0 rgba(255,255,255,0.25)',
+                          border: '1px solid rgba(246,242,233,0.28)',
+                          boxShadow: '0 10px 22px rgba(5,150,105,0.3), inset 0 1px 0 rgba(246,242,233,0.25)',
                         }}
                         whileTap={{ scale: 0.98 }}
                       >
@@ -659,9 +659,9 @@ export function FullscreenVideoPlayer({
                       <motion.div
                         className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold text-primary-900 w-full sm:w-auto"
                         style={{
-                          background: 'rgba(255,255,255,0.46)',
-                          border: '1px solid rgba(255,255,255,0.4)',
-                          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22)',
+                          background: 'rgba(246,242,233,0.46)',
+                          border: '1px solid rgba(246,242,233,0.4)',
+                          boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.22)',
                         }}
                         key={autoResumeSecondsLeft ?? 0}
                         initial={{ scale: 1.05, opacity: 0.8 }}

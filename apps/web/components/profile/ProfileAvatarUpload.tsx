@@ -154,7 +154,7 @@ export function ProfileAvatarUpload({
       backdropClassName="absolute inset-0 bg-ink-900/55 backdrop-blur-sm"
       panelClassName="max-w-md overflow-hidden rounded-3xl shadow-2xl border border-on-dark/20"
       panelStyle={{
-        background: 'linear-gradient(165deg, #f2f2f6 0%, #f2f2f6 42%, #f2f2f6 100%)',
+        background: 'linear-gradient(165deg, #f6f2e9 0%, #f6f2e9 42%, #f6f2e9 100%)',
       }}
     >
       <div
@@ -164,10 +164,10 @@ export function ProfileAvatarUpload({
           background: 'linear-gradient(145deg, #047857 0%, #10b981 55%, #14b8a6 100%)',
         }}
       >
-        <div className="absolute inset-0 opacity-25 pointer-events-none bg-[radial-gradient(circle_at_20%_0%,white,transparent_55%)]" />
+        <div className="absolute inset-0 opacity-25 pointer-events-none bg-[radial-gradient(circle_at_20%_0%,var(--color-cream-50),transparent_55%)]" />
         <div className="relative flex items-start justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold text-primary-100/90 flex items-center gap-1">
+            <p className="text-xs font-bold text-primary-100/90 flex items-center gap-1">
               <Sparkles className="h-3.5 w-3.5" />
               הפרופיל שלך
             </p>

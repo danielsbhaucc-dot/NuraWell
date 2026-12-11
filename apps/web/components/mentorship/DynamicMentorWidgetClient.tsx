@@ -87,7 +87,7 @@ export function DynamicMentorWidgetClient({
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
           style={{
             background: 'linear-gradient(145deg, rgba(4,120,87,0.88), rgba(16,185,129,0.82))',
-            boxShadow: '0 6px 16px rgba(4,120,87,0.22), inset 0 1px 0 rgba(255,255,255,0.25)',
+            boxShadow: '0 6px 16px rgba(4,120,87,0.22), inset 0 1px 0 rgba(246,242,233,0.25)',
           }}
         >
           <Sparkles className="h-5 w-5 text-on-dark" strokeWidth={2.2} aria-hidden />
@@ -95,7 +95,7 @@ export function DynamicMentorWidgetClient({
 
         <div className="min-w-0 flex-1 text-start">
           <p
-            className="text-[10px] font-bold uppercase tracking-wider text-primary-900/55"
+            className="text-xs font-bold uppercase tracking-wider text-primary-900/55"
             style={{ letterSpacing: '1px' }}
           >
             {subtitle}
@@ -109,7 +109,7 @@ export function DynamicMentorWidgetClient({
             <>
               <p
                 className="mt-1.5 text-[15px] font-extrabold leading-snug text-primary-950"
-                style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+                style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
               >
                 {title}
               </p>

@@ -87,6 +87,7 @@ import {
   resolveUserMessageTickStage,
   type MessageTickStage,
 } from '../../lib/client/message-tick-choreography';
+import { BillingLimitNotice, isPlanLimitError } from '@/lib/module-api/billing/components-billing-BillingLimitNotice';
 
 const SESSION_STORAGE_KEY = 'nurawell_almog_chat_session';
 
@@ -232,7 +233,7 @@ function renderInlineStyledText(text: string): ReactNode[] {
               key={`hl-${index}`}
               className="mx-px rounded-[4px] px-[3px] font-extrabold"
               style={{
-                color: '#f2f2f6',
+                color: '#f6f2e9',
                 background:
                   'linear-gradient(180deg, rgba(207,208,214,0.42) 0%, rgba(245,158,11,0.55) 100%)',
                 boxShadow: 'inset 0 -0.12em 0 rgba(180,83,9,0.45)',
@@ -247,7 +248,7 @@ function renderInlineStyledText(text: string): ReactNode[] {
             key={`hl-${index}`}
             className="font-semibold"
             style={{
-              color: '#f2f2f6',
+              color: '#f6f2e9',
               borderBottom: '2px solid rgba(251,191,36,0.85)',
               paddingBottom: '0.5px',
             }}
@@ -282,10 +283,10 @@ function renderAlmogMessage(text: string): ReactNode {
               >
                 {item.kind === 'numbered' ? (
                   <span
-                    className="mt-0.5 inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums"
+                    className="mt-0.5 inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums"
                     style={{
                       background: 'rgba(253,230,138,0.22)',
-                      color: '#f2f2f6',
+                      color: '#f6f2e9',
                       border: '1px solid rgba(251,191,36,0.45)',
                     }}
                   >
@@ -325,7 +326,7 @@ function AlmogChatTypingDots() {
       {[0, 1, 2].map((i) => (
         <motion.span
           key={i}
-          className="h-2 w-2 rounded-full bg-background-card shadow-[0_0_10px_rgba(255,255,255,0.45)]"
+          className="h-2 w-2 rounded-full bg-background-card shadow-[0_0_10px_rgba(246,242,233,0.45)]"
           animate={{ y: [0, -5, 0], opacity: [0.35, 1, 0.35] }}
           transition={{ duration: 0.75, repeat: Infinity, ease: 'easeInOut' as const, delay: i * 0.14 }}
         />
@@ -471,7 +472,7 @@ function WhatsAppQuote({ author, text }: { author: string; text: string }) {
       className="mb-2 rounded-xl bg-forest-950/20 px-2.5 py-2 text-[13px] leading-snug backdrop-blur-sm"
       style={{ borderInlineStart: '3px solid rgba(52,211,153,0.85)' }}
     >
-      <p className="text-[10px] font-bold text-primary-200">{author}</p>
+      <p className="text-xs font-bold text-primary-200">{author}</p>
       <p className="line-clamp-4 whitespace-pre-wrap text-ink-200/95">{text}</p>
     </div>
   );
@@ -488,12 +489,12 @@ function ChatSessionClosingOverlay({ visible }: { visible: boolean }) {
     >
       <div
         className="flex h-14 w-14 items-center justify-center rounded-2xl border border-primary-400/30 bg-primary-500/15 shadow-[0_8px_32px_rgba(16,185,129,0.2)]"
-        style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12)' }}
+        style={{ boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.12)' }}
       >
         <Loader2 className="h-7 w-7 animate-spin text-primary-200" />
       </div>
       <div className="max-w-[260px] text-center">
-        <p className="text-sm font-bold text-on-dark" style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}>
+        <p className="text-sm font-bold text-on-dark" style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}>
           סוגרים את השיחה
         </p>
         <p className="mt-1 text-xs leading-relaxed text-primary-100/80">
@@ -1481,7 +1482,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
             <MessageCircle className="h-7 w-7 md:h-8 md:w-8" strokeWidth={2} />
             {hasBackgroundAnswer ? (
               <span
-                className="absolute -top-1 -inset-e-1 flex h-5 min-w-5 items-center justify-center rounded-full border border-on-dark/70 bg-accent-300 px-1 text-[10px] font-black text-primary-950 shadow-lg"
+                className="absolute -top-1 -inset-e-1 flex h-5 min-w-5 items-center justify-center rounded-full border border-on-dark/70 bg-accent-300 px-1 text-xs font-black text-primary-950 shadow-lg"
                 aria-label="תשובה חדשה מאלמוג"
               >
                 1
@@ -1537,13 +1538,13 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                     className="pointer-events-none absolute inset-x-0 top-0 h-2/3"
                     style={{
                       background:
-                        'linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 100%)',
+                        'linear-gradient(180deg, rgba(246,242,233,0.22) 0%, rgba(246,242,233,0) 100%)',
                     }}
                   />
                   <span
                     aria-hidden
                     className="pointer-events-none absolute -inset-s-16 -top-16 h-56 w-56 rounded-full"
-                    style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.28), transparent 68%)' }}
+                    style={{ background: 'radial-gradient(circle, rgba(246,242,233,0.28), transparent 68%)' }}
                   />
                   <span
                     aria-hidden
@@ -1573,7 +1574,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                     <div
                       className="rounded-full p-1.5"
                       style={{
-                        background: 'linear-gradient(140deg, rgba(248,251,246,0.55), rgba(255,255,255,0.12))',
+                        background: 'linear-gradient(140deg, rgba(248,251,246,0.55), rgba(246,242,233,0.12))',
                         boxShadow: '0 10px 32px rgba(0,0,0,0.24)',
                       }}
                     >
@@ -1623,7 +1624,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                     <div
                       className="shrink-0 rounded-full p-0.5"
                       style={{
-                        background: 'linear-gradient(140deg, rgba(255,255,255,0.5), rgba(255,255,255,0.12))',
+                        background: 'linear-gradient(140deg, rgba(246,242,233,0.5), rgba(246,242,233,0.12))',
                         boxShadow: '0 4px 14px rgba(0,0,0,0.2)',
                       }}
                     >
@@ -1640,7 +1641,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                     <div className="flex min-w-0 flex-col items-start">
                       <p className="text-[16px] font-black leading-none text-on-dark">אלמוג</p>
                       {chatSession?.title?.trim() ? (
-                        <p className="mt-0.5 max-w-44 truncate text-[11px] font-medium text-primary-100/80">
+                        <p className="mt-0.5 max-w-44 truncate text-xs font-medium text-primary-100/80">
                           <RetypingTitle text={chatSession.title.trim()} />
                         </p>
                       ) : (
@@ -1699,6 +1700,11 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
             ) : (
             <>
             <div
+              role="log"
+              aria-live="polite"
+              aria-relevant="additions"
+              aria-label="שיחה עם אלמוג"
+              aria-busy={status === 'streaming'}
               className="relative min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-4 text-start"
               style={{
                 WebkitOverflowScrolling: 'touch',
@@ -1730,7 +1736,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                       boxShadow: '0 8px 24px rgba(16,185,129,0.28)',
                     }}
                   >
-                    <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-primary-100/90">
+                    <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-primary-100/90">
                       מאלמוג · התראה
                     </p>
                     <p className="whitespace-pre-wrap">{notificationContext.mentorMessage}</p>
@@ -1769,7 +1775,8 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                 <p className="text-center text-xs text-ink-400">כתוב את תשובתך למטה — אלמוג ימשיך משם</p>
               )}
 
-              {error && (
+              {error && isPlanLimitError(error) && <BillingLimitNotice error={error} />}
+              {error && !isPlanLimitError(error) && (
                 <div
                   className="relative overflow-hidden rounded-[22px] px-3.5 py-3 text-right"
                   role="alert"
@@ -1801,7 +1808,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                 </div>
               )}
               {answerReadyToast && (
-                <p className="text-center text-[11px] font-semibold text-primary-300/90">התשובה מוכנה</p>
+                <p className="text-center text-xs font-semibold text-primary-300/90">התשובה מוכנה</p>
               )}
 
               {messages.map((msg, i) => {
@@ -1904,7 +1911,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                             />
                           ) : null}
                           <p className="whitespace-pre-wrap">{text}</p>
-                          <div className="mt-1.5 flex items-center justify-end gap-1 text-[10px] text-ink-400">
+                          <div className="mt-1.5 flex items-center justify-end gap-1 text-xs text-ink-400">
                             <span>{formatHebrewTime(getMessageCreatedAt(msg))}</span>
                             <MessageTicks
                               state={resolveUserMessageTickStage({
@@ -1960,7 +1967,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                                       ) : null}
                                       {renderAlmogMessage(bText)}
                                       {isLastBubble ? (
-                                        <div className="mt-1.5 flex items-center text-[10px] text-primary-50/75">
+                                        <div className="mt-1.5 flex items-center text-xs text-primary-50/75">
                                           {formatHebrewTime(getMessageCreatedAt(msg))}
                                         </div>
                                       ) : null}
@@ -1997,7 +2004,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                             />
                           ) : null}
                           {renderAlmogMessage(text)}
-                          <div className="mt-1.5 flex items-center text-[10px] text-primary-50/75">
+                          <div className="mt-1.5 flex items-center text-xs text-primary-50/75">
                             {(msg as { metadata?: { edited?: boolean } }).metadata?.edited ? <EditedBadge /> : null}
                             {formatHebrewTime(getMessageCreatedAt(msg))}
                           </div>
@@ -2047,13 +2054,13 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                       <AlmogChatTypingDots />
                     </div>
                     {isLongWait ? (
-                      <div className="mt-2 border-t border-ink-400/10 pt-2 text-[11px] leading-relaxed text-ink-300">
+                      <div className="mt-2 border-t border-ink-400/10 pt-2 text-xs leading-relaxed text-ink-300">
                         <p>לפעמים תשובה טובה לוקחת עוד קצת.</p>
                         {!notifyWhenReady ? (
                           <button
                             type="button"
                             onClick={continueInBackground}
-                            className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-primary-200 hover:text-primary-100"
+                            className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-primary-200 hover:text-primary-100"
                           >
                             <BellRing className="h-3 w-3" />
                             עדכן אותי כשמוכן
@@ -2090,7 +2097,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
             >
               {isSessionClosed && (
                 <div className="mb-2 space-y-2">
-                  <p className="flex items-center justify-center gap-1.5 text-center text-[11.5px] font-medium text-ink-400">
+                  <p className="flex items-center justify-center gap-1.5 text-center text-xs font-medium text-ink-400">
                     <Lock className="h-3 w-3" aria-hidden />
                     {closeReasonLabel(chatSession?.close_reason)}
                   </p>
@@ -2098,7 +2105,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                     type="button"
                     onClick={() => setSummaryExpanded((value) => !value)}
                     className="flex w-full items-center justify-between gap-2 rounded-xl border border-primary-400/25 bg-primary-500/10 px-3 py-2 text-[12px] font-semibold text-primary-50/95 backdrop-blur-md transition hover:bg-primary-500/15"
-                    style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.08)' }}
+                    style={{ boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.08)' }}
                     aria-expanded={summaryExpanded}
                   >
                     <span>סיכום השיחה</span>
@@ -2111,7 +2118,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                   {summaryExpanded && (
                     <div
                       className="rounded-xl border border-primary-400/20 px-3 py-2.5 text-[13px] leading-relaxed text-primary-50/95 backdrop-blur-md"
-                      style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.06)' }}
+                      style={{ boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.06)' }}
                     >
                       <p className="whitespace-pre-wrap">{chatSession?.summary ?? 'אין סיכום זמין.'}</p>
                     </div>
@@ -2161,7 +2168,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                           }
                         );
                       }}
-                      className="rounded-full border border-primary-400/25 bg-primary-500/10 px-3 py-1.5 text-[11px] font-semibold text-primary-100 transition active:scale-[0.97] disabled:opacity-50"
+                      className="rounded-full border border-primary-400/25 bg-primary-500/10 px-3 py-1.5 text-xs font-semibold text-primary-100 transition active:scale-[0.97] disabled:opacity-50"
                     >
                       {chip.label}
                     </button>
@@ -2202,7 +2209,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                 <ComposerQuotePreview text={userQuote.text} onCancel={() => setUserQuote(null)} />
               ) : null}
               <form
-                className="flex items-end gap-2 rounded-2xl border border-primary-400/15 bg-background-card/6 p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                className="flex items-end gap-2 rounded-2xl border border-primary-400/15 bg-background-card/6 p-2 shadow-[inset_0_1px_0_rgba(246,242,233,0.06)]"
                   onSubmit={(e) => {
                     e.preventDefault();
                     const text = input.trim();
@@ -2239,6 +2246,9 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                   <textarea
                     dir="rtl"
                     rows={1}
+                    aria-label="הודעה לאלמוג"
+                    maxLength={4000}
+                    enterKeyHint="send"
                     value={input}
                     onChange={(e) => {
                       const next = e.target.value;
@@ -2259,7 +2269,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                           ? 'ענה לאלמוג על מה ששאל...'
                           : 'כתוב לי מה עובר עליך...'
                     }
-                    className="max-h-24 min-h-[40px] flex-1 resize-none rounded-xl border-0 bg-transparent px-3 py-2 text-[14px] leading-snug text-start text-on-dark outline-hidden placeholder:text-on-dark/35 disabled:opacity-60"
+                    className="max-h-24 min-h-[44px] flex-1 resize-none rounded-xl border-0 bg-transparent px-3 py-2 text-[16px] leading-snug text-start text-on-dark outline-hidden focus-visible:ring-2 focus-visible:ring-accent-300 placeholder:text-on-dark/60 disabled:opacity-60"
                   />
                   {isLoading && (
                     <>
@@ -2267,12 +2277,12 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                         <button
                           type="button"
                           onClick={continueInBackground}
-                          className="shrink-0 rounded-xl px-2.5 py-2 text-[11px] font-bold text-accent-100 hover:bg-accent-300/10"
+                          className="min-h-11 shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-accent-100 hover:bg-accent-300/10"
                         >
                           רקע
                         </button>
                       ) : null}
-                      <button type="button" onClick={stop} className="shrink-0 rounded-xl px-2.5 py-2 text-[11px] font-bold text-on-dark/80 hover:bg-background-card/10">
+                      <button type="button" onClick={stop} className="min-h-11 shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-on-dark hover:bg-background-card/10">
                         עצור
                       </button>
                     </>
@@ -2280,7 +2290,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                   <button
                     type="submit"
                     disabled={showLoading || isSessionClosed || isClosing}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-on-dark shadow-lg transition active:scale-95 disabled:opacity-40"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-on-dark shadow-lg transition active:scale-95 disabled:opacity-40"
                     style={{
                       background: 'linear-gradient(145deg, #047857, #10b981)',
                       boxShadow: '0 6px 18px rgba(16,185,129,0.35)',

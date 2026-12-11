@@ -1,3 +1,4 @@
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 /**
  * צי כותבים פנימי לאלמוג — כולם דרך OpenRouter בלבד.
  * הלקוח לא בוחר מודל; Llama 4 (Groq) מנתב בשרת.
@@ -12,15 +13,15 @@ export type ChatWriterDef = {
 };
 
 const DEFAULT_WRITER_SLUGS: Record<ChatWriterKey, string> = {
-  terra: 'openai/gpt-5.6-terra',
-  claude5: 'anthropic/claude-sonnet-5',
-  grok: 'x-ai/grok-4.5',
+  terra: MODEL_DEFAULTS.chatWriterTerra.slug,
+  claude5: MODEL_DEFAULTS.chatWriterClaude.slug,
+  grok: MODEL_DEFAULTS.chatWriterGrok.slug,
   /**
    * "llama4" = the default everyday lane (key kept for compatibility).
    * Default unchanged (Luna). Proposal from the 2026-10-12 blind test: set
    * AI_CHAT_WRITER_LLAMA4=openai/gpt-5.4-mini to move everyday turns to mini — Daniel decides.
    */
-  llama4: 'openai/gpt-5.6-luna',
+  llama4: MODEL_DEFAULTS.chatWriterEveryday.slug,
 };
 
 function envWriterSlug(key: ChatWriterKey, envName: string): string {
@@ -61,7 +62,7 @@ export function isChatWriterKey(value: string | undefined): value is ChatWriterK
   return Boolean(value && (CHAT_WRITER_KEYS as readonly string[]).includes(value));
 }
 
-const DEFAULT_GROK_SLUG = 'x-ai/grok-4.5';
+const DEFAULT_GROK_SLUG = MODEL_DEFAULTS.chatWriterGrok.slug;
 
 /** גיבויי OpenRouter לכותב — בלי Llama/Qwen, כדי שהקול לא יימחק בכשל מודל. */
 export function chatWriterFallbackSlugs(primary: string): string[] {
@@ -106,5 +107,5 @@ export function isGpt5FamilySlug(slug: string): boolean {
 
 /** Trivial-only lane (thanks / 👍 / short ack): cheapest model with natural Hebrew. */
 export function chatTrivialWriterSlug(): string {
-  return process.env.AI_CHAT_WRITER_TRIVIAL?.trim() || 'openai/gpt-5.6-luna';
+  return process.env.AI_CHAT_WRITER_TRIVIAL?.trim() || MODEL_DEFAULTS.chatWriterEveryday.slug;
 }

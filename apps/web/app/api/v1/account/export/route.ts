@@ -3,6 +3,7 @@ import { requireApiSession } from '@/lib/api/route-guards';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { buildUserDataExport } from '@/lib/privacy/export-user-data';
+import { assertNotDemoAccessSession } from '@/lib/demo-access/server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -10,6 +11,12 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: Request) {
   const auth = await requireApiSession(request);
   if (!auth.ok) return auth.response;
+
+  /** a demo guest must never download the account owner's full (decrypted) health record */
+  const demoGate = await assertNotDemoAccessSession(auth.user.id);
+  if (!demoGate.ok) {
+    return NextResponse.json({ error: demoGate.message }, { status: 403 });
+  }
 
   const rl = await consumeMultiRateLimits(auth.user.id, 'account-export', [
     { limit: 3, windowSeconds: 3600 },

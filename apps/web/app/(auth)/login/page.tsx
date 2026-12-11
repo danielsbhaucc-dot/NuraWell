@@ -347,7 +347,7 @@ const LoginFormContent = () => { // skipcq: JS-R1005
                     ? 'bg-linear-to-l from-primary-200 via-secondary-100 to-accent-100 bg-clip-text text-transparent'
                     : 'text-ink-900',
                 ].join(' ')}
-                style={{ fontFamily: 'Rubik, Heebo, sans-serif' }}
+                style={{ fontFamily: 'var(--font-rubik), var(--font-heebo), sans-serif' }}
               >
                 שמחים לראות אותך
               </h1>
@@ -414,7 +414,7 @@ const LoginFormContent = () => { // skipcq: JS-R1005
                   'font-black text-xl',
                   isDarkUi ? 'text-on-dark' : 'text-ink-900',
                 ].join(' ')}
-                style={{ fontFamily: 'Rubik, Heebo, sans-serif' }}
+                style={{ fontFamily: 'var(--font-rubik), var(--font-heebo), sans-serif' }}
               >
                 כניסה לחשבון
               </h2>
@@ -475,12 +475,25 @@ const LoginFormContent = () => { // skipcq: JS-R1005
                     aria-pressed={showPassword}
                     className={[
                       'absolute left-3 top-1/2 -translate-y-1/2 transition-colors p-1',
-                      isDarkUi ? 'text-primary-200/70 hover:text-on-dark' : 'text-ink-400 hover:text-ink-600',
+                      isDarkUi ? 'text-primary-200/70 hover:text-on-dark' : 'text-ink-500 hover:text-ink-600',
                     ].join(' ')}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" aria-hidden /> : <Eye className="w-4 h-4" aria-hidden />}
                   </button>
                 </div>
+                {!isOpsHost ? (
+                  <div className="mt-1 flex justify-end">
+                    <Link
+                      href="/login/forgot"
+                      className={[
+                        'inline-flex min-h-[44px] items-center px-1 text-sm font-bold underline-offset-4 hover:underline',
+                        isDarkUi ? 'text-primary-100' : 'text-primary-700',
+                      ].join(' ')}
+                    >
+                      שכחתי סיסמה
+                    </Link>
+                  </div>
+                ) : null}
               </div>
 
               <div className="pt-1">
@@ -488,7 +501,7 @@ const LoginFormContent = () => { // skipcq: JS-R1005
                   className="h-px w-full mb-4"
                   style={{
                     background: isDarkUi
-                      ? 'linear-gradient(to right, transparent, rgba(255,255,255,0.15), transparent)'
+                      ? 'linear-gradient(to right, transparent, rgba(246,242,233,0.15), transparent)'
                       : 'linear-gradient(to right, transparent, rgba(0,0,0,0.06), transparent)',
                   }}
                 />

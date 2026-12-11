@@ -256,7 +256,7 @@ export function AdminAudioPlaylistsClient() {
                           setPlaylistTab('tracks');
                         }
                       }}
-                      className="flex min-w-0 flex-1 items-center gap-3 text-right"
+                      className="flex min-w-0 flex-1 items-center gap-3 text-start"
                     >
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary-500/20 to-secondary-500/20 text-primary-700">
                         <Music className="h-5 w-5" />
@@ -656,7 +656,7 @@ function PlaylistStepAssigner({ playlistId }: { playlistId: string }) {
                     onClick={() => void toggleStep(step)}
                     disabled={savingId === step.id}
                     className={[
-                      'flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-right transition-colors',
+                      'flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-start transition-colors',
                       assignedHere
                         ? 'border-secondary-400/70 bg-secondary-100/70'
                         : 'border-gc/70 bg-background-card/55 hover:bg-background-card/80',

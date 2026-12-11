@@ -181,7 +181,7 @@ export function HomeClient({
                 marginBottom: '4px',
                 fontSize: '13px',
                 fontWeight: 600,
-                color: 'rgba(242,242,246,0.88)',
+                color: 'rgba(246,242,233,0.88)',
                 lineHeight: 1.5,
               }}
             >
@@ -236,7 +236,7 @@ export function HomeClient({
         style={{
           background:
             'linear-gradient(155deg, #034d3a 0%, #059669 35%, #0d9488 65%, #10b981 85%, #34d399 100%)',
-          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.2)',
+          boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.2)',
           isolation: 'isolate',
         }}
       >
@@ -244,13 +244,13 @@ export function HomeClient({
           aria-hidden
           className="pointer-events-none absolute inset-x-0 top-0 h-2/3"
           style={{
-            background: 'linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 100%)',
+            background: 'linear-gradient(180deg, rgba(246,242,233,0.22) 0%, rgba(246,242,233,0) 100%)',
           }}
         />
         <span
           aria-hidden
           className="pointer-events-none absolute -inset-s-16 -top-12 h-48 w-48 rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.28), transparent 68%)' }}
+          style={{ background: 'radial-gradient(circle, rgba(246,242,233,0.28), transparent 68%)' }}
         />
         <span
           aria-hidden
@@ -284,7 +284,7 @@ export function HomeClient({
       <div
         className="relative z-3 -mt-7 min-h-[55vh] rounded-t-[28px] border-t border-on-dark/50 px-4 pb-6 pt-6"
         style={{
-          background: 'linear-gradient(180deg, #f2f2f6 0%, #f2f2f6 45%, #e8e8ed 100%)',
+          background: 'linear-gradient(180deg, #f6f2e9 0%, #f6f2e9 45%, #ece8e0 100%)',
           boxShadow: '0 -16px 48px rgba(6,78,59,0.12)',
         }}
       >
@@ -321,10 +321,10 @@ export function HomeClient({
                     boxShadow: '0 4px 12px rgba(4,120,87,0.2)',
                   }}
                 >
-                  <span style={{ fontSize: '22px', fontWeight: 900, color: '#f2f2f6', lineHeight: 1 }}>
+                  <span style={{ fontSize: '22px', fontWeight: 900, color: '#f6f2e9', lineHeight: 1 }}>
                     {taskLoading ? '…' : taskCounts.done}
                   </span>
-                  <span style={{ fontSize: '9px', color: 'rgba(242,242,246,0.75)', fontWeight: 600 }}>
+                  <span style={{ fontSize: '9px', color: 'rgba(246,242,233,0.75)', fontWeight: 600 }}>
                     מתוך{' '}
                     {taskLoading
                       ? '…'
@@ -341,7 +341,7 @@ export function HomeClient({
                       fontSize: '15px',
                       fontWeight: 800,
                       color: '#022c22',
-                      fontFamily: "'Rubik','Heebo',sans-serif",
+                      fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
                     }}
                   >
                     המשימות שלי
@@ -427,7 +427,7 @@ export function HomeClient({
                     borderRadius: '20px',
                     border: '1px solid rgba(245,166,35,0.35)',
                     boxShadow:
-                      '0 8px 24px rgba(245,166,35,0.14), inset 0 1px 0 rgba(248,251,246,0.55), inset 0 -1px 0 rgba(255,255,255,0.10)',
+                      '0 8px 24px rgba(245,166,35,0.14), inset 0 1px 0 rgba(248,251,246,0.55), inset 0 -1px 0 rgba(246,242,233,0.10)',
                   }}
                 >
                   <div
@@ -440,7 +440,7 @@ export function HomeClient({
                       boxShadow: '0 4px 14px rgba(245,166,35,0.45)',
                     }}
                   >
-                    <span style={{ fontSize: '18px', fontWeight: 900, color: '#f2f2f6', lineHeight: 1 }}>
+                    <span style={{ fontSize: '18px', fontWeight: 900, color: '#f6f2e9', lineHeight: 1 }}>
                       {stats.avgProgress}%
                     </span>
                   </div>
@@ -450,7 +450,7 @@ export function HomeClient({
                         fontSize: '14px',
                         fontWeight: 800,
                         color: '#78350F',
-                        fontFamily: "'Rubik','Heebo',sans-serif",
+                        fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
                       }}
                     >
                       {hebrewActiveGuidesLabel(stats.activeCoursesCount)}
@@ -488,7 +488,7 @@ export function HomeClient({
               </div>
               <h3
                 className="text-xl font-black mb-2"
-                style={{ color: '#1A1730', fontFamily: "'Rubik','Heebo',sans-serif" }}
+                style={{ color: '#1A1730', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
               >
                 בואו נתחיל את המסע
               </h3>
@@ -554,9 +554,9 @@ export function FeaturedTaskChip({
         marginTop: '8px',
         padding: '8px 10px',
         borderRadius: '12px',
-        background: 'linear-gradient(135deg, rgba(255,217,125,0.22), rgba(255,255,255,0.1))',
+        background: 'linear-gradient(135deg, rgba(255,217,125,0.22), rgba(246,242,233,0.1))',
         border: '1px solid rgba(255,217,125,0.35)',
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.2)',
+        boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.2)',
       }}
     >
       {emoji ? (
@@ -570,7 +570,7 @@ export function FeaturedTaskChip({
             display: 'block',
             fontSize: '13px',
             fontWeight: 800,
-            color: '#f2f2f6',
+            color: '#f6f2e9',
             lineHeight: 1.4,
             wordBreak: 'break-word',
           }}
@@ -584,8 +584,8 @@ export function FeaturedTaskChip({
               marginTop: '3px',
               fontSize: '10px',
               fontWeight: 700,
-              color: 'rgba(242,242,246,0.78)',
-              background: 'rgba(255,255,255,0.12)',
+              color: 'rgba(246,242,233,0.78)',
+              background: 'rgba(246,242,233,0.12)',
               borderRadius: '999px',
               padding: '2px 8px',
             }}

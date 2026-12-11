@@ -87,7 +87,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
 export function SearchBar({ value, onChange, placeholder, onFilters, activeCount, trailing }: { value: string; onChange: (v: string) => void; placeholder: string; onFilters?: () => void; activeCount?: number; trailing?: ReactNode }) {
   return (
     <div className="flex items-center gap-2">
-      <label className="flex h-10 flex-1 items-center gap-2 rounded-2xl border border-gc/70 bg-gc/70 px-3 shadow-[0_1px_0_0_rgba(241,244,234,0.6)_inset] focus-within:border-primary-700/40 dark:border-gc/10 dark:bg-ink-900/60">
+      <label className="flex h-10 flex-1 items-center gap-2 rounded-2xl border border-gc/70 bg-gc/70 px-3 shadow-[0_1px_0_0_rgba(241,244,234,0.6)_inset] focus-within:border-primary-700 focus-within:ring-2 focus-within:ring-primary-700/30 dark:border-gc/10 dark:bg-ink-900/60">
         <Search size={16} className="text-ink-500" aria-hidden />
         <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="w-full bg-transparent text-[14px] text-ink-800 outline-none placeholder:text-ink-500 dark:text-gc" />
         {value ? <button type="button" onClick={() => onChange('')} aria-label="נקה חיפוש" className="text-ink-500"><X size={14} /></button> : null}

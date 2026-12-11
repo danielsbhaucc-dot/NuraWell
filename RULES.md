@@ -15,12 +15,16 @@
 
 כל עבודת AI בצ'אט חייבת לשמור קודם על הבסיס הבא:
 
-- `apps/web/app/api/v1/ai/chat/route.ts`
-  - `export const runtime = 'edge'`
-  - `streamText` + `toTextStreamResponse`
-  - ספק צ'אט יחיד: `openai/gpt-5-mini` דרך OpenRouter
+- `apps/web/app/api/v1/ai/chat/route.ts` (עודכן 2026-12-11)
+  - `export const runtime = 'nodejs'` (+ `preferredRegion`, `maxDuration` נשארים ב-route)
+  - שלבים ב-`lib/ai/chat-pipeline/`: gate → context → prompt → writer (`writer-stream.ts`, SSE של OpenRouter) → persist (`persist-turn.ts`)
+  - כותב ברירת מחדל: `openai/gpt-5.6-terra`; צי כותבים: terra / claude5 / grok / llama4 (=luna); safety net: grok
+  - כל slug של מודל מוגדר פעם אחת ב-`lib/ai/models.ts` (עם override מ-env); בדיקה: `node apps/web/scripts/check-model-slugs.mjs`
+  - ביטול לקוח / timeout (`AI_CHAT_WRITER_TIMEOUT_MS`, ברירת מחדל 45000) → נשמר בדיוק מה שהוצג, פעם אחת, מסומן `interrupted`; אין retry אחרי ביטול
+  - תור משבר: פרומפט בטיחות קצר (`crisis-prompt.ts`), בלי emoji ובלי כלי זיכרון
 - `apps/web/components/ai/AIChatWidget.tsx`
-  - `useChat` + `TextStreamChatTransport`
+  - `useChat` + `NuraWellChatTransport`
+- כל route של AI שמופעל ע"י משתמש עובר `aiRouteGuard` (`lib/ai/ai-route-guard.ts`): rate limit + תקרת הוצאה (SOS / guardian / cron פטורים מתקרת הוצאה)
 
 DeepSeek מיועד לעבודות רקע (analysis/cron), לא לצ'אט בזמן אמת, אלא אם יש החלטת מוצר מפורשת.
 
