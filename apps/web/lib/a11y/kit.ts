@@ -13,6 +13,9 @@ export function accessibilityBootstrapScript(): string {
 }
 
 type Patch = Partial<A11ySettings>;
+/** A plain object, or an empty one for anything else (null, arrays, strings). */
+const asRecord = (raw: unknown): Record<string, unknown> =>
+  raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
 /** Old enumerated values -> new settings. */
 const LEGACY_VALUES: ReadonlyArray<readonly [string, unknown, Patch]> = [
   ['fontScale', 'lg', { fontSize: 2 }],
@@ -42,21 +45,18 @@ const LEGACY_SWITCHES: ReadonlyArray<readonly [string, Patch]> = [
  */
 // skipcq: JS-0067 -- ES module export, not a global
 export function migrateLegacyPreferences(raw: unknown): Patch {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
-  const prefs = raw as Record<string, unknown>;
-  const out: Patch = {};
-  for (const [key, value, patch] of LEGACY_VALUES) if (prefs[key] === value) Object.assign(out, patch);
-  for (const [key, patch] of LEGACY_SWITCHES) if (prefs[key] === true) Object.assign(out, patch);
-  return out;
+  const prefs = asRecord(raw);
+  const rules = [...LEGACY_VALUES, ...LEGACY_SWITCHES.map(([key, patch]) => [key, true, patch] as const)];
+  return Object.assign({}, ...rules.filter(([key, value]) => prefs[key] === value).map(([, , patch]) => patch)) as Patch;
 }
 
 /** The new settings for an old stored value, or null when there is nothing to carry over. */
-function migratedValue(old: string): string | null {
+const migratedValue = (old: string): string | null => {
   let parsed: unknown = null;
   try { parsed = JSON.parse(old); } catch { /* corrupt: nothing to carry over */ }
   const next = migrateLegacyPreferences(parsed);
   return Object.keys(next).length ? JSON.stringify(next) : null;
-}
+};
 
 /**
  * One-time move from the old key to the new one, before the widget mounts. Never overwrites settings
