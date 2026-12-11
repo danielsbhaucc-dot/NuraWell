@@ -87,7 +87,7 @@ import {
   resolveUserMessageTickStage,
   type MessageTickStage,
 } from '../../lib/client/message-tick-choreography';
-import { BillingLimitNotice, isPlanLimitError } from '@/components/billing/BillingLimitNotice';
+import { BillingLimitNotice, isPlanLimitError } from '@/lib/module-api/billing/components-billing-BillingLimitNotice';
 
 const SESSION_STORAGE_KEY = 'nurawell_almog_chat_session';
 

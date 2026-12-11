@@ -4,7 +4,7 @@ import {
   deleteVectorsByIds,
 } from '@/lib/module-api/agent/lib-ai-upstash-vector-rest';
 import { deleteUserCompletely } from '@/lib/admin/delete-user-completely';
-import { UPSTASH_NAMESPACE_CONVERSATION_MEMORY } from '@/lib/ai/rag-config';
+import { UPSTASH_NAMESPACE_CONVERSATION_MEMORY } from '@/lib/module-api/agent/lib-ai-rag-config';
 
 export type DeleteAccountResult =
   | { ok: true; vectorsRemoved: number }

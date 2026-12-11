@@ -5,7 +5,7 @@
  * Returns a Response to send back (429 / 402), or null to continue.
  */
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
-import { aiSpendLimitResponse } from '@/lib/billing/entitlements';
+import { aiSpendLimitResponse } from '@/lib/module-api/billing/lib-billing-entitlements';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export type AiRouteWindow = { limit: number; windowSeconds: number };

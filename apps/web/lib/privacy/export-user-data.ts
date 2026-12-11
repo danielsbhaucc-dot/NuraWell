@@ -111,7 +111,7 @@ async function fetchUserRows(
 /** Long-term memory vectors in Upstash (metadata is opened/decrypted by listUserMemoryVectors). */
 async function fetchMemoryVectors(userId: string): Promise<unknown[]> {
   try {
-    const { isUpstashVectorConfigured, listUserMemoryVectors } = await import('@/lib/ai/upstash-vector-rest');
+    const { isUpstashVectorConfigured, listUserMemoryVectors } = await import('@/lib/module-api/agent/lib-ai-upstash-vector-rest');
     if (!isUpstashVectorConfigured()) return [];
     return (await listUserMemoryVectors(userId)).map((v) => ({
       id: v.id,

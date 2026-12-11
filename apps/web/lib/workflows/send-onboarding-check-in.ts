@@ -55,7 +55,7 @@ import {
   gateAlmogUserFacingTouch,
   releaseAlmogTouchBudget,
 } from '@/lib/module-api/notifications/lib-notifications-almog-touch-send-gate';
-import { checkInIdempotencyKey } from '@/lib/notifications/check-in-tick';
+import { checkInIdempotencyKey } from '@/lib/module-api/notifications/lib-notifications-check-in-tick';
 import { sendJourneyCompanionNudge } from './send-journey-companion-nudge';
 
 const NOTIFY_PERSONALIZED_TASK = buildAlmogNotifySystemPrompt(

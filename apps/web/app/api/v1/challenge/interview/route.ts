@@ -1,7 +1,7 @@
 import { enterAiUsage } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import { NextResponse } from 'next/server';
-import { aiRouteGuard } from '@/lib/ai/ai-route-guard';
-import { historyFromServer } from '@/lib/ai/server-history';
+import { aiRouteGuard } from '@/lib/module-api/agent/lib-ai-ai-route-guard';
+import { historyFromServer } from '@/lib/module-api/agent/lib-ai-server-history';
 import { z } from 'zod';
 import { readJsonBody } from '@/lib/api/json-request';
 import { requireApiSession } from '@/lib/api/route-guards';

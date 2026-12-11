@@ -6,7 +6,7 @@ import { consumeRateLimit } from '@/lib/api/rate-limit';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { clientIp, json, readBody, sleepUntil } from '@/lib/auth/http';
 import { checkPasswordPolicy, PASSWORD_ERRORS } from '@/lib/auth/password-policy';
-import { sendResendEmail } from '@/lib/email/resend';
+import { sendResendEmail } from '@/lib/module-api/notifications/lib-email-resend';
 import { publicAppBaseNoSlashFromServer } from '@/lib/public-app-url';
 import { PARENT } from '@/lib/central/parent-connect';
 import { sessionProofRequired, signinMode } from '@/lib/central/parent-signin';

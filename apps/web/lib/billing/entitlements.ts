@@ -14,7 +14,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { LEGACY_TIER_PLAN, STAFF_PLAN, DEFAULT_PAID_PLAN, catalogPlan, planIdFromDbCode, planRank, type PlanEntitlements, type PlanId } from './catalog';
 import { billingEnforced, billingEnforceMode, featuresOf, type BillingEnforceMode, type Feature, type Tier, type BillingInterval } from './tiers';
 import { planLimitBody, type PlanLimitReason } from './plan-limit';
-import { detectCrisisSignals } from '@/lib/safety/crisis-detector';
+import { detectCrisisSignals } from '@/lib/module-api/agent/lib-safety-crisis-detector';
 
 export type SubscriptionRow = {
   id: string;
