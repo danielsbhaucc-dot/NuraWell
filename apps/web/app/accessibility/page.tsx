@@ -11,7 +11,7 @@ import {
   Sparkles,
   SlidersHorizontal,
 } from 'lucide-react';
-import { AccessibilityRestoreWidget } from '@/components/a11y/AccessibilityRestoreWidget';
+import { OpenAccessibilityMenuButton } from '@/components/a11y/OpenAccessibilityMenuButton';
 import { LegalShell } from '@/lib/module-api/legal/components-legal-LegalShell';
 import { LegalCard, LegalSection, LegalCallout } from '@/lib/module-api/legal/components-legal-LegalParts';
 
@@ -76,19 +76,18 @@ export default function AccessibilityPage() {
             באתר זמין <strong>תפריט נגישות</strong> (כפתור עם סמל נגישות בפינה התחתונה) המאפשר:
           </p>
           <ul>
-            <li><strong>התאמות ויזואליות:</strong> ניגודיות גבוהה, מונוכרום, רוויה נמוכה/גבוהה, הדגשת קישורים וכותרות.</li>
-            <li><strong>התאמות תוכן:</strong> גודל טקסט, ריווח שורות, ריווח אותיות, גופן קריא.</li>
-            <li><strong>התאמות ניווט:</strong> הדגשת פוקוס, הדגשת אלמנטים, מבנה העמוד (landmarks), סמן גדול, הפחתת תנועה, השתק מדיה.</li>
-            <li><strong>איפוס:</strong> כפתור &quot;איפוס כל ההתאמות&quot; מחזיר לברירת המחדל.</li>
+            <li><strong>פרופילים מוכנים:</strong> נגישות מוטורית, דיסלקציה, קריאה ולמידה, קשב וריכוז, ראייה לקויה ורגישות לתנועה.</li>
+            <li><strong>טקסט:</strong> גודל טקסט, ריווח שורות, אותיות, מילים ופסקאות, גופן קריא, גופן ידידותי לדיסלקציה, טקסט מודגש ויישור.</li>
+            <li><strong>צבע וניגודיות:</strong> ניגודיות גבוהה (שחור־צהוב או בהירה), צבעים מעומעמים או שחור־לבן, הדגשת קישורים וכותרות, קו תחתון לקישורים והפחתת שקיפות.</li>
+            <li><strong>ניווט וקריאה:</strong> ניווט מקלדת, סימון בולט לפוקוס, סרגל ומסכת קריאה, סמן עכבר גדול, מבנה הדף (מעבר לכותרות ולאזורים), והקראה בקול במכשירים שתומכים בכך.</li>
+            <li><strong>תנועה ומדיה:</strong> עצירת אנימציות, השתקת וידאו ושמע והסתרת תמונות.</li>
+            <li><strong>איפוס:</strong> כפתור &quot;איפוס הכול&quot; או Alt+R. Alt+A פותח וסוגר את התפריט.</li>
           </ul>
           <p>
             התפריט <strong>אינו</strong> כולל סיכום AI, מילון או הוספת כתוביות — כתוביות לווידאו מוטמעות
-            ישירות בתוכן (באחריותנו), והשאר אינו רלוונטי לשירות.
+            ישירות בתוכן (באחריותנו), והשאר אינו רלוונטי לשירות. ההגדרות נשמרות בדפדפן בלבד.
           </p>
-          <p>
-            ניתן להסתיר את התפריט — הבחירה נשמרת בדפדפן. להחזרת התפריט:
-          </p>
-          <AccessibilityRestoreWidget />
+          <OpenAccessibilityMenuButton />
         </LegalSection>
 
         <LegalSection num="4" title="מה כבר יישמנו">
