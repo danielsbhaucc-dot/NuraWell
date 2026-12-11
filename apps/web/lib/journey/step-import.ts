@@ -562,7 +562,7 @@ export function parseVideoUrl(raw: string): ParsedVideo | null {
     const id = u.pathname.match(/(\d{5,})/)?.[1];
     return id ? { provider: 'vimeo', id, url: null } : null;
   }
-  if (host === 'video.nurawell.ai' || host.endsWith('.b-cdn.net') || host.endsWith('mediadelivery.net')) {
+  if (host === 'video.nurawell.ai' || host.endsWith('.b-cdn.net') || host === 'mediadelivery.net' || host.endsWith('.mediadelivery.net')) {
     const id = u.pathname.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i)?.[0] ?? null;
     return { provider: 'bunny', id, url: value };
   }
