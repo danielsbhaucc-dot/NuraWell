@@ -80,7 +80,7 @@ export function MentorBubble({
             'text-[13px] font-bold leading-tight',
             isDark ? 'text-primary-100' : 'text-primary-800',
           ].join(' ')}
-          style={{ fontFamily: 'Rubik, Heebo, sans-serif' }}
+          style={{ fontFamily: 'var(--font-rubik), var(--font-heebo), sans-serif' }}
         >
           {mentorName}
           <span className={isDark ? ' text-primary-100/55 font-medium' : ' text-ink-500 font-medium'}>

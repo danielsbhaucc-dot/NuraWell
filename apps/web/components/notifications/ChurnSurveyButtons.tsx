@@ -54,7 +54,7 @@ export function ChurnSurveyButtons({ notificationId, survey }: ChurnSurveyButton
 
   return (
     <div className="pt-2.5">
-      <p className="mb-1.5 text-[11px] font-semibold text-primary-900/65">
+      <p className="mb-1.5 text-xs font-semibold text-primary-900/65">
         מה הכי הפריע? (תשובה אחת תעזור לי להשתפר)
       </p>
       <div className="flex flex-wrap justify-end gap-1.5">
@@ -80,7 +80,7 @@ export function ChurnSurveyButtons({ notificationId, survey }: ChurnSurveyButton
         })}
       </div>
       {status === 'error' && (
-        <p className="mt-1.5 text-[11px] font-semibold text-coral-600">
+        <p className="mt-1.5 text-xs font-semibold text-coral-600">
           לא הצלחנו לשמור — נסה שוב.
         </p>
       )}

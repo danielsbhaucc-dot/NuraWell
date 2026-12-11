@@ -6,6 +6,7 @@ import 'server-only';
 
 import type { PushSubscription } from 'web-push';
 import type { WebPushSubscriptionJson } from './types';
+import { outboundAllowed } from '@/lib/env/deploy-env';
 
 export function isWebPushConfigured(): boolean {
   return Boolean(
@@ -17,8 +18,13 @@ export function isWebPushConfigured(): boolean {
 
 export async function sendWebPushToSubscription(
   subscription: WebPushSubscriptionJson,
-  payload: { title: string; body: string; url?: string; tag?: string }
+  payload: { title: string; body: string; url?: string; tag?: string; notificationId?: string },
+  opts: { recipientUserId?: string } = {}
 ): Promise<{ ok: boolean; error?: string; statusCode?: number }> {
+  /** preview / staging: no push to real devices. No statusCode → never treated as a dead subscription. */
+  if (opts.recipientUserId !== undefined && !outboundAllowed(opts.recipientUserId)) {
+    return { ok: false, error: 'outbound_blocked_in_preview' };
+  }
   if (!isWebPushConfigured()) {
     return { ok: false, error: 'not_configured' };
   }
@@ -43,6 +49,8 @@ export async function sendWebPushToSubscription(
         body: payload.body,
         url: payload.url ?? '/home',
         tag: payload.tag ?? 'almog',
+        /** the in-app toast / reply modal key on the notifications row id (uuid) */
+        ...(payload.notificationId ? { id: payload.notificationId, notification_id: payload.notificationId } : {}),
       }),
       { TTL: 60 * 60 * 4 }
     );

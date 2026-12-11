@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { publicAppBaseNoSlashFromServer } from '@/lib/public-app-url';
 import { generateDemoAccessToken, hashDemoAccessToken } from './token';
 import { hashDemoPassword } from './password';
+import { DEMO_TARGET_PRIVILEGED_ERROR, isPrivilegedDemoTarget } from './privileged-target';
 
 export type CreateDemoLinkInput = {
   target_user_id: string;
@@ -24,6 +25,9 @@ export type CreateDemoLinkResult =
 export async function createDemoAccessLink(admin: SupabaseClient, input: CreateDemoLinkInput): Promise<CreateDemoLinkResult> {
   const { data: targetProfile } = await admin.from('profiles').select('id, role, full_name').eq('id', input.target_user_id).maybeSingle();
   if (!targetProfile) return { ok: false, status: 404, error: 'משתמש היעד לא נמצא.' };
+  if (await isPrivilegedDemoTarget(admin, input.target_user_id)) {
+    return { ok: false, status: 403, error: DEMO_TARGET_PRIVILEGED_ERROR };
+  }
 
   const { data: au } = await admin.auth.admin.getUserById(input.target_user_id);
   if (!au?.user?.email) return { ok: false, status: 400, error: 'למשתמש היעד אין אימייל מאומת במערכת.' };

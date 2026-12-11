@@ -53,7 +53,7 @@ export function JourneyNextStepCard({ initial = null }: { initial?: AdaptiveNext
       <div
         dir="rtl"
         className="glass-surface relative mb-5 overflow-hidden p-4"
-        style={{ borderRadius: '22px', background: '#f2f2f6' }}
+        style={{ borderRadius: '22px', background: '#f6f2e9' }}
       >
         <div className="h-3 w-32 rounded-full bg-primary-200/60 animate-pulse mb-3" />
         <div className="h-3 w-full rounded-full bg-primary-100/70 animate-pulse mb-2" />
@@ -73,7 +73,7 @@ export function JourneyNextStepCard({ initial = null }: { initial?: AdaptiveNext
       className="glass-surface relative mb-5 overflow-hidden p-4"
       style={{
         borderRadius: '22px',
-        background: '#f2f2f6', // theme token: cream
+        background: '#f6f2e9', // theme token: cream
         border: '1px solid rgba(16,185,129,0.28)',
         boxShadow:
           '0 10px 28px rgba(4,120,87,0.14), inset 0 1px 0 rgba(248,251,246,0.55)',
@@ -83,7 +83,7 @@ export function JourneyNextStepCard({ initial = null }: { initial?: AdaptiveNext
         aria-hidden
         className="pointer-events-none absolute inset-x-4 top-px h-px"
         style={{
-          background: 'linear-gradient(90deg, transparent, rgba(242,242,246,0.85), transparent)',
+          background: 'linear-gradient(90deg, transparent, rgba(246,242,233,0.85), transparent)',
         }}
       />
 
@@ -95,12 +95,12 @@ export function JourneyNextStepCard({ initial = null }: { initial?: AdaptiveNext
               fontSize: '13px',
               fontWeight: 800,
               color: '#022c22',
-              fontFamily: "'Rubik','Heebo',sans-serif",
+              fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
             }}
           >
             {rec.pace === 'return' ? 'בוא נחזור בעדינות' : 'חשבתי עליך — הצעד הבא'}
           </span>
-          <p className="text-[11.5px] text-primary-800/65 leading-snug">
+          <p className="text-xs text-primary-800/65 leading-snug">
             זה מה שהייתי ממליץ לך עכשיו
           </p>
         </div>
@@ -108,7 +108,7 @@ export function JourneyNextStepCard({ initial = null }: { initial?: AdaptiveNext
 
       <p
         className="text-[15px] font-black leading-snug mb-1.5"
-        style={{ color: '#0f3d2e', fontFamily: "'Rubik','Heebo',sans-serif" }}
+        style={{ color: '#0f3d2e', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
       >
         {rec.headline}
       </p>

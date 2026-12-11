@@ -9,6 +9,8 @@ import {
   type OnboardingCheckInPayload,
 } from '../../../../lib/workflows/onboarding-check-in-payload';
 import { sendOnboardingCheckInNotification } from '../../../../lib/workflows/send-onboarding-check-in';
+import { claimNotificationSend } from '../../../../lib/notifications/send-claim';
+import { checkInIdempotencyKey } from '../../../../lib/notifications/check-in-tick';
 
 export const runtime = 'nodejs';
 export const maxDuration = 120;
@@ -16,20 +18,27 @@ export const dynamic = 'force-dynamic';
 
 type WorkflowBody = OnboardingCheckInPayload;
 
+async function loadSystemPrompt(userId: string): Promise<string> {
+  const { data } = await createAdminClient()
+    .from('profiles')
+    .select('ai_system_prompt')
+    .eq('id', userId)
+    .maybeSingle().then(decProfileResult(userId));
+  return ((data?.ai_system_prompt as string | null) ?? '').trim();
+}
+
 const { POST: workflowPost } = serve<WorkflowBody>(async (context) => {
   const raw = context.requestPayload;
   const payload = parseOnboardingCheckInPayload(raw);
-  /** loaded server-side (not shipped through QStash): smaller payloads, no profile text in transit */
-  const aiSystemPrompt = await context.run('load-profile-prompt', async () => {
-    const { data } = await createAdminClient()
-      .from('profiles')
-      .select('ai_system_prompt')
-      .eq('id', payload.userId)
-      .maybeSingle().then(decProfileResult(payload.userId));
-    return ((data?.ai_system_prompt as string | null) ?? '').trim();
+  /**
+   * Upstash persists every context.run() result. Only a boolean leaves this step — the decrypted
+   * ai_system_prompt is loaded again inside the step that uses it (almog-notify), never returned.
+   */
+  const hasPrompt = await context.run('check-profile-prompt', async () => {
+    return Boolean(await loadSystemPrompt(payload.userId));
   });
 
-  if (!aiSystemPrompt.trim()) {
+  if (!hasPrompt) {
     return { skipped: true as const, reason: 'missing_system_prompt' };
   }
 
@@ -47,12 +56,27 @@ const { POST: workflowPost } = serve<WorkflowBody>(async (context) => {
     return { skipped: true as const, reason: gate.reason };
   }
 
-  await context.run('almog-notify', async () => {
+  /** claim the slot BEFORE paying for the LLM: a second run for the same user × day × slot stops here */
+  const claimed = await context.run('claim-slot', async () => {
+    return claimNotificationSend(
+      createAdminClient(),
+      payload.userId,
+      checkInIdempotencyKey(payload.checkpointDate, payload.checkInIndex)
+    );
+  });
+  if (!claimed) {
+    return { skipped: true as const, reason: 'already_claimed' };
+  }
+
+  const sent = await context.run('almog-notify', async () => {
     const admin = createAdminClient();
-    await sendOnboardingCheckInNotification(admin, payload, aiSystemPrompt);
+    const aiSystemPrompt = await loadSystemPrompt(payload.userId);
+    if (!aiSystemPrompt) return false;
+    const result = await sendOnboardingCheckInNotification(admin, payload, aiSystemPrompt);
+    return Boolean(result.inserted);
   });
 
-  return { ok: true as const, reminded: true as const };
+  return { ok: true as const, reminded: sent };
 }, qstashWorkflowOptions());
 
 export const POST = requireQstashConfigured(workflowPost);

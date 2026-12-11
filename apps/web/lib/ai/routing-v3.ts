@@ -9,8 +9,9 @@
  * The cheap model is NOT steered into arguments — those go to grok.
  */
 import type { ChatWriterKey } from './chat-writer-fleet';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
-export const HAIKU_SLUG_DEFAULT = 'anthropic/claude-haiku-5.5';
+export const HAIKU_SLUG_DEFAULT: string = MODEL_DEFAULTS.chatHaiku.slug;
 /** Cheap lane = the fleet everyday writer (luna). AI_CHAT_WRITER_CHEAP_V3 overrides (e.g. haiku). */
 export function cheapSlug(): string | null {
   return process.env.AI_CHAT_WRITER_CHEAP_V3?.trim() || null;

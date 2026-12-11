@@ -79,6 +79,7 @@ export function AdminShell({
 
   const isHome = np === '/ops';
   const isUsers = np === '/ops/users' || np.startsWith('/ops/users/');
+  const isContentHub = np === '/ops/journey/content';
   const isCosts = np === '/ops/costs';
   const isNotifyQuality = np === '/ops/notify-quality';
   const isAlmogSettings = np === '/ops/almog' || np === '/ops/mentors';
@@ -248,6 +249,16 @@ export function AdminShell({
               {isHome && showNavLabels && (
                 <span className="ms-auto hidden h-2 w-2 rounded-full bg-primary-500 lg:inline-block" aria-hidden />
               )}
+            </Link>
+
+            <Link prefetch={false}
+              href={opsHref('/journey/content')}
+              onClick={() => setSidebarOpen(false)}
+              className={navBtn(isContentHub, 'emerald')}
+              title="תוכן: איפה ממלאים שיעורים, מדריכים ועוד"
+            >
+              <Layers size={20} className={cn('shrink-0', isContentHub && 'text-primary-600')} />
+              <span className={cn('truncate', !showNavLabels && 'lg:sr-only')}>תוכן</span>
             </Link>
 
             <Link prefetch={false}

@@ -1,6 +1,5 @@
 {
  "app/(auth)/login/page.tsx": {
-  "white": 1,
   "rawHex": 4,
   "rawButton": 2
  },
@@ -9,7 +8,6 @@
   "arbitraryColor": 1
  },
  "app/(dashboard)/loading.tsx": {
-  "white": 6,
   "rawHex": 11
  },
  "app/(dashboard)/plans/page.tsx": {
@@ -57,7 +55,6 @@
   "rawHex": 2
  },
  "app/legal-v2.css": {
-  "white": 1,
   "rawHex": 65
  },
  "app/ops/ceo/dev-forwards/page.tsx": {
@@ -82,7 +79,6 @@
   "rawButton": 3
  },
  "components/action-hub/ActionHubProvider.tsx": {
-  "white": 7,
   "rawHex": 13,
   "arbitraryColor": 5,
   "rawButton": 4
@@ -199,7 +195,6 @@
   "rawButton": 1
  },
  "components/ai/AIChatWidget.tsx": {
-  "white": 11,
   "rawHex": 31,
   "arbitraryColor": 1,
   "rawButton": 5
@@ -216,7 +211,6 @@
   "rawButton": 1
  },
  "components/ai/ChatSessionInbox.tsx": {
-  "white": 2,
   "rawHex": 7,
   "arbitraryColor": 2,
   "rawButton": 2
@@ -239,7 +233,6 @@
   "rawButton": 3
  },
  "components/ai/SosButton.tsx": {
-  "white": 1,
   "rawHex": 6,
   "rawButton": 1
  },
@@ -251,27 +244,17 @@
   "rawButton": 1
  },
  "components/billing/AdminBillingPanel.tsx": {
-  "white": 2,
-  "rawButton": 1,
-  "nearWhite": 2
+  "rawButton": 1
  },
  "components/billing/CheckoutClient.tsx": {
-  "white": 4,
-  "rawButton": 1,
-  "nearWhite": 4
+  "rawButton": 1
  },
  "components/billing/CurrentPlanCard.tsx": {
   "rawHex": 6,
   "arbitraryColor": 6
  },
  "components/billing/MySubscriptionClient.tsx": {
-  "white": 1,
-  "rawButton": 1,
-  "nearWhite": 1
- },
- "components/billing/ui.ts": {
-  "white": 2,
-  "nearWhite": 2
+  "rawButton": 1
  },
  "components/challenge/ChallengeCompleteClient.tsx": {
   "rawHex": 3,
@@ -311,14 +294,12 @@
   "rawButton": 2
  },
  "components/course/CourseDetailClient.tsx": {
-  "white": 13,
   "rawHex": 40
  },
  "components/course/CoursesClientWrapper.tsx": {
   "rawHex": 27
  },
  "components/course/GuideLearningPath.tsx": {
-  "white": 9,
   "rawHex": 17,
   "rawButton": 2
  },
@@ -329,12 +310,10 @@
   "rawHex": 7
  },
  "components/course/LessonImmersivePath.tsx": {
-  "white": 10,
   "rawHex": 17,
   "rawButton": 4
  },
  "components/course/ProgressPageClient.tsx": {
-  "white": 4,
   "rawHex": 52,
   "arbitraryColor": 25
  },
@@ -342,7 +321,6 @@
   "rawHex": 11
  },
  "components/course/VideoPlayer.tsx": {
-  "white": 3,
   "rawHex": 1
  },
  "components/course/WeightTrendInsightCard.tsx": {
@@ -353,7 +331,6 @@
   "rawButton": 1
  },
  "components/demo-access/DemoWelcomeClient.tsx": {
-  "white": 1,
   "rawHex": 5,
   "arbitraryColor": 5
  },
@@ -374,12 +351,10 @@
   "rawButton": 1
  },
  "components/home/DolevHeroHeader.tsx": {
-  "white": 16,
   "rawHex": 24,
   "rawButton": 1
  },
  "components/home/HomeClient.tsx": {
-  "white": 8,
   "rawHex": 27
  },
  "components/home/ProgramOrchestratorGate.tsx": {
@@ -387,17 +362,14 @@
   "arbitraryColor": 1
  },
  "components/home/QuickAccessGrid.tsx": {
-  "white": 1,
   "rawHex": 17,
   "rawButton": 1
  },
  "components/home/TodayTasksPopup.tsx": {
-  "white": 9,
   "rawHex": 17,
   "rawButton": 6
  },
  "components/journey/AlmogAssignmentsSection.tsx": {
-  "white": 1,
   "rawHex": 14,
   "rawButton": 8
  },
@@ -405,7 +377,6 @@
   "rawHex": 12
  },
  "components/journey/AlmogPresence.tsx": {
-  "white": 5,
   "rawHex": 11
  },
  "components/journey/CommitmentSection.tsx": {
@@ -417,12 +388,10 @@
   "arbitraryColor": 2
  },
  "components/journey/FullscreenVideoPlayer.tsx": {
-  "white": 15,
   "rawHex": 10,
   "rawButton": 1
  },
  "components/journey/HabitProgressCard.tsx": {
-  "white": 2,
   "rawHex": 7,
   "arbitraryColor": 1
  },
@@ -430,19 +399,16 @@
   "rawHex": 10
  },
  "components/journey/JourneyPage.tsx": {
-  "white": 17,
   "rawHex": 1,
   "rawButton": 1
  },
  "components/journey/JourneyResultsDrawer.tsx": {
-  "white": 3,
   "rawHex": 11
  },
  "components/journey/JourneyResultsMap.tsx": {
   "rawHex": 43
  },
  "components/journey/JourneyStationCard.tsx": {
-  "white": 4,
   "rawHex": 9
  },
  "components/journey/LessonAudioController.tsx": {
@@ -463,16 +429,13 @@
   "rawHex": 7
  },
  "components/journey/StepProgress.tsx": {
-  "white": 3,
   "rawHex": 4
  },
  "components/journey/SummarySection.tsx": {
-  "white": 18,
   "rawHex": 49,
   "rawButton": 4
  },
  "components/journey/TaskDailySlots.tsx": {
-  "white": 3,
   "rawHex": 4
  },
  "components/journey/TaskLevelProgressCard.tsx": {
@@ -480,7 +443,6 @@
   "arbitraryColor": 1
  },
  "components/journey/VideoSection.tsx": {
-  "white": 2,
   "rawHex": 12,
   "rawButton": 3
  },
@@ -488,11 +450,9 @@
   "rawButton": 1
  },
  "components/landing/landing-ai.module.css": {
-  "white": 11,
   "rawHex": 23
  },
  "components/legal/ConsentEvidenceSheet.tsx": {
-  "white": 3,
   "rawHex": 1,
   "rawButton": 2
  },
@@ -500,14 +460,10 @@
   "rawButton": 5
  },
  "components/legal/cookies/cookie-notice.css": {
-  "white": 4,
   "rawHex": 50
  },
  "components/legal/v2/HeroArt.tsx": {
   "rawHex": 24
- },
- "components/media-manager/AdminMediaManagerLauncher.tsx": {
-  "white": 1
  },
  "components/media-manager/FinderFolderCard.tsx": {
   "rawButton": 1
@@ -522,22 +478,13 @@
   "rawButton": 1
  },
  "components/media-manager/MediaManager.tsx": {
-  "white": 2,
   "rawButton": 1
  },
- "components/media-manager/MediaStockSearch.tsx": {
-  "white": 1
- },
  "components/media-manager/MediaUploadZone.tsx": {
-  "white": 1,
   "rawButton": 1
  },
  "components/media-manager/glass-styles.ts": {
-  "white": 6,
   "rawHex": 4
- },
- "components/mentorship/DynamicMentorWidgetClient.tsx": {
-  "white": 1
  },
  "components/not-found/NotFoundClient.tsx": {
   "rawHex": 2
@@ -554,11 +501,9 @@
   "rawButton": 3
  },
  "components/notifications/NotificationsBellButton.tsx": {
-  "white": 4,
   "rawHex": 3
  },
  "components/notifications/NotificationsProvider.tsx": {
-  "white": 6,
   "rawHex": 4,
   "rawButton": 1
  },
@@ -597,7 +542,6 @@
   "rawHex": 1
  },
  "components/profile/OnboardingChat.tsx": {
-  "white": 6,
   "rawHex": 13,
   "arbitraryColor": 1,
   "rawButton": 5
@@ -607,7 +551,6 @@
   "rawButton": 1
  },
  "components/profile/ProfilePageClient.tsx": {
-  "white": 6,
   "rawHex": 3,
   "rawButton": 3
  },
@@ -615,16 +558,13 @@
   "rawHex": 6
  },
  "components/profile/onboarding-fun-experience.tsx": {
-  "white": 2,
   "rawHex": 34
  },
  "components/progress/TaskHistoryClient.tsx": {
-  "white": 4,
   "rawHex": 27,
   "arbitraryColor": 4
  },
  "components/progress-report/ProgressReportProvider.tsx": {
-  "white": 3,
   "rawHex": 3,
   "arbitraryColor": 1
  },
@@ -637,7 +577,6 @@
   "arbitraryColor": 2
  },
  "components/settings/PasskeyNudge.tsx": {
-  "white": 1,
   "rawHex": 18,
   "arbitraryColor": 5,
   "rawButton": 2
@@ -665,16 +604,13 @@
   "arbitraryColor": 3
  },
  "components/shared/BottomNav.tsx": {
-  "white": 2,
   "rawHex": 4,
   "arbitraryColor": 1
  },
  "components/shared/CourseCard.tsx": {
-  "white": 8,
   "rawHex": 68
  },
  "components/shared/MobileHeader.tsx": {
-  "white": 3,
   "rawHex": 5,
   "rawButton": 1
  },
@@ -682,7 +618,6 @@
   "rawButton": 1
  },
  "components/shared/Toast.tsx": {
-  "white": 2,
   "rawHex": 32
  },
  "components/summaries/GenerateSummaryButton.tsx": {
@@ -696,19 +631,14 @@
   "rawButton": 2
  },
  "components/tasks/TaskHistoryCalendar.tsx": {
-  "white": 4,
   "rawHex": 1,
   "arbitraryColor": 1
- },
- "components/tasks/TaskHistoryStrip.tsx": {
-  "white": 4
  },
  "lib/ai/sos-dialog-surfaces.ts": {
   "rawHex": 12,
   "arbitraryColor": 1
  },
  "lib/client/chat-inbox-colors.ts": {
-  "white": 9,
   "rawHex": 8
  },
  "lib/client/chat-session-inbox-organize.ts": {

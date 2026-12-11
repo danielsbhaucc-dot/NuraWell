@@ -345,7 +345,7 @@ export function StepLesson({ step, initialProgress, userId, userGender = null, a
   }, [progress.video_watched, updateProgress]);
 
   return (
-    <div className="min-h-screen" style={{ background: '#f2f2f6' }}>
+    <div className="min-h-screen" style={{ background: '#f6f2e9' }}>
       {/* Header */}
       <div
         ref={stepChromeRef}
@@ -360,7 +360,7 @@ export function StepLesson({ step, initialProgress, userId, userGender = null, a
             </button>
             <div className="min-w-0 text-center flex-1 px-3">
               <p className="text-on-dark/70 text-xs font-medium">צעד {step.step_number}</p>
-              <h1 className="text-on-dark text-lg font-black leading-snug line-clamp-2 wrap-break-word text-balance" style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}>
+              <h1 className="text-on-dark text-lg font-black leading-snug line-clamp-2 wrap-break-word text-balance" style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}>
                 {step.title}
               </h1>
             </div>
@@ -390,7 +390,7 @@ export function StepLesson({ step, initialProgress, userId, userGender = null, a
           marginTop: '-14px',
           position: 'relative',
           zIndex: 3,
-          background: 'linear-gradient(180deg, #f2f2f6 0%, #f2f2f6 35%, #f2f2f6 100%)',
+          background: 'linear-gradient(180deg, #f6f2e9 0%, #f6f2e9 35%, #f6f2e9 100%)',
         }}
       >
         <motion.div

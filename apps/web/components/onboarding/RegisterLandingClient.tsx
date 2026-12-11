@@ -38,7 +38,7 @@ export function RegisterLandingClient() {
           >
             <h1
               className="text-2xl sm:text-3xl font-black text-center leading-tight mb-4"
-              style={{ fontFamily: 'Rubik, Heebo, sans-serif' }}
+              style={{ fontFamily: 'var(--font-rubik), var(--font-heebo), sans-serif' }}
             >
               <span
                 className={

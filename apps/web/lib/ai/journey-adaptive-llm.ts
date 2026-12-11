@@ -15,6 +15,7 @@ import {
   type PickNextJourneyStepResult,
 } from '@/lib/module-api/journey/lib-journey-journey-access';
 import type { MainObstacle, WeakestTimeOfDay } from '@/lib/module-api/auth-signup/lib-onboarding-types';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 export type AdaptiveNextStep = {
   step_id: string | null;
@@ -34,7 +35,7 @@ export type AdaptiveNextStepResult = {
   model: string | null;
 };
 
-const ADAPTIVE_MODEL = 'openai/gpt-5-mini';
+const ADAPTIVE_MODEL = MODEL_DEFAULTS.cheapCard.slug;
 
 const ADAPTIVE_SYSTEM_PROMPT = `${ALMOG_NUTRITION_SAFETY_RULES}
 

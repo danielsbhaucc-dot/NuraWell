@@ -1,9 +1,9 @@
 -- 000265: legacy RLS admin branches → the hardened public.is_admin().
 --
 -- Audit 2026-12-11. 000232 hardened public.is_admin() (parent session required, demo-access
--- sessions blocked, IAM permission nurawell/admin.access). About 14 policies from the early
--- migrations (000002, 000003, 000010, 000023, 000025, 000027, 000028, 000037, 000045, 000068)
--- still inline the old check:
+-- sessions blocked, IAM permission nurawell/admin.access). 22 policies in production (from the early
+-- migrations 000002, 000003, 000010, 000023, 000025, 000027, 000028, 000037, 000045, 000068 and
+-- later chat/memory/insight tables) still inline the old check:
 --     EXISTS (SELECT 1 FROM profiles WHERE profiles.id = auth.uid() AND profiles.role = 'admin')
 -- so staff whose IAM grant was revoked (but profiles.role is still 'admin'), or a demo guest of an
 -- admin, keep PostgREST read/write on every user's notifications, journey answers, ai_interactions…
@@ -16,10 +16,17 @@
 do $$
 declare
   r record;
+  -- matches both deparse shapes seen in production: profiles.id = auth.uid() and the initplan form
+  -- profiles.id = ( SELECT auth.uid() AS uid), with or without a table alias, either AND order.
+  uid_re constant text := '(\(\s*SELECT auth\.uid\(\) AS uid\)|auth\.uid\(\))';
   pat constant text :=
-    'EXISTS \(\s*SELECT 1\s+FROM (public\.)?profiles\s+WHERE \(\(profiles\.id = auth\.uid\(\)\) AND \(profiles\.role = ''admin''::[a-z_ ]+\)\)\)';
+    'EXISTS \(\s*SELECT 1\s+FROM (public\.)?profiles( \w+)?\s+WHERE \(\(\w+\.id = ' || uid_re
+    || '\) AND \(\w+\.role = ''admin''::[a-z_ ]+\)\)\)';
   pat_rev constant text :=
-    'EXISTS \(\s*SELECT 1\s+FROM (public\.)?profiles\s+WHERE \(\(profiles\.role = ''admin''::[a-z_ ]+\) AND \(profiles\.id = auth\.uid\(\)\)\)\)';
+    'EXISTS \(\s*SELECT 1\s+FROM (public\.)?profiles( \w+)?\s+WHERE \(\(\w+\.role = ''admin''::[a-z_ ]+\) AND \(\w+\.id = '
+    || uid_re || '\)\)\)';
+  -- initplan form keeps the per-statement evaluation (Supabase RLS performance guidance)
+  repl constant text := '( SELECT public.is_admin() AS is_admin)';
   new_qual text;
   new_check text;
   stmt text;
@@ -30,8 +37,8 @@ begin
     where schemaname = 'public'
       and (coalesce(qual, '') ~* 'role = ''admin''' or coalesce(with_check, '') ~* 'role = ''admin''')
   loop
-    new_qual := regexp_replace(regexp_replace(r.qual, pat, 'public.is_admin()', 'gi'), pat_rev, 'public.is_admin()', 'gi');
-    new_check := regexp_replace(regexp_replace(r.with_check, pat, 'public.is_admin()', 'gi'), pat_rev, 'public.is_admin()', 'gi');
+    new_qual := regexp_replace(regexp_replace(r.qual, pat, repl, 'gi'), pat_rev, repl, 'gi');
+    new_check := regexp_replace(regexp_replace(r.with_check, pat, repl, 'gi'), pat_rev, repl, 'gi');
 
     if coalesce(new_qual, '') ~* 'role = ''admin''' or coalesce(new_check, '') ~* 'role = ''admin''' then
       raise notice '000265: % on %.% has an admin check of an unexpected shape, left unchanged',

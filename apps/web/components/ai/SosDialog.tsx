@@ -886,7 +886,7 @@ export function SosDialog({
                       : 'למשל: היה יום עמוס ואני מול המקרר'
                   }
                 />
-                <span className="mt-1 block text-[11px] font-semibold text-ink-500">אלמוג יקרא את זה ויתאים את ההצעה — עכשיו בוחרים מה הכי קרוב לרגע.</span>
+                <span className="mt-1 block text-xs font-semibold text-ink-500">אלמוג יקרא את זה ויתאים את ההצעה — עכשיו בוחרים מה הכי קרוב לרגע.</span>
               </label>
 
               <p className={SOS_LABEL}>
@@ -980,7 +980,7 @@ export function SosDialog({
                 </div>
                 <p className="text-base font-black text-ink-900">{response.intervention.label}</p>
                 <p className="mt-2 text-sm leading-7 text-ink-800">{response.intervention.micro_step}</p>
-                <p className="mt-2 text-[10px] font-semibold text-ink-500">
+                <p className="mt-2 text-xs font-semibold text-ink-500">
                   {FRICTION_META[response.intervention.category].emoji}{' '}
                   {FRICTION_META[response.intervention.category].labelHe}
                   {taskHardConfirmed ? ' · המשימה המקורית מוקפאת זמנית' : ''}
@@ -1011,7 +1011,7 @@ export function SosDialog({
                   <button
                     type="button"
                     onClick={openUnfreezeChat}
-                    className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-secondary-800"
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-secondary-800"
                   >
                     <Snowflake className="h-3.5 w-3.5" />
                     חוזרים למשימה המקורית?
@@ -1022,13 +1022,13 @@ export function SosDialog({
               {error ? <p className="text-xs font-semibold text-accent-700">{error}</p> : null}
 
               {response.follow_up_scheduled ? (
-                <p className="text-[11px] font-semibold text-ink-600">
+                <p className="text-xs font-semibold text-ink-600">
                   אשמור עליך — אבדוק בעדינות איך היה, רק כשזה מתאים.
                 </p>
               ) : null}
 
               {response.care_focus_active ? (
-                <p className="text-[11px] font-semibold leading-5 text-ink-600">
+                <p className="text-xs font-semibold leading-5 text-ink-600">
                   הורדתי זמנית תזכורות אחרות — כדי שתוכל להתרכז רק ברגע הזה.
                 </p>
               ) : null}

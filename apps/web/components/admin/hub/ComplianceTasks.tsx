@@ -98,7 +98,7 @@ function TaskRow({ t, s, today, open, onToggle, onSaved }: { t: ComplianceTask; 
 
   return (
     <li className="overflow-hidden rounded-[20px] border border-gc/40 bg-glass/25 backdrop-blur-md" data-testid="compliance-task">
-      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-start gap-3 p-3.5 text-right">
+      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-start gap-3 p-3.5 text-start">
         <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-xl', t.owner === 'automatic' ? 'bg-secondary-500/15 text-secondary-700' : 'bg-accent-500/15 text-accent-700')} title={OWNER_HE[t.owner]}>
           {t.owner === 'automatic' ? <Bot size={17} /> : <UserRound size={17} />}
         </span>

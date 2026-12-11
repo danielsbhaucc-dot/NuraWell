@@ -59,7 +59,7 @@ export function CoursesClientWrapper({
             'radial-gradient(circle at 0% 0%, rgba(99,102,241,0.10) 0%, transparent 42%),' +
             'radial-gradient(circle at 100% 8%, rgba(20,184,166,0.12) 0%, transparent 40%),' +
             'radial-gradient(circle at 50% 100%, rgba(245,166,35,0.10) 0%, transparent 45%),' +
-            'linear-gradient(180deg, #f2f2f6 0%, #EEF3F2 100%)',
+            'linear-gradient(180deg, #f6f2e9 0%, #EEF3F2 100%)',
           padding: '8px 16px 28px',
           minHeight: '55vh',
         }}
@@ -73,13 +73,13 @@ export function CoursesClientWrapper({
         >
           <h1
             className="text-[22px] font-black text-on-dark leading-tight"
-            style={{ fontFamily: "'Rubik','Heebo',sans-serif", letterSpacing: '-0.02em' }}
+            style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif", letterSpacing: '-0.02em' }}
           >
             {guidesPageTitle()}
           </h1>
           <p
             className="text-[15px] font-bold text-on-dark/95 mt-1.5"
-            style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+            style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
           >
             {guidesPageGreeting(firstName)}
           </p>
@@ -103,10 +103,10 @@ export function CoursesClientWrapper({
                 boxShadow: '0 4px 12px rgba(4,120,87,0.2)',
               }}
             >
-              <span style={{ fontSize: '24px', fontWeight: 900, color: '#f2f2f6', lineHeight: 1 }}>
+              <span style={{ fontSize: '24px', fontWeight: 900, color: '#f6f2e9', lineHeight: 1 }}>
                 {stats.avgProgress}
               </span>
-              <span style={{ fontSize: '9px', color: 'rgba(242,242,246,0.7)', fontWeight: 600 }}>%</span>
+              <span style={{ fontSize: '9px', color: 'rgba(246,242,233,0.7)', fontWeight: 600 }}>%</span>
             </div>
             <div style={{ flex: 1 }}>
               <p
@@ -114,7 +114,7 @@ export function CoursesClientWrapper({
                   fontSize: '15px',
                   fontWeight: 800,
                   color: '#1A1730',
-                  fontFamily: "'Rubik','Heebo',sans-serif",
+                  fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
                 }}
               >
                 {hebrewActiveGuidesLabel(stats.activeCoursesCount)}
@@ -165,9 +165,9 @@ export function CoursesClientWrapper({
             transition={{ duration: 0.4, delay: 0.1 }}
             className="flex items-center gap-3.5 mb-4 p-3.5 px-4 rounded-2xl"
             style={{
-              background: 'linear-gradient(135deg, #f2f2f6 0%, #f2f2f6 100%)',
+              background: 'linear-gradient(135deg, #f6f2e9 0%, #f6f2e9 100%)',
               border: '1.5px solid rgba(245,166,35,0.35)',
-              boxShadow: '0 4px 20px rgba(245,166,35,0.12), inset 0 1px 0 rgba(242,242,246,0.9)',
+              boxShadow: '0 4px 20px rgba(245,166,35,0.12), inset 0 1px 0 rgba(246,242,233,0.9)',
             }}
           >
             <div
@@ -180,10 +180,10 @@ export function CoursesClientWrapper({
                 boxShadow: '0 4px 14px rgba(245,166,35,0.45)',
               }}
             >
-              <span style={{ fontSize: '20px', fontWeight: 900, color: '#f2f2f6', lineHeight: 1 }}>
+              <span style={{ fontSize: '20px', fontWeight: 900, color: '#f6f2e9', lineHeight: 1 }}>
                 {enrolledCourses.length}
               </span>
-              <span style={{ fontSize: '8px', color: 'rgba(242,242,246,0.85)', fontWeight: 700 }}>מדריכים</span>
+              <span style={{ fontSize: '8px', color: 'rgba(246,242,233,0.85)', fontWeight: 700 }}>מדריכים</span>
             </div>
             <div>
               <p
@@ -191,7 +191,7 @@ export function CoursesClientWrapper({
                   fontSize: '14px',
                   fontWeight: 800,
                   color: '#78350F',
-                  fontFamily: "'Rubik','Heebo',sans-serif",
+                  fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
                 }}
               >
                 {continueBanner.title}
@@ -248,7 +248,7 @@ export function CoursesClientWrapper({
             </div>
             <h3
               className="text-2xl font-black mb-2"
-              style={{ color: '#1A1730', fontFamily: "'Rubik','Heebo',sans-serif" }}
+              style={{ color: '#1A1730', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
             >
               אין מדריכים עדיין
             </h3>

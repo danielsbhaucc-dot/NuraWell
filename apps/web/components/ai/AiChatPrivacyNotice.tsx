@@ -17,7 +17,7 @@ export function AiChatPrivacyNotice({ variant = 'dark', className = '' }: AiChat
     <p
       role="note"
       className={[
-        'flex items-start gap-1.5 text-[11px] leading-snug',
+        'flex items-start gap-1.5 text-xs leading-snug',
         isDark ? 'text-accent-100/85' : 'text-accent-900/90',
         className,
       ]

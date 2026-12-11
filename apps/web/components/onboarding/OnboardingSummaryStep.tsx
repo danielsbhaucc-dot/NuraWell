@@ -20,7 +20,7 @@ export function OnboardingSummaryStep({ data, name, gender, onEdit }: Onboarding
   return (
     <>
       <div className="rounded-2xl border border-primary-500/30 bg-linear-to-l from-primary-950/60 to-ink-900/80 px-4 py-3 mb-4 text-center">
-        <p className="text-[11px] font-bold text-primary-300/80 tracking-wide">דו״ח סיכום · נשלח מדולב</p>
+        <p className="text-xs font-bold text-primary-300/80 tracking-wide">דו״ח סיכום · נשלח מדולב</p>
         <p className="text-sm font-black text-on-dark mt-0.5">{DOLEV_REGISTRATION_ROLE} שלך</p>
       </div>
 

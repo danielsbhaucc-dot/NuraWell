@@ -1,4 +1,5 @@
 import { enterAiUsage } from '@/lib/ai/usage-meter';
+import { aiRouteGuard } from '@/lib/ai/ai-route-guard';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireApiSession } from '../../../../lib/api/route-guards';
@@ -279,6 +280,8 @@ export async function POST(request: Request) {
   const auth = await requireApiSession(request);
   if (!auth.ok) return auth.response;
   const { user } = auth;
+  const guarded = await aiRouteGuard(user, 'almog_blockers', { ...{ windows: [{ limit: 20, windowSeconds: 60 }, { limit: 200, windowSeconds: 86_400 }] }, spendCap: false });
+  if (guarded) return guarded;
 
   let body: unknown;
   try {

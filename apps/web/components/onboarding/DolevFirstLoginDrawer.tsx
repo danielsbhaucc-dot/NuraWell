@@ -82,7 +82,7 @@ export function DolevFirstLoginDrawer({ profile }: DolevFirstLoginDrawerProps) {
                   key={row.label}
                   className="flex items-center justify-between gap-3 rounded-lg bg-background-card/5 px-3 py-2"
                 >
-                  <span className="text-[11px] font-bold text-primary-200/60">{row.label}</span>
+                  <span className="text-xs font-bold text-primary-200/60">{row.label}</span>
                   <span
                     className="text-sm font-semibold text-primary-50 text-end"
                     dir={row.label.includes('משקל') ? 'ltr' : undefined}

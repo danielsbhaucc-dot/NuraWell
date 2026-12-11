@@ -60,8 +60,10 @@ export async function POST(request: Request) {
     await audit(db, uid, 'kms_wrap_failed', { code: r ? `rotator_${r.status}` : 'rotator_unreachable' });
     return NextResponse.json({ error: 'failed', message: 'העטיפה לא התחילה. שום מפתח לא נחשף ושום דבר לא השתנה.' }, { status: 502, headers: NO_STORE });
   } catch (e) {
+    // The exception text stays server-side (log + audit); the client gets a generic failure only.
+    console.error('[kms-wrap]', e instanceof Error ? e.message : e);
     const code = e instanceof Error ? e.message.slice(0, 60) : 'error';
     await audit(db, uid, 'kms_wrap_failed', { code });
-    return NextResponse.json({ error: 'failed', code, message: 'העטיפה נכשלה. שום מפתח לא נחשף ושום דבר לא השתנה.' }, { status: 500, headers: NO_STORE });
+    return NextResponse.json({ error: 'failed', message: 'העטיפה נכשלה. שום מפתח לא נחשף ושום דבר לא השתנה.' }, { status: 500, headers: NO_STORE });
   }
 }

@@ -38,16 +38,16 @@ export const QUICK_PATH_SELECT_FILL =
 
 export const QUICK_ASSISTANT_BUBBLE: BubbleStyle = {
   background: 'linear-gradient(152deg, #152e28 0%, #1f453c 52%, #285a4d 100%)',
-  color: '#f2f2f6',
+  color: '#f6f2e9',
   border: '1px solid rgba(167, 243, 208, 0.16)',
-  boxShadow: '0 8px 24px rgba(4, 44, 34, 0.4), inset 0 1px 0 rgba(255,255,255,0.07)',
+  boxShadow: '0 8px 24px rgba(4, 44, 34, 0.4), inset 0 1px 0 rgba(246,242,233,0.07)',
 };
 
 export const QUICK_USER_BUBBLE: BubbleStyle = {
   background: 'rgba(15, 23, 42, 0.58)',
   color: '#e2e8f0',
   border: '1px solid rgba(100, 116, 139, 0.22)',
-  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.04)',
+  boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.04)',
 };
 
 export const QUICK_SEND_BUTTON =
@@ -62,14 +62,14 @@ export const FUN_HEADER_BG =
 
 export const FUN_ASSISTANT_BUBBLE: BubbleStyle = {
   background: 'linear-gradient(152deg, #1a4039 0%, #265a50 50%, #2f6759 100%)',
-  color: '#f2f2f6',
+  color: '#f6f2e9',
   border: '1px solid rgba(201, 169, 98, 0.22)',
   boxShadow: '0 10px 28px rgba(26, 64, 57, 0.38), inset 0 1px 0 rgba(255, 248, 235, 0.09)',
 };
 
 export const FUN_USER_BUBBLE: BubbleStyle = {
   background: 'rgba(255, 248, 235, 0.07)',
-  color: '#f2f2f6',
+  color: '#f6f2e9',
   border: '1px solid rgba(201, 169, 98, 0.16)',
 };
 
@@ -210,7 +210,7 @@ export function FunPathSelectHero({ onSelect }: { onSelect: () => void }) {
         <FunFloatingAmbience />
         <div className="relative z-10">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-background-card/20 px-2.5 py-1 text-[10px] font-black text-on-dark backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1 rounded-full bg-background-card/20 px-2.5 py-1 text-xs font-black text-on-dark backdrop-blur-sm">
               <Sparkles className="h-3 w-3" />
               הכי כיף
             </span>
@@ -226,7 +226,7 @@ export function FunPathSelectHero({ onSelect }: { onSelect: () => void }) {
           <p className="mt-1.5 text-[13px] font-semibold leading-relaxed text-on-dark/90">
             אלמוג בלי פילטרים (כמעט) — בדיחות, פאנץ&apos; ושאלות שלא ציפית להן
           </p>
-          <p className="mt-3 text-[11px] font-bold text-ink-200/80">
+          <p className="mt-3 text-xs font-bold text-ink-200/80">
             לחץ ותקבל קונפטי. ברצינות.
           </p>
         </div>
@@ -285,7 +285,7 @@ export function FunTypingLine() {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -4 }}
         transition={{ duration: 0.25 }}
-        className="text-[11px] font-bold text-ink-200/85 px-0.5"
+        className="text-xs font-bold text-ink-200/85 px-0.5"
       >
         {FUN_TYPING_LINES[idx]}
       </motion.span>

@@ -98,7 +98,7 @@ export function RetentionChoiceSection({ onToast }: { onToast: (msg: string, kin
             שמירת הבחירה
           </button>
           {saveError ? <p className="text-sm font-semibold text-coral-600">{saveError}</p> : null}
-          <p className="text-[11px] text-ink-faint">כל שינוי נשמר כתיעוד הסכמה עם תאריך וגרסה.</p>
+          <p className="text-xs text-ink-faint">כל שינוי נשמר כתיעוד הסכמה עם תאריך וגרסה.</p>
         </>
       ) : null}
     </section>

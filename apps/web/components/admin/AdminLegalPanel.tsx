@@ -123,7 +123,7 @@ export function AdminLegalPanel() {
             {filtered.map((u, i) => (
               <li key={u.user_id} className="relative py-1">
                 {i > 0 ? <Divider tone="teal" className="absolute inset-x-3 top-0" /> : null}
-                <button type="button" onClick={() => pick(u.user_id)} className={cn('w-full rounded-xl border px-3 py-2.5 text-right transition', sel === u.user_id ? 'border-primary-300 bg-primary-50/80' : 'border-transparent hover:bg-glass/60')}>
+                <button type="button" onClick={() => pick(u.user_id)} className={cn('w-full rounded-xl border px-3 py-2.5 text-start transition', sel === u.user_id ? 'border-primary-300 bg-primary-50/80' : 'border-transparent hover:bg-glass/60')}>
                   <span className="block truncate text-sm font-bold text-ink">{u.name || 'ללא שם'}</span>
                   <span className="block truncate text-xs text-ink-faint" dir="ltr">{u.email}</span>
                   <span className="mt-1 flex items-center gap-2 text-[11px] text-ink-faint">{u.events} אירועים · אחרון: {u.last_action === 'grant' ? 'הסכמה' : 'ביטול'} {fmt(u.last_at)}</span>
@@ -195,7 +195,7 @@ export function AdminLegalPanel() {
                 return (
                   <li key={e.id} className={cn(opsGlassCardClass, 'relative p-4')}>
                     <span className={cn('absolute -right-[29px] top-5 h-4 w-4 rounded-full border-2 border-on-dark', e.action === 'grant' ? 'bg-primary-500' : 'bg-coral-500')} aria-hidden />
-                    <button type="button" onClick={() => setOpen(isOpen ? null : e.id)} className="flex w-full items-start justify-between gap-3 text-right" aria-expanded={isOpen}>
+                    <button type="button" onClick={() => setOpen(isOpen ? null : e.id)} className="flex w-full items-start justify-between gap-3 text-start" aria-expanded={isOpen}>
                       <div>
                         <p className="font-bold text-ink">{i + 1}. {e.action === 'grant' ? 'מתן הסכמה' : 'ביטול הסכמה'} <span className="text-xs font-semibold text-ink-faint">· {SRC[e.source] ?? e.source}</span></p>
                         <p className="text-xs text-ink-faint">{fmt(e.created_at)} · <span dir="ltr">{e.reference}</span></p>

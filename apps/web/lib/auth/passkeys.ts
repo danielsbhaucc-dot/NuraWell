@@ -362,5 +362,5 @@ export async function audit(db: SupabaseClient, userId: string, event: string, d
   await db
     .from('admin_audit_log')
     .insert({ actor_id: userId, method: 'SECURITY', path: event, detail })
-    .then(() => undefined, () => undefined);
+    .then(({ error }) => { if (error) console.error('[security-audit]', event, error.message); }, (e: unknown) => console.error('[security-audit]', event, e instanceof Error ? e.message : e));
 }

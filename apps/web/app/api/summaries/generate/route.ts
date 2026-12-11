@@ -182,8 +182,9 @@ export async function POST(request: Request) {
     );
 
     // ---------- 4. Optional: dispatch "summary ready" notification ----------
+    // cron/staff only: a signed-in user must not be able to trigger pushes to themselves on demand
     let notificationDispatched: boolean | null = null;
-    if (dispatchNotification === true) {
+    if (dispatchNotification === true && (cronAuthorized || isAdminCaller)) {
       const dispatch = await dispatchSummaryReadyNotification(admin, {
         userId,
         type,

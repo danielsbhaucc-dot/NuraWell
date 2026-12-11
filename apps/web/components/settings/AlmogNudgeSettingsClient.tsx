@@ -205,7 +205,7 @@ export function AlmogNudgeSettingsClient({
   }
 
   return (
-    <div className="min-h-screen bg-linear-to-b from-[#f2f2f6] via-[#f2f2f6] to-background-card">
+    <div className="min-h-screen bg-linear-to-b from-[#f6f2e9] via-[#f6f2e9] to-background-card">
       <div className="container-mobile py-6 pb-10 space-y-5">
         <motion.div
           initial={{ opacity: 0, y: -6 }}
@@ -286,7 +286,7 @@ export function AlmogNudgeSettingsClient({
                 ✓ ההתראה נשלחה ({testResult.slot}
                 {testResult.usedFallback ? ' · פלייסהולדר' : ''})
               </p>
-              <p className="text-[11px] font-semibold text-ink-faint">
+              <p className="text-xs font-semibold text-ink-faint">
                 {testResult.pendingTasksCount > 0
                   ? `${testResult.pendingTasksCount} משימות פתוחות`
                   : 'אין משימות פתוחות'}
@@ -300,22 +300,22 @@ export function AlmogNudgeSettingsClient({
               </p>
 
               <div className="mt-3 pt-3 border-t border-primary-100 space-y-1.5">
-                <p className="text-[11px] font-black text-ink-soft">
+                <p className="text-xs font-black text-ink-soft">
                   בדיקה — מה ב-DB עכשיו (admin, עוקף RLS):
                 </p>
-                <p className="text-[10px] text-ink-soft font-mono break-all">
+                <p className="text-xs text-ink-soft font-mono break-all">
                   inserted_id: {testResult.insertedId ?? '(לא הוחזר)'}
                 </p>
                 {testResult.insertedArchivedAt ? (
-                  <p className="text-[11px] font-bold text-coral-600">
+                  <p className="text-xs font-bold text-coral-600">
                     ⚠️ ההתראה נוצרה עם archived_at — לא תופיע בפעמון!
                   </p>
                 ) : null}
-                <p className="text-[10px] text-ink-soft">
+                <p className="text-xs text-ink-soft">
                   סך התראות אחרונות שלך ב-DB: <strong>{testResult.recentCount}</strong>
                 </p>
                 {testResult.recent.length > 0 ? (
-                  <ul className="text-[10px] text-ink-soft space-y-0.5">
+                  <ul className="text-xs text-ink-soft space-y-0.5">
                     {testResult.recent.map((r) => (
                       <li key={r.id} className="font-mono flex gap-1">
                         <span className={r.archived_at ? 'text-coral-500' : 'text-primary-700'}>
@@ -334,16 +334,16 @@ export function AlmogNudgeSettingsClient({
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-[11px] font-bold text-coral-600">
+                  <p className="text-xs font-bold text-coral-600">
                     ⚠️ אין שום התראה ב-DB עבור המשתמש שלך! משהו מוחק אותן.
                   </p>
                 )}
-                <p className="text-[10px] text-ink-faint pt-1">
+                <p className="text-xs text-ink-faint pt-1">
                   user_id: <span className="font-mono">{testResult.targetUserId}</span>
                 </p>
               </div>
 
-              <p className="text-[11px] text-primary-700 pt-2 font-bold">
+              <p className="text-xs text-primary-700 pt-2 font-bold">
                 פתחו את הפעמון עכשיו — אמורה להופיע ההתראה האחרונה.
               </p>
             </div>
@@ -367,7 +367,7 @@ export function AlmogNudgeSettingsClient({
               <p className="text-sm font-bold text-coral-700" role="alert">
                 ✗ {testResult.message}
               </p>
-              <p className="text-[11px] text-coral-600 mt-1">
+              <p className="text-xs text-coral-600 mt-1">
                 בדקו את הקונסול ב-DevTools (Network) לפרטים נוספים.
               </p>
             </div>

@@ -161,6 +161,13 @@ export function isOpsPanelBrowserPath(pathname: string): boolean {
     '/privacy',
     '/challenge',
     '/demo-access',
+    '/billing',
+    '/legal',
+    '/qc',
+    '/products',
+    '/notify-quality',
+    '/modules',
+    '/debug-rag',
     '/ops',
   ];
   return prefixes.some((prefix) => p === prefix || p.startsWith(`${prefix}/`));

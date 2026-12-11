@@ -426,6 +426,28 @@ export function detectHebrewMoment(now: Date = new Date()): HebrewMoment {
   return { kind: 'weekday', holidayLabel: null, tone: null, hebrewDate };
 }
 
+/** Calendar kinds that silence system-initiated nudges (same set isQuietWindow treats as quiet). */
+const CALENDAR_QUIET_KINDS: ReadonlySet<HebrewMomentKind> = new Set<HebrewMomentKind>([
+  'shabbat',
+  'shabbat_eve',
+  'motzei_shabbat',
+  'holiday',
+  'holiday_and_shabbat',
+  'major_fast',
+  'holiday_eve',
+  'memorial',
+]);
+
+/**
+ * Shabbat / Yom Tov / memorial-day part of isQuietWindow, without its night rule (callers keep their own
+ * night window). Friday 12:00 → Saturday night (motzei Shabbat until Sunday 06:00), full holidays, the day
+ * before a full holiday, Yom Kippur / Tisha B'Av, Yom HaShoah / Yom HaZikaron. null = not a quiet day.
+ */
+export function calendarQuietReason(now: Date = new Date()): HebrewMomentKind | null {
+  const kind = detectHebrewMoment(now).kind;
+  return CALENDAR_QUIET_KINDS.has(kind) ? kind : null;
+}
+
 /**
  * האם זו "שעה שקטה" — לא לשלוח התראות יזומות. כולל:
  *  - שבת/ערב שבת/מוצ"ש לפני 20:30
@@ -486,27 +508,49 @@ export function isQuietWindow(now: Date = new Date()): {
   return { quiet: false };
 }
 
-function nextIsraelHour(base: Date, israelHour: number): Date {
-  /** היום האזרחי בירושלים. */
-  const dateParts = new Intl.DateTimeFormat('en-CA', {
+/**
+ * UTC offset of Asia/Jerusalem (minutes) at a given instant: +120 in winter (IST), +180 in summer (IDT).
+ */
+function israelOffsetMinutes(at: Date): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: ISRAEL_TZ,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).format(base);
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(at);
+  const n = (t: string) => Number.parseInt(parts.find((p) => p.type === t)?.value ?? '0', 10) || 0;
+  const asUtc = Date.UTC(n('year'), n('month') - 1, n('day'), n('hour'), n('minute'), n('second'));
+  return Math.round((asUtc - Math.floor(at.getTime() / 1000) * 1000) / 60000);
+}
+
+/** Israel wall-clock date (YYYY-MM-DD) + hour → the real instant, DST-correct (no hardcoded +03:00). */
+export function israelWallTimeToDate(ymd: string, israelHour: number): Date {
+  const [y, m, d] = ymd.split('-').map((x) => Number.parseInt(x, 10));
+  const naiveUtc = Date.UTC(y, (m || 1) - 1, d || 1, israelHour, 0, 0);
+  /** two passes: the offset at the guessed instant, then at the corrected one (handles the switch days). */
+  let guess = naiveUtc - israelOffsetMinutes(new Date(naiveUtc)) * 60000;
+  guess = naiveUtc - israelOffsetMinutes(new Date(guess)) * 60000;
+  return new Date(guess);
+}
+
+function israelYmd(date: Date): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: ISRAEL_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+}
+
+/** Next occurrence of `israelHour`:00 Israel time at or after `base` (today if still ahead, else tomorrow). */
+export function nextIsraelHour(base: Date, israelHour: number): Date {
   const minutes = israelMinutesIntoDay(base);
-  const targetMinutes = israelHour * 60;
-  /** אם השעה היעד עוד לא הגיעה היום — היום. אחרת מחר. */
-  const candidate = new Date(`${dateParts}T${String(israelHour).padStart(2, '0')}:00:00+03:00`);
-  if (minutes < targetMinutes && Number.isFinite(candidate.getTime())) {
-    return candidate;
-  }
-  /** מחר — נשתמש ב-+24h ואז נורמלייז. */
-  const tomorrowParts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: ISRAEL_TZ,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(addCivilDays(base, 1));
-  return new Date(`${tomorrowParts}T${String(israelHour).padStart(2, '0')}:00:00+03:00`);
+  if (minutes < israelHour * 60) return israelWallTimeToDate(israelYmd(base), israelHour);
+  /** tomorrow's Israel civil date: Israel noon today + 24h is always on the next civil day, DST or not. */
+  const todayNoon = israelWallTimeToDate(israelYmd(base), 12);
+  return israelWallTimeToDate(israelYmd(new Date(todayNoon.getTime() + 24 * 60 * 60 * 1000)), israelHour);
 }

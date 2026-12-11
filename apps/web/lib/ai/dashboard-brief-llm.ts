@@ -15,6 +15,7 @@ import {
   type PartOfDay,
 } from './momentum-psychology';
 import { normalizeHebrewDashes } from '../text/hebrew-dashes';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 /** פעולות שה-CTA האדפטיבי יכול להפעיל בקליינט. */
 export type DashboardBriefCtaAction =
@@ -47,7 +48,7 @@ export type DashboardBriefResult = {
   model: string | null;
 };
 
-const BRIEF_MODEL = 'openai/gpt-5-mini';
+const BRIEF_MODEL = MODEL_DEFAULTS.cheapCard.slug;
 
 const VALID_ACTIONS: DashboardBriefCtaAction[] = [
   'open_chat',

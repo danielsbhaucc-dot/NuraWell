@@ -135,7 +135,7 @@ export function AlmogReplyModal() {
                   className="rounded-2xl border border-primary-100 bg-linear-to-br from-primary-50/95 to-secondary-50/85 p-3.5 text-right shadow-xs"
                   style={{ borderInlineStartWidth: '4px', borderInlineStartColor: '#10b981' }}
                 >
-                  <p className="mb-1 text-[11px] font-bold text-primary-700">אלמוג</p>
+                  <p className="mb-1 text-xs font-bold text-primary-700">אלמוג</p>
                   {detail.title && (
                     <p className="mb-1 text-[13px] font-bold text-primary-950">{detail.title}</p>
                   )}
@@ -158,7 +158,7 @@ export function AlmogReplyModal() {
                       }
                     }}
                     placeholder="כתוב את התשובה שלך..."
-                    className="w-full resize-none rounded-xl border-0 bg-transparent px-2 py-2 text-[15px] text-ink-900 outline-hidden placeholder:text-ink-400"
+                    className="w-full resize-none rounded-xl border-0 bg-transparent px-2 py-2 text-[15px] text-ink-900 outline-hidden focus-visible:outline-2 focus-visible:outline-brand-accent placeholder:text-ink-500"
                   />
                 </div>
 

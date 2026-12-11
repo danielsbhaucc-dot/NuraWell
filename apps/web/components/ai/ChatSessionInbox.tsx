@@ -85,7 +85,7 @@ function InboxTabBar({
               {item.label}
               {item.badge != null && item.badge > 0 ? (
                 <span
-                  className={`rounded-full px-1.5 py-px text-[10px] font-black ${
+                  className={`rounded-full px-1.5 py-px text-xs font-black ${
                     active ? 'bg-background-card/25 text-on-dark' : 'bg-background-card/10 text-ink-300'
                   }`}
                 >
@@ -140,11 +140,11 @@ function SessionRow({
               <span className="line-clamp-2 text-[12px] font-semibold text-accent-100/95">
                 {session.summary ?? title}
               </span>
-              <span className="shrink-0 text-[10px] text-ink-500">
+              <span className="shrink-0 text-xs text-ink-500">
                 {formatSessionRelativeTime(session.updated_at)}
               </span>
             </span>
-            <span className="mt-0.5 block text-[10px] text-accent-200/70">
+            <span className="mt-0.5 block text-xs text-accent-200/70">
               תיעוד עדכון פרופיל · סגור · ללא פרטים אישיים
             </span>
           </span>
@@ -179,29 +179,29 @@ function SessionRow({
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
             <RetypingTitle text={title} className="line-clamp-1 text-[13.5px] font-bold text-ink-50" />
-            <span className="shrink-0 text-[10px] text-ink-400">
+            <span className="shrink-0 text-xs text-ink-400">
               {formatSessionRelativeTime(session.updated_at)}
             </span>
           </span>
           {preview ? (
-            <span className="mt-0.5 line-clamp-1 text-[11.5px] text-ink-300/80">{preview}</span>
+            <span className="mt-0.5 line-clamp-1 text-xs text-ink-300/80">{preview}</span>
           ) : null}
           <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
             {topic ? (
               <span
-                className="inline-flex rounded-full px-2 py-[1px] text-[10px] font-bold"
+                className="inline-flex rounded-full px-2 py-[1px] text-xs font-bold"
                 style={{ background: glassTint(accent, 0.2), color: accent }}
               >
                 {topic.label}
               </span>
             ) : null}
             {isOpen ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary-500/15 px-2 py-[1px] text-[10px] font-bold text-primary-300">
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary-500/15 px-2 py-[1px] text-xs font-bold text-primary-300">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary-400" aria-hidden />
                 פתוחה
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-full bg-ink-400/10 px-2 py-[1px] text-[10px] font-semibold text-ink-400">
+              <span className="inline-flex items-center gap-1 rounded-full bg-ink-400/10 px-2 py-[1px] text-xs font-semibold text-ink-400">
                 <Lock className="h-2.5 w-2.5" aria-hidden />
                 {closeReasonLabel(session.close_reason)}
               </span>
@@ -260,8 +260,8 @@ function AccordionSection({
         </span>
         <span className="flex-1 text-[14px] font-black text-on-dark">{label}</span>
         <span
-          className="rounded-full px-2 py-px text-[11px] font-black"
-          style={{ background: glassTint(tone, 0.3), color: '#f2f2f6' }}
+          className="rounded-full px-2 py-px text-xs font-black"
+          style={{ background: glassTint(tone, 0.3), color: '#f6f2e9' }}
         >
           {sessions.length}
         </span>
@@ -391,7 +391,7 @@ export function ChatSessionInbox({
               התחל שיחה חדשה
             </button>
             <div className="mt-5 w-full space-y-2">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-ink-500">או להתחיל מ...</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-ink-500">או להתחיל מ...</p>
               {QUICK_STARTERS.map((chip) => (
                 <button
                   key={chip.label}
@@ -452,7 +452,7 @@ export function ChatSessionInbox({
                       key={chip.id}
                       type="button"
                       onClick={() => setActiveFolder(chip.id)}
-                      className="shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold transition active:scale-[0.97]"
+                      className="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition active:scale-[0.97]"
                       style={chipStyle(selected, colors.main, colors.soft, colors.border)}
                     >
                       {chip.label}
@@ -505,17 +505,17 @@ export function ChatSessionInbox({
                                 onClick={() =>
                                   setActiveFolder(chip.id === activeFolder ? 'all' : chip.id)
                                 }
-                                className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition active:scale-[0.97]"
+                                className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition active:scale-[0.97]"
                                 style={
                                   selected
                                     ? {
                                         background: `${accent}33`,
                                         border: `1px solid ${accent}88`,
-                                        color: '#f2f2f6',
+                                        color: '#f6f2e9',
                                       }
                                     : {
-                                        background: 'rgba(255,255,255,0.05)',
-                                        border: '1px solid rgba(255,255,255,0.1)',
+                                        background: 'rgba(246,242,233,0.05)',
+                                        border: '1px solid rgba(246,242,233,0.1)',
                                         color: accent,
                                       }
                                 }
@@ -565,7 +565,7 @@ export function ChatSessionInbox({
             ) : (
               <ul className="space-y-1.5">
                 {trimmedSearch ? (
-                  <li className="mb-1 px-0.5 text-[11px] text-ink-500">
+                  <li className="mb-1 px-0.5 text-xs text-ink-500">
                     {flatSessions.length} תוצאות
                   </li>
                 ) : null}

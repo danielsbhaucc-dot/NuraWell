@@ -42,20 +42,20 @@ import {
 /* ── Design tokens ───────────────────────────────────────────────── */
 const glassCard = {
   background:
-    'linear-gradient(170deg, rgba(242,242,246,0.82) 0%, rgba(232,232,237,0.72) 55%, rgba(242,242,246,0.68) 100%)',
+    'linear-gradient(170deg, rgba(246,242,233,0.82) 0%, rgba(232,232,237,0.72) 55%, rgba(246,242,233,0.68) 100%)',
   border: '1px solid rgba(207,208,214,0.55)',
   boxShadow:
-    '0 12px 40px rgba(6,78,59,0.08), inset 0 1px 0 rgba(242,242,246,0.9)',
+    '0 12px 40px rgba(6,78,59,0.08), inset 0 1px 0 rgba(246,242,233,0.9)',
   backdropFilter: 'blur(20px) saturate(1.2)',
   WebkitBackdropFilter: 'blur(20px) saturate(1.2)',
 } as const;
 
 const glassTaskCard = {
   background:
-    'linear-gradient(165deg, rgba(242,242,246,0.88) 0%, rgba(232,232,237,0.65) 45%, rgba(242,242,246,0.55) 100%)',
+    'linear-gradient(165deg, rgba(246,242,233,0.88) 0%, rgba(232,232,237,0.65) 45%, rgba(246,242,233,0.55) 100%)',
   border: '1px solid rgba(110,231,183,0.45)',
   boxShadow:
-    '0 18px 48px rgba(6,78,59,0.1), 0 0 0 1px rgba(207,208,214,0.35) inset, inset 0 1px 1px rgba(242,242,246,0.95)',
+    '0 18px 48px rgba(6,78,59,0.1), 0 0 0 1px rgba(207,208,214,0.35) inset, inset 0 1px 1px rgba(246,242,233,0.95)',
   backdropFilter: 'blur(24px) saturate(1.35)',
   WebkitBackdropFilter: 'blur(24px) saturate(1.35)',
 } as const;
@@ -101,7 +101,7 @@ const DAY_STATUS: Record<
   partial: {
     label: 'חלקי',
     dot: 'bg-accent-500',
-    bg: 'rgba(242,242,246,0.8)',
+    bg: 'rgba(246,242,233,0.8)',
     text: 'text-accent-900',
     border: 'border-accent-300/60',
   },
@@ -123,14 +123,14 @@ const DAY_STATUS: Record<
     label: 'לא פעיל',
     dot: 'bg-ink-200/80',
     bg: 'rgba(241,245,249,0.5)',
-    text: 'text-ink-400',
+    text: 'text-ink-500',
     border: 'border-ink-200/40',
   },
   before_accept: {
     label: 'לפני קבלה',
     dot: 'bg-ink-100',
     bg: 'rgba(248,250,252,0.4)',
-    text: 'text-ink-300',
+    text: 'text-ink-500',
     border: 'border-ink-100/40',
   },
 };
@@ -296,9 +296,9 @@ function HistorySectionDivider({
       <div className="flex items-center gap-3">
         <div className="h-px flex-1" style={{ background: `linear-gradient(90deg, transparent, ${c.lineStrong} 50%, ${c.lineSoft})` }} />
         <div className="shrink-0 px-1 text-center">
-          <p className="text-[11px] font-black tracking-wide" style={{ color: tc.title, fontFamily: hebrewFont }}>{title}</p>
+          <p className="text-xs font-black tracking-wide" style={{ color: tc.title, fontFamily: hebrewFont }}>{title}</p>
           {subtitle ? (
-            <p className="mt-0.5 text-[10px] font-semibold leading-relaxed" style={{ color: tc.subtitle }}>{subtitle}</p>
+            <p className="mt-0.5 text-xs font-semibold leading-relaxed" style={{ color: tc.subtitle }}>{subtitle}</p>
           ) : null}
         </div>
         <div className="h-px flex-1" style={{ background: `linear-gradient(270deg, transparent, ${c.lineStrong} 50%, ${c.lineSoft})` }} />
@@ -335,7 +335,7 @@ function PeriodTimeline({
 
   return (
     <div className="rounded-2xl p-3" style={{ background: 'rgba(232,232,237,0.45)', border: '1px solid rgba(207,208,214,0.45)' }}>
-      <p className="text-[10px] font-bold text-primary-900/75 mb-2 text-start">
+      <p className="text-xs font-bold text-primary-900/75 mb-2 text-start">
         ציר זמן · {dateKeys.length} ימים
       </p>
       <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-hide">
@@ -355,15 +355,15 @@ function PeriodTimeline({
               }`}
             >
               <span className={`h-3 w-3 rounded-full ${AGG_DOT[agg]} ${isToday ? 'ring-2 ring-secondary-300/70' : ''}`} />
-              <span className="text-[9px] font-bold text-primary-900/80">{dateKey.slice(8)}</span>
+              <span className="text-xs font-bold text-primary-900/80">{dateKey.slice(8)}</span>
               {totalExec > 0 ? (
-                <span className="text-[8px] font-black text-primary-800">{totalExec}</span>
+                <span className="text-xs font-black text-primary-800">{totalExec}</span>
               ) : null}
             </button>
           );
         })}
       </div>
-      <div className="flex flex-wrap gap-2 justify-end mt-2 text-[9px] font-semibold text-primary-900/70">
+      <div className="flex flex-wrap gap-2 justify-end mt-2 text-xs font-semibold text-primary-900/70">
         <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-primary-500" />הושלם</span>
         <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-accent-500" />חלקי</span>
         <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-secondary-400" />בתהליך</span>
@@ -396,7 +396,7 @@ function DayRow({ day, todayKey }: { day: TaskHistoryDay; todayKey: string }) {
             {formatHebrewRelativeFromDateKey(day.date_key, todayKey)}
           </span>
           <span
-            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${st.text}`}
+            className={`text-xs font-semibold px-2 py-0.5 rounded-full ${st.text}`}
             style={{ background: 'rgba(207,208,214,0.35)', border: '1px solid rgba(110,231,183,0.35)' }}
           >
             {st.label}
@@ -404,7 +404,7 @@ function DayRow({ day, todayKey }: { day: TaskHistoryDay; todayKey: string }) {
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           {day.was_due && day.expected_slots > 1 ? (
-            <span className="text-[10px] font-bold text-primary-900/75">
+            <span className="text-xs font-bold text-primary-900/75">
               {day.done_slots}/{day.expected_slots}
             </span>
           ) : null}
@@ -425,7 +425,7 @@ function DayRow({ day, todayKey }: { day: TaskHistoryDay; todayKey: string }) {
           >
             <ul className="mt-2 space-y-1.5 pt-2" style={{ borderTop: '1px solid rgba(207,208,214,0.4)' }}>
               {day.executions.map((ex, i) => (
-                <li key={`${ex.slot}-${ex.completed_at}-${i}`} className="flex items-center justify-between gap-2 text-[11px]">
+                <li key={`${ex.slot}-${ex.completed_at}-${i}`} className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-bold text-primary-800 flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3 shrink-0" />
                     {slotLabel(ex.slot as JourneyTaskSlot)}
@@ -489,7 +489,7 @@ function TaskCard({
           <div
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl"
             style={{
-              background: 'linear-gradient(145deg, rgba(232,232,237,0.9), rgba(242,242,246,0.65))',
+              background: 'linear-gradient(145deg, rgba(232,232,237,0.9), rgba(246,242,233,0.65))',
               border: '1px solid rgba(207,208,214,0.6)',
               boxShadow: '0 6px 20px rgba(6,78,59,0.08)',
             }}
@@ -502,7 +502,7 @@ function TaskCard({
                 <p className="text-sm font-black text-primary-950 leading-snug line-clamp-2">
                   {task.task_title}
                 </p>
-                <p className="text-[10px] font-semibold text-primary-900/65 mt-0.5 flex items-center gap-1 flex-wrap justify-end">
+                <p className="text-xs font-semibold text-primary-900/65 mt-0.5 flex items-center gap-1 flex-wrap justify-end">
                   <MapPin className="w-3 h-3 shrink-0" />
                   {task.step_number > 0 ? `צעד ${task.step_number}: ${task.step_title}` : task.step_title}
                 </p>
@@ -514,14 +514,14 @@ function TaskCard({
 
             <div className="flex flex-wrap gap-1.5 mt-2 justify-end">
               <span
-                className="text-[10px] font-bold px-2 py-0.5 rounded-full text-primary-900"
+                className="text-xs font-bold px-2 py-0.5 rounded-full text-primary-900"
                 style={{ background: 'rgba(207,208,214,0.55)', border: '1px solid rgba(110,231,183,0.4)' }}
               >
                 {task.schedule_label}
               </span>
               {task.schedule === 'one_time' && task.execution_done ? (
                 <span
-                  className="text-[10px] font-bold px-2 py-0.5 rounded-full text-secondary-900"
+                  className="text-xs font-bold px-2 py-0.5 rounded-full text-secondary-900"
                   style={{ background: 'rgba(207,208,214,0.55)', border: '1px solid rgba(94,234,212,0.45)' }}
                 >
                   בוצע ✓
@@ -529,7 +529,7 @@ function TaskCard({
               ) : null}
               {task.current_streak > 0 ? (
                 <span
-                  className="text-[10px] font-bold px-2 py-0.5 rounded-full text-energy-900 inline-flex items-center gap-0.5"
+                  className="text-xs font-bold px-2 py-0.5 rounded-full text-energy-900 inline-flex items-center gap-0.5"
                   style={{ background: 'rgba(207,208,214,0.55)', border: '1px solid rgba(251,191,36,0.45)' }}
                 >
                   <Flame className="w-3 h-3" />
@@ -549,8 +549,8 @@ function TaskCard({
 
         {encouragement ? (
           <p
-            className="text-[11px] font-semibold text-primary-900/85 mt-2.5 text-start rounded-xl px-3 py-2"
-            style={{ background: 'rgba(242,242,246,0.7)', border: '1px solid rgba(207,208,214,0.4)' }}
+            className="text-xs font-semibold text-primary-900/85 mt-2.5 text-start rounded-xl px-3 py-2"
+            style={{ background: 'rgba(246,242,233,0.7)', border: '1px solid rgba(207,208,214,0.4)' }}
           >
             {encouragement}
           </p>
@@ -570,9 +570,9 @@ function TaskCard({
               <div
                 className="rounded-2xl p-3 space-y-2"
                 style={{
-                  background: 'linear-gradient(170deg, rgba(232,232,237,0.65) 0%, rgba(242,242,246,0.45) 100%)',
+                  background: 'linear-gradient(170deg, rgba(232,232,237,0.65) 0%, rgba(246,242,233,0.45) 100%)',
                   border: '1px solid rgba(207,208,214,0.5)',
-                  boxShadow: 'inset 0 1px 0 rgba(242,242,246,0.85)',
+                  boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.85)',
                   backdropFilter: 'blur(12px)',
                 }}
               >
@@ -595,7 +595,7 @@ function TaskCard({
 
               {visibleDays.length > 0 ? (
                 <div>
-                  <p className="text-[10px] font-bold text-primary-900/70 mb-2">יומן לפי יום</p>
+                  <p className="text-xs font-bold text-primary-900/70 mb-2">יומן לפי יום</p>
                   <div className="space-y-2 max-h-[min(50vh,360px)] overflow-y-auto ps-0.5">
                     {visibleDays.map((day) => (
                       <DayRow key={day.date_key} day={day} todayKey={todayKey} />
@@ -622,7 +622,7 @@ function MetaRow({ icon, label, value }: { icon: React.ReactNode; label: string;
   return (
     <div
       className="flex items-center justify-between gap-2 text-xs rounded-xl px-3 py-2"
-      style={{ background: 'rgba(242,242,246,0.55)', border: '1px solid rgba(207,208,214,0.35)' }}
+      style={{ background: 'rgba(246,242,233,0.55)', border: '1px solid rgba(207,208,214,0.35)' }}
     >
       <span className="font-bold tabular-nums text-primary-900">{value}</span>
       <span className="flex items-center gap-1.5 text-primary-900/75 font-semibold">
@@ -634,12 +634,12 @@ function MetaRow({ icon, label, value }: { icon: React.ReactNode; label: string;
 }
 
 function StatCell({ label, value, accent }: { label: string; value: string; accent: 'emerald' | 'amber' | 'rose' }) {
-  const bg: Record<string, string> = { emerald: 'rgba(232,232,237,0.65)', amber: 'rgba(242,242,246,0.65)', rose: 'rgba(255,228,230,0.55)' };
+  const bg: Record<string, string> = { emerald: 'rgba(232,232,237,0.65)', amber: 'rgba(246,242,233,0.65)', rose: 'rgba(255,228,230,0.55)' };
   const border: Record<string, string> = { emerald: 'rgba(110,231,183,0.4)', amber: 'rgba(251,191,36,0.4)', rose: 'rgba(251,113,133,0.35)' };
   const text: Record<string, string> = { emerald: 'text-primary-900', amber: 'text-accent-900', rose: 'text-coral-800/90' };
   return (
     <div className="rounded-xl px-1.5 py-2 text-center" style={{ background: bg[accent], border: `1px solid ${border[accent]}` }}>
-      <p className="text-[9px] font-bold text-primary-900/60">{label}</p>
+      <p className="text-xs font-bold text-primary-900/60">{label}</p>
       <p className={`text-sm font-black ${text[accent]}`}>{value}</p>
     </div>
   );
@@ -791,19 +791,19 @@ export function TaskHistoryClient({
         style={{
           background:
             'linear-gradient(155deg, #034d3a 0%, #059669 35%, #0d9488 65%, #10b981 85%, #34d399 100%)',
-          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.2)',
+          boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.2)',
           isolation: 'isolate',
         }}
       >
         <span
           aria-hidden
           className="pointer-events-none absolute inset-x-0 top-0 h-2/3"
-          style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 100%)' }}
+          style={{ background: 'linear-gradient(180deg, rgba(246,242,233,0.22) 0%, rgba(246,242,233,0) 100%)' }}
         />
         <span
           aria-hidden
           className="pointer-events-none absolute -inset-s-16 -top-12 h-48 w-48 rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.28), transparent 68%)' }}
+          style={{ background: 'radial-gradient(circle, rgba(246,242,233,0.28), transparent 68%)' }}
         />
         <span
           aria-hidden
@@ -836,8 +836,8 @@ export function TaskHistoryClient({
                       greeting.tone === 'festive'
                         ? '#FFD97D'
                         : greeting.tone === 'solemn'
-                          ? 'rgba(242,242,246,0.78)'
-                          : 'rgba(242,242,246,0.92)',
+                          ? 'rgba(246,242,233,0.78)'
+                          : 'rgba(246,242,233,0.92)',
                     fontStyle: greeting.tone === 'solemn' ? 'italic' : 'normal',
                   }}
                 >
@@ -856,7 +856,7 @@ export function TaskHistoryClient({
               </h1>
               <p
                 className="mt-2 text-sm font-black leading-relaxed wrap-break-word"
-                style={{ color: '#f2f2f6', fontFamily: "'Rubik', 'Heebo', sans-serif" }}
+                style={{ color: '#f6f2e9', fontFamily: "var(--font-rubik), var(--font-heebo), sans-serif" }}
               >
                 {almogHeroBody}
               </p>
@@ -890,7 +890,7 @@ export function TaskHistoryClient({
                   <p className="text-xl font-black text-[#1A1730] leading-none tabular-nums">
                     {s.value}
                   </p>
-                  <p className="mt-1 text-[11px] font-semibold text-[#9896B8]">{s.label}</p>
+                  <p className="mt-1 text-xs font-semibold text-[#9896B8]">{s.label}</p>
                 </div>
               </motion.div>
             ))}
@@ -968,7 +968,7 @@ export function TaskHistoryClient({
                 </span>
               ) : null}
             </div>
-            <p className="text-[10px] font-semibold text-primary-900/70 text-center mt-2 px-1 flex items-center justify-center gap-1.5">
+            <p className="text-xs font-semibold text-primary-900/70 text-center mt-2 px-1 flex items-center justify-center gap-1.5">
               <span>
                 {meta.label}
                 {meta.range !== 'day' ? ` · ${meta.from} — ${meta.to}` : ''}

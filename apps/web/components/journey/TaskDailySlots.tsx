@@ -481,20 +481,20 @@ export function TaskDailySlots({
         className="pointer-events-none absolute inset-x-3 top-px h-px"
         style={{
           background:
-            'linear-gradient(90deg, transparent, rgba(242,242,246,0.8), transparent)',
+            'linear-gradient(90deg, transparent, rgba(246,242,233,0.8), transparent)',
         }}
       />
       <div className="relative flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-black text-primary-900/85">
+          <span className="text-xs font-black text-primary-900/85">
             סימון יומי
           </span>
-          <span className="text-[11px] font-semibold text-primary-800/70">
+          <span className="text-xs font-semibold text-primary-800/70">
             {scheduleLabel(schedule, times_per_day, weekly_day, meal_timing, meal_target)}
           </span>
         </div>
         <span
-          className={`text-[11px] font-black tabular-nums px-2.5 py-1 rounded-full ${
+          className={`text-xs font-black tabular-nums px-2.5 py-1 rounded-full ${
             completedCount === total ? '' : 'glass-pill'
           }`}
           style={
@@ -502,10 +502,10 @@ export function TaskDailySlots({
               ? {
                   background:
                     'linear-gradient(135deg, rgba(16,185,129,0.95), rgba(52,211,153,0.85))',
-                  color: '#f2f2f6',
+                  color: '#f6f2e9',
                   border: '1px solid rgba(52,211,153,0.50)',
                   boxShadow:
-                    '0 2px 8px rgba(16,185,129,0.30), inset 0 1px 0 rgba(255,255,255,0.35)',
+                    '0 2px 8px rgba(16,185,129,0.30), inset 0 1px 0 rgba(246,242,233,0.35)',
                 }
               : { color: '#065f46' }
           }
@@ -553,7 +553,7 @@ export function TaskDailySlots({
                         background: 'linear-gradient(135deg, #047857 0%, #10b981 100%)',
                         border: '1px solid rgba(207,208,214,0.55)',
                         boxShadow:
-                          '0 6px 16px rgba(6,78,59,0.25), inset 0 1px 0 rgba(255,255,255,0.30)',
+                          '0 6px 16px rgba(6,78,59,0.25), inset 0 1px 0 rgba(246,242,233,0.30)',
                       }
                     : isFailed
                       ? {
@@ -562,7 +562,7 @@ export function TaskDailySlots({
                             'linear-gradient(135deg, rgba(196,181,253,0.55) 0%, rgba(216,180,254,0.45) 100%)',
                           border: '1px solid rgba(167,139,250,0.45)',
                           boxShadow:
-                            '0 3px 10px rgba(109,40,217,0.10), inset 0 1px 0 rgba(255,255,255,0.40)',
+                            '0 3px 10px rgba(109,40,217,0.10), inset 0 1px 0 rgba(246,242,233,0.40)',
                         }
                       : { minHeight: 56 }
                 }
@@ -577,7 +577,7 @@ export function TaskDailySlots({
                 <span className="text-base leading-none" aria-hidden>
                   {slotEmoji(slot)}
                 </span>
-                <span className="text-[11px] font-black leading-tight">
+                <span className="text-xs font-black leading-tight">
                   {slotLabel(slot, schedule === 'per_meal' ? meal_timing : undefined)}
                 </span>
                 {isCompleted ? (
@@ -601,7 +601,7 @@ export function TaskDailySlots({
                   type="button"
                   disabled={cell.busy}
                   onClick={() => void reportAttemptFailed(slot, isFailed)}
-                  className={`relative text-[10px] font-bold py-1 px-2 rounded-xl transition active:scale-[0.97] disabled:opacity-50 ${
+                  className={`relative text-xs font-bold py-1 px-2 rounded-xl transition active:scale-[0.97] disabled:opacity-50 ${
                     isFailed
                       ? 'bg-iris-100/85 text-iris-900 ring-1 ring-iris-300/60'
                       : 'bg-ink-100/60 text-ink-700 hover:bg-iris-50/75 hover:text-iris-800'
@@ -620,7 +620,7 @@ export function TaskDailySlots({
         })}
       </div>
 
-      <p className="text-[10px] text-primary-900/65 leading-relaxed text-start">
+      <p className="text-xs text-primary-900/65 leading-relaxed text-start">
         {schedule === 'daily' || schedule === 'weekly'
           ? 'הסימון מתאפס מחר — אפשר לחזור ולסמן שוב. אפשר גם לדווח "ניסיתי" כדי שאלמוג ידע שניסית.'
           : 'כל סלוט מתאפס מחר. דווח "בוצע" או "ניסיתי" — אלמוג רואה הכל בזמן אמת.'}
@@ -629,8 +629,8 @@ export function TaskDailySlots({
       {errMsg ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl px-3 py-2 text-[11px] font-semibold leading-relaxed text-accent-900"
-          style={{ background: 'rgba(242,242,246,0.85)', border: '1px solid rgba(217,119,6,0.45)' }}
+          className="flex items-start gap-2 rounded-xl px-3 py-2 text-xs font-semibold leading-relaxed text-accent-900"
+          style={{ background: 'rgba(246,242,233,0.85)', border: '1px solid rgba(217,119,6,0.45)' }}
         >
           <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0 text-accent-700" aria-hidden />
           <span className="wrap-break-word">{errMsg}</span>

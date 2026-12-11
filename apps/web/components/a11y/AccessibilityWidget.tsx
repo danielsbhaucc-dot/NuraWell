@@ -54,7 +54,7 @@ function FeatureTile({
       <span className={cn('flex h-8 w-8 items-center justify-center rounded-lg', pressed ? 'bg-background-card/15' : 'bg-primary-50 text-primary-700')} aria-hidden>
         {icon}
       </span>
-      <span className="text-[10px] font-bold leading-tight">{label}</span>
+      <span className="text-xs font-bold leading-tight">{label}</span>
     </button>
   );
 }
@@ -107,7 +107,7 @@ function ScalePicker<T extends string>({
 }) {
   return (
     <div>
-      <p className="mb-2 text-[11px] font-bold text-ink-700">{label}</p>
+      <p className="mb-2 text-xs font-bold text-ink-700">{label}</p>
       <div className="grid grid-cols-3 gap-1.5" role="group" aria-label={label}>
         {options.map((option) => (
           <button
@@ -116,7 +116,7 @@ function ScalePicker<T extends string>({
             aria-pressed={value === option.key}
             onClick={() => onChange(option.key)}
             className={cn(
-              'rounded-lg border px-2 py-2 text-[10px] font-bold transition-colors',
+              'rounded-lg border px-2 py-2 text-xs font-bold transition-colors',
               value === option.key
                 ? 'border-primary-600 bg-primary-700 text-on-dark'
                 : 'border-on-dark/70 bg-background-card/70 text-ink-700 hover:bg-background-card',
@@ -189,7 +189,7 @@ export function AccessibilityWidget() {
                   <h2 id={`${panelId}-title`} className="text-base font-black">
                     נגישות
                   </h2>
-                  <p className="mt-0.5 text-[11px] leading-snug text-primary-50/90">
+                  <p className="mt-0.5 text-xs leading-snug text-primary-50/90">
                     התאמות אישיות — נשמרות בדפדפן
                   </p>
                 </div>
@@ -378,14 +378,14 @@ export function AccessibilityWidget() {
                   hideWidget();
                   setOpen(false);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-on-dark/70 bg-background-card/60 px-3 py-2 text-[11px] font-bold text-ink-700 transition hover:bg-background-card"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-on-dark/70 bg-background-card/60 px-3 py-2 text-xs font-bold text-ink-700 transition hover:bg-background-card"
               >
                 <Minus className="h-3.5 w-3.5" aria-hidden />
                 הסתר תפריט
               </button>
               <Link
                 href="/accessibility"
-                className="ms-auto inline-flex items-center gap-1.5 rounded-xl border border-primary-200/80 bg-primary-50 px-3 py-2 text-[11px] font-bold text-primary-900 transition hover:bg-primary-100"
+                className="ms-auto inline-flex items-center gap-1.5 rounded-xl border border-primary-200/80 bg-primary-50 px-3 py-2 text-xs font-bold text-primary-900 transition hover:bg-primary-100"
               >
                 <FileText className="h-3.5 w-3.5" aria-hidden />
                 הצהרת נגישות
@@ -415,7 +415,7 @@ export function AccessibilityWidget() {
         ) : null}
         <Accessibility className="relative h-5 w-5" aria-hidden />
         {!open && activeCount > 0 ? (
-          <span className="absolute -top-1 -inset-e-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-on-dark bg-accent-400 px-1 text-[10px] font-black text-accent-950">
+          <span className="absolute -top-1 -inset-e-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-on-dark bg-accent-400 px-1 text-xs font-black text-accent-950">
             {activeCount}
           </span>
         ) : null}

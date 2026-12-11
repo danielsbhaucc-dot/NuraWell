@@ -192,6 +192,10 @@ export const ENCRYPTED_TABLES = {
   pending_chat_logs: { userCol: 'user_id', rowCol: 'id', guardCols: [], columns: {
     raw_chat_text: 'text',
   } },
+  // 000268: Web Push capability URL + keys. Upsert by endpoint_hash: the sealing client looks up the existing row id.
+  push_subscriptions: { userCol: 'user_id', rowCol: 'id', columns: {
+    subscription: 'json',
+  } },
   periodic_summaries: { userCol: 'user_id', rowCol: 'id', columns: {
     ai_insight: 'text',
     metrics: 'json',
@@ -368,6 +372,8 @@ export const FIELD_V2_TABLES: readonly string[] = [
   'parent_signup_claims',
   'admin_passkeys',
   'gideon_device_requests',
+  // 000268 / 000273: per-device Web Push subscriptions
+  'push_subscriptions',
 ];
 
 /**

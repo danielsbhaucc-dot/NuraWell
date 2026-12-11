@@ -1,4 +1,4 @@
-import { decProfileResult } from '@/lib/crypto/pii-fields';
+import { selectAllPages } from '@/lib/notifications/paged-select';
 import { filterNotifyEligibleUserIds } from '@/lib/notifications/notify-recipients';
 import { NextResponse } from 'next/server';
 import { Client as WorkflowClient } from '@upstash/workflow';
@@ -6,10 +6,10 @@ import { isAvoidPushActive } from '@/lib/module-api/agent/lib-ai-avoid-push';
 import { authorizeCronRequest } from '@/lib/api/authorize-cron';
 import { maybeReturnCronIdleSkip } from '@/lib/api/cron-idle-guard';
 import {
-  isCheckInDueNow,
   israelDateKey,
   normalizeCheckInTimes,
 } from '@/lib/module-api/agent/lib-ai-onboarding-check-in-time';
+import { checkInWorkflowRunId, isCheckInDueInTick } from '@/lib/notifications/check-in-tick';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { workflowPublicBaseUrl } from '@/lib/module-api/reminders/lib-workflows-resolve-workflow-public-url';
 import type { DrainRemindersResult } from '@/lib/module-api/reminders/lib-ai-almog-commitments-drain-reminders';
@@ -23,7 +23,6 @@ import type { runRecoveryOrchestrationBatch } from '@/lib/module-api/reminders/l
 type ProfileRow = {
   id: string;
   ai_check_in_times: unknown;
-  ai_system_prompt: string | null;
   ai_context: Record<string, unknown> | null;
 };
 
@@ -32,7 +31,6 @@ type PlannedTrigger = {
   checkInTime: string;
   checkInIndex: number;
   checkpointDate: string;
-  aiSystemPrompt: string;
 };
 
 /**
@@ -194,23 +192,28 @@ async function runOnboardingCheckInsCron(request: Request) {
   const now = new Date();
   const checkpointDate = israelDateKey(now);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: rows, error } = await admin
-    .from('profiles')
-    // cost: no ai_system_prompt (large text) in the scan — fetched below only for users due now.
-    .select('id, ai_check_in_times, ai_context')
-    .eq('onboarding_completed', true)
-    .not('ai_check_in_times', 'is', null)
-    .not('ai_system_prompt', 'is', null)
-    .limit(5000);
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  // cost: no ai_system_prompt (large text) in the scan — the workflow loads it for the users it runs for.
+  // Paged (PostgREST max-rows would silently cut a .limit(5000) at 1000); any page error fails the run.
+  let rows: ProfileRow[];
+  try {
+    ({ rows } = await selectAllPages<ProfileRow>(
+      () =>
+        admin
+          .from('profiles')
+          .select('id, ai_check_in_times, ai_context')
+          .eq('onboarding_completed', true)
+          .not('ai_check_in_times', 'is', null)
+          .not('ai_system_prompt', 'is', null)
+          .order('id', { ascending: true }) as unknown as import('@/lib/notifications/paged-select').RangeQuery<ProfileRow>,
+      { maxRows: 20_000, label: 'profiles check-in scan' }
+    ));
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 });
   }
 
   const planned: PlannedTrigger[] = [];
 
-  for (const row of (rows ?? []) as ProfileRow[]) {
+  for (const row of rows) {
     const ctx = row.ai_context;
     if (isAvoidPushActive(ctx)) continue;
 
@@ -218,35 +221,22 @@ async function runOnboardingCheckInsCron(request: Request) {
     if (times.length === 0) continue;
 
     times.forEach((checkInTime, checkInIndex) => {
-      if (isCheckInDueNow(checkInTime, now, windowMinutes)) {
+      // window_minutes = the schedule's tick: each slot belongs to exactly one tick (±tick/2, half-open)
+      if (isCheckInDueInTick(checkInTime, now, windowMinutes)) {
         planned.push({
           userId: row.id,
           checkInTime,
           checkInIndex,
           checkpointDate,
-          aiSystemPrompt: '',
         });
       }
     });
   }
 
-  /** admins מסוננים (אלא אם opt-in) + טעינת prompt רק למי שבאמת due עכשיו */
+  /** admins מסוננים (אלא אם opt-in). ה-prompt עצמו נטען בתוך ה-workflow (לא עובר ב-QStash / בזיכרון כאן). */
   if (planned.length > 0) {
-    const dueIds = await filterNotifyEligibleUserIds(admin, [...new Set(planned.map((p) => p.userId))]);
-    const promptById = new Map<string, string>();
-    for (let i = 0; i < dueIds.length; i += 300) {
-      const { data: promptRows, error: promptErr } = await admin
-        .from('profiles')
-        .select('id, ai_system_prompt')
-        .in('id', dueIds.slice(i, i + 300)).then(decProfileResult());
-      if (promptErr) return NextResponse.json({ error: promptErr.message }, { status: 500 });
-      for (const r of (promptRows ?? []) as Array<{ id: string; ai_system_prompt: string | null }>) {
-        const p = r.ai_system_prompt?.trim();
-        if (p) promptById.set(r.id, p);
-      }
-    }
-    const kept = planned.filter((p) => promptById.has(p.userId));
-    for (const p of kept) p.aiSystemPrompt = promptById.get(p.userId)!;
+    const dueIds = new Set(await filterNotifyEligibleUserIds(admin, [...new Set(planned.map((p) => p.userId))]));
+    const kept = planned.filter((p) => dueIds.has(p.userId));
     planned.length = 0;
     planned.push(...kept);
   }
@@ -290,11 +280,14 @@ async function runOnboardingCheckInsCron(request: Request) {
   });
 
   let triggered = 0;
+  let alreadyScheduled = 0;
   const errors: string[] = [];
 
   for (const item of eligible) {
     try {
       await client.trigger({
+        /** one run per user × day × slot: an overlapping / repeated tick cannot start a second run */
+        workflowRunId: checkInWorkflowRunId(item.userId, item.checkpointDate, item.checkInIndex),
         url: workflowUrl,
         body: JSON.stringify({
           userId: item.userId,
@@ -307,6 +300,10 @@ async function runOnboardingCheckInsCron(request: Request) {
       });
       triggered++;
     } catch (e) {
+      if (/already exists|duplicate|409/i.test(e instanceof Error ? e.message : String(e))) {
+        alreadyScheduled++;
+        continue;
+      }
       errors.push(`${item.userId}@${item.checkInTime}: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
@@ -316,6 +313,7 @@ async function runOnboardingCheckInsCron(request: Request) {
     window_minutes: windowMinutes,
     due_now: planned.length,
     workflow_triggers: triggered,
+    already_scheduled: alreadyScheduled,
     errors_count: errors.length,
     workflow_url: workflowUrl,
   };

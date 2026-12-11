@@ -19,6 +19,7 @@ import {
   groqLaneUsesDirectGroq,
 } from './groq-compat';
 import { publicAppUrlForAiReferer } from '../public-app-url';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
 const DEEPSEEK_BASE_URL = 'https://api.deepseek.com/v1';
@@ -96,9 +97,9 @@ export const groq = new OpenAI({
  */
 export const AI_MODELS = {
   /** Default user-facing model: empathetic, fast, cheap. */
-  empathy: 'openai/gpt-5-mini',
+  empathy: MODEL_DEFAULTS.cheapCard.slug,
   /** Reserved for high-stakes moments (re-engagement after long absence). */
-  critical: 'openai/gpt-5',
+  critical: MODEL_DEFAULTS.critical.slug,
   /** Legacy DeepSeek background id; cron uses `getDeepseekAnalysisModel()` (same default, env override). */
   background: 'deepseek-chat',
   /**
@@ -109,7 +110,7 @@ export const AI_MODELS = {
    * Override: `GROQ_BACKGROUND_MODEL`.
    */
   background_groq:
-    process.env.GROQ_BACKGROUND_MODEL?.trim() || 'openai/gpt-oss-20b',
+    process.env.GROQ_BACKGROUND_MODEL?.trim() || MODEL_DEFAULTS.backgroundLight.slug,
   /**
    * Groq "strong" model for generation: onboarding conversation, program proposal,
    * guide companion, admin content generation (journey / step / guide), research scan.
@@ -117,7 +118,7 @@ export const AI_MODELS = {
    * gpt-oss-120b: $0.15 / $0.60. Override: `GROQ_STRONG_MODEL`.
    */
   background_groq_strong:
-    process.env.GROQ_STRONG_MODEL?.trim() || 'openai/gpt-oss-120b',
+    process.env.GROQ_STRONG_MODEL?.trim() || MODEL_DEFAULTS.backgroundStrong.slug,
 } as const;
 
 export type AiModelKind = keyof typeof AI_MODELS;

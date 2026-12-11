@@ -58,7 +58,7 @@ const STATUS_STYLE: Record<Status, { bg: string; ring: string; text: string }> =
   off: {
     bg: 'linear-gradient(155deg, rgba(241,245,249,0.55) 0%, rgba(203,213,225,0.4) 100%)',
     ring: 'rgba(148,163,184,0.28)',
-    text: 'text-ink-400',
+    text: 'text-ink-500',
   },
 };
 
@@ -95,7 +95,7 @@ export function TaskHistoryStrip({ days, onSelect, todayKey, activeKey }: Props)
             aria-pressed={isActive}
           >
             <span
-              className={`text-[10px] font-black ${
+              className={`text-xs font-black ${
                 isToday ? 'text-secondary-700' : 'text-primary-900/50'
               }`}
             >
@@ -106,14 +106,14 @@ export function TaskHistoryStrip({ days, onSelect, todayKey, activeKey }: Props)
               style={{
                 background: style.bg,
                 boxShadow: isActive
-                  ? `0 0 0 2px ${style.ring}, 0 6px 16px rgba(6,78,59,0.18), inset 0 1px 0 rgba(255,255,255,0.45)`
+                  ? `0 0 0 2px ${style.ring}, 0 6px 16px rgba(6,78,59,0.18), inset 0 1px 0 rgba(246,242,233,0.45)`
                   : isToday
-                    ? `0 0 0 2px rgba(56,189,248,0.7), 0 4px 12px rgba(6,78,59,0.12), inset 0 1px 0 rgba(255,255,255,0.4)`
-                    : `0 3px 9px rgba(6,78,59,0.08), inset 0 1px 0 rgba(255,255,255,0.35)`,
-                border: '1px solid rgba(255,255,255,0.25)',
+                    ? `0 0 0 2px rgba(56,189,248,0.7), 0 4px 12px rgba(6,78,59,0.12), inset 0 1px 0 rgba(246,242,233,0.4)`
+                    : `0 3px 9px rgba(6,78,59,0.08), inset 0 1px 0 rgba(246,242,233,0.35)`,
+                border: '1px solid rgba(246,242,233,0.25)',
               }}
             >
-              <span className={`text-[11px] font-black tabular-nums ${style.text}`}>
+              <span className={`text-xs font-black tabular-nums ${style.text}`}>
                 {day.d.slice(8)}
               </span>
             </span>

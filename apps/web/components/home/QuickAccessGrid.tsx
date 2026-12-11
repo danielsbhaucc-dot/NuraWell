@@ -159,7 +159,7 @@ function TileFace({
       className="relative flex flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[14px] px-1 py-2 transition active:scale-[0.96]"
       style={{
         background: tile.gradient,
-        boxShadow: `${tile.shadow}, inset 0 1px 0 rgba(255,255,255,0.3)`,
+        boxShadow: `${tile.shadow}, inset 0 1px 0 rgba(246,242,233,0.3)`,
         minHeight: '68px',
       }}
     >
@@ -167,7 +167,7 @@ function TileFace({
         aria-hidden
         className="pointer-events-none absolute inset-x-1 top-px h-px"
         style={{
-          background: 'linear-gradient(90deg, transparent, rgba(242,242,246,0.65), transparent)',
+          background: 'linear-gradient(90deg, transparent, rgba(246,242,233,0.65), transparent)',
         }}
       />
       <span className="text-[14px] leading-none" aria-hidden>
@@ -175,8 +175,8 @@ function TileFace({
       </span>
       <Icon className="h-3.5 w-3.5 text-on-dark/90" strokeWidth={2.4} aria-hidden />
       <span
-        className="text-center text-[10px] font-black leading-tight text-on-dark"
-        style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+        className="text-center text-xs font-black leading-tight text-on-dark"
+        style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
       >
         {tile.label}
       </span>

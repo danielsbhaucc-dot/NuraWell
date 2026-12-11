@@ -24,6 +24,7 @@ import {
   styleRulesPromptBlock,
   type NotifyQualityEvent,
 } from '@/lib/module-api/notifications/lib-notifications-quality-learning';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 /**
  * 📣 מנוע יצירת טקסט להתראות אלמוג.
@@ -131,7 +132,7 @@ type NotifyProvider = {
 };
 
 const NOTIFICATION_PRIMARY_MODEL =
-  process.env.NOTIFICATION_EMPATHY_MODEL?.trim() || 'openai/gpt-oss-120b';
+  process.env.NOTIFICATION_EMPATHY_MODEL?.trim() || MODEL_DEFAULTS.backgroundStrong.slug;
 
 function notifyProviders(): NotifyProvider[] {
   const providers: NotifyProvider[] = [];

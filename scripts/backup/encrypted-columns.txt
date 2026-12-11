@@ -94,6 +94,7 @@ enforce pending_almog_commitment_jobs habit_titles json
 enforce pending_almog_commitment_jobs habit_title_to_id json
 enforce pending_almog_commitment_jobs last_error text
 enforce pending_chat_logs raw_chat_text text
+enforce push_subscriptions subscription json
 enforce periodic_summaries ai_insight text
 enforce periodic_summaries metrics json
 enforce scheduled_reminders title text
@@ -780,6 +781,12 @@ class notification_logs metadata -
 class notification_logs notification_state -
 class notification_logs task_name -
 class notification_logs time_of_day -
+class funnel_daily step -
+class notification_send_claims claim_key -
+class push_subscriptions endpoint_hash -
+class push_subscriptions subscription -
+class cron_runs job -
+class cron_runs counts -
 class notifications action_url -
 class notifications body -
 class notifications dedupe_key -

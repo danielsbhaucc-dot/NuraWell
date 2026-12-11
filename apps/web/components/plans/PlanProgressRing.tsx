@@ -11,7 +11,7 @@ export function PlanProgressRing({ pct, label, size = 92 }: { pct: number; label
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-cream">
         <span className="text-[22px] font-black leading-none">{v}%</span>
-        <span className="mt-0.5 text-[10px] font-semibold text-primary-100/80">{label}</span>
+        <span className="mt-0.5 text-xs font-semibold text-primary-100/80">{label}</span>
       </div>
     </div>
   );

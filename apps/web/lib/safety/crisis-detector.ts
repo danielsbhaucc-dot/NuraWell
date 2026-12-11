@@ -67,7 +67,8 @@ const CRISIS_PATTERNS: CrisisPattern[] = [
     category: 'self_harm',
     legacyCategory: 'self_harm',
     severity: 'red_flag',
-    regex: /(לפגוע בעצמי|פוגע(?:ת)? בעצמי|חותכ(?:ת)? את עצמי|לחתוך את עצמי|חתכתי את עצמי|אחתוך את עצמי|להכאיב לעצמי|פגיעה עצמית)/i,
+    // male חותך ends in a final kaf (ך) — "חותכ(ת)?" alone missed the male form
+    regex: /(לפגוע בעצמי|פוגע(?:ת)? בעצמי|חותך את עצמי|חותכת את עצמי|לחתוך את עצמי|חתכתי את עצמי|אחתוך את עצמי|להכאיב לעצמי|פגיעה עצמית)/i,
   },
   {
     category: 'immediate_danger',

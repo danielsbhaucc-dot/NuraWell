@@ -4,6 +4,8 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { backupCodesAllowed, redeemBackupCode, resolveRp } from '@/lib/auth/passkeys';
 import { issueSessionForUser } from '@/lib/auth/issue-session';
 import { clientIp, json, readBody, sleepUntil } from '@/lib/auth/http';
+import { localMethodAllowed } from '@/lib/central/parent-provision';
+import { signinMode } from '@/lib/central/parent-signin';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -14,6 +16,7 @@ const FAIL = 'האימייל או קוד הגיבוי לא נכונים.';
 /** Sign in with email + one-time backup code (when the device with the passkey is not at hand). */
 export async function POST(req: Request): Promise<Response> {
   const started = Date.now();
+  if (!localMethodAllowed(await signinMode())) return json({ error: 'parent_method_unsupported' }, 403);
   if (!resolveRp(req)) return json({ error: 'forbidden' }, 403);
   const ip = await consumeRateLimit({ key: clientIp(req), namespace: 'auth-backup-code-ip', limit: 10, windowSeconds: 900 });
   if (!ip.ok) return rateLimitResponse(ip);

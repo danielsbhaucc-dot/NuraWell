@@ -287,7 +287,7 @@ export function VideoSection({
           <Play className="w-4 h-4 text-primary-600" />
           <span className="text-sm font-bold text-primary-700">{copy.letsStartTogether}</span>
         </div>
-        <h2 className="text-2xl font-black" style={{ color: '#1A1730', fontFamily: "'Rubik','Heebo',sans-serif" }}>
+        <h2 className="text-2xl font-black" style={{ color: '#1A1730', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}>
           {title}
         </h2>
         <p className="text-sm text-primary-800/80 font-semibold mt-2 max-w-sm mx-auto leading-relaxed">
@@ -303,8 +303,8 @@ export function VideoSection({
           <div className="absolute inset-0 flex flex-col items-center justify-center"
             style={{ background: 'linear-gradient(135deg, #064e3b, #047857, #10b981)' }}>
             <div className="w-20 h-20 rounded-full flex items-center justify-center mb-4"
-              style={{ background: 'rgba(255,255,255,0.15)', border: '2px solid rgba(255,255,255,0.3)' }}>
-              <Play className="w-10 h-10 text-on-dark me-1" fill="#f2f2f6" />
+              style={{ background: 'rgba(246,242,233,0.15)', border: '2px solid rgba(246,242,233,0.3)' }}>
+              <Play className="w-10 h-10 text-on-dark me-1" fill="#f6f2e9" />
             </div>
             <p className="text-on-dark/90 text-lg font-bold mb-1">{title}</p>
             <p className="text-on-dark/60 text-sm">הסרטון יהיה זמין בקרוב 🎬</p>
@@ -318,7 +318,7 @@ export function VideoSection({
           >
             <div className="w-20 h-20 rounded-full flex items-center justify-center transition-transform group-active:scale-95"
               style={{ background: 'rgba(16,185,129,0.35)', border: '2px solid rgba(52,211,153,0.5)' }}>
-              <Play className="w-10 h-10 text-on-dark me-1" fill="#f2f2f6" />
+              <Play className="w-10 h-10 text-on-dark me-1" fill="#f6f2e9" />
             </div>
             <span className="text-on-dark font-bold text-sm">צפה שוב</span>
           </button>
@@ -425,7 +425,7 @@ export function VideoSection({
                   בטל סימון צפייה
                 </button>
                 {!canResetVideoWatch && (
-                  <p className="text-[11px] text-ink-500 mt-1.5">
+                  <p className="text-xs text-ink-500 mt-1.5">
                     {videoResetNote || 'איפוס צפייה זמין רק באיפוס מלא של כל השיעור.'}
                   </p>
                 )}
@@ -445,7 +445,7 @@ export function VideoSection({
 
       {debugVideoOverlay && (
         <div
-          className="fixed inset-e-0 inset-s-0 z-99999 px-2 py-2 text-[10px] leading-tight font-mono text-on-dark text-end break-all pointer-events-none"
+          className="fixed inset-e-0 inset-s-0 z-99999 px-2 py-2 text-xs leading-tight font-mono text-on-dark text-end break-all pointer-events-none"
           style={{
             top: 'calc(4.25rem + env(safe-area-inset-top, 0px))',
             background: 'rgba(0,0,0,0.92)',

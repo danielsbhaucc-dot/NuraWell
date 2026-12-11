@@ -126,12 +126,12 @@ export function DashboardBriefCard({ onOpenTasks, firstName }: DashboardBriefCar
         aria-hidden
         className="pointer-events-none absolute inset-x-4 top-px h-px"
         style={{
-          background: 'linear-gradient(90deg, transparent, rgba(242,242,246,0.75), transparent)',
+          background: 'linear-gradient(90deg, transparent, rgba(246,242,233,0.75), transparent)',
         }}
       />
 
       {firstName && firstName !== 'משתמש' ? (
-        <p className="mb-2 text-[11px] font-semibold text-primary-800/55">
+        <p className="mb-2 text-xs font-semibold text-primary-800/55">
           היי {firstName} — קצר ואישי מהבית
         </p>
       ) : null}
@@ -155,7 +155,7 @@ export function DashboardBriefCard({ onOpenTasks, firstName }: DashboardBriefCar
               fontSize: '13px',
               fontWeight: 800,
               color: '#022c22',
-              fontFamily: "'Rubik','Heebo',sans-serif",
+              fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
             }}
           >
             {brief.headline}

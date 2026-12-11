@@ -23,8 +23,8 @@ const config = {
     icon: CheckCircle2,
     iconBg: 'linear-gradient(135deg, rgba(16,185,129,0.35), rgba(5,150,105,0.25))',
     iconColor: '#34d399',
-    titleColor: '#f2f2f6',
-    msgColor: '#cfd0d6',
+    titleColor: '#f6f2e9',
+    msgColor: '#d3cec6',
     border: 'rgba(16,185,129,0.45)',
     glow: 'rgba(16,185,129,0.22)',
     bar: 'linear-gradient(90deg, #059669, #10b981, #34d399)',
@@ -36,9 +36,9 @@ const config = {
   error: {
     icon: XCircle,
     iconBg: 'linear-gradient(135deg, rgba(239,68,68,0.35), rgba(185,28,28,0.25))',
-    iconColor: '#cfd0d6',
-    titleColor: '#f2f2f6',
-    msgColor: '#e8e8ed',
+    iconColor: '#d3cec6',
+    titleColor: '#f6f2e9',
+    msgColor: '#ece8e0',
     border: 'rgba(239,68,68,0.5)',
     glow: 'rgba(239,68,68,0.25)',
     bar: 'linear-gradient(90deg, #b91c1c, #ef4444, #f87171)',
@@ -51,7 +51,7 @@ const config = {
     icon: Info,
     iconBg: 'linear-gradient(135deg, rgba(59,130,246,0.35), rgba(29,78,216,0.25))',
     iconColor: '#93c5fd',
-    titleColor: '#f2f2f6',
+    titleColor: '#f6f2e9',
     msgColor: '#bfdbfe',
     border: 'rgba(59,130,246,0.45)',
     glow: 'rgba(59,130,246,0.22)',
@@ -65,8 +65,8 @@ const config = {
     icon: AlertTriangle,
     iconBg: 'linear-gradient(135deg, rgba(234,179,8,0.35), rgba(161,98,7,0.25))',
     iconColor: '#fde047',
-    titleColor: '#f2f2f6',
-    msgColor: '#cfd0d6',
+    titleColor: '#f6f2e9',
+    msgColor: '#d3cec6',
     border: 'rgba(234,179,8,0.45)',
     glow: 'rgba(234,179,8,0.22)',
     bar: 'linear-gradient(90deg, #a16207, #eab308, #fbbf24)',
@@ -105,7 +105,7 @@ function Toast({ toast, onDismiss }: ToastProps) {
         backdropFilter: 'blur(40px)',
         WebkitBackdropFilter: 'blur(40px)',
         border: `1.5px solid ${c.border}`,
-        boxShadow: `0 16px 48px rgba(0,0,0,0.5), ${c.outerGlow}, inset 0 1px 0 rgba(255,255,255,0.08)`,
+        boxShadow: `0 16px 48px rgba(0,0,0,0.5), ${c.outerGlow}, inset 0 1px 0 rgba(246,242,233,0.08)`,
       }}
     >
       {/* Top gradient strip */}
@@ -129,7 +129,7 @@ function Toast({ toast, onDismiss }: ToastProps) {
           className="flex-shrink-0 w-11 h-11 rounded-2xl flex items-center justify-center"
           style={{
             background: c.iconBg,
-            boxShadow: `0 4px 16px ${c.glow}, inset 0 1px 0 rgba(255,255,255,0.12)`,
+            boxShadow: `0 4px 16px ${c.glow}, inset 0 1px 0 rgba(246,242,233,0.12)`,
             border: `1px solid ${c.border}`,
           }}
         >
@@ -138,7 +138,7 @@ function Toast({ toast, onDismiss }: ToastProps) {
 
         {/* Text */}
         <div className="flex-1 min-w-0 text-start pt-0.5">
-          <p className="font-black text-[15px] leading-tight tracking-tight" style={{ color: c.titleColor, fontFamily: 'Rubik, Heebo, sans-serif' }}>
+          <p className="font-black text-[15px] leading-tight tracking-tight" style={{ color: c.titleColor, fontFamily: 'var(--font-rubik), var(--font-heebo), sans-serif' }}>
             {toast.title}
           </p>
           {toast.message && (

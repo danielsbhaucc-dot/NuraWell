@@ -204,7 +204,7 @@ export function ProfilePageClient({
           <div
             className="absolute inset-0 opacity-30 pointer-events-none"
             style={{
-              background: 'radial-gradient(circle at 80% 20%, rgba(255,255,255,0.35) 0%, transparent 55%)',
+              background: 'radial-gradient(circle at 80% 20%, rgba(246,242,233,0.35) 0%, transparent 55%)',
             }}
           />
 
@@ -213,8 +213,8 @@ export function ProfilePageClient({
             onClick={() => setIsSettingsOpen(true)}
             className="absolute inset-e-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-2xl text-on-dark transition hover:scale-[1.03] active:scale-95"
             style={{
-              background: 'rgba(255,255,255,0.12)',
-              border: '1px solid rgba(255,255,255,0.25)',
+              background: 'rgba(246,242,233,0.12)',
+              border: '1px solid rgba(246,242,233,0.25)',
               backdropFilter: 'blur(10px)',
             }}
             aria-label="הגדרות"
@@ -237,10 +237,10 @@ export function ProfilePageClient({
               onClick={() => setIsChatOpen(true)}
               className="inline-flex w-full max-w-[280px] items-center justify-center rounded-2xl px-4 py-3 text-sm font-bold text-on-dark transition hover:scale-[1.01] active:scale-[0.99]"
               style={{
-                background: 'rgba(255,255,255,0.14)',
-                border: '1px solid rgba(255,255,255,0.28)',
+                background: 'rgba(246,242,233,0.14)',
+                border: '1px solid rgba(246,242,233,0.28)',
                 backdropFilter: 'blur(12px)',
-                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.2)',
+                boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.2)',
               }}
               aria-label="עדכון פרופיל בשיחה עם אלמוג"
             >
@@ -314,7 +314,7 @@ export function ProfilePageClient({
                 <button
                   type="button"
                   onClick={() => openEdit('name')}
-                  className="shrink-0 p-1.5 rounded-lg text-ink-400 hover:text-primary-600 hover:bg-primary-50 transition"
+                  className="shrink-0 p-1.5 rounded-lg text-ink-500 hover:text-primary-600 hover:bg-primary-50 transition"
                   aria-label="ערוך שם"
                 >
                   <Pencil className="h-3.5 w-3.5" />
@@ -322,7 +322,7 @@ export function ProfilePageClient({
               </div>
               <p className="text-sm text-ink-500 line-clamp-1">{email}</p>
               <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                <span className="text-[11px] font-semibold text-ink-500">דרגת משתמש:</span>
+                <span className="text-xs font-semibold text-ink-500">דרגת משתמש:</span>
                 {isDemoAccess ? (
                   <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-accent-100 text-accent-900 border border-accent-200">
                     <Shield className="w-3 h-3" /> משתמש דמו
@@ -346,7 +346,7 @@ export function ProfilePageClient({
                   <button
                     type="button"
                     onClick={() => openEdit('gender')}
-                    className="p-0.5 rounded text-ink-400 hover:text-primary-600 relative after:absolute after:-inset-1.5 after:content-['']"
+                    className="p-0.5 rounded text-ink-500 hover:text-primary-600 relative after:absolute after:-inset-1.5 after:content-['']"
                     aria-label="ערוך מגדר"
                   >
                     <Pencil className="h-3 w-3" />
@@ -375,7 +375,7 @@ export function ProfilePageClient({
                 <s.icon className="w-4 h-4" style={{ color: s.color }} strokeWidth={2.4} />
               </div>
               <p className="text-xl font-black text-ink-900 tabular-nums">{s.value}</p>
-              <p className="text-[11px] text-ink-500 mt-0.5 leading-tight">{s.label}</p>
+              <p className="text-xs text-ink-500 mt-0.5 leading-tight">{s.label}</p>
             </div>
           ))}
         </motion.div>
@@ -481,7 +481,7 @@ export function ProfilePageClient({
                 {item.emoji}
               </div>
               <span className="flex-1 text-sm font-semibold text-ink-700 text-start">{item.label}</span>
-              <ChevronLeft className="w-4 h-4 text-ink-400" />
+              <ChevronLeft className="w-4 h-4 text-ink-500" />
             </Link>
           ))}
           <a
@@ -495,7 +495,7 @@ export function ProfilePageClient({
               <span className="block text-sm font-semibold text-ink-700">{PARENT_PURCHASES_LABEL}</span>
               <span className="block text-xs text-ink-500">{PARENT_PURCHASES_HINT}</span>
             </span>
-            <ExternalLink aria-hidden="true" className="w-4 h-4 text-ink-400" />
+            <ExternalLink aria-hidden="true" className="w-4 h-4 text-ink-500" />
           </a>
           <Link
             href="/settings/almog"
@@ -505,7 +505,7 @@ export function ProfilePageClient({
               🔔
             </div>
             <span className="flex-1 text-sm font-semibold text-ink-700 text-start">התראות מאלמוג</span>
-            <Bell className="w-4 h-4 text-ink-400" />
+            <Bell className="w-4 h-4 text-ink-500" />
           </Link>
         </motion.div>
 
@@ -515,7 +515,7 @@ export function ProfilePageClient({
             disabled={isSigningOut}
             className="w-full flex items-center justify-center gap-2 rounded-2xl p-4 font-bold text-coral-700 transition-all active:scale-98"
             style={{
-              background: 'linear-gradient(135deg, rgba(242,242,246,0.95), rgba(232,232,237,0.88))',
+              background: 'linear-gradient(135deg, rgba(246,242,233,0.95), rgba(232,232,237,0.88))',
               border: '1px solid rgba(248,113,113,0.35)',
             }}
           >
@@ -632,7 +632,7 @@ function EditableInfoRow({
         <button
           type="button"
           onClick={onEdit}
-          className="p-1 rounded-md text-ink-300 opacity-60 group-hover:opacity-100 group-hover:text-primary-600 transition relative after:absolute after:-inset-1.5 after:content-['']"
+          className="p-1 rounded-md text-ink-500 opacity-60 group-hover:opacity-100 group-hover:text-primary-600 transition relative after:absolute after:-inset-1.5 after:content-['']"
           aria-label={`ערוך ${label}`}
         >
           <Pencil className="h-3 w-3" />

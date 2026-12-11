@@ -1,14 +1,14 @@
 {
   "opsTokens": {
-    "glass": "#dedee3",
-    "glass-hi": "#e8e8ed",
-    "glass-rose": "#e8e8ed",
-    "gc": "#dedee3",
-    "gc-hi": "#e8e8ed",
-    "gc-canvas": "#cfd0d6",
-    "canvas": "#dfe2e0",
-    "surface": "#f0f3f1",
-    "hairline": "#cdd1ce"
+    "glass": "#ebe7de",
+    "glass-hi": "#f2eee5",
+    "glass-rose": "#f3e8ea",
+    "gc": "#ebe7de",
+    "gc-hi": "#f2eee5",
+    "gc-canvas": "#e2ddd5",
+    "canvas": "#e6e1d9",
+    "surface": "#f6f2e9",
+    "hairline": "#d3cec6"
   },
   "finderColors": [
     "#000",

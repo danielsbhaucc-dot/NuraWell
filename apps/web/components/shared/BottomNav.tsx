@@ -80,7 +80,7 @@ export function BottomNav() {
               width: '62px', height: '62px',
               background: 'linear-gradient(155deg, #047857 0%, #059669 50%, #34d399 100%)',
               borderRadius: '50%',
-              boxShadow: '0 12px 30px rgba(6,78,59,0.42), inset 0 2px 4px rgba(255,255,255,0.4), inset 0 -6px 12px rgba(6,78,59,0.35)',
+              boxShadow: '0 12px 30px rgba(6,78,59,0.42), inset 0 2px 4px rgba(246,242,233,0.4), inset 0 -6px 12px rgba(6,78,59,0.35)',
               border: '2px solid rgba(248,251,246,0.55)',
             }}
           >
@@ -88,7 +88,7 @@ export function BottomNav() {
             <span
               aria-hidden
               className="pointer-events-none absolute inset-x-0 top-0 h-1/2"
-              style={{ background: 'radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,0.45), transparent 60%)' }}
+              style={{ background: 'radial-gradient(120% 90% at 50% 0%, rgba(246,242,233,0.45), transparent 60%)' }}
             />
             <Sparkles className="relative h-6 w-6 text-on-dark drop-shadow-sm" strokeWidth={2.2} />
           </motion.button>
@@ -147,7 +147,7 @@ function NavItem({ item, isActive }: { item: { href: string; label: string; icon
         </motion.div>
         <span
           className={cn(
-            'text-[10.5px] leading-none font-bold relative z-10 whitespace-nowrap transition-all',
+            'text-xs leading-none font-bold relative z-10 whitespace-nowrap transition-all',
             isActive ? 'text-primary-700' : 'text-[#9896B8]'
           )}
         >

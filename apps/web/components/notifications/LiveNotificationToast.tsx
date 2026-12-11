@@ -170,7 +170,7 @@ export function LiveNotificationToast({
                 'truncate text-[13.5px] font-black leading-tight',
                 isPlatform ? 'text-iris-950' : 'text-primary-950',
               )}
-              style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+              style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
             >
               {n.title || mentorLabel}
             </h3>
@@ -188,11 +188,11 @@ export function LiveNotificationToast({
               'mt-0.5 line-clamp-3 text-[13px] font-medium leading-snug',
               isPlatform ? 'text-iris-900/85' : 'text-primary-900/85',
             )}
-            style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+            style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
           >
             {n.body}
           </p>
-          <div className="mt-1.5 flex items-center gap-1.5 text-[10.5px] font-bold text-primary-700/75">
+          <div className="mt-1.5 flex items-center gap-1.5 text-xs font-bold text-primary-700/75">
             <span>{mentorLabel}</span>
             <span aria-hidden>•</span>
             <span>עכשיו</span>

@@ -59,7 +59,7 @@ export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
               aria-expanded={isMenuOpen}
               aria-controls="mobile-main-menu"
               className="w-11 h-11 rounded-[14px] flex flex-col items-center justify-center gap-[4px] transition-all duration-200 hover:scale-105 active:scale-90"
-              style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.2)', backdropFilter: 'blur(10px)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.15)' }}
+              style={{ background: 'rgba(246,242,233,0.12)', border: '1px solid rgba(246,242,233,0.2)', backdropFilter: 'blur(10px)', boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.15)' }}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
               <AnimatePresence mode="wait" initial={false}>
@@ -122,7 +122,7 @@ export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
                       <item.icon style={{ color: item.color }} />
                     </motion.div>
                     <span className="font-bold text-ink-800 flex-1">{item.label}</span>
-                    <item.icon className="w-3.5 h-3.5 text-ink-400" />
+                    <item.icon className="w-3.5 h-3.5 text-ink-500" />
                   </Link>
                 ))}
                 <a
@@ -134,7 +134,7 @@ export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
                     <ShoppingBag className="text-primary-700" />
                   </div>
                   <span className="font-bold text-ink-800 flex-1">{PARENT_PURCHASES_LABEL}</span>
-                  <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 text-ink-400" />
+                  <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 text-ink-500" />
                 </a>
                 <button
                   type="button"
@@ -155,7 +155,7 @@ export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
                   <span className="flex-1 font-bold text-coral-700">התנתקות</span>
                 </button>
                 <motion.div className="flex items-center gap-2.5 border-t border-ink-100 px-5 py-3">
-                  <UserCircle className="h-4 w-4 text-ink-400" />
+                  <UserCircle className="h-4 w-4 text-ink-500" />
                   <p className="text-xs font-medium text-ink-500">{firstName ? `שלום ${firstName}` : 'שלום'} 👋</p>
                 </motion.div>
               </motion.div>

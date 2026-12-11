@@ -98,10 +98,10 @@ export function AdminMentorAvatarPanel({ mentorId }: AdminMentorAvatarPanelProps
       dir="rtl"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex-1 text-right">
+        <div className="flex-1 text-start">
           <h2
             className="flex flex-wrap items-center gap-2 text-lg font-black text-ink sm:text-xl"
-            style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+            style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
           >
             <UserCircle className="h-6 w-6 shrink-0 text-primary-500" aria-hidden />
             {ready && hasCustom ? `עדכון — ${mentor.name}` : mentor.name}

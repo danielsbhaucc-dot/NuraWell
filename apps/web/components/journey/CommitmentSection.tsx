@@ -60,7 +60,7 @@ export function CommitmentSection({
           <Heart className="w-4 h-4 text-accent-600" />
           <span className="text-sm font-bold text-accent-700">התחייבות</span>
         </div>
-        <h2 className="text-2xl font-black" style={{ color: '#1A1730', fontFamily: "'Rubik','Heebo',sans-serif" }}>
+        <h2 className="text-2xl font-black" style={{ color: '#1A1730', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}>
           {lessonCopy.commitmentLetsTalk}
         </h2>
         <p className="text-sm text-accent-900/75 mt-2 max-w-xs mx-auto font-medium leading-relaxed">
@@ -126,7 +126,7 @@ export function CommitmentSection({
                   boxShadow: '0 6px 20px rgba(16,185,129,0.3)',
                 }}
               >
-                <Heart className="w-5 h-5" fill="#f2f2f6" />
+                <Heart className="w-5 h-5" fill="#f6f2e9" />
                 <span>{copy.button}</span>
               </button>
               <button

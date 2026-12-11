@@ -92,7 +92,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
       <header className="relative overflow-hidden rounded-[30px] bg-linear-to-br from-[#022c22] via-[#04503a] to-brand-700 p-5 text-cream shadow-[0_18px_44px_rgba(2,44,34,0.32)]">
         <span aria-hidden className="pointer-events-none absolute -top-20 -left-16 size-56 rounded-full bg-primary-300/20 blur-3xl" />
         <span aria-hidden className="pointer-events-none absolute -bottom-24 -right-10 size-56 rounded-full bg-primary-500/15 blur-3xl" />
-        <p className="relative text-[11px] font-bold tracking-[0.12em] text-primary-100/75">תוכנית אישית · אלמוג כותב ומעדכן</p>
+        <p className="relative text-xs font-bold tracking-[0.12em] text-primary-100/75">תוכנית אישית · אלמוג כותב ומעדכן</p>
         <div className="relative mt-2 flex items-center gap-4">
           <div className="min-w-0 flex-1">
             <h1 className="text-[27px] font-black leading-[1.15]">{firstName ? `התוכנית של ${firstName}` : 'התוכנית שלך'}</h1>
@@ -105,7 +105,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
           <div className="relative mt-4 flex items-center gap-3 rounded-2xl bg-hero-row px-3.5 py-2.5 border border-hero-row-line shadow-lg">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-300 text-xs font-black text-[#022c22]">{currentIdx + 1}</span>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-semibold text-primary-100/70">השלב הנוכחי · {currentIdx + 1} מתוך {mapStations.length}</p>
+              <p className="text-xs font-semibold text-primary-100/70">השלב הנוכחי · {currentIdx + 1} מתוך {mapStations.length}</p>
               <p className="truncate text-[14px] font-bold">{curStation.title}</p>
             </div>
             <span className="shrink-0 text-xs font-semibold text-primary-100/80">{curStation.done}/{curStation.total} שיעורים</span>
@@ -113,7 +113,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
         ) : null}
 
         <div className="relative mt-3 rounded-[22px] bg-hero-card border border-hero-card-line p-4 text-brand shadow-xl">
-          <p className="text-[11px] font-bold tracking-[0.08em] text-primary-700">{allDone ? 'היום' : 'הפוקוס של היום'}</p>
+          <p className="text-xs font-bold tracking-[0.08em] text-primary-700">{allDone ? 'היום' : 'הפוקוס של היום'}</p>
           {today ? (
             <a href={`#task-${today.id}`} className="mt-1 flex items-center gap-3">
               <span className="text-3xl" aria-hidden>{today.emoji}</span>
@@ -171,7 +171,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
           <PlanAccordion icon="🗺️" title="המסלול המלא" meta={`${mapStations.length} שלבים · ${journeySummary.done}/${journeySummary.total} צעדים`}>
             {principles.length ? (
               <div className="rounded-2xl bg-cream p-3.5">
-                <p className="text-[11px] font-bold text-primary-700">העקרונות שלמדנו עד עכשיו</p>
+                <p className="text-xs font-bold text-primary-700">העקרונות שלמדנו עד עכשיו</p>
                 <ul className="mt-1.5 flex flex-col gap-1.5">
                   {principles.map((p) => (
                     <li key={p.title} className="text-[13px] leading-relaxed text-primary-900">
@@ -190,7 +190,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
             <ol className="flex flex-col gap-2">
               {log.map((e) => (
                 <li key={e.id} className="rounded-xl bg-cream px-3 py-2.5">
-                  <p className="text-[11px] font-bold text-primary-700">
+                  <p className="text-xs font-bold text-primary-700">
                     {e.note.direction === 'down' ? '↓' : e.note.direction === 'up' ? '↑' : '•'} {formatPlanDate(e.note.at)} · {e.habit}
                   </p>
                   <p className="mt-0.5 text-[13px] leading-relaxed text-primary-900">{e.note.text}</p>

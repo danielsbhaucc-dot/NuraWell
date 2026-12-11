@@ -121,14 +121,14 @@ export function GuideLearningPath({
             variant="immersive"
           />
           <div className="flex-1 min-w-0">
-            <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-on-dark/60">
+            <div className="mb-1 flex items-center justify-between text-xs font-bold text-on-dark/60">
               <span className="inline-flex items-center gap-1 truncate">
                 <Sparkles className="h-3 w-3 shrink-0 text-primary-300" />
                 {GUIDE_IMMERSIVE_MODE_LABEL}
               </span>
               <span className="shrink-0">{slideIdx + 1} / {totalSlides}</span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full" style={{ background: 'rgba(255,255,255,0.15)' }}>
+            <div className="h-1.5 overflow-hidden rounded-full" style={{ background: 'rgba(246,242,233,0.15)' }}>
               <motion.div
                 className="h-full rounded-full"
                 animate={{ width: `${progressPct}%` }}
@@ -189,7 +189,7 @@ export function GuideLearningPath({
             'flex items-center gap-1.5 rounded-xl px-4 py-3 text-sm font-bold backdrop-blur-md transition',
             slideIdx === 0 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-background-card/15',
           )}
-          style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.22)', color: '#f2f2f6' }}
+          style={{ background: 'rgba(246,242,233,0.1)', border: '1px solid rgba(246,242,233,0.22)', color: '#f6f2e9' }}
         >
           <ChevronRight className="h-4 w-4" />
           הקודם
@@ -232,7 +232,7 @@ export function GuideLearningPath({
               boxShadow: '0 8px 24px rgba(20,184,166,0.35)',
             }}
           >
-            <Play className="h-4 w-4" fill="#f2f2f6" />
+            <Play className="h-4 w-4" fill="#f6f2e9" />
             {firstIncompleteLessonId ? 'התחל ללמוד' : 'חזרה למדריך'}
           </Link>
         )}
@@ -310,7 +310,7 @@ function PathLessonSlide({
             {lesson.is_completed ? <CheckCircle2 className="h-5 w-5" /> : index + 1}
           </span>
           <div className="text-start flex-1">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-primary-300/80">
+            <p className="text-xs font-bold uppercase tracking-wide text-primary-300/80">
               פרק {index + 1}
             </p>
             {lesson.duration_minutes ? (
@@ -321,7 +321,7 @@ function PathLessonSlide({
             ) : null}
           </div>
           {lesson.is_completed ? (
-            <span className="rounded-full px-2.5 py-1 text-[10px] font-bold text-primary-200"
+            <span className="rounded-full px-2.5 py-1 text-xs font-bold text-primary-200"
               style={{ background: 'rgba(16,185,129,0.25)', border: '1px solid rgba(52,211,153,0.4)' }}>
               הושלם
             </span>
@@ -336,9 +336,9 @@ function PathLessonSlide({
         <Link
           href={`/lessons/${lesson.id}`}
           className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold text-on-dark transition hover:brightness-110"
-          style={{ background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.3)' }}
+          style={{ background: 'rgba(246,242,233,0.14)', border: '1px solid rgba(246,242,233,0.3)' }}
         >
-          <Play className="h-4 w-4" fill="#f2f2f6" />
+          <Play className="h-4 w-4" fill="#f6f2e9" />
           כניסה לפרק
         </Link>
       </div>
@@ -398,14 +398,14 @@ function PathOutroSlide({
             boxShadow: '0 10px 30px rgba(20,184,166,0.35)',
           }}
         >
-          <Play className="h-5 w-5" fill="#f2f2f6" />
+          <Play className="h-5 w-5" fill="#f6f2e9" />
           המשך לפרק הבא
         </Link>
       ) : (
         <Link
           href={`/guides/${courseId}`}
           className="inline-flex items-center gap-2 rounded-2xl px-6 py-3.5 text-base font-black text-on-dark"
-          style={{ background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.3)' }}
+          style={{ background: 'rgba(246,242,233,0.14)', border: '1px solid rgba(246,242,233,0.3)' }}
         >
           חזרה למדריך
         </Link>
@@ -424,7 +424,7 @@ function PathStat({
   return (
     <span
       className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm backdrop-blur-md whitespace-nowrap"
-      style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.25)' }}
+      style={{ background: 'rgba(246,242,233,0.12)', border: '1px solid rgba(246,242,233,0.25)' }}
     >
       <Icon className="h-4 w-4 text-primary-200 shrink-0" />
       <span className="font-bold text-on-dark">{value}</span>

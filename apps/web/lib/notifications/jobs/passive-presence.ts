@@ -126,7 +126,7 @@ async function runPassivePresenceCron(request: Request) {
 
       await patchPassiveTouch(admin, userId, plan.kind, now);
       const title = typeof inserted.title === 'string' ? inserted.title : `${userId} 🌿`;
-      afterAlmogInAppNotification(userId, title, body);
+      afterAlmogInAppNotification(userId, title, body, { notificationId: typeof inserted.id === 'string' ? inserted.id : null });
       sent++;
     } catch (e) {
       errors.push(`${userId}: ${e instanceof Error ? e.message : String(e)}`);

@@ -6,13 +6,16 @@ import { withAiUser } from '@/lib/module-api/agent/lib-ai-usage-meter';
  * שליחת נוכחות פסיבית (14+ / churned) דרך LLM — תוכן מותאם אישית במקום templates.
  */
 
-import { insertNotification } from '@/lib/module-api/notifications/lib-notifications-deliver';
+import { insertNotification, israelDayKey } from '@/lib/module-api/notifications/lib-notifications-deliver';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { AI_MODELS } from '@/lib/module-api/agent/lib-ai-client';
 import { completeEmpathyNotifyBody } from '@/lib/module-api/agent/lib-ai-empathy-notify-completion';
 import { fetchNotifyUserProfile } from '@/lib/module-api/agent/lib-ai-notify-user-profile';
 import { ALMOG_NOTIFY_MAX_OUTPUT_TOKENS } from '@/lib/module-api/agent/lib-ai-prompts';
-import { gateAlmogUserFacingTouch } from '@/lib/module-api/notifications/lib-notifications-almog-touch-send-gate';
+import {
+  gateAlmogUserFacingTouch,
+  releaseAlmogTouchBudget,
+} from '@/lib/module-api/notifications/lib-notifications-almog-touch-send-gate';
 import {
   daysBetween,
   fetchTrueLastActiveByUser,
@@ -227,7 +230,7 @@ export async function sendPassivePresenceNotification(
   const title = `${firstName} 🌿`;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: inserted, error } = await insertNotification(admin, {
+  const { data: inserted, error, deduped } = await insertNotification(admin, {
       user_id: userId,
       type: 'ai_message',
       title,
@@ -248,8 +251,17 @@ export async function sendPassivePresenceNotification(
         days_since_last_active: promptInput.daysSinceLastActive,
         llm_decision: 'passive_presence_llm',
       },
-    }, { select: 'id, user_id, type, title, archived_at, is_read, is_sent, created_at', single: 'single' });
+    }, {
+      select: 'id, user_id, type, title, archived_at, is_read, is_sent, created_at',
+      single: 'single',
+      /** at most one passive-presence touch per user per Israel day, whatever the batch / retry does */
+      idempotencyKey: `passive_presence:${israelDayKey(now)}`,
+    });
 
+  if (deduped) {
+    await releaseAlmogTouchBudget(admin, userId, now);
+    return null;
+  }
   if (error) throw new Error(error.message);
 
   return { body, inserted: inserted as Record<string, unknown> | null };

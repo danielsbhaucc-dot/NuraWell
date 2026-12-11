@@ -30,7 +30,10 @@ import { isActiveReengagementMove, churnSurveyOptions, type ReengagementMove } f
 import { patchReengagementContext } from '../churn/patch-reengagement-context';
 import { checkpointShouldOpenPlansPage } from '../ai/almog-commitments/plans-page-tracking';
 import { reportError } from '../monitoring/report-error';
-import { gateAlmogUserFacingTouch } from '@/lib/module-api/notifications/lib-notifications-almog-touch-send-gate';
+import {
+  gateAlmogUserFacingTouch,
+  releaseAlmogTouchBudget,
+} from '@/lib/module-api/notifications/lib-notifications-almog-touch-send-gate';
 
 const SLOT_HE: Record<HabitCheckpointSlot, string> = {
   morning: 'בוקר',
@@ -560,7 +563,7 @@ export async function sendAlmogHabitCheckpointNotification(
   const notificationSource = isBreakup ? 'almog_churn_survey' : 'almog_habit_checkpoint';
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: inserted, error } = await insertNotification(admin, {
+  const { data: inserted, error, deduped } = await insertNotification(admin, {
       user_id: payload.userId,
       type: 'ai_message',
       title,
@@ -595,8 +598,17 @@ export async function sendAlmogHabitCheckpointNotification(
         ...(payload.engagementStatus ? { engagement_status: payload.engagementStatus } : {}),
         ...(surveyMeta ? { survey: surveyMeta } : {}),
       },
-    }, { select: 'id, user_id, type, title, archived_at, is_read, is_sent, created_at', single: 'single' });
+    }, {
+      select: 'id, user_id, type, title, archived_at, is_read, is_sent, created_at',
+      single: 'single',
+      /** one checkpoint per user × day × slot (also enforced by meta_unique_bidx for the checkpoint source) */
+      idempotencyKey: `habit:${payload.checkpointDate}:${payload.slot}`,
+    });
 
+  if (deduped) {
+    await releaseAlmogTouchBudget(admin, payload.userId);
+    return { body: '', inserted: null };
+  }
   if (error) throw new Error(error.message);
 
   try {
@@ -620,7 +632,9 @@ export async function sendAlmogHabitCheckpointNotification(
   }
 
   const { afterAlmogInAppNotification } = await import('@/lib/module-api/notifications/lib-notifications-after-almog-insert');
-  afterAlmogInAppNotification(payload.userId, title, body);
+  afterAlmogInAppNotification(payload.userId, title, body, {
+    notificationId: (inserted as { id?: string } | null)?.id ?? null,
+  });
 
   return { body, inserted: inserted as Record<string, unknown> | null };
 }

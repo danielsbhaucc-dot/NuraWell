@@ -6,11 +6,16 @@ import { after } from 'next/server';
  * (a bare `void promise` is cut off when the response returns). Outside a request scope
  * (scripts/tests) it falls back to a detached promise.
  */
-export function afterAlmogInAppNotification(userId: string, title: string, body: string): void {
+export function afterAlmogInAppNotification(
+  userId: string,
+  title: string,
+  body: string,
+  opts: { notificationId?: string | null; url?: string } = {}
+): void {
   const run = async () => {
     try {
       const { fanOut } = await import('./channels');
-      await fanOut({ userId, title, body });
+      await fanOut({ userId, title, body, notificationId: opts.notificationId ?? undefined, url: opts.url });
     } catch (e) {
       // eslint-disable-next-line no-console
       console.warn('[after-almog-insert] fan-out:', e);

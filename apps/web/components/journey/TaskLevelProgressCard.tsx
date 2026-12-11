@@ -81,16 +81,16 @@ export function TaskLevelProgressCard({
       className="rounded-2xl px-3 py-3 space-y-3"
       style={{
         background:
-          'linear-gradient(180deg, rgba(242,242,246,0.78) 0%, rgba(242,242,246,0.65) 100%)',
+          'linear-gradient(180deg, rgba(246,242,233,0.78) 0%, rgba(246,242,233,0.65) 100%)',
         border: '1px solid rgba(249,115,22,0.25)',
-        boxShadow: 'inset 0 1px 0 rgba(242,242,246,0.85)',
+        boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.85)',
       }}
     >
       <div className="flex items-start gap-2">
         <span className="text-2xl shrink-0">{emoji}</span>
         <div className="flex-1 text-start">
           <p className="text-sm font-black text-[#1A1730]">{taskTitle}</p>
-          <p className="text-[11px] text-energy-900/75 font-semibold mt-0.5">
+          <p className="text-xs text-energy-900/75 font-semibold mt-0.5">
             רמה נוכחית: {snapshot.currentLevelLabel ?? '—'}
             {snapshot.recommendedLevelLabel ? (
               <> · יעד: {snapshot.recommendedLevelLabel}</>
@@ -102,7 +102,7 @@ export function TaskLevelProgressCard({
       {/* סולם רמות */}
       {sortedLevels.length > 0 ? (
         <div className="space-y-1.5">
-          <p className="text-[10px] font-bold text-energy-900/70 text-start">סולם קושי</p>
+          <p className="text-xs font-bold text-energy-900/70 text-start">סולם קושי</p>
           <div className="relative h-2 rounded-full bg-energy-100/80 overflow-hidden">
             {sortedLevels.map((lvl) => {
               const pct = maxOrder > 0 ? ((lvl.order + 1) / (maxOrder + 1)) * 100 : 50;
@@ -130,7 +130,7 @@ export function TaskLevelProgressCard({
             {sortedLevels.map((lvl) => (
               <span
                 key={lvl.id}
-                className="text-[9px] px-1.5 py-0.5 rounded-md font-semibold"
+                className="text-xs px-1.5 py-0.5 rounded-md font-semibold"
                 style={{
                   background:
                     lvl.id === snapshot.currentLevelId
@@ -148,7 +148,7 @@ export function TaskLevelProgressCard({
         </div>
       ) : null}
 
-      <div className="flex flex-wrap gap-3 text-[11px] font-bold text-energy-950/85 justify-end">
+      <div className="flex flex-wrap gap-3 text-xs font-bold text-energy-950/85 justify-end">
         <span className="inline-flex items-center gap-1">
           <Flame className="w-3.5 h-3.5 text-energy-600" />
           {snapshot.habitStreakAnyLevel} ימים ברצף
@@ -170,14 +170,14 @@ export function TaskLevelProgressCard({
       </div>
 
       <div className="flex flex-wrap gap-2 justify-end">
-        <p className="w-full text-[10px] font-semibold text-energy-900/60 text-start mb-1">
+        <p className="w-full text-xs font-semibold text-energy-900/60 text-start mb-1">
           משוב על <strong>רמת הקושי</strong> — לא על רגע קשה עכשיו (לזה יש &quot;רגע… קשה לי&quot; בבית)
         </p>
         <button
           type="button"
           disabled={submitting}
           onClick={() => void handleFeedback('too_hard')}
-          className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-coral-50 text-coral-800 border border-coral-200/80 disabled:opacity-50"
+          className="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-coral-50 text-coral-800 border border-coral-200/80 disabled:opacity-50"
         >
           הרמה קשה לי
         </button>
@@ -185,7 +185,7 @@ export function TaskLevelProgressCard({
           type="button"
           disabled={submitting}
           onClick={() => void handleFeedback('ok')}
-          className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-background-card/80 text-ink-800 border border-ink-200 disabled:opacity-50"
+          className="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-background-card/80 text-ink-800 border border-ink-200 disabled:opacity-50"
         >
           מתאים לי
         </button>
@@ -193,14 +193,14 @@ export function TaskLevelProgressCard({
           type="button"
           disabled={submitting}
           onClick={() => void handleFeedback('too_easy')}
-          className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-primary-50 text-primary-800 border border-primary-200/80 disabled:opacity-50"
+          className="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-primary-50 text-primary-800 border border-primary-200/80 disabled:opacity-50"
         >
           קל לי
         </button>
       </div>
 
       {localMsg ? (
-        <p className="text-[10px] font-semibold text-primary-800 text-start flex items-center justify-end gap-1">
+        <p className="text-xs font-semibold text-primary-800 text-start flex items-center justify-end gap-1">
           <Check className="w-3 h-3" />
           {localMsg}
         </p>
@@ -209,7 +209,7 @@ export function TaskLevelProgressCard({
         <div className="flex justify-end">
           <Link
             href="/plans"
-            className="text-[11px] font-bold text-primary-700 underline underline-offset-2"
+            className="text-xs font-bold text-primary-700 underline underline-offset-2"
           >
             לצעד המותאם בהתוכנית שלי →
           </Link>

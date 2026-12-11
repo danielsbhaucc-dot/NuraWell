@@ -51,7 +51,11 @@ import {
   fetchPersonalizedCheckInJourneyContext,
   formatJourneyBlockForPersonalizedCheckIn,
 } from './personalized-check-in-journey';
-import { gateAlmogUserFacingTouch } from '@/lib/module-api/notifications/lib-notifications-almog-touch-send-gate';
+import {
+  gateAlmogUserFacingTouch,
+  releaseAlmogTouchBudget,
+} from '@/lib/module-api/notifications/lib-notifications-almog-touch-send-gate';
+import { checkInIdempotencyKey } from '@/lib/notifications/check-in-tick';
 import { sendJourneyCompanionNudge } from './send-journey-companion-nudge';
 
 const NOTIFY_PERSONALIZED_TASK = buildAlmogNotifySystemPrompt(
@@ -107,7 +111,9 @@ export async function sendOnboardingCheckInNotification(
       );
       if (lifeResult?.inserted) {
         const { afterAlmogInAppNotification } = await import('@/lib/module-api/notifications/lib-notifications-after-almog-insert');
-        afterAlmogInAppNotification(payload.userId, `${firstName} 🌴`, lifeResult.body);
+        afterAlmogInAppNotification(payload.userId, `${firstName} 🌴`, lifeResult.body, {
+          notificationId: typeof lifeResult.inserted.id === 'string' ? lifeResult.inserted.id : null,
+        });
       }
       return { body: lifeResult?.body ?? '', inserted: lifeResult?.inserted ?? null };
     }
@@ -131,7 +137,9 @@ export async function sendOnboardingCheckInNotification(
           await clearJourneyFollowUp(admin, payload.userId);
         }
         const { afterAlmogInAppNotification } = await import('@/lib/module-api/notifications/lib-notifications-after-almog-insert');
-        afterAlmogInAppNotification(payload.userId, `${firstName} 🌿`, companionResult.body);
+        afterAlmogInAppNotification(payload.userId, `${firstName} 🌿`, companionResult.body, {
+          notificationId: typeof companionResult.inserted.id === 'string' ? companionResult.inserted.id : null,
+        });
       }
       return { body: companionResult?.body ?? '', inserted: companionResult?.inserted ?? null };
     }
@@ -406,7 +414,7 @@ ${dailyBlock ? `${dailyBlock}\n` : ''}${cooldownBlock ? `${cooldownBlock}\n` : '
   const iconEmoji = isKickoffNeeded ? '🚀' : '🌿';
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: inserted, error } = await insertNotification(admin, {
+  const { data: inserted, error, deduped } = await insertNotification(admin, {
       user_id: payload.userId,
       type: 'ai_message',
       title,
@@ -429,13 +437,22 @@ ${dailyBlock ? `${dailyBlock}\n` : ''}${cooldownBlock ? `${cooldownBlock}\n` : '
         journey_phase: phaseForKickoff ?? null,
         habit_ids: journeyCtx?.habits.map((h) => h.id) ?? [],
       },
-    }, { select: 'id, user_id, type, title, archived_at, is_read, is_sent, created_at', single: 'single' });
+    }, {
+      select: 'id, user_id, type, title, archived_at, is_read, is_sent, created_at',
+      single: 'single',
+      idempotencyKey: checkInIdempotencyKey(payload.checkpointDate, payload.checkInIndex),
+    });
 
-  /** dedupe (migration 000089): workflow retry / overlapping cron tick → already sent, no double push */
-  if (error && (error as { code?: string }).code === '23505') {
+  /** dedupe (uq_notifications_user_dedupe_key / meta_unique_bidx): retry / overlapping tick → already sent, no double push */
+  if (deduped) {
+    await releaseAlmogTouchBudget(admin, payload.userId);
     return { body, inserted: null };
   }
   if (error) throw new Error(error.message);
+  /** the main check-in path used to stop here: no device push. Same fan-out as the life/companion branches. */
+  const notificationId = (inserted as { id?: string } | null)?.id ?? null;
+  const { afterAlmogInAppNotification } = await import('@/lib/module-api/notifications/lib-notifications-after-almog-insert');
+  afterAlmogInAppNotification(payload.userId, title, body, { notificationId });
   return { body, inserted: inserted as Record<string, unknown> | null };
 }
 

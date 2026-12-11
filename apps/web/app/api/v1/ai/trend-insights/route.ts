@@ -1,3 +1,4 @@
+import { aiRouteGuard } from '@/lib/ai/ai-route-guard';
 import { enterAiUsage } from '@/lib/ai/usage-meter';
 import { NextResponse } from 'next/server';
 
@@ -15,6 +16,8 @@ export async function GET(request: Request) {
     if (!auth.ok) return auth.response;
 
     const { supabase, user } = auth;
+    const guarded = await aiRouteGuard(user, 'trend_insights', { windows: [{ limit: 30, windowSeconds: 60 }, { limit: 300, windowSeconds: 86_400 }] });
+    if (guarded) return guarded;
     enterAiUsage({ feature: 'trend_insights', userId: user.id });
     const { stats, insight, used_fallback, model } = await buildTrendInsight({
       supabase,

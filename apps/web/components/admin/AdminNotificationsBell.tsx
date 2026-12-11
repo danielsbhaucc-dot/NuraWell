@@ -142,7 +142,7 @@ export function AdminNotificationsBell({ opsHref }: AdminNotificationsBellProps)
         <div className="inline-flex items-center gap-1.5">
           {unreadCount > 0 ? (
             <span
-              className="min-w-[1.35rem] rounded-full bg-coral-500 px-1.5 py-0.5 text-center text-[10px] font-black leading-none text-gc shadow-xs ring-2 ring-[#f2f2f6]"
+              className="min-w-[1.35rem] rounded-full bg-coral-500 px-1.5 py-0.5 text-center text-[10px] font-black leading-none text-gc shadow-xs ring-2 ring-[#f6f2e9]"
               aria-hidden
             >
               {formatUnreadBadgeCount(unreadCount)}
@@ -192,7 +192,7 @@ export function AdminNotificationsBell({ opsHref }: AdminNotificationsBellProps)
             <div className="max-h-[min(24rem,60vh)] overflow-y-auto overflow-x-hidden">
               {loading && notifications.length === 0 ? (
                 <div className="flex justify-center py-8">
-                  <Loader2 className="h-5 w-5 animate-spin text-ink-400" />
+                  <Loader2 className="h-5 w-5 animate-spin text-ink-500" />
                 </div>
               ) : notifications.length === 0 ? (
                 <p className="px-4 py-8 text-center text-sm text-ink-500">אין התראות</p>
@@ -218,7 +218,7 @@ export function AdminNotificationsBell({ opsHref }: AdminNotificationsBellProps)
                             <p className="mt-0.5 wrap-break-word text-xs leading-relaxed text-ink-600">
                               {n.body}
                             </p>
-                            <p className="mt-1 text-[10px] text-ink-400">{fmtTime(n.created_at)}</p>
+                            <p className="mt-1 text-[10px] text-ink-500">{fmtTime(n.created_at)}</p>
                           </div>
                         </div>
                         {!n.is_read ? (

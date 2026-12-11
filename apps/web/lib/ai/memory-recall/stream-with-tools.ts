@@ -5,11 +5,16 @@ import { registerCacheablePrefix } from '../prompt-cache';
  */
 
 import 'server-only';
-import { isStepCount, streamText, type LanguageModel } from 'ai';
+import { createUIMessageStreamResponse, isStepCount, streamText, type LanguageModel, type UIMessageChunk } from 'ai';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { PiiShield } from '../privacy/pii-shield';
-import { looksLikeLeakedThinking, preferSanitizedWriterOutput } from '../sanitize-writer-output';
+import {
+  looksLikeLeakedThinking,
+  preferSanitizedWriterOutput,
+  shouldHoldStreamForThinking,
+} from '../sanitize-writer-output';
+import { CHAT_WRITER_TIMEOUT_MS } from '../chat-pipeline/config';
 import { buildRecallPastMemoryTools } from './recall-tool';
 import { buildTaskLevelTools } from '../task-level-tool';
 import { createAdminClient } from '../../supabase/admin';
@@ -33,14 +38,6 @@ type TextChatMessage = {
   content: string;
 };
 
-function extractAssistantText(parts: Array<{ type: string; text?: string }>): string {
-  return parts
-    .filter((part) => part.type === 'text' && typeof part.text === 'string')
-    .map((part) => part.text!)
-    .join('')
-    .trim();
-}
-
 export async function createMemoryRecallStreamResponse(params: {
   model: LanguageModel;
   staticSystemPrompt: string;
@@ -56,9 +53,22 @@ export async function createMemoryRecallStreamResponse(params: {
   sessionId?: string | null;
   providerOptions?: Record<string, Record<string, string>>;
   debugId?: string;
-  onFinish: (payload: MemoryRecallStreamFinishPayload) => Promise<void>;
-  onEmptyRetry?: () => Promise<string>;
+  /** client disconnect (route passes request.signal); combined with the writer timeout */
+  abortSignal?: AbortSignal;
+  onFinish: (payload: MemoryRecallStreamFinishPayload) => Promise<void> | void;
+  onEmptyRetry?: (signal: AbortSignal) => Promise<string>;
 }): Promise<Response> {
+  const ac = new AbortController();
+  const abortRecall = () => ac.abort();
+  if (params.abortSignal?.aborted) abortRecall();
+  else params.abortSignal?.addEventListener('abort', abortRecall, { once: true });
+  const timer = setTimeout(abortRecall, CHAT_WRITER_TIMEOUT_MS);
+  const releaseAbort = () => {
+    clearTimeout(timer);
+    params.abortSignal?.removeEventListener('abort', abortRecall);
+  };
+  const signal = ac.signal;
+
   const staticPart = [
     params.staticSystemPrompt,
     MEMORY_RECALL_TOOL_PROMPT,
@@ -99,6 +109,7 @@ export async function createMemoryRecallStreamResponse(params: {
     temperature: params.temperature,
     maxOutputTokens: params.maxOutputTokens,
     providerOptions: params.providerOptions,
+    abortSignal: signal,
     // OpenRouter sticky routing per chat session (keeps the prompt cache warm across turns)
     ...(params.sessionId ? { headers: { 'x-session-id': String(params.sessionId).slice(0, 256) } } : {}),
     onStepFinish: (step) => {
@@ -131,42 +142,137 @@ export async function createMemoryRecallStreamResponse(params: {
     },
   });
 
-  return result.toUIMessageStreamResponse({
+  return createUIMessageStreamResponse({
     headers: {
       ...Object.fromEntries(new Headers(params.headers).entries()),
       'x-ai-writer': 'memory-recall-tools',
     },
-    onFinish: async ({ responseMessage, isAborted }) => {
-      if (isAborted) return;
+    stream: result
+      .toUIMessageStream()
+      .pipeThrough(
+        createRecallUiChunkTransform({
+          piiShield: params.piiShield,
+          abortSignal: signal,
+          onEmptyRetry: params.onEmptyRetry,
+          usage: async () => {
+            const usage = await result.usage;
+            return usage
+              ? { inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, totalTokens: usage.totalTokens }
+              : undefined;
+          },
+          onFinish: params.onFinish,
+          onDone: releaseAbort,
+        })
+      ),
+  });
+}
 
-      let text = preferSanitizedWriterOutput(
-        extractAssistantText(
-          (responseMessage.parts ?? []) as Array<{ type: string; text?: string }>
-        )
-      );
+type RecallUiChunk = UIMessageChunk;
 
-      if (params.piiShield) {
-        text = preferSanitizedWriterOutput(params.piiShield.detokenizeText(text));
+/**
+ * Sits between streamText's UI chunks and the client:
+ *  - text deltas are detokenised (PII shield, split tokens handled by the stream detokenizer) and sanitised
+ *    (leaked thinking / bracket meta held back) before they leave the server;
+ *  - an empty/stub reply triggers onEmptyRetry once, and the retry text is streamed (not only saved);
+ *  - onFinish runs exactly once: normal finish, stream error, or abort (client left / timeout) — with the
+ *    text the client actually received.
+ */
+export function createRecallUiChunkTransform(p: {
+  piiShield?: PiiShield | null;
+  abortSignal?: AbortSignal;
+  onEmptyRetry?: (signal: AbortSignal) => Promise<string>;
+  usage?: () => Promise<MemoryRecallStreamFinishPayload['usage']>;
+  onFinish: (payload: MemoryRecallStreamFinishPayload) => Promise<void> | void;
+  onDone?: () => void;
+}): TransformStream<RecallUiChunk, RecallUiChunk> {
+  const detok = p.piiShield?.createStreamDetokenizer() ?? null;
+  /** raw (detokenised) text across all text parts, and how much of its cleaned form was sent */
+  let visibleRaw = '';
+  let sentClean = '';
+  let openTextId: string | null = null;
+  let errored = false;
+  let finished = false;
+  const neverAbort = new AbortController().signal;
+
+  const finishOnce = (text: string, finishReason: string, withUsage: boolean) => {
+    if (finished) return;
+    finished = true;
+    p.onDone?.();
+    void (async () => {
+      const usage = withUsage && p.usage ? await Promise.race([p.usage().catch(() => undefined), new Promise<undefined>((r) => setTimeout(() => r(undefined), 1500))]) : undefined;
+      await p.onFinish({ text, usage, finishReason });
+    })().catch((err) => {
+      console.warn('[ai/chat]', { stage: 'memory_recall_on_finish_failed', error: err instanceof Error ? err.message : String(err) });
+    });
+  };
+  const onAbort = () => finishOnce(sentClean, 'aborted', false);
+  if (p.abortSignal?.aborted) onAbort();
+  else p.abortSignal?.addEventListener('abort', onAbort, { once: true });
+
+  /** next delta for the client: cleaned(visibleRaw) minus what was already sent */
+  const takeDelta = (): string => {
+    if (shouldHoldStreamForThinking(visibleRaw)) return '';
+    const cleaned = preferSanitizedWriterOutput(visibleRaw);
+    if (!cleaned.startsWith(sentClean)) return ''; // sanitizer rewrote earlier text — never resend
+    const delta = cleaned.slice(sentClean.length);
+    sentClean = cleaned;
+    return delta;
+  };
+
+  return new TransformStream<RecallUiChunk, RecallUiChunk>({
+    async transform(chunk, controller) {
+      if (chunk.type === 'text-start') {
+        openTextId = chunk.id;
+        controller.enqueue(chunk);
+        return;
       }
-
-      if ((!text || looksLikeLeakedThinking(text)) && params.onEmptyRetry) {
-        text = preferSanitizedWriterOutput((await params.onEmptyRetry()).trim());
+      if (chunk.type === 'text-delta') {
+        visibleRaw += detok ? detok.push(chunk.delta) : chunk.delta;
+        const delta = takeDelta();
+        if (delta) controller.enqueue({ ...chunk, delta });
+        return;
       }
-
-      const usage = await result.usage;
-      const finishReason = await result.finishReason;
-
-      await params.onFinish({
-        text,
-        usage: usage
-          ? {
-              inputTokens: usage.inputTokens,
-              outputTokens: usage.outputTokens,
-              totalTokens: usage.totalTokens,
-            }
-          : undefined,
-        finishReason: finishReason ?? undefined,
-      });
+      if (chunk.type === 'text-end') {
+        if (detok) visibleRaw += detok.flush();
+        const delta = takeDelta();
+        if (delta) controller.enqueue({ type: 'text-delta', id: chunk.id, delta });
+        openTextId = null;
+        controller.enqueue(chunk);
+        return;
+      }
+      if (chunk.type === 'error') {
+        errored = true;
+        controller.enqueue(chunk);
+        return;
+      }
+      if (chunk.type === 'abort') {
+        finishOnce(sentClean, 'aborted', false);
+        controller.enqueue(chunk);
+        return;
+      }
+      if (chunk.type === 'finish') {
+        let text = sentClean.trim();
+        let finishReason = String(chunk.finishReason ?? 'stop');
+        if ((!text || looksLikeLeakedThinking(text)) && p.onEmptyRetry && !p.abortSignal?.aborted) {
+          const retry = preferSanitizedWriterOutput((await p.onEmptyRetry(p.abortSignal ?? neverAbort).catch(() => '')).trim());
+          if (retry) {
+            const id = `${openTextId ?? 'retry'}-retry`;
+            controller.enqueue({ type: 'text-start', id });
+            controller.enqueue({ type: 'text-delta', id, delta: retry });
+            controller.enqueue({ type: 'text-end', id });
+            text = retry;
+            finishReason = 'stop';
+          }
+        }
+        finishOnce(text, errored && !text ? 'error' : finishReason, true);
+        controller.enqueue(chunk);
+        return;
+      }
+      controller.enqueue(chunk);
+    },
+    flush() {
+      // stream ended without a finish chunk (provider error) — save what the client saw
+      finishOnce(sentClean.trim(), errored ? 'error' : 'stop', true);
     },
   });
 }

@@ -10,6 +10,8 @@ import {
   Footprints,
   Globe,
   LayoutDashboard,
+  Layers,
+  FileUp,
   Music,
   Sparkles,
   UserCircle,
@@ -87,6 +89,8 @@ export function OpsHomeDashboard({ publishedCount, totalSteps }: OpsHomeDashboar
       </OpsGroup>
 
       <OpsGroup title="תוכן">
+        <OpsRow href={to('/journey/content')} icon={Layers} tone="emerald" title="מרכז התוכן" desc="איפה ממלאים שיעורים, מדריכים, אתגר וידע" />
+        <OpsRow href={to('/journey/import')} icon={FileUp} tone="emerald" title="ייבוא שיעורים מקובץ" desc="הרבה שיעורים בבת אחת, כטיוטות" />
         <OpsRow href={to('/journey')} icon={Footprints} tone="cyan" title="מסע וצעדים" desc="תחנות, יצירה, עריכה ופרסום" />
         <OpsRow href={to('/mentors')} icon={Sparkles} tone="violet" title="מנטורים" desc="אלמוג ודולב" />
         <OpsRow href={to('/audio')} icon={Music} tone="rose" title="מוזיקת רקע" desc="פלייליסטים לשיעורים" />

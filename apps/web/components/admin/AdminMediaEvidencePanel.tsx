@@ -230,7 +230,7 @@ export function ItemCard({ item, open, onToggle, onChanged }: { item: Item; open
   return (
     <li className={cn(opsGlassCardClass, 'p-3 sm:p-4', !item.present && 'opacity-70')} data-testid="media-evidence-item">
       <StepUpDialog open={!!stepUpKind} purpose="ops.sensitive" reason="הפקת תיק ראיות" onClose={() => setStepUpKind(null)} onVerified={() => { const k = stepUpKind; setStepUpKind(null); if (k) void run(k); }} />
-      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 text-right">
+      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 text-start">
         <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl border border-gc/50 bg-glass/70 backdrop-blur-md">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {src ? <img src={src} alt="" loading="lazy" className="h-full w-full object-contain p-1" /> : <K.Icon size={22} className="text-secondary-700" aria-hidden />}

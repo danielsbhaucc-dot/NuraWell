@@ -94,9 +94,9 @@ export function ActionHubProvider({ children }: { children: ReactNode }) {
             className="fixed bottom-0 right-0 left-0 z-215 mx-auto flex w-full max-w-md flex-col rounded-t-[28px] outline-hidden"
             style={{
               maxHeight: 'min(88dvh, 520px)',
-              border: '1px solid rgba(255,255,255,0.4)',
+              border: '1px solid rgba(246,242,233,0.4)',
               background:
-                'linear-gradient(165deg, rgba(255,255,255,0.5) 0%, rgba(242,242,246,0.52) 48%, rgba(255,255,255,0.42) 100%)',
+                'linear-gradient(165deg, rgba(246,242,233,0.5) 0%, rgba(246,242,233,0.52) 48%, rgba(246,242,233,0.42) 100%)',
               boxShadow: '0 -24px 56px rgba(6,78,59,0.16)',
               backdropFilter: 'blur(22px)',
               WebkitBackdropFilter: 'blur(22px)',
@@ -114,7 +114,7 @@ export function ActionHubProvider({ children }: { children: ReactNode }) {
             <div className="shrink-0 px-5 pb-4 text-start">
               <p
                 className="text-lg font-black text-[#1A1730]"
-                style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+                style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
               >
                 עדכון למנטור
               </p>
@@ -129,23 +129,23 @@ export function ActionHubProvider({ children }: { children: ReactNode }) {
                 onClick={openUpdateTasks}
                 className="w-full text-start rounded-[22px] p-px transition active:scale-[0.99] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/60"
                 style={{
-                  background: 'linear-gradient(135deg, rgba(16,185,129,0.55), rgba(52,211,153,0.35), rgba(242,242,246,0.65))',
+                  background: 'linear-gradient(135deg, rgba(16,185,129,0.55), rgba(52,211,153,0.35), rgba(246,242,233,0.65))',
                   boxShadow: '0 12px 36px rgba(6,78,59,0.1)',
                 }}
               >
                 <div
                   className="flex items-center gap-4 rounded-[21px] px-4 py-4 flex-row-reverse"
                   style={{
-                    background: 'linear-gradient(180deg, rgba(242,242,246,0.72) 0%, rgba(242,242,246,0.45) 100%)',
-                    border: '1px solid rgba(242,242,246,0.65)',
-                    boxShadow: 'inset 0 1px 0 rgba(242,242,246,0.85)',
+                    background: 'linear-gradient(180deg, rgba(246,242,233,0.72) 0%, rgba(246,242,233,0.45) 100%)',
+                    border: '1px solid rgba(246,242,233,0.65)',
+                    boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.85)',
                   }}
                 >
                   <div
                     className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl"
                     style={{
                       background: 'linear-gradient(145deg, #047857, #10b981)',
-                      boxShadow: '0 8px 22px rgba(4,120,87,0.28), inset 0 1px 0 rgba(255,255,255,0.25)',
+                      boxShadow: '0 8px 22px rgba(4,120,87,0.28), inset 0 1px 0 rgba(246,242,233,0.25)',
                     }}
                   >
                     <ClipboardCheck className="h-7 w-7 text-on-dark" strokeWidth={2.2} />
@@ -169,23 +169,23 @@ export function ActionHubProvider({ children }: { children: ReactNode }) {
                 onClick={openPlans}
                 className="w-full text-start rounded-[22px] p-px transition active:scale-[0.99] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-secondary-500/60"
                 style={{
-                  background: 'linear-gradient(135deg, rgba(13,148,136,0.5), rgba(45,212,191,0.35), rgba(242,242,246,0.65))',
+                  background: 'linear-gradient(135deg, rgba(13,148,136,0.5), rgba(45,212,191,0.35), rgba(246,242,233,0.65))',
                   boxShadow: '0 12px 36px rgba(13,148,136,0.1)',
                 }}
               >
                 <div
                   className="flex items-center gap-4 rounded-[21px] px-4 py-4 flex-row-reverse"
                   style={{
-                    background: 'linear-gradient(180deg, rgba(242,242,246,0.72) 0%, rgba(240,253,250,0.45) 100%)',
-                    border: '1px solid rgba(242,242,246,0.65)',
-                    boxShadow: 'inset 0 1px 0 rgba(242,242,246,0.85)',
+                    background: 'linear-gradient(180deg, rgba(246,242,233,0.72) 0%, rgba(240,253,250,0.45) 100%)',
+                    border: '1px solid rgba(246,242,233,0.65)',
+                    boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.85)',
                   }}
                 >
                   <div
                     className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl"
                     style={{
                       background: 'linear-gradient(145deg, #0f766e, #14b8a6)',
-                      boxShadow: '0 8px 22px rgba(15,118,110,0.28), inset 0 1px 0 rgba(255,255,255,0.25)',
+                      boxShadow: '0 8px 22px rgba(15,118,110,0.28), inset 0 1px 0 rgba(246,242,233,0.25)',
                     }}
                   >
                     <ListChecks className="h-7 w-7 text-on-dark" strokeWidth={2.2} />
@@ -209,23 +209,23 @@ export function ActionHubProvider({ children }: { children: ReactNode }) {
                 onClick={openHistory}
                 className="w-full text-start rounded-[22px] p-px transition active:scale-[0.99] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-secondary-400/50"
                 style={{
-                  background: 'linear-gradient(135deg, rgba(56,189,248,0.4), rgba(207,208,214,0.35), rgba(242,242,246,0.6))',
+                  background: 'linear-gradient(135deg, rgba(56,189,248,0.4), rgba(207,208,214,0.35), rgba(246,242,233,0.6))',
                   boxShadow: '0 12px 36px rgba(14,116,144,0.08)',
                 }}
               >
                 <div
                   className="flex items-center gap-4 rounded-[21px] px-4 py-4 flex-row-reverse"
                   style={{
-                    background: 'linear-gradient(180deg, rgba(242,242,246,0.76) 0%, rgba(240,249,255,0.45) 100%)',
-                    border: '1px solid rgba(242,242,246,0.65)',
-                    boxShadow: 'inset 0 1px 0 rgba(242,242,246,0.88)',
+                    background: 'linear-gradient(180deg, rgba(246,242,233,0.76) 0%, rgba(240,249,255,0.45) 100%)',
+                    border: '1px solid rgba(246,242,233,0.65)',
+                    boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.88)',
                   }}
                 >
                   <div
                     className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl"
                     style={{
                       background: 'linear-gradient(145deg, #0369a1, #38bdf8)',
-                      boxShadow: '0 8px 22px rgba(3,105,161,0.22), inset 0 1px 0 rgba(255,255,255,0.2)',
+                      boxShadow: '0 8px 22px rgba(3,105,161,0.22), inset 0 1px 0 rgba(246,242,233,0.2)',
                     }}
                   >
                     <History className="h-7 w-7 text-on-dark" strokeWidth={2.2} />
@@ -245,23 +245,23 @@ export function ActionHubProvider({ children }: { children: ReactNode }) {
                 onClick={openDeclined}
                 className="w-full text-start rounded-[22px] p-px transition active:scale-[0.99] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-coral-400/50"
                 style={{
-                  background: 'linear-gradient(135deg, rgba(251,113,133,0.45), rgba(207,208,214,0.35), rgba(242,242,246,0.6))',
+                  background: 'linear-gradient(135deg, rgba(251,113,133,0.45), rgba(207,208,214,0.35), rgba(246,242,233,0.6))',
                   boxShadow: '0 12px 36px rgba(190,24,93,0.08)',
                 }}
               >
                 <div
                   className="flex items-center gap-4 rounded-[21px] px-4 py-4 flex-row-reverse"
                   style={{
-                    background: 'linear-gradient(180deg, rgba(242,242,246,0.76) 0%, rgba(255,241,242,0.42) 100%)',
-                    border: '1px solid rgba(242,242,246,0.65)',
-                    boxShadow: 'inset 0 1px 0 rgba(242,242,246,0.88)',
+                    background: 'linear-gradient(180deg, rgba(246,242,233,0.76) 0%, rgba(255,241,242,0.42) 100%)',
+                    border: '1px solid rgba(246,242,233,0.65)',
+                    boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.88)',
                   }}
                 >
                   <div
                     className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl"
                     style={{
                       background: 'linear-gradient(145deg, #be123c, #fb7185)',
-                      boxShadow: '0 8px 22px rgba(190,18,60,0.22), inset 0 1px 0 rgba(255,255,255,0.2)',
+                      boxShadow: '0 8px 22px rgba(190,18,60,0.22), inset 0 1px 0 rgba(246,242,233,0.2)',
                     }}
                   >
                     <UserX className="h-7 w-7 text-on-dark" strokeWidth={2.2} />

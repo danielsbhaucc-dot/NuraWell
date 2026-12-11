@@ -162,7 +162,7 @@ export function SecuritySettingsClient() {
             <ShieldCheck className="h-6 w-6 text-accent-200" aria-hidden />
           </div>
           <div>
-            <h1 className="text-2xl font-black" style={{ fontFamily: 'Rubik, Heebo, sans-serif' }}>כניסה ואבטחה</h1>
+            <h1 className="text-2xl font-black" style={{ fontFamily: 'var(--font-rubik), var(--font-heebo), sans-serif' }}>כניסה ואבטחה</h1>
             <p className="text-sm text-primary-50/90">כניסה מהירה עם הפנים או האצבע, וקודי גיבוי לשעת הצורך</p>
           </div>
         </div>
@@ -213,7 +213,7 @@ export function SecuritySettingsClient() {
                 <Fingerprint className="h-5 w-5 text-primary-700" aria-hidden />
               </div>
               <div>
-                <h2 id="pk-h" className="font-black text-ink" style={{ fontFamily: 'Rubik, Heebo, sans-serif' }}>
+                <h2 id="pk-h" className="font-black text-ink" style={{ fontFamily: 'var(--font-rubik), var(--font-heebo), sans-serif' }}>
                   Face ID וטביעת אצבע
                 </h2>
                 <p className="text-sm leading-relaxed text-ink-soft">
@@ -227,7 +227,7 @@ export function SecuritySettingsClient() {
             ) : (
               <ul className="space-y-2">
                 {state.passkeys.map((p) => (
-                  <li key={p.id} className="flex items-center gap-3 rounded-xl border border-[#cfd0d6] bg-glass/70 backdrop-blur-md p-3">
+                  <li key={p.id} className="flex items-center gap-3 rounded-xl border border-[#d3cec6] bg-glass/70 backdrop-blur-md p-3">
                     <Smartphone className="h-5 w-5 shrink-0 text-secondary-600" aria-hidden />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold text-ink">{p.label}</p>
@@ -269,7 +269,7 @@ export function SecuritySettingsClient() {
                 <KeyRound className="h-5 w-5 text-accent-700" aria-hidden />
               </div>
               <div>
-                <h2 id="bc-h" className="font-black text-ink" style={{ fontFamily: 'Rubik, Heebo, sans-serif' }}>
+                <h2 id="bc-h" className="font-black text-ink" style={{ fontFamily: 'var(--font-rubik), var(--font-heebo), sans-serif' }}>
                   קודי גיבוי
                 </h2>
                 <p className="text-sm leading-relaxed text-ink-soft">
@@ -278,7 +278,7 @@ export function SecuritySettingsClient() {
               </div>
             </div>
             <Divider />
-            <div className="flex items-center justify-between rounded-xl border border-[#cfd0d6] bg-glass-hi/80 p-3">
+            <div className="flex items-center justify-between rounded-xl border border-[#d3cec6] bg-glass-hi/80 p-3">
               <span className="text-sm font-bold text-ink">קודים שנשארו</span>
               <span className={`text-lg font-black ${state.backup_codes_left <= 2 ? 'text-coral-600' : 'text-primary-700'}`}>
                 {state.backup_codes_left} / 10
@@ -302,7 +302,7 @@ export function SecuritySettingsClient() {
         <h3 id="rm-h" className="text-lg font-black text-ink">להסיר את מפתח הגישה?</h3>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">אחרי ההסרה לא יהיה אפשר להיכנס איתו. תמיד אפשר להוסיף אותו שוב.</p>
         <div className="mt-5 flex gap-2">
-          <button type="button" onClick={() => void removePasskey()} disabled={busy !== null} className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-coral-600 font-bold text-on-dark disabled:opacity-50">
+          <button type="button" onClick={() => void removePasskey()} disabled={busy !== null} className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-coral-700 font-bold text-on-dark disabled:opacity-50">
             {busy === 'remove' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
             כן, להסיר
           </button>
@@ -330,14 +330,14 @@ export function SecuritySettingsClient() {
         <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-linear-to-br from-accent-200 to-primary-200 ring-1 ring-accent-400/60">
           <KeyRound className="h-6 w-6 text-accent-800" aria-hidden />
         </div>
-        <h3 id="codes-h" className="text-center text-xl font-black text-ink" style={{ fontFamily: 'Rubik, Heebo, sans-serif' }}>
+        <h3 id="codes-h" className="text-center text-xl font-black text-ink" style={{ fontFamily: 'var(--font-rubik), var(--font-heebo), sans-serif' }}>
           קודי הגיבוי שלך
         </h3>
         <p className="mt-1 text-center text-sm text-ink-soft">הם מוצגים עכשיו בפעם היחידה. כדאי לשמור אותם במקום בטוח.</p>
         <div className="my-4 h-px bg-linear-to-l from-transparent via-accent-300/80 to-transparent" aria-hidden />
         <ol dir="ltr" className="grid grid-cols-2 gap-2">
           {(codes ?? []).map((c) => (
-            <li key={c} className="rounded-xl border border-[#cfd0d6] bg-glass/85 backdrop-blur-md py-2 text-center font-mono text-[15px] font-bold tracking-wider text-ink">
+            <li key={c} className="rounded-xl border border-[#d3cec6] bg-glass/85 backdrop-blur-md py-2 text-center font-mono text-[15px] font-bold tracking-wider text-ink">
               {c}
             </li>
           ))}

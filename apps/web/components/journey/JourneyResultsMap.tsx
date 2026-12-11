@@ -7,7 +7,7 @@ type MapPalette = { bg: string; border: string; tag: string; pin: string; text: 
 
 const SUCCESS_PALETTES: MapPalette[] = [
   {
-    bg: 'linear-gradient(145deg, #f2f2f6 0%, #e8e8ed 100%)',
+    bg: 'linear-gradient(145deg, #f6f2e9 0%, #ece8e0 100%)',
     border: 'rgba(16,185,129,0.38)',
     tag: '#047857',
     pin: '#10b981',
@@ -15,7 +15,7 @@ const SUCCESS_PALETTES: MapPalette[] = [
     muted: '#065f46',
   },
   {
-    bg: 'linear-gradient(145deg, #f2f2f6 0%, #e8e8ed 100%)',
+    bg: 'linear-gradient(145deg, #f6f2e9 0%, #ece8e0 100%)',
     border: 'rgba(20,184,166,0.36)',
     tag: '#0f766e',
     pin: '#14b8a6',
@@ -23,7 +23,7 @@ const SUCCESS_PALETTES: MapPalette[] = [
     muted: '#115e59',
   },
   {
-    bg: 'linear-gradient(145deg, #f2f2f6 0%, #cfd0d6 55%, #e8e8ed 100%)',
+    bg: 'linear-gradient(145deg, #f6f2e9 0%, #d3cec6 55%, #ece8e0 100%)',
     border: 'rgba(132,204,22,0.34)',
     tag: '#3f6212',
     pin: '#84cc16',
@@ -34,7 +34,7 @@ const SUCCESS_PALETTES: MapPalette[] = [
 
 const FAIL_PALETTES: MapPalette[] = [
   {
-    bg: 'linear-gradient(145deg, #f2f2f6 0%, #e8e8ed 100%)',
+    bg: 'linear-gradient(145deg, #f6f2e9 0%, #ece8e0 100%)',
     border: 'rgba(239,68,68,0.36)',
     tag: '#b91c1c',
     pin: '#ef4444',
@@ -42,7 +42,7 @@ const FAIL_PALETTES: MapPalette[] = [
     muted: '#991b1b',
   },
   {
-    bg: 'linear-gradient(145deg, #f2f2f6 0%, #fecdd3 100%)',
+    bg: 'linear-gradient(145deg, #f6f2e9 0%, #fecdd3 100%)',
     border: 'rgba(244,63,94,0.34)',
     tag: '#be123c',
     pin: '#f43f5e',
@@ -50,7 +50,7 @@ const FAIL_PALETTES: MapPalette[] = [
     muted: '#9f1239',
   },
   {
-    bg: 'linear-gradient(145deg, #f2f2f6 0%, #fbcfe8 100%)',
+    bg: 'linear-gradient(145deg, #f6f2e9 0%, #fbcfe8 100%)',
     border: 'rgba(236,72,153,0.32)',
     tag: '#be185d',
     pin: '#ec4899',
@@ -100,7 +100,7 @@ function ResultMapCardShell({
             <MapPin className="h-4 w-4" style={{ color: palette.pin }} />
           </span>
           <span
-            className="inline-flex items-center rounded-full px-3 py-1 text-[11px] font-black tracking-wide"
+            className="inline-flex items-center rounded-full px-3 py-1 text-xs font-black tracking-wide"
             style={{
               background: `${palette.pin}18`,
               color: palette.tag,
@@ -111,7 +111,7 @@ function ResultMapCardShell({
           </span>
         </div>
         <span
-          className="inline-flex w-fit items-center gap-1 self-start text-[11px] font-black px-2.5 py-1 rounded-full shrink-0 sm:self-center"
+          className="inline-flex w-fit items-center gap-1 self-start text-xs font-black px-2.5 py-1 rounded-full shrink-0 sm:self-center"
           style={{
             background: ok ? 'rgba(16,185,129,0.22)' : 'rgba(239,68,68,0.18)',
             color: ok ? '#047857' : '#b91c1c',

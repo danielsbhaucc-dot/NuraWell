@@ -193,7 +193,7 @@ export function DemoWelcomeClient({ token }: Props) {
               >
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.16)_0%,transparent_42%,rgba(0,0,0,0.12)_100%)]"
+                  className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(246,242,233,0.16)_0%,transparent_42%,rgba(0,0,0,0.12)_100%)]"
                 />
                 <span
                   aria-hidden

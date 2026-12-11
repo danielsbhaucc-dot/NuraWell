@@ -48,7 +48,7 @@ export function JourneyResultsDrawer({
           data-nura-overlay="1"
           className="fixed bottom-0 left-0 right-0 z-190 mx-auto flex max-h-[min(90dvh,920px)] h-auto w-full max-w-md flex-col rounded-t-[26px] outline-hidden shadow-[0_-12px_48px_rgba(0,0,0,0.2)] sm:max-h-[85vh]"
           style={{
-            background: 'linear-gradient(180deg, #f2f2f6 0%, #f2f2f6 40%, #f2f2f6 100%)',
+            background: 'linear-gradient(180deg, #f6f2e9 0%, #f6f2e9 40%, #f6f2e9 100%)',
           }}
         >
           <Drawer.Title className="sr-only">{title}</Drawer.Title>
@@ -59,11 +59,11 @@ export function JourneyResultsDrawer({
             style={{ background: h.gradient }}
           >
             <div className="flex justify-center pb-2 pt-2.5">
-              <div className="h-1.5 w-12 rounded-full" style={{ background: 'rgba(255,255,255,0.42)' }} />
+              <div className="h-1.5 w-12 rounded-full" style={{ background: 'rgba(246,242,233,0.42)' }} />
             </div>
             <div className="px-5 pb-5 text-center">
-              <div className="mb-2 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-black text-on-dark/95"
-                style={{ background: 'rgba(255,255,255,0.16)', border: '0.5px solid rgba(255,255,255,0.28)' }}>
+              <div className="mb-2 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-black text-on-dark/95"
+                style={{ background: 'rgba(246,242,233,0.16)', border: '0.5px solid rgba(246,242,233,0.28)' }}>
                 <Map className="h-3.5 w-3.5" style={{ color: h.accent }} />
                 המפה שלך
               </div>

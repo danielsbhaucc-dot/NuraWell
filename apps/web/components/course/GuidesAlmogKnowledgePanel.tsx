@@ -27,7 +27,7 @@ export function GuidesAlmogKnowledgePanel({ entries }: GuidesAlmogKnowledgePanel
     <div
       className="mb-4 rounded-2xl overflow-hidden"
       style={{
-        background: 'linear-gradient(135deg, rgba(242,242,246,0.95) 0%, rgba(242,242,246,0.88) 100%)',
+        background: 'linear-gradient(135deg, rgba(246,242,233,0.95) 0%, rgba(246,242,233,0.88) 100%)',
         border: '1px solid rgba(20,184,166,0.28)',
         boxShadow: '0 6px 20px rgba(6,78,59,0.08)',
       }}
@@ -64,20 +64,20 @@ export function GuidesAlmogKnowledgePanel({ entries }: GuidesAlmogKnowledgePanel
               key={entry.courseId}
               className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm"
               style={{
-                background: entry.indexed ? 'rgba(242,242,246,0.72)' : 'rgba(242,242,246,0.5)',
+                background: entry.indexed ? 'rgba(246,242,233,0.72)' : 'rgba(246,242,233,0.5)',
                 border: `1px solid ${entry.indexed ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.3)'}`,
               }}
             >
               <BookOpen className="h-4 w-4 shrink-0 text-primary-600" />
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-primary-950 truncate">{entry.title}</p>
-                <p className="text-[11px] text-primary-700/75">
+                <p className="text-xs text-primary-700/75">
                   {entry.chapterCount} פרקים
                   {entry.indexed ? ` · ${entry.chunkCount} קטעי ידע` : ' · עדיין לא נסרק ל-RAG'}
                 </p>
               </div>
               <span
-                className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold"
+                className="shrink-0 rounded-full px-2 py-0.5 text-xs font-bold"
                 style={{
                   background: entry.indexed ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.2)',
                   color: entry.indexed ? '#047857' : '#b45309',

@@ -7,11 +7,12 @@ import { currentAiUserId, recordBatchUsage } from '@/lib/ai/usage-meter';
 import { publicAppUrlForAiReferer } from '../../public-app-url';
 import type { ChatSummaryType } from './chat-period-keys';
 import { adaptGroqChatBody, groqCompatFetch } from '../groq-compat';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 export const CHAT_SUMMARY_MODEL =
   process.env.CHAT_SUMMARY_MODEL?.trim() ||
   process.env.MEMORY_EXTRACTION_MODEL?.trim() ||
-  'openai/gpt-oss-120b';
+  MODEL_DEFAULTS.backgroundStrong.slug;
 
 const TYPE_LABELS: Record<ChatSummaryType, string> = {
   daily: 'יום',

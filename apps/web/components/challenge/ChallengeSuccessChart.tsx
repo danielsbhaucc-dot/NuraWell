@@ -66,7 +66,7 @@ export function ChallengeSuccessChart() {
                     }`}
                     title={`${count} הצלחות`}
                   />
-                  <span className="text-[8px] text-on-dark/30">{dayKey.slice(8, 10)}</span>
+                  <span className="text-xs text-on-dark/30">{dayKey.slice(8, 10)}</span>
                 </div>
               );
             })

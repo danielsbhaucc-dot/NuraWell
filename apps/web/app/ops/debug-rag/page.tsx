@@ -119,7 +119,7 @@ export default function RagDebugPage() {
           </label>
           <textarea
             id="rag-test-message"
-            className="min-h-[120px] w-full rounded-lg border border-ink-300 bg-background-card p-3 text-sm text-ink-900 placeholder:text-ink-400 focus:border-primary-600 focus:outline-hidden focus:ring-1 focus:ring-primary-600"
+            className="min-h-[120px] w-full rounded-lg border border-ink-300 bg-background-card p-3 text-sm text-ink-900 placeholder:text-ink-500 focus:border-primary-600 focus:outline-hidden focus:ring-1 focus:ring-primary-600"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             disabled={busy}

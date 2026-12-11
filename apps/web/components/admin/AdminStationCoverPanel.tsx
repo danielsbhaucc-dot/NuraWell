@@ -190,7 +190,7 @@ function CoverSummaryRow({
               <ImageIcon className="h-5 w-5 text-ink-faint" aria-hidden />
             )}
           </div>
-          <div className="min-w-0 text-right">
+          <div className="min-w-0 text-start">
             <p className="text-sm font-bold text-ink">תמונת רקע לכרטיס התחנה</p>
             <p className="mt-0.5 text-xs text-ink-faint">
               {hasCover ? 'מוגדרת תמונה שתוצג במסע.' : 'לא הוגדרה תמונה — יוצג עיצוב ברירת המחדל.'}

@@ -46,19 +46,19 @@ export function ChallengeShareCard({ firstName, summary }: Props) {
       <div className="mt-4 flex justify-center gap-6 text-center">
         <div>
           <div className="font-display text-2xl font-black text-primary-300">{summary.days_active}</div>
-          <div className="text-[10px] text-on-dark/40">ימים</div>
+          <div className="text-xs text-on-dark/40">ימים</div>
         </div>
         <div>
           <div className="font-display text-2xl font-black text-primary-300">
             {summary.total_task_completions}
           </div>
-          <div className="text-[10px] text-on-dark/40">משימות</div>
+          <div className="text-xs text-on-dark/40">משימות</div>
         </div>
         <div>
           <div className="font-display text-2xl font-black text-primary-300">
             {summary.total_success_events}
           </div>
-          <div className="text-[10px] text-on-dark/40">הצלחות</div>
+          <div className="text-xs text-on-dark/40">הצלחות</div>
         </div>
       </div>
       <button

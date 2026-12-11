@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { jerusalemTodayStartIso } from '@/lib/module-api/agent/lib-ai-almog-notify-day-context';
+import { calendarQuietReason, type HebrewMomentKind } from '@/lib/time/hebrew-calendar';
 import {
   decideInactivityFade,
   FADE_DAILY_FROM_DAYS,
@@ -132,17 +133,33 @@ export async function isUserNotifyEligible(admin: SupabaseClient, userId: string
 
 export type NotifyGateReason = 'not_notify_recipient' | 'prefs_off' | 'inactivity_fade' | 'safety_pause' | 'quiet_hours';
 
-/**
- * Quiet time for automatic Almog touches: nights, 22:00–07:00 Israel time (the 08:00 habit slot stays).
- * Shabbat / holidays are NOT applied here on purpose: lib/time/hebrew-calendar.ts isQuietWindow silences
- * Friday 12:00 → Saturday night, which for many users is exactly when support matters. That is a
- * product decision (global or per-user preference), not a default.
- */
-export function isNotifyQuietTime(now: Date): boolean {
+/** Night window for automatic Almog touches: 22:00–07:00 Israel time (the 08:00 habit slot stays). */
+export function isNotifyNightTime(now: Date): boolean {
   const hm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now);
   const [h, m] = hm.split(':').map(Number);
   const minutes = h * 60 + m;
   return minutes >= 22 * 60 || minutes < 7 * 60;
+}
+
+/**
+ * Why a system-initiated nudge must wait now, or null. Owner decision: besides nights (22:00–07:00),
+ * Shabbat (Friday 12:00 → Saturday night), Yom Tov (incl. the eve) and memorial days are quiet, using
+ * lib/time/hebrew-calendar.ts isQuietWindow semantics (calendarQuietReason). Only for opt-in callers
+ * (`respectQuietHours`): user-scheduled reminders, user-chosen check-in times and the guardian's
+ * pre-lapse touch stay exempt.
+ */
+export function notifyQuietReason(now: Date): 'night' | HebrewMomentKind | null {
+  if (isNotifyNightTime(now)) return 'night';
+  try {
+    return calendarQuietReason(now);
+  } catch {
+    // calendar lookup failure → be quiet rather than nudge on Shabbat by mistake
+    return 'shabbat';
+  }
+}
+
+export function isNotifyQuietTime(now: Date): boolean {
+  return notifyQuietReason(now) != null;
 }
 export type NotifyGateResult =
   | { ok: true; inactiveDays: number; tier: 'active' | 'daily' | 'weekly' | 'monthly'; prefs: NotificationPrefs }

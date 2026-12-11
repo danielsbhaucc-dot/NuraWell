@@ -128,7 +128,7 @@ export function NotificationCard({
       <button
         type="button"
         title={viewMode === 'inbox' ? 'העבר לארכיון' : 'החזר לתיבה'}
-        className="absolute top-2.5 inset-s-2.5 z-10 inline-flex h-8 w-8 items-center justify-center rounded-lg text-primary-800/70 transition hover:bg-primary-100/80 hover:text-primary-900"
+        className="absolute top-2.5 inset-s-2.5 z-10 inline-flex h-8 w-8 after:absolute after:-inset-1.5 items-center justify-center rounded-lg text-primary-800/70 transition hover:bg-primary-100/80 hover:text-primary-900"
         onClick={(e) =>
           viewMode === 'inbox' ? void onArchive(n.id, e) : void onUnarchive(n.id, e)
         }
@@ -152,7 +152,7 @@ export function NotificationCard({
           title="סמן כנקרא"
           aria-label="סמן כנקרא"
           onClick={handleMarkReadClick}
-          className="absolute top-2.5 inset-e-2.5 z-10 inline-flex h-7 w-7 items-center justify-center rounded-full bg-accent-500/85 text-on-dark shadow-xs ring-2 ring-accent-100/80 transition hover:bg-primary-600 hover:ring-primary-100/90 active:scale-95"
+          className="absolute top-2.5 inset-e-2.5 z-10 inline-flex h-7 w-7 after:absolute after:-inset-2 items-center justify-center rounded-full bg-accent-500/85 text-on-dark shadow-xs ring-2 ring-accent-100/80 transition hover:bg-primary-600 hover:ring-primary-100/90 active:scale-95"
         >
           <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />
         </button>
@@ -163,17 +163,17 @@ export function NotificationCard({
         <div className="flex flex-row-reverse items-start gap-3">
           <div className="min-w-0 flex-1 space-y-1.5">
             {isPlatform && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-iris-200/60 px-2 py-0.5 text-[10px] font-bold text-iris-950">
+              <span className="inline-flex items-center gap-1 rounded-full bg-iris-200/60 px-2 py-0.5 text-xs font-bold text-iris-950">
                 🛡️ מערכת · פרטיות
               </span>
             )}
             {isChallenge && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary-200/60 px-2 py-0.5 text-[10px] font-bold text-primary-950">
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary-200/60 px-2 py-0.5 text-xs font-bold text-primary-950">
                 🏆 אתגר 14 יום
               </span>
             )}
             {isCheckpoint && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-accent-200/60 px-2 py-0.5 text-[10px] font-bold text-accent-950">
+              <span className="inline-flex items-center gap-1 rounded-full bg-accent-200/60 px-2 py-0.5 text-xs font-bold text-accent-950">
                 🌿 {habitLabel ? `מעקב הרגל · ${habitLabel}` : 'מעקב הרגל'}
                 {groupCount && groupCount > 1 ? ` · ${groupCount} הודעות` : ''}
               </span>
@@ -183,7 +183,7 @@ export function NotificationCard({
                 {n.title}
               </h3>
               <time
-                className="shrink-0 text-[11px] font-medium text-primary-800/55 tabular-nums whitespace-nowrap"
+                className="shrink-0 text-xs font-medium text-primary-800/55 tabular-nums whitespace-nowrap"
                 dateTime={n.created_at}
               >
                 {relative}
@@ -233,7 +233,7 @@ export function NotificationCard({
                 <div className="flex h-11 w-11 items-center justify-center rounded-full bg-iris-100 text-lg ring-2 ring-iris-200/80 shadow-md">
                   {n.icon_emoji ?? '🔒'}
                 </div>
-                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-iris-700 px-1.5 py-px text-[8px] font-bold text-iris-50 shadow-sm">
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-iris-700 px-1.5 py-px text-xs font-bold text-iris-50 shadow-sm">
                   מערכת
                 </span>
               </div>
@@ -248,7 +248,7 @@ export function NotificationCard({
                     e.currentTarget.src = aiAvatarFallback;
                   }}
                 />
-                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary-700 px-1.5 py-px text-[8px] font-bold text-primary-50 shadow-sm">
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary-700 px-1.5 py-px text-xs font-bold text-primary-50 shadow-sm">
                   {aiBadge}
                 </span>
               </div>

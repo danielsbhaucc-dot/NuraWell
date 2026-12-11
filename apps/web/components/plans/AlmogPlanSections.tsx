@@ -252,7 +252,7 @@ export function AlmogPlanSections() {
             {reminders.map((r) => (
               <li key={r.id} className="flex items-start justify-between gap-3 rounded-xl bg-cream px-3 py-2 text-sm text-primary-900">
                 <span className="min-w-0">
-                  <span className="block text-[11px] font-bold text-primary-700">{REMINDER_KIND[r.kind] ?? 'תזכורת'}</span>
+                  <span className="block text-xs font-bold text-primary-700">{REMINDER_KIND[r.kind] ?? 'תזכורת'}</span>
                   {r.title}
                 </span>
                 <span className="shrink-0 text-xs font-semibold text-primary-700">{fmt(r.fire_at)}</span>
@@ -300,7 +300,7 @@ function PlanCard({
       data-task-id={taskId}
       className={`relative flex scroll-mt-24 flex-col gap-2 overflow-hidden rounded-[24px] bg-glass/85 backdrop-blur-md p-4 pt-5 shadow-[0_10px_28px_rgba(6,78,59,0.08)] ring-1 ring-primary-900/6 before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-linear-to-l ${t.bar} data-[highlight=true]:ring-4 data-[highlight=true]:ring-primary-300/70`}
     >
-      {kicker ? <span className={`w-fit rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ${t.pill}`}>{kicker}</span> : null}
+      {kicker ? <span className={`w-fit rounded-full px-2 py-0.5 text-xs font-bold ring-1 ${t.pill}`}>{kicker}</span> : null}
       {children}
     </div>
   );
@@ -309,7 +309,7 @@ function PlanCard({
 export function SectionHead({ id, kicker, title }: { id: string; kicker: string; title: string }) {
   return (
     <div className="mt-2">
-      <p className="text-[11px] font-bold tracking-[0.08em] text-primary-700/80">{kicker}</p>
+      <p className="text-xs font-bold tracking-[0.08em] text-primary-700/80">{kicker}</p>
       <h2 id={id} className="text-[21px] font-black leading-tight text-primary-900">
         {title}
       </h2>
