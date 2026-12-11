@@ -3,7 +3,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   mountA11yWidget, NURAWELL_THEME, DEFAULT_THEME, DEFAULT_SETTINGS, FEATURES, RESERVED_FEATURES, buildEffectsCss, effectiveFeatures,
-  applyPxTextScale, a11yBootstrapScript, isViewportBottomBar, liftToClear, findFreeLift, isSafeCachedCss, cssCacheKey, collectObstacles, speechChunks, pageOutline, readableText, CHANGE_EVENT,
+  applyPxTextScale, a11yBootstrapScript, isViewportBottomBar, liftToClear, findFreeLift, isSafeCachedCss, cssCacheKey, collectObstacles, scriptJson, speechChunks, pageOutline, readableText, CHANGE_EVENT,
   type A11yWidgetHandle, type A11ySettings,
 } from '@core/a11y-kit';
 
@@ -250,6 +250,12 @@ describe('FAB and tall bottom sheets', () => {
     try {
       expect(collectObstacles(document).some((b) => b.top === 164 && b.bottom === 208)).toBe(true);
     } finally { Element.prototype.getBoundingClientRect = orig; }
+  });
+
+  it('scriptJson cannot end an inline script', () => {
+    const out = scriptJson('</script><script>alert(1)</script>\u2028');
+    expect(out).not.toMatch(/[<>\u2028]/);
+    expect(JSON.parse(out)).toBe('</script><script>alert(1)</script>\u2028');
   });
 
   it('findFreeLift covers as little as possible when a notice fills the screen', () => {

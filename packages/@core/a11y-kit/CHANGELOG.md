@@ -1,5 +1,8 @@
 # @core/a11y-kit
 
+## 0.3.1
+- `a11yBootstrapScript` escapes the storage key with `scriptJson` (no `<`, `>`, `/`, U+2028/2029 inside the inline script). The key was already restricted to `[\w:.-]`; this makes the guarantee explicit for code scanners.
+
 ## 0.3.0
 - **Mount is idempotent.** A second `mountA11yWidget` on the same document returns a shared, ref-counted handle (React StrictMode mounts twice). A stale `#ca11y-root` left by a crashed mount is replaced.
 - **Saturation filters sit on `<html>`.** A filter on body's children made them a containing block, so `position:fixed` bars scrolled away.

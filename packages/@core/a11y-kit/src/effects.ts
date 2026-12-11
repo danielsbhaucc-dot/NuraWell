@@ -270,9 +270,15 @@ export function isSafeCachedCss(css: string): boolean {
  * Inline script for <head> (give it the page's CSP nonce): applies the saved effects before hydration, so
  * a returning user's text size and contrast do not flash in after the widget mounts. Pure, no network.
  */
+/** JSON for a value placed inside an inline <script>: characters that could end the script or the string are escaped. */
+const SCRIPT_UNSAFE: Record<string, string> = { '<': '\\u003C', '>': '\\u003E', '/': '\\u002F', '\u2028': '\\u2028', '\u2029': '\\u2029' };
+export function scriptJson(value: unknown): string {
+  return JSON.stringify(value).replace(/[<>/\u2028\u2029]/g, (c) => SCRIPT_UNSAFE[c] ?? c);
+}
+
 export function a11yBootstrapScript(storageKey: string): string {
   if (!/^[\w:.-]{1,80}$/.test(storageKey)) throw new Error('invalid storageKey');
-  const k = JSON.stringify(cssCacheKey(storageKey));
+  const k = scriptJson(cssCacheKey(storageKey));
   const safe = isSafeCachedCss.toString();
   return `(function(){try{var c=localStorage.getItem(${k});if(!c)return;var ok=(${safe})(c);if(!ok)return;var d=document,s=d.getElementById("ca11y-effects");if(!s){s=d.createElement("style");s.id="ca11y-effects";d.head.appendChild(s);}s.textContent=c;}catch(e){}})();`;
 }

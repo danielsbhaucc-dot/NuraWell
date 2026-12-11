@@ -5,6 +5,7 @@ import { Accessibility } from 'lucide-react';
 import { openAccessibilityMenu } from './AccessibilityToolbarClient';
 
 /** Statement page: opens the accessibility menu (same as the round button or Alt+A). */
+// skipcq: JS-0067 -- ES module export, not a global
 export function OpenAccessibilityMenuButton() {
   const [unavailable, setUnavailable] = useState(false);
   return (
