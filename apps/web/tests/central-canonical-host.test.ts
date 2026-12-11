@@ -111,7 +111,7 @@ describe.each(HOSTS)('parent flows on %s', (host) => {
   };
 
   /** Fake parent: the token endpoint enforces exact redirect_uri and PKCE like platform-core does. */
-  const parent = (want: { redirectUri: string; challenge: string }) => vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+  const parent = (want: { redirectUri: string; challenge: string }) => vi.fn((input: RequestInfo | URL, init?: RequestInit): Promise<Response> | Response => {
     const url = String(input);
     const body = init?.body ? JSON.parse(String(init.body)) as Record<string, unknown> : null;
     fetches.push({ url, body });

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { appOriginForRequest, authorizeUrl, onCanonicalOrigin, packSigninTx, pkceChallenge, randomToken, redirectUriFor, SIGNIN_COOKIE, type AuthorizeMode } from '@/lib/central/parent-connect';
+import { appOriginForRequest, authorizeUrl, onCanonicalOrigin, packSigninTx, pkceChallenge, randomToken, redirectUriFor, SIGNIN_COOKIE, type AuthorizeMode, type SigninIntent } from '@/lib/central/parent-connect';
 import { accessClosed, centralAuthOn, signinMode } from '@/lib/central/parent-signin';
 
 export const runtime = 'nodejs';
@@ -17,6 +17,9 @@ const readMode = (raw: string | null): AuthorizeMode | undefined | 'unsupported'
   return raw === 'passkey' || raw === 'qr' ? raw : 'unsupported';
 };
 
+const readIntent = (raw: string | null): SigninIntent => (raw === 'signup' ? 'signup' : 'login');
+const screenFor = (intent: SigninIntent): 'signup' | undefined => (intent === 'signup' ? 'signup' : undefined);
+
 // skipcq: JS-0067 -- Next.js route handler export, not a global
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -29,11 +32,11 @@ export async function GET(request: Request) {
   if (!appOrigin) return NextResponse.redirect(onCanonicalOrigin(request.url));
   const modeParam = readMode(url.searchParams.get('mode'));
   if (modeParam === 'unsupported') return NextResponse.redirect(new URL('/login?e=parent_unsupported', request.url));
-  const intent = url.searchParams.get('intent') === 'signup' ? 'signup' : 'login';
+  const intent = readIntent(url.searchParams.get('intent'));
   const state = randomToken(32), verifier = randomToken(48), nonce = randomToken(24);
   const res = NextResponse.redirect(authorizeUrl(state, await pkceChallenge(verifier), nonce, {
     mode: modeParam,
-    screen: intent === 'signup' ? 'signup' : undefined,
+    screen: screenFor(intent),
     redirectUri: redirectUriFor(appOrigin),
   }));
   res.cookies.set(SIGNIN_COOKIE, packSigninTx(state, verifier, nonce, intent), { httpOnly: true, secure: true, sameSite: 'lax', path: '/api/v1/central', maxAge: 600 });

@@ -27,11 +27,12 @@ const httpsOrigin = (value: string): string | null => {
  * A bare origin, or null. https with a DNS host and no port, path, query, fragment or credentials.
  * Plain http is accepted only for a loopback host with a port, and never when NODE_ENV is production.
  */
+const loopbackOrigin = (value: string, env: Env): string | null => (env.NODE_ENV === 'production' ? null : value);
+
 export const strictOrigin = (raw: string | undefined, env: Env = process.env): string | null => {
-  const value = raw?.trim() ?? '';
-  if (!value || value.length > 200) return null;
-  if (LOOPBACK_RE.test(value)) return env.NODE_ENV === 'production' ? null : value;
-  return httpsOrigin(value);
+  const value = (raw ?? '').trim();
+  if (!/^.{1,200}$/.test(value)) return null;
+  return LOOPBACK_RE.test(value) ? loopbackOrigin(value, env) : httpsOrigin(value);
 };
 
 /** Parent origin from PLATFORM_PARENT_ORIGIN, else the default. */

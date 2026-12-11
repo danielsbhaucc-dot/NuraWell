@@ -29,14 +29,25 @@ const startQr = async (request: NextRequest): Promise<NextResponse> => {
 };
 
 /** Poll with the server-held poll token and the same state. The code goes back only to this browser. */
-const pollQr = async (request: NextRequest): Promise<NextResponse> => {
+/** The sign-in transaction and poll token this browser holds, or null when either is missing. */
+const pollContext = (request: NextRequest): { state: string; pollToken: string } | null => {
   const tx = unpackSigninTx(request.cookies.get(SIGNIN_COOKIE)?.value);
-  const pollToken = request.cookies.get(QR_POLL_COOKIE)?.value ?? '';
-  if (!tx || !pollToken) return NextResponse.json({ status: 'denied' }, { headers: noStore });
-  const polled = await pollParentQr({ origin: PARENT, secret: productSecret(), state: tx.state, pollToken });
+  const pollToken = request.cookies.get(QR_POLL_COOKIE)?.value;
+  return tx && pollToken ? { state: tx.state, pollToken } : null;
+};
+
+/** Approved with a code: hand it to this browser with its state. Anything else: only the status. */
+const pollAnswer = (value: { status: string; code?: string | null }, state: string): NextResponse =>
+  value.status === 'approved' && value.code
+    ? NextResponse.json({ status: 'approved', code: value.code, state }, { headers: noStore })
+    : NextResponse.json({ status: value.status }, { headers: noStore });
+
+const pollQr = async (request: NextRequest): Promise<NextResponse> => {
+  const ctx = pollContext(request);
+  if (!ctx) return NextResponse.json({ status: 'denied' }, { headers: noStore });
+  const polled = await pollParentQr({ origin: PARENT, secret: productSecret(), ...ctx });
   if (!polled.ok) return NextResponse.json({ error: shown(polled.error), status: 'denied' }, { status: 403, headers: noStore });
-  if (polled.value.status !== 'approved' || !polled.value.code) return NextResponse.json({ status: polled.value.status }, { headers: noStore });
-  return NextResponse.json({ status: 'approved', code: polled.value.code, state: tx.state }, { headers: noStore });
+  return pollAnswer(polled.value, ctx.state);
 };
 
 /** Parent QR inside the existing dialog. The client secret stays on the server. Local /api/v1/auth/qr is not called. */
