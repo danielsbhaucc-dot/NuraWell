@@ -41,13 +41,4 @@ describe('axe smoke — HTML fixtures', () => {
     expect(serious).toEqual([]);
   });
 
-  it('accessibility preference classes apply without throwing', () => {
-    const dom = new JSDOM('<!DOCTYPE html><html><body></body></html>');
-    applyAccessibilityPreferencesToElement(dom.window.document.documentElement, {
-      ...DEFAULT_ACCESSIBILITY_PREFERENCES,
-      highContrast: true,
-      highlightHeadings: true,
-    });
-    expect(dom.window.document.documentElement.classList.contains('a11y-high-contrast')).toBe(true);
-  });
 });

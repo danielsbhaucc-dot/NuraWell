@@ -6,7 +6,8 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JourneyStepProgress } from '../../lib/types/journey';
 import { useJourneyProgressLive } from '../../lib/journey/use-journey-progress-live';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useReducedMotion } from '@/lib/client/useReducedMotion';
 import {
   CheckCircle2,
   Lock,
