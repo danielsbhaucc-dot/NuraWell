@@ -14,10 +14,10 @@ import { linkCreds, dropLinkCreds } from '@/lib/central/link-creds';
  */
 const DEFAULT_PRODUCT_ID = 'nurawell';
 /** Product id on the parent registry: PLATFORM_PRODUCT_ID when it is a well-formed id, else 'nurawell'. */
-export function productIdFrom(env: Record<string, string | undefined>): string {
+export const productIdFrom = (env: Record<string, string | undefined>): string => {
   const raw = env.PLATFORM_PRODUCT_ID?.trim() ?? '';
   return /^[a-z0-9-]{2,40}$/.test(raw) ? raw : DEFAULT_PRODUCT_ID;
-}
+};
 const SETTINGS_TTL_MS = 30_000;
 const STATUS_PUBLIC_JWK = { kty: 'EC', crv: 'P-256', x: 'BBkaKRyCVQGtBwmLHmXFF0FnX-5LQZayAbZIjW3stvw', y: 'X_ed_4mON3I-7bSob8rreWnP48DldEZNTPNc1fBI1KM' } as const;
 
