@@ -21,7 +21,7 @@ import {
   type RecentHabitNotificationMeta,
 } from './similar-habit-dedupe';
 
-export type AlmogTouchSendGateReason = 'touch_fatigue' | 'similar_habit_recent' | 'not_notify_recipient' | 'prefs_off' | 'inactivity_fade' | 'safety_pause';
+export type AlmogTouchSendGateReason = 'touch_fatigue' | 'similar_habit_recent' | 'not_notify_recipient' | 'prefs_off' | 'inactivity_fade' | 'safety_pause' | 'quiet_hours';
 
 export type AlmogTouchSendGate =
   | { ok: true }
@@ -30,6 +30,8 @@ export type AlmogTouchSendGate =
 export type GateAlmogUserFacingTouchOpts = {
   /** אם מסופק — בודקים dedupe להרגלים דומים בחלון ה-cooldown. */
   habitIds?: string[];
+  /** system-initiated nudge (not scheduled by the user) → skip during night quiet hours 22:00–07:00 */
+  respectQuietHours?: boolean;
 };
 
 /**
@@ -45,7 +47,7 @@ export async function gateAlmogUserFacingTouch(
    * שער אחיד: נמען זכאי + notification_prefs + דעיכת חוסר-פעילות (יום 1: נדג' אחד,
    * מיום 2: פעם ביום, אחרי שבוע: פעם בשבוע) — *לפני* כלל 3 ביום של משימה פתוחה.
    */
-  const gate = await evaluateNotifyGate(admin, userId);
+  const gate = await evaluateNotifyGate(admin, userId, { respectQuietHours: opts.respectQuietHours });
   if (!gate.ok) return { ok: false, reason: gate.reason };
   const todayTouches = await fetchTodayAlmogTouches(admin, userId);
   // כולל presence — תקרת 3 מגעים ביום חלה על כל מגע משתמש-פונה.

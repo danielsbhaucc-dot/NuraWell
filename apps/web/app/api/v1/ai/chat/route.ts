@@ -139,7 +139,6 @@ import {
   detectHabitIntent,
 } from '../../../../../lib/ai/chat-habit-intent';
 import {
-  classifyResponse,
   isReportingCategory,
 } from '../../../../../lib/ai/response-classifier';
 import {
@@ -221,6 +220,7 @@ import {
 import { buildAdminUserJourneyReport } from '../../../../../lib/admin/build-user-journey-report';
 import { formatUserProgressForAi } from '../../../../../lib/ai/format-user-progress-for-ai';
 import { readJsonBody } from '../../../../../lib/api/json-request';
+import { fenceUserData } from '../../../../../lib/ai/fence-user-data';
 import { formatNotificationReplyContextBlock } from '@/lib/module-api/notifications/lib-notifications-notification-chat-context';
 import { extractSource } from '@/lib/module-api/notifications/lib-notifications-replyable';
 import {
@@ -251,9 +251,14 @@ export const dynamic = 'force-dynamic';
  */
 export const preferredRegion = 'fra1'; // next to Supabase (Frankfurt, eu-central-1)
 
+/** Abuse / cost caps: one oversized turn would otherwise fan out to router + embeddings + writer + QC. */
+const CHAT_MAX_MESSAGES = 200;
+const CHAT_MAX_USER_CHARS = 4000;
+const CHAT_MAX_BODY_BYTES = 512 * 1024;
+
 const chatBodySchema = z.object({
   /** `useChat` sends UI messages (with parts). Keep it flexible. */
-  messages: z.array(z.unknown()),
+  messages: z.array(z.unknown()).max(CHAT_MAX_MESSAGES),
   session_id: z.string().uuid().optional(),
   user_id: z.string().uuid().optional(),
   /** מזהה התראה — מזריק הקשר כשהמשתמש עונה מהתראה */
@@ -1834,68 +1839,6 @@ async function routeChatContextWithCheapModel(
   );
 }
 
-function formatChatSummaryPromptBlock(summary: unknown): string | null {
-  return formatConversationFilePromptBlock(summary);
-}
-
-async function summarizeChatTurnWithCheapModel({
-  previousSummary,
-  userMessage,
-  assistantMessage,
-}: {
-  previousSummary?: string;
-  userMessage: string;
-  assistantMessage: string;
-}): Promise<string | null> {
-  const openrouterKey = process.env.OPENROUTER_API_KEY?.trim();
-  if (!openrouterKey || !assistantMessage.trim()) return null;
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8_000);
-  try {
-    const response = await meteredFetch(fetch, { feature: 'chat_turn_summary' })('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${openrouterKey}`,
-        'HTTP-Referer': publicAppUrlForAiReferer(),
-        'X-Title': 'NuraWell',
-      },
-      body: JSON.stringify({
-        model: CHAT_ROUTER_MODEL,
-        temperature: 0,
-        max_tokens: 700,
-        provider: { only: [...CHAT_ROUTER_PROVIDER_ONLY] },
-        messages: [
-          {
-            role: 'system',
-            content: conversationFileSystemInstructions(),
-          },
-          {
-            role: 'user',
-            content: buildConversationFileUserPrompt({
-              previousFile: previousSummary,
-              userMessage,
-              assistantMessage,
-            }),
-          },
-        ],
-      }),
-      signal: controller.signal,
-    });
-    if (!response.ok) return null;
-    const data = (await response.json()) as {
-      choices?: Array<{ message?: { content?: string | null } }>;
-    };
-    const summary = normalizeLine(data.choices?.[0]?.message?.content ?? '').slice(0, 2800);
-    return summary || null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 function extractFirstName(fullName: string | null | undefined): string | null {
   if (!fullName) return null;
   const clean = fullName.trim();
@@ -2505,7 +2448,7 @@ async function handleChatPost(request: Request) {
    */
   const [rateResult, rawBody] = await Promise.all([
     consumeMultiRateLimits(user.id, 'ai_chat', chatRateLimitWindows()),
-    readJsonBody(request),
+    readJsonBody(request, { maxBytes: CHAT_MAX_BODY_BYTES }),
   ]);
   if (!rateResult.ok) {
     console.warn('[ai/chat]', {
@@ -2554,6 +2497,9 @@ async function handleChatPost(request: Request) {
     console.error('[ai/chat]', { debug_id: debugId, stage: 'empty_message' });
     return new Response(JSON.stringify({ error: 'Empty user message' }), { status: 400 });
   }
+  if (lastUserText.length > CHAT_MAX_USER_CHARS) {
+    return new Response(JSON.stringify({ error: 'message_too_long', max_chars: CHAT_MAX_USER_CHARS }), { status: 413 });
+  }
 
   /**
    * Health-consent hard gate — runs before ANY use of the text (router, embeddings, models,
@@ -2581,6 +2527,15 @@ async function handleChatPost(request: Request) {
       });
     }
   }
+  /**
+   * crisis safety net FIRST: deterministic, independent of the model and of health consent.
+   * (Before this ran after the consent gate, so a user without consent who wrote a self-harm
+   * disclosure got the generic consent notice.) Only the category is recorded, never the text.
+   */
+  const crisisSignal = detectCrisisSignals(lastUserText);
+  if (crisisSignal.redFlag && !parsed.data.resume_assistant) {
+    void recordCrisisSignal(createAdminClient(), user.id, 'chat', crisisSignal).catch(() => {});
+  }
   const healthConsentOff = (await healthConsentStatus(user.id)) !== 'granted';
   if (healthConsentOff) {
     messages = sanitizeIncomingMessages(messages as never).messages as typeof messages;
@@ -2595,6 +2550,7 @@ async function handleChatPost(request: Request) {
         debugId,
         ensureSession: ensureChatSession,
         insert: insertAiInteraction,
+        crisisReply: crisisSignal.redFlag ? (crisisSignal.escalationMessage ?? undefined) : undefined,
       });
     }
   }
@@ -2602,11 +2558,6 @@ async function handleChatPost(request: Request) {
   const almogRegisterPromise = import('../../../../../lib/ai/almog-register').then(({ resolveAlmogRegister }) =>
     resolveAlmogRegister(createAdminClient(), user.id, lastUserText),
   ).catch(() => 'casual' as const);
-  /** crisis safety net: deterministic, independent of the model (card is shown client-side by the same detector) */
-  const crisisSignal = detectCrisisSignals(lastUserText);
-  if (crisisSignal.redFlag && !parsed.data.resume_assistant) {
-    void recordCrisisSignal(createAdminClient(), user.id, 'chat', crisisSignal).catch(() => {});
-  }
 
   stage = 'message_ok';
   const earlySignals = detectChatSignals(lastUserText);
@@ -2706,8 +2657,10 @@ async function handleChatPost(request: Request) {
     ? Promise.resolve([])
     : fetchUserGuideSummaries(supabase, user.id).catch(() => []);
   const challengeContextPromise = fetchChallengeAlmogContextBlock(supabase, user.id).catch(() => null);
+  let sessionOwnedElsewhere = false;
   const ensureSessionPromise = ensureChatSession(supabase, { sessionId, userId: user.id }).catch(
     (sessionErr) => {
+      if (sessionErr instanceof Error && sessionErr.message === 'chat_session_owned_elsewhere') sessionOwnedElsewhere = true;
       console.warn('[ai/chat]', {
         debug_id: debugId,
         stage: 'ensure_chat_session_failed',
@@ -2979,6 +2932,12 @@ async function handleChatPost(request: Request) {
   const reasoningParam = buildReasoningParam(useReasoningForTurn);
 
   const chatSession = await ensureSessionPromise;
+  if (sessionOwnedElsewhere) {
+    return new Response(JSON.stringify({ error: 'session_invalid', message: 'השיחה לא נמצאה. מתחילים שיחה חדשה.' }), {
+      status: 409,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
 
   if (chatSession?.status === 'closed') {
     return new Response(
@@ -3536,8 +3495,12 @@ async function handleChatPost(request: Request) {
     if (routerSummary) {
       contextSections.push(`[נתב-הקשר] ${routerSummary.slice(0, 240)}`);
     }
-    if (sessionLiveFileBlock) contextSections.push(sessionLiveFileBlock);
-    if (crossSessionBlock) contextSections.push(crossSessionBlock);
+    /** user-derived blocks are fenced as data (prompt-injection guard, lib/ai/fence-user-data.ts) */
+    const sessionLiveFileFenced = fenceUserData('קובץ השיחה', sessionLiveFileBlock);
+    const crossSessionFenced = fenceUserData('סיכומי שיחות קודמות', crossSessionBlock);
+    const ragMemoryFenced = () => fenceUserData('זיכרונות רלוונטיים', ragMemoryBlock);
+    if (sessionLiveFileFenced) contextSections.push(sessionLiveFileFenced);
+    if (crossSessionFenced) contextSections.push(crossSessionFenced);
     const turnCountBlock = formatSessionTurnCountBlock(recentMessages.length);
     if (turnCountBlock) contextSections.push(turnCountBlock);
 
@@ -3563,8 +3526,8 @@ async function handleChatPost(request: Request) {
      * נשלף סמנטית לפי ההודעה (needs_principles) — נכנס רק כשרלוונטי.
      */
     if (principlesBlock) contextSections.push(principlesBlock);
-    if (workingMemoryBlock) contextSections.push(workingMemoryBlock);
-    if (memoryDossierBlock) contextSections.push(memoryDossierBlock);
+    { const f = fenceUserData('זיכרון עבודה', workingMemoryBlock); if (f) contextSections.push(f); }
+    { const f = fenceUserData('תיק זיכרון', memoryDossierBlock); if (f) contextSections.push(f); }
     // always-on core state: recent deviations (streak broken / unusual success / SOS after quiet)
     const notableChangesBlock = await notableChangesPromise;
     if (notableChangesBlock) contextSections.push(notableChangesBlock);
@@ -3577,8 +3540,8 @@ async function handleChatPost(request: Request) {
      */
     for (const block of commitmentBlocks) contextSections.push(block);
     if (journeyFollowUpBlock) contextSections.push(journeyFollowUpBlock);
-    if (lifeContextBlock) contextSections.push(lifeContextBlock);
-    if (onboardingContextBlock) contextSections.push(onboardingContextBlock);
+    { const f = fenceUserData('הקשר חיים', lifeContextBlock); if (f) contextSections.push(f); }
+    { const f = fenceUserData('תשובות היכרות', onboardingContextBlock); if (f) contextSections.push(f); }
 
     if (turnSignalsBlock) contextSections.push(turnSignalsBlock);
     if (turnHabitBlock) contextSections.push(turnHabitBlock);
@@ -3691,7 +3654,7 @@ async function handleChatPost(request: Request) {
     }
     const repetitionHint = await repetitionHintPromise;
     if (repetitionHint) contextSections.push(repetitionHint);
-    if (ragMemoryBlock) contextSections.push(ragMemoryBlock);
+    { const f = ragMemoryFenced(); if (f) contextSections.push(f); }
     // מצב רוח מהפרופיל כפול לזיכרון העבודה — מדלגים אם הזיכרון כבר נשלח.
     if (moodFromProfile && !(leanContext && workingMemoryBlock))
       contextSections.push(moodFromProfile);
@@ -3745,7 +3708,7 @@ async function handleChatPost(request: Request) {
     // Internal/test accounts only (same rule as the Luna test lane); real users stay OFF unless the global flag is set.
     if ((contextCondenserEnabled() || internalTestAccount) && openrouterKey) {
       // Off by default. Rewrites only recall blocks (vector memories + cross-session summaries); dossier/core state, safety, commitments untouched. Fail-safe → full context.
-      const condensable = new Set([ragMemoryBlock, crossSessionBlock].filter(Boolean));
+      const condensable = new Set([ragMemoryFenced(), crossSessionFenced].filter(Boolean));
       const c = await condenseContextSections({
         sections: contextSections,
         userMessage: lastUserText,

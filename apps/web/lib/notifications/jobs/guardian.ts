@@ -274,9 +274,9 @@ export async function handlePost(request: Request) {
   });
 }
 
-export async function handleGet() {
-  return NextResponse.json(
-    { error: 'Method Not Allowed — POST only' },
-    { status: 405, headers: { Allow: 'POST' } }
-  );
+export async function handleGet(request: Request) {
+  /** GET runs the same job behind the same cron auth (handlePost → authorizeCronRequest): some
+   *  Upstash schedules are plain URL calls (GET), and a 405 here meant the job silently never ran.
+   *  An unauthenticated prefetch/monitor GET is still rejected by the auth check. */
+  return handlePost(request);
 }

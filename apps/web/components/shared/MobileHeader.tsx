@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { User } from '@supabase/supabase-js';
 import { BookOpen, TrendingUp, UserCircle, X, Menu, Home, LogOut, ListChecks, ShoppingBag, ExternalLink } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { signOutClient } from '@/lib/module-api/auth-signup/lib-auth-sign-out-client';
 import { motion, AnimatePresence } from 'framer-motion';
 import { NotificationsBellButton } from '@/lib/module-api/notifications/components-notifications-NotificationsBellButton';
@@ -26,6 +26,15 @@ const menuItems = [
 
 export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  /** Escape closes the menu (keyboard users) */
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isMenuOpen]);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const fullName = String(profileFullName || '').trim();
   const firstName = fullName.split(/\s+/)[0] || '';
@@ -47,7 +56,9 @@ export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
           <div className="flex min-w-[96px] items-center justify-start">
             <button
               aria-label={isMenuOpen ? 'סגור תפריט' : 'פתח תפריט'}
-              className="w-[42px] h-[42px] rounded-[14px] flex flex-col items-center justify-center gap-[4px] transition-all duration-200 hover:scale-105 active:scale-90"
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-main-menu"
+              className="w-11 h-11 rounded-[14px] flex flex-col items-center justify-center gap-[4px] transition-all duration-200 hover:scale-105 active:scale-90"
               style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.2)', backdropFilter: 'blur(10px)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.15)' }}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
@@ -90,6 +101,7 @@ export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
         <AnimatePresence>
           {isMenuOpen && (
             <motion.div
+              id="mobile-main-menu"
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}

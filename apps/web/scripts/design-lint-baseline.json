@@ -137,10 +137,6 @@
  "components/admin/AdminStationCoverPanel.tsx": {
   "rawButton": 2
  },
- "components/admin/AdminStepsList.tsx": {
-  "rawHex": 5,
-  "arbitraryColor": 1
- },
  "components/admin/AdminUsersClient.tsx": {
   "rawButton": 3
  },
@@ -180,9 +176,6 @@
   "rawHex": 1,
   "rawButton": 1
  },
- "components/admin/SystemKnowledgeIngestForm.tsx": {
-  "rawButton": 1
- },
  "components/admin/TranscriptAccessStatusPanel.tsx": {
   "rawHex": 4,
   "arbitraryColor": 4
@@ -210,9 +203,6 @@
   "rawHex": 31,
   "arbitraryColor": 1,
   "rawButton": 5
- },
- "components/ai/AIFeedbackCard.tsx": {
-  "rawHex": 10
  },
  "components/ai/AIOverlaysClient.tsx": {
   "rawHex": 2,
@@ -338,21 +328,10 @@
  "components/course/HabitTracker.tsx": {
   "rawHex": 7
  },
- "components/course/ImageGallery.tsx": {
-  "white": 8,
-  "rawButton": 4
- },
  "components/course/LessonImmersivePath.tsx": {
   "white": 10,
   "rawHex": 17,
   "rawButton": 4
- },
- "components/course/LessonNav.tsx": {
-  "rawHex": 9
- },
- "components/course/PDFViewer.tsx": {
-  "white": 7,
-  "rawHex": 1
  },
  "components/course/ProgressPageClient.tsx": {
   "white": 4,
@@ -495,11 +474,6 @@
  "components/journey/TaskDailySlots.tsx": {
   "white": 3,
   "rawHex": 4
- },
- "components/journey/TaskHistoryPageClient.tsx": {
-  "white": 1,
-  "rawHex": 5,
-  "arbitraryColor": 1
  },
  "components/journey/TaskLevelProgressCard.tsx": {
   "rawHex": 5,
@@ -708,7 +682,7 @@
   "rawButton": 1
  },
  "components/shared/Toast.tsx": {
-  "white": 7,
+  "white": 2,
   "rawHex": 32
  },
  "components/summaries/GenerateSummaryButton.tsx": {

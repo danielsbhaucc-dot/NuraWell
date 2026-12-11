@@ -151,7 +151,7 @@ export async function sendPassivePresenceNotification(
   const userId = params.userId;
 
   // presence נספר בתקרת 3 מגעים ביום — לא חריג שמציף.
-  const touchGate = await gateAlmogUserFacingTouch(admin, userId);
+  const touchGate = await gateAlmogUserFacingTouch(admin, userId, { respectQuietHours: true });
   if (!touchGate.ok) return null;
 
   const [{ firstName, genderInstruction }, lastActiveMap, userCtx, recentBodies] =

@@ -393,7 +393,7 @@ export async function sendLifeContextTouch(
   checkInTime?: string
 ): Promise<{ body: string; inserted: Record<string, unknown> | null } | null> {
   const { gateAlmogUserFacingTouch } = await import('@/lib/module-api/notifications/lib-notifications-almog-touch-send-gate');
-  const touchGate = await gateAlmogUserFacingTouch(admin, userId);
+  const touchGate = await gateAlmogUserFacingTouch(admin, userId, { respectQuietHours: true });
   if (!touchGate.ok) return null;
 
   const time =

@@ -46,7 +46,8 @@ export async function deliverWebPushAfterAlmogNotification(
     tag: opts?.tag ?? `almog-${userId.slice(0, 8)}`,
   });
 
-  if (!result.ok && result.error?.includes('410')) {
+  /** 404/410 = subscription expired or revoked by the browser → forget it. */
+  if (!result.ok && (result.statusCode === 404 || result.statusCode === 410)) {
     const next = { ...ctx };
     delete next.web_push;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

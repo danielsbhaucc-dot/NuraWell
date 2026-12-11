@@ -348,6 +348,12 @@ async function runMasterCron() {
           nudgeSkipped++;
           continue;
         }
+        /** full user-facing gate: safety pause, opt-out, quiet hours, inactivity fade, 3/day cap */
+        const { gateAlmogUserFacingTouch } = await import('@/lib/notifications/almog-touch-send-gate');
+        if (!(await gateAlmogUserFacingTouch(admin, userId, { respectQuietHours: true })).ok) {
+          nudgeSkipped++;
+          continue;
+        }
 
         const { data: recentNudge } = await admin
           .from('notifications')
@@ -461,7 +467,7 @@ async function runMasterCron() {
           continue;
         }
         /** unified gate: recipient + prefs + inactivity fade (once/day → once/week) */
-        const gate = await evaluateNotifyGate(admin, userId);
+        const gate = await evaluateNotifyGate(admin, userId, { respectQuietHours: true });
         if (!gate.ok) {
           actionCounts.silent++;
           nudgeSkipped++;
@@ -949,11 +955,11 @@ async function runMasterCron() {
  * או ניווט שגוי, ולגרום לכתיבת אלפי notifications + קריאת DeepSeek בעלות.
  * Upstash QStash Schedules ממילא שולח POST (ראו docs/CRON_SCHEDULES_SETUP.md).
  */
-export async function handleGet() {
-  return NextResponse.json(
-    { error: 'Method Not Allowed — POST only' },
-    { status: 405, headers: { Allow: 'POST' } }
-  );
+export async function handleGet(request: Request) {
+  /** GET runs the same job behind the same cron auth (handlePost → authorizeCronRequest): some
+   *  Upstash schedules are plain URL calls (GET), and a 405 here meant the job silently never ran.
+   *  An unauthenticated prefetch/monitor GET is still rejected by the auth check. */
+  return handlePost(request);
 }
 
 export async function handlePost(request: Request) {

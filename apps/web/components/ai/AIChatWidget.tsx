@@ -1699,6 +1699,11 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
             ) : (
             <>
             <div
+              role="log"
+              aria-live="polite"
+              aria-relevant="additions"
+              aria-label="שיחה עם אלמוג"
+              aria-busy={status === 'streaming'}
               className="relative min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-4 text-start"
               style={{
                 WebkitOverflowScrolling: 'touch',
@@ -2239,6 +2244,9 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                   <textarea
                     dir="rtl"
                     rows={1}
+                    aria-label="הודעה לאלמוג"
+                    maxLength={4000}
+                    enterKeyHint="send"
                     value={input}
                     onChange={(e) => {
                       const next = e.target.value;
@@ -2259,7 +2267,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                           ? 'ענה לאלמוג על מה ששאל...'
                           : 'כתוב לי מה עובר עליך...'
                     }
-                    className="max-h-24 min-h-[40px] flex-1 resize-none rounded-xl border-0 bg-transparent px-3 py-2 text-[14px] leading-snug text-start text-on-dark outline-hidden placeholder:text-on-dark/35 disabled:opacity-60"
+                    className="max-h-24 min-h-[44px] flex-1 resize-none rounded-xl border-0 bg-transparent px-3 py-2 text-[16px] leading-snug text-start text-on-dark outline-hidden focus-visible:ring-2 focus-visible:ring-accent-300 placeholder:text-on-dark/60 disabled:opacity-60"
                   />
                   {isLoading && (
                     <>
@@ -2267,12 +2275,12 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                         <button
                           type="button"
                           onClick={continueInBackground}
-                          className="shrink-0 rounded-xl px-2.5 py-2 text-[11px] font-bold text-accent-100 hover:bg-accent-300/10"
+                          className="min-h-11 shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-accent-100 hover:bg-accent-300/10"
                         >
                           רקע
                         </button>
                       ) : null}
-                      <button type="button" onClick={stop} className="shrink-0 rounded-xl px-2.5 py-2 text-[11px] font-bold text-on-dark/80 hover:bg-background-card/10">
+                      <button type="button" onClick={stop} className="min-h-11 shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-on-dark hover:bg-background-card/10">
                         עצור
                       </button>
                     </>
@@ -2280,7 +2288,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                   <button
                     type="submit"
                     disabled={showLoading || isSessionClosed || isClosing}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-on-dark shadow-lg transition active:scale-95 disabled:opacity-40"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-on-dark shadow-lg transition active:scale-95 disabled:opacity-40"
                     style={{
                       background: 'linear-gradient(145deg, #047857, #10b981)',
                       boxShadow: '0 6px 18px rgba(16,185,129,0.35)',

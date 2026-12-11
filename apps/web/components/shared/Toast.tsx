@@ -83,14 +83,17 @@ function Toast({ toast, onDismiss }: ToastProps) {
   const dismissRef = useRef(onDismiss);
   useEffect(() => { dismissRef.current = onDismiss; });
 
+  /** errors stay until dismissed (WCAG 2.2.1); others auto-close after 6s */
   useEffect(() => {
-    const t = setTimeout(() => dismissRef.current(toast.id), 4000);
+    if (toast.type === 'error') return;
+    const t = setTimeout(() => dismissRef.current(toast.id), 6000);
     return () => clearTimeout(t);
-  }, [toast.id]);
+  }, [toast.id, toast.type]);
 
   return (
     <motion.div
       layout
+      role={toast.type === 'error' ? 'alert' : 'status'}
       initial={{ opacity: 0, y: -32, scale: 0.9, x: 20 }}
       animate={{ opacity: 1, y: 0, scale: 1, x: 0 }}
       exit={{ opacity: 0, y: -16, scale: 0.95, x: 20, transition: { duration: 0.2 } }}
@@ -147,11 +150,10 @@ function Toast({ toast, onDismiss }: ToastProps) {
 
         {/* Close */}
         <button
+          type="button"
+          aria-label="סגירת ההודעה"
           onClick={() => onDismiss(toast.id)}
-          className="flex-shrink-0 w-7 h-7 rounded-xl flex items-center justify-center transition-all mt-0.5"
-          style={{ color: 'rgba(255,255,255,0.4)', background: 'rgba(255,255,255,0.05)' }}
-          onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.12)'; e.currentTarget.style.color = 'rgba(242,242,246,0.8)'; }}
-          onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; e.currentTarget.style.color = 'rgba(255,255,255,0.4)'; }}
+          className="flex-shrink-0 w-11 h-11 -m-2 rounded-xl flex items-center justify-center transition-colors text-on-dark/75 bg-on-dark/5 hover:bg-on-dark/10 hover:text-on-dark focus-visible:ring-2 focus-visible:ring-on-dark/70"
         >
           <X className="w-3.5 h-3.5" />
         </button>
@@ -168,7 +170,7 @@ interface ToastContainerProps {
 
 export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
   return (
-    <div className="fixed top-5 left-1/2 -translate-x-1/2 z-9999 flex flex-col gap-2.5 w-full px-4 max-w-[380px] pointer-events-none">
+    <div aria-live="polite" className="fixed top-5 left-1/2 -translate-x-1/2 z-9999 flex flex-col gap-2.5 w-full px-4 max-w-[380px] pointer-events-none">
       <AnimatePresence mode="sync">
         {toasts.map((t) => (
           <div key={t.id} className="pointer-events-auto">

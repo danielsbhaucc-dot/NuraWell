@@ -58,7 +58,7 @@ export async function sendAlmogTaskFollowupNotification(
     ...state.ingrainedHabits.map((h) => h.id),
   ].filter((id): id is string => typeof id === 'string' && id.length > 0);
 
-  const touchGate = await gateAlmogUserFacingTouch(admin, userId, { habitIds });
+  const touchGate = await gateAlmogUserFacingTouch(admin, userId, { habitIds, respectQuietHours: true });
   if (!touchGate.ok) return null;
 
   const slot = habitSlotFromCheckInTime(

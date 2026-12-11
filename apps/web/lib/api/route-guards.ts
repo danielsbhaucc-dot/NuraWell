@@ -187,11 +187,11 @@ async function lockdownRefusal(request: Request, userId: string, accessToken: st
     const ld = await readLockdown(db);
     if (!ld?.active) return null;
     const { hashIp, requestIp } = await import('@/lib/logs/signals');
-    const { isFreshSession } = await import('@/lib/module-api/auth-signup/lib-auth-passkeys');
     const { STEPUP_COOKIE, peekGrant, readCookieFrom } = await import('@/lib/module-api/auth-signup/lib-auth-stepup');
     let path = '';
     try { path = new URL(request.url).pathname; } catch { /* empty */ }
-    const steppedUp = isFreshSession(accessToken) || (await peekGrant(db, userId, 'ops.sensitive', readCookieFrom(request, STEPUP_COOKIE)));
+    // explicit grant only — a fresh (server-minted) session is not proof of a passkey/TOTP check
+    const steppedUp = (await peekGrant(db, userId, 'ops.sensitive', readCookieFrom(request, STEPUP_COOKIE)));
     const d = lockdownDecision(ld, { path, ipHash: hashIp(requestIp(request)), steppedUp });
     if (!d) return null;
     return NextResponse.json({ error: d.error, code: d.code, stepUp: d.code === 'lockdown_stepup', lockdown: true }, { status: 403 });

@@ -128,7 +128,7 @@ export async function sendJourneyCompanionNudge(
   companion: JourneyCompanionContext,
   checkInTime?: string
 ): Promise<{ body: string; inserted: Record<string, unknown> | null } | null> {
-  const touchGate = await gateAlmogUserFacingTouch(admin, userId);
+  const touchGate = await gateAlmogUserFacingTouch(admin, userId, { respectQuietHours: true });
   if (!touchGate.ok) return null;
 
   const time =

@@ -18,9 +18,14 @@ export function isWebPushConfigured(): boolean {
 export async function sendWebPushToSubscription(
   subscription: WebPushSubscriptionJson,
   payload: { title: string; body: string; url?: string; tag?: string }
-): Promise<{ ok: boolean; error?: string }> {
+): Promise<{ ok: boolean; error?: string; statusCode?: number }> {
   if (!isWebPushConfigured()) {
     return { ok: false, error: 'not_configured' };
+  }
+  /** re-checked at send time: ai_context can also be written outside the subscribe route */
+  const { isAllowedPushEndpoint } = await import('./endpoint-allowlist');
+  if (!isAllowedPushEndpoint(subscription.endpoint)) {
+    return { ok: false, error: 'endpoint_not_allowed', statusCode: 410 };
   }
 
   try {
@@ -48,6 +53,7 @@ export async function sendWebPushToSubscription(
     return {
       ok: false,
       error: e instanceof Error ? e.message : String(e),
+      statusCode: typeof (e as { statusCode?: unknown })?.statusCode === 'number' ? (e as { statusCode: number }).statusCode : undefined,
     };
   }
 }

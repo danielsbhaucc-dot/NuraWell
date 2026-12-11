@@ -8,7 +8,8 @@ export type HabitCheckpointGate =
   | { ok: true }
   | {
       ok: false;
-      reason: 'already_sent_this_slot' | 'touch_fatigue' | 'similar_habit_recent' | 'not_notify_recipient' | 'prefs_off' | 'inactivity_fade' | 'safety_pause';
+      reason: 'already_sent_this_slot' | 'touch_fatigue' | 'similar_habit_recent' | 'not_notify_recipient' | 'prefs_off' | 'inactivity_fade' | 'safety_pause'
+    | 'quiet_hours';
     };
 
 export async function gateAlmogHabitCheckpoint(

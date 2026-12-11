@@ -113,15 +113,29 @@ export async function POST(request: Request) {
         .eq('id', session.user.id)
         .single();
 
-      isAdminCaller = profile?.role === 'admin';
-
       if (session.user.id !== userId) {
-        if (!isAdminCaller) {
+        /**
+         * Cross-user = staff access to another user's health summary. A raw profiles.role check is
+         * not enough (demo guests of an admin carry the admin's user id; IAM-revoked staff keep the
+         * role). Go through the full Ops guard (device gate, IAM, lockdown, demo block, audit) + PII grant.
+         */
+        const { requireOpsApiAdmin } = await import('../../../../lib/api/require-ops-api-admin');
+        const ops = await requireOpsApiAdmin(request);
+        if (!ops.ok) {
           return NextResponse.json(
             { error: 'Forbidden — can only generate summaries for yourself' },
             { status: 403 }
           );
         }
+        const { requirePiiGrant } = await import('../../../../lib/platform/access/pii-access');
+        const piiDenied = await requirePiiGrant(createAdminClient(), request, {
+          productId: 'nurawell',
+          actorId: ops.user.id,
+          subjectId: userId,
+          resource: 'summaries.generate',
+        });
+        if (piiDenied) return piiDenied;
+        isAdminCaller = true;
       } else {
         firstName = profile?.full_name ?? null;
       }
@@ -189,7 +203,8 @@ export async function POST(request: Request) {
         ai_model: summary.ai_model,
         used_fallback: summary.used_fallback,
         llm_attempts: summary.llm_attempts,
-        ...(summary.llm_errors.length > 0 ? { llm_errors: summary.llm_errors } : {}),
+        /** provider error text only for cron/staff — never to end users */
+        ...(summary.llm_errors.length > 0 && (cronAuthorized || isAdminCaller) ? { llm_errors: summary.llm_errors } : {}),
       },
       ...(notificationDispatched !== null ? { notificationDispatched } : {}),
       authorizedAs: cronAuthorized ? 'cron' : 'user',

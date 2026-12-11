@@ -24,7 +24,16 @@ export async function ensureChatSession(
     status: 'open',
     updated_at: now,
   }, params.userId));
-  if (insertErr) throw insertErr;
+  if (insertErr) {
+    if ((insertErr as { code?: string }).code === '23505') {
+      // benign race (same user, two tabs) → the row exists now and is ours
+      const { data: raced } = await selectChatSessionRow(supabase, params);
+      if (raced) return normalizeChatSessionRow(raced);
+      // the id belongs to another user: never write into (or continue) someone else's session
+      throw new Error('chat_session_owned_elsewhere');
+    }
+    throw insertErr;
+  }
 
   const { data: inserted, error: reloadErr } = await selectChatSessionRow(supabase, params);
   if (reloadErr) throw reloadErr;

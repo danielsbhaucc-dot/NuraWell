@@ -12,11 +12,12 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { findNearWhite, nearWhiteAliases } from './near-white.mjs';
 import { findMintSurfaces } from '../../../scripts/design/mint-surface.mjs';
 import { MINT_ALLOW } from '../../../scripts/design/mint-allow.mjs';
 const MINT_CLASS = /\b(?:bg|from|via|to)-(?:emerald|green|teal|lime|mint|sage)-(?:50|100|200)\b/g;
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASELINE = path.join(ROOT, 'scripts/design-lint-baseline.json');
 const DIRS = ['app', 'components', 'lib'];
 // Token / generated / legal-export files where literal colors are the point.

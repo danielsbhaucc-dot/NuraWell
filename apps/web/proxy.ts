@@ -80,9 +80,6 @@ const CSP_DIRECTIVES: Record<string, string[]> = {
     'https://*.supabase.co',
     'wss://*.supabase.co',
     ...(LOCAL_AUTH_ORIGIN ? [LOCAL_AUTH_ORIGIN] : []),
-    'https://openrouter.ai',
-    'https://api.openrouter.ai',
-    'https://*.upstash.io',
     // Bunny Pull Zone + CDN — hls.js fetches .m3u8 manifests and .ts segments via
     // XHR/fetch (not <video src>), so these must appear in connect-src, not only media-src.
     'https://video.nurawell.ai',

@@ -3,12 +3,13 @@ import { readJsonBody } from '../../../../../lib/api/json-request';
 import { requireApiSession } from '../../../../../lib/api/route-guards';
 import { updateAiContext } from '../../../../../lib/ai/memory';
 import type { WebPushStored } from '../../../../../lib/push/types';
+import { isAllowedPushEndpoint } from '../../../../../lib/push/endpoint-allowlist';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const subSchema = z.object({
-  endpoint: z.string().url(),
+  endpoint: z.string().url().max(2048).refine(isAllowedPushEndpoint, 'unsupported push service'),
   expirationTime: z.number().nullable().optional(),
   keys: z.object({
     p256dh: z.string().min(10),

@@ -2421,7 +2421,7 @@ export function StepEditor({ step }: StepEditorProps) {
             </ul>
 
             <p className="mt-4 text-xs text-ink-faint leading-relaxed">
-              סריקת קישורי המחקרים עשויה לקחת מספר שניות. אל תסגור/י את החלון.
+              סריקת קישורי המחקרים עשויה לקחת מספר שניות. נא לא לסגור את החלון.
             </p>
           </div>
         </div>
