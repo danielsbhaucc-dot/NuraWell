@@ -11,6 +11,12 @@ export const dynamic = 'force-dynamic';
  * Every start replaces the previous transaction. An expired parent request is not resumed and this cookie is not lengthened.
  * ?intent=signup marks a new registration; the callback continues into product onboarding when there is no account yet.
  */
+/** Face ID or QR, none for password, and 'unsupported' for anything else (never turned into a password login). */
+const readMode = (raw: string | null): AuthorizeMode | undefined | 'unsupported' => {
+  if (!raw) return undefined;
+  return raw === 'passkey' || raw === 'qr' ? raw : 'unsupported';
+};
+
 // skipcq: JS-0067 -- Next.js route handler export, not a global
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -21,9 +27,8 @@ export async function GET(request: Request) {
   // Host-only cookie: start on an allowlisted host, otherwise restart on the canonical origin before setting it.
   const appOrigin = appOriginForRequest(request.url);
   if (!appOrigin) return NextResponse.redirect(onCanonicalOrigin(request.url));
-  const rawMode = url.searchParams.get('mode');
-  const modeParam: AuthorizeMode | undefined = rawMode === 'passkey' || rawMode === 'qr' ? rawMode : undefined;
-  if (rawMode && !modeParam) return NextResponse.redirect(new URL('/login?e=parent_unsupported', request.url));
+  const modeParam = readMode(url.searchParams.get('mode'));
+  if (modeParam === 'unsupported') return NextResponse.redirect(new URL('/login?e=parent_unsupported', request.url));
   const intent = url.searchParams.get('intent') === 'signup' ? 'signup' : 'login';
   const state = randomToken(32), verifier = randomToken(48), nonce = randomToken(24);
   const res = NextResponse.redirect(authorizeUrl(state, await pkceChallenge(verifier), nonce, {

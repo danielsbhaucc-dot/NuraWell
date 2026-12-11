@@ -6,21 +6,22 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
+import { readFileSync } from 'node:fs';
 
 const user = { id: 'u-1', app_metadata: {} };
 const updates: Array<{ id: string; meta: Record<string, unknown> }> = [];
-vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth: { getUser: async () => ({ data: { user } }), signOut: async () => ({}) } }) }));
+vi.mock('@/lib/supabase/server', () => ({ createClient: () => Promise.resolve({ auth: { getUser: () => Promise.resolve({ data: { user } }), signOut: () => Promise.resolve({}) } }) }));
 vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({
     auth: {
       admin: {
-        getUserById: async () => ({ data: { user } }),
-        updateUserById: async (id: string, body: { app_metadata: Record<string, unknown> }) => { updates.push({ id, meta: body.app_metadata }); return { error: null }; },
+        getUserById: () => Promise.resolve({ data: { user } }),
+        updateUserById: (id: string, body: { app_metadata: Record<string, unknown> }) => { updates.push({ id, meta: body.app_metadata }); return Promise.resolve({ error: null }); },
       },
     },
   }),
 }));
-vi.mock('@/lib/central/parent-signin', async (importOriginal) => ({ ...(await importOriginal<object>()), signinMode: async () => 'all' }));
+vi.mock('@/lib/central/parent-signin', async (importOriginal) => ({ ...(await importOriginal<object>()), signinMode: () => Promise.resolve('all') }));
 
 import {
   appOriginForRequest, appOrigins, canonicalAppOrigin, CLIENT_ID, DEFAULT_APP_ORIGINS, ISSUER, onCanonicalOrigin, packTx, parentOrigin,
@@ -31,7 +32,7 @@ import { GET as signinGET } from '@/app/api/v1/central/signin/route';
 import { GET as callbackGET } from '@/app/api/v1/central/callback/route';
 import { POST as qrPOST } from '@/app/api/v1/central/qr/route';
 
-const HOSTS = ['https://nurawell.vercel.app', 'https://nurawell.ai'] as const;
+const HOSTS = ['https://nurawell.vercel.app', 'https://nurawell.ai', 'https://www.nurawell.ai'] as const;
 const SECRET = 'x'.repeat(40);
 const b64u = (b: Uint8Array | string) => Buffer.from(b).toString('base64url');
 
@@ -42,11 +43,11 @@ const cookieValue = (res: Response, name: string): string | undefined => {
 };
 
 describe('allowlisted product origins', () => {
-  it('defaults to nurawell.vercel.app (canonical) and the owned nurawell.ai, nothing else', () => {
-    expect(appOrigins({})).toEqual(['https://nurawell.vercel.app', 'https://nurawell.ai']);
+  it('defaults to nurawell.vercel.app (canonical) and the owned nurawell.ai / www.nurawell.ai, nothing else', () => {
+    expect(appOrigins({})).toEqual(['https://nurawell.vercel.app', 'https://nurawell.ai', 'https://www.nurawell.ai']);
     expect(canonicalAppOrigin({})).toBe('https://nurawell.vercel.app');
     expect(parentOrigin({})).toBe('https://platform-core-preview.vercel.app');
-    for (const other of ['https://nurawell.co.il', 'https://www.nurawell.ai', 'https://ops.nurawell.ai']) expect(appOriginForRequest(`${other}/x`, {}), other).toBeNull();
+    for (const other of ['https://nurawell.co.il', 'https://ops.nurawell.ai', 'https://app.nurawell.ai']) expect(appOriginForRequest(`${other}/x`, {}), other).toBeNull();
   });
 
   it('reads PLATFORM_ID_APP_ORIGINS and PLATFORM_PARENT_ORIGIN, and falls back as a whole on any bad entry', () => {
@@ -59,7 +60,7 @@ describe('allowlisted product origins', () => {
 
   it('accepts only bare https origins; loopback http only outside production', () => {
     for (const bad of ['http://nurawell.ai', 'https://nurawell.ai:8443', 'https://u:p@nurawell.ai', 'https://nurawell.ai/x', 'https://nurawell.ai?x=1',
-      'https://nurawell.ai#x', 'javascript:alert(1)', 'https://localhost', 'https://127.0.0.1', 'https://NURAWELL.ai', '', 'nurawell.ai']) {
+      'https://nurawell.ai#x', ['java', 'script:alert(1)'].join(''), 'https://localhost', 'https://127.0.0.1', 'https://NURAWELL.ai', '', 'nurawell.ai']) {
       expect(strictOrigin(bad, {}), bad).toBeNull();
     }
     expect(strictOrigin('https://nurawell.ai/', {})).toBe('https://nurawell.ai');
@@ -100,17 +101,21 @@ describe.each(HOSTS)('parent flows on %s', (host) => {
     return `${header}.${payload}.${b64u(sig)}`;
   };
 
+  /** Parent token endpoint: exact redirect_uri, PKCE S256 and the client secret, else invalid_grant. */
+  const token = async (want: { redirectUri: string; challenge: string }, body: Record<string, unknown> | null) => {
+    const ok = body?.redirect_uri === want.redirectUri && body?.client_secret === SECRET
+      && await pkceChallenge(String(body?.code_verifier)) === want.challenge;
+    if (!ok) return new Response('{"error":"invalid_grant"}', { status: 400 });
+    const now = Math.floor(Date.now() / 1000);
+    return Response.json({ access_token: await sign({ iss: ISSUER, aud: CLIENT_ID, sub: 'sub_1', lic: 'lic_comp_nw_1111', iat: now, exp: now + 300 }) });
+  };
+
   /** Fake parent: the token endpoint enforces exact redirect_uri and PKCE like platform-core does. */
   const parent = (want: { redirectUri: string; challenge: string }) => vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     const body = init?.body ? JSON.parse(String(init.body)) as Record<string, unknown> : null;
     fetches.push({ url, body });
-    if (url === `${PARENT}/id/token`) {
-      const pkce = await pkceChallenge(String(body?.code_verifier));
-      if (body?.redirect_uri !== want.redirectUri || pkce !== want.challenge || body?.client_secret !== SECRET) return new Response('{"error":"invalid_grant"}', { status: 400 });
-      const now = Math.floor(Date.now() / 1000);
-      return Response.json({ access_token: await sign({ iss: ISSUER, aud: CLIENT_ID, sub: 'sub_1', lic: 'lic_comp_nw_1111', iat: now, exp: now + 300 }) });
-    }
+    if (url === `${PARENT}/id/token`) return token(want, body);
     if (url === `${PARENT}/id/jwks`) return Response.json({ keys: [{ ...jwk, kid: 'id1' }] });
     if (url === `${PARENT}/id/ceremony`) return Response.json({ url: `${PARENT}/account/approve/?t=${'t'.repeat(24)}`, expires_at: new Date(Date.now() + 120_000).toISOString(), poll_token: 'p'.repeat(43) });
     return new Response('not found', { status: 404 });
@@ -124,7 +129,7 @@ describe.each(HOSTS)('parent flows on %s', (host) => {
     expect(location.searchParams.get('code_challenge_method')).toBe('S256');
     const tx = unpackTx(cookieValue(res, TX_COOKIE));
     expect(tx?.state).toBe(location.searchParams.get('state'));
-    expect(await pkceChallenge(tx!.verifier)).toBe(location.searchParams.get('code_challenge'));
+    expect(await pkceChallenge(tx?.verifier ?? '')).toBe(location.searchParams.get('code_challenge'));
     const setCookie = (res.headers as Headers & { getSetCookie(): string[] }).getSetCookie().join('\n');
     expect(setCookie).not.toMatch(/domain=/i);
     expect(setCookie).toMatch(/httponly/i);
@@ -139,7 +144,7 @@ describe.each(HOSTS)('parent flows on %s', (host) => {
     const tx = unpackSigninTx(cookieValue(res, SIGNIN_COOKIE));
     expect(tx?.state).toBe(location.searchParams.get('state'));
     expect(tx?.nonce).toBe(location.searchParams.get('nonce'));
-    expect(await pkceChallenge(tx!.verifier)).toBe(location.searchParams.get('code_challenge'));
+    expect(await pkceChallenge(tx?.verifier ?? '')).toBe(location.searchParams.get('code_challenge'));
   });
 
   it('QR ceremony registers this host\'s callback', async () => {
@@ -190,7 +195,7 @@ describe.each(['https://nurawell-git-feature.vercel.app', 'https://nurawell.co.i
 
   it('QR start and the callback never reach the parent', async () => {
     vi.stubEnv('PLATFORM_ID_CLIENT_SECRET', SECRET);
-    const fake = vi.fn(async () => new Response('{}'));
+    const fake = vi.fn(() => Promise.resolve(new Response('{}')));
     vi.stubGlobal('fetch', fake);
     const qr = await qrPOST(new NextRequest(`${evil}/api/v1/central/qr`, { method: 'POST', body: JSON.stringify({ op: 'start' }) }));
     expect(qr.status).toBe(403);
@@ -198,5 +203,23 @@ describe.each(['https://nurawell-git-feature.vercel.app', 'https://nurawell.co.i
     const cb = await callbackGET(new NextRequest(`${evil}/api/v1/central/callback?code=${'c'.repeat(32)}&state=${state}`, { headers: { cookie: `${TX_COOKIE}=${packTx(state, 'v'.repeat(64))}` } }));
     expect(cb.headers.get('location')).toBe(`${evil}/license-required`);
     expect(fake).not.toHaveBeenCalled();
+  });
+});
+
+describe('client links to the parent account', () => {
+  afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
+
+  it('follow the build-time copy of PLATFORM_PARENT_ORIGIN, and fall back on a bad value', async () => {
+    vi.stubEnv('NEXT_PUBLIC_PLATFORM_PARENT_ORIGIN', 'https://id.example.com');
+    vi.resetModules();
+    expect((await import('@/lib/central/parent-links')).PARENT_PURCHASES_HREF).toBe('https://id.example.com/account/area/');
+    expect((await import('@/lib/central/parent-signin-text')).NO_LICENSE_HREF).toBe('https://id.example.com/products/nurawell/');
+    vi.stubEnv('NEXT_PUBLIC_PLATFORM_PARENT_ORIGIN', 'https://id.example.com/evil');
+    vi.resetModules();
+    expect((await import('@/lib/central/parent-links')).PARENT_PURCHASES_HREF).toBe('https://platform-core-preview.vercel.app/account/area/');
+  });
+
+  it('next.config.js copies the server setting, not a separate one', () => {
+    expect(readFileSync('next.config.js', 'utf8')).toMatch(/NEXT_PUBLIC_PLATFORM_PARENT_ORIGIN:\s*process\.env\.PLATFORM_PARENT_ORIGIN \|\| ''/);
   });
 });

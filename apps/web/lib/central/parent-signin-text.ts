@@ -1,8 +1,10 @@
 /** R20 login-page messages (client-safe, no server imports). */
+import { publicParentOrigin } from './parent-origin';
+
 export const NO_LICENSE_COPY = 'עדיין אין לך מנוי ל-NuraWell';
 export const NO_LICENSE_LINK = 'להצטרפות ל-NuraWell';
 /** Public product page on the parent site. The visible label never includes this address. */
-export const NO_LICENSE_HREF = 'https://platform-core-preview.vercel.app/products/nurawell/';
+export const NO_LICENSE_HREF = `${publicParentOrigin()}/products/nurawell/`;
 
 export const SIGNIN_ERRORS: Record<string, string> = {
   parent_unavailable: 'הכניסה בחשבון המרכזי לא זמינה כרגע. אפשר להתחבר כאן עם אימייל וסיסמה.',

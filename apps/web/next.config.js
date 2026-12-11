@@ -22,6 +22,8 @@ const nextConfig = {
     /** עד חיבור דומיין קבוע — Vercel; אפשר לעקוף ב־Dashboard או בפאנל (site_settings) */
     NEXT_PUBLIC_APP_URL:
       process.env.NEXT_PUBLIC_APP_URL || 'https://nurawell.vercel.app',
+    /** Same value as the server's PLATFORM_PARENT_ORIGIN (validated in lib/central/parent-origin.ts). */
+    NEXT_PUBLIC_PLATFORM_PARENT_ORIGIN: process.env.PLATFORM_PARENT_ORIGIN || '',
     NEXT_PUBLIC_OPS_HOSTNAME: process.env.NEXT_PUBLIC_OPS_HOSTNAME || '',
     NEXT_PUBLIC_OPS_URL: process.env.NEXT_PUBLIC_OPS_URL || '',
     NEXT_PUBLIC_AUTH_COOKIE_DOMAIN: process.env.NEXT_PUBLIC_AUTH_COOKIE_DOMAIN || '',
