@@ -664,6 +664,110 @@
   "font_family": "Rubik"
  },
  {
+  "asset_key": "repo:apps/web/public/a11y-fonts/alef-hebrew-400-normal.woff2",
+  "origin": "repo",
+  "kind": "font",
+  "path": "apps/web/public/a11y-fonts/alef-hebrew-400-normal.woff2",
+  "public_url": "/a11y-fonts/alef-hebrew-400-normal.woff2",
+  "title": "alef-hebrew-400-normal.woff2",
+  "mime": "font/woff2",
+  "sha256": "2cbc94e2277a4e12fe363d835c5ff4c3a78c2d2760556bcb22eadcca48ebf87a",
+  "content_b64": null,
+  "usages": [],
+  "first_commit": {
+   "sha": "775d1006e66d46bac18ea69894c76ef8d326a07c",
+   "date": "2026-11-09T19:26:09+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "chore(core): install @core/a11y-kit (tag core-v2026.11.09.6), no UI change (#483)"
+  },
+  "last_commit": {
+   "sha": "6d5cc8d282df77b0c20831fb3c48d3213b9badf9",
+   "date": "2026-12-11T13:14:47+02:00",
+   "author": "NuraWell Dev",
+   "subject": "Make the accessibility widget work: switch to the shared @core/a11y-kit"
+  },
+  "commits": 2,
+  "font_family": "alef"
+ },
+ {
+  "asset_key": "repo:apps/web/public/a11y-fonts/alef-hebrew-700-normal.woff2",
+  "origin": "repo",
+  "kind": "font",
+  "path": "apps/web/public/a11y-fonts/alef-hebrew-700-normal.woff2",
+  "public_url": "/a11y-fonts/alef-hebrew-700-normal.woff2",
+  "title": "alef-hebrew-700-normal.woff2",
+  "mime": "font/woff2",
+  "sha256": "ced6261be350a3628f9e125678e7953730ceb3919976321b00bbdae6d98b6708",
+  "content_b64": null,
+  "usages": [],
+  "first_commit": {
+   "sha": "775d1006e66d46bac18ea69894c76ef8d326a07c",
+   "date": "2026-11-09T19:26:09+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "chore(core): install @core/a11y-kit (tag core-v2026.11.09.6), no UI change (#483)"
+  },
+  "last_commit": {
+   "sha": "6d5cc8d282df77b0c20831fb3c48d3213b9badf9",
+   "date": "2026-12-11T13:14:47+02:00",
+   "author": "NuraWell Dev",
+   "subject": "Make the accessibility widget work: switch to the shared @core/a11y-kit"
+  },
+  "commits": 2,
+  "font_family": "alef"
+ },
+ {
+  "asset_key": "repo:apps/web/public/a11y-fonts/alef-latin-400-normal.woff2",
+  "origin": "repo",
+  "kind": "font",
+  "path": "apps/web/public/a11y-fonts/alef-latin-400-normal.woff2",
+  "public_url": "/a11y-fonts/alef-latin-400-normal.woff2",
+  "title": "alef-latin-400-normal.woff2",
+  "mime": "font/woff2",
+  "sha256": "5fae182e54dfce4ad7cfd96cc8c55bd19ca3fb562eaa5fd676b56cc7f7310a7d",
+  "content_b64": null,
+  "usages": [],
+  "first_commit": {
+   "sha": "775d1006e66d46bac18ea69894c76ef8d326a07c",
+   "date": "2026-11-09T19:26:09+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "chore(core): install @core/a11y-kit (tag core-v2026.11.09.6), no UI change (#483)"
+  },
+  "last_commit": {
+   "sha": "6d5cc8d282df77b0c20831fb3c48d3213b9badf9",
+   "date": "2026-12-11T13:14:47+02:00",
+   "author": "NuraWell Dev",
+   "subject": "Make the accessibility widget work: switch to the shared @core/a11y-kit"
+  },
+  "commits": 2,
+  "font_family": "alef"
+ },
+ {
+  "asset_key": "repo:apps/web/public/a11y-fonts/alef-latin-700-normal.woff2",
+  "origin": "repo",
+  "kind": "font",
+  "path": "apps/web/public/a11y-fonts/alef-latin-700-normal.woff2",
+  "public_url": "/a11y-fonts/alef-latin-700-normal.woff2",
+  "title": "alef-latin-700-normal.woff2",
+  "mime": "font/woff2",
+  "sha256": "1baa62c929fe7c727c220d2eda97f8a04ff4b3c6a6a30645bfdf3f23c1210875",
+  "content_b64": null,
+  "usages": [],
+  "first_commit": {
+   "sha": "775d1006e66d46bac18ea69894c76ef8d326a07c",
+   "date": "2026-11-09T19:26:09+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "chore(core): install @core/a11y-kit (tag core-v2026.11.09.6), no UI change (#483)"
+  },
+  "last_commit": {
+   "sha": "6d5cc8d282df77b0c20831fb3c48d3213b9badf9",
+   "date": "2026-12-11T13:14:47+02:00",
+   "author": "NuraWell Dev",
+   "subject": "Make the accessibility widget work: switch to the shared @core/a11y-kit"
+  },
+  "commits": 2,
+  "font_family": "alef"
+ },
+ {
   "asset_key": "repo:apps/web/public/apple-touch-icon.png",
   "origin": "repo",
   "kind": "icon",
