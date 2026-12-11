@@ -1,5 +1,7 @@
 import 'server-only';
 import { signRequest } from '@core/product-link';
+import { linkCreds, dropLinkCreds } from '@/lib/central/link-creds';
+import { vercelOidcTokenSync } from '@/lib/security/kms-envelope';
 
 /**
  * Stage 2 — least-privilege access to the central control plane.
@@ -16,20 +18,21 @@ export type CentralRpc = { rpc(fn: string, args?: Record<string, unknown>): Prom
 
 const PATH = '/v1/central';
 
-function linkConf(env: Env) {
-  const base = (env.CENTRAL_SUPABASE_URL ?? '').replace(/\/$/, ''), keyId = env.PRODUCT_LINK_KEY_ID ?? '', secret = env.PRODUCT_LINK_SECRET ?? '';
-  return base.startsWith('https://') && keyId && secret ? { base, keyId, secret } : null;
+/** Configured = central URL plus a way to authenticate: this deployment's Vercel identity (automatic) or the env key. */
+function linkConfigured(env: Env): boolean {
+  const base = (env.CENTRAL_SUPABASE_URL ?? '').trim();
+  return base.startsWith('https://') && (!!vercelOidcTokenSync(env as NodeJS.ProcessEnv) || (!!env.PRODUCT_LINK_KEY_ID && !!env.PRODUCT_LINK_SECRET));
 }
 
 /** Central reachable through product-link (URL + product-link key id + secret). Replaces the old service-key check. */
 export function centralLinkConfigured(env: Env = process.env): boolean {
-  return linkConf(env) !== null;
+  return linkConfigured(env);
 }
 
 export function createCentralLinkClient(env: Env = process.env, fetchImpl: typeof fetch = fetch): CentralRpc {
   return {
     async rpc(fn, args = {}) {
-      const conf = linkConf(env);
+      const conf = await linkCreds(env, fetchImpl);
       if (!conf) return { data: null, error: { message: 'central_not_configured' } };
       try {
         const bytes = new TextEncoder().encode(JSON.stringify({ fn, args }));
@@ -38,6 +41,7 @@ export function createCentralLinkClient(env: Env = process.env, fetchImpl: typeo
           method: 'POST', body: bytes, signal: AbortSignal.timeout(10_000), headers: { 'content-type': 'application/json', ...signed }, cache: 'no-store',
         });
         const j = (await r.json().catch(() => null)) as { data?: unknown; error?: string } | null;
+        if (r.status === 401) dropLinkCreds();
         if (!r.ok) return { data: null, error: { message: typeof j?.error === 'string' ? j.error.slice(0, 64) : `http_${r.status}` } };
         return { data: j?.data ?? null, error: null };
       } catch {

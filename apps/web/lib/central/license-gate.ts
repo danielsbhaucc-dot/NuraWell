@@ -1,5 +1,6 @@
 import { ProductLink, type Verdict } from '@core/product-link';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { linkCreds, dropLinkCreds } from '@/lib/central/link-creds';
 
 /**
  * Phase 2b — parent-platform license enforcement for NuraWell.
@@ -70,11 +71,12 @@ let link: Promise<ProductLink | null> | null = null;
 let lastForced = 0;
 function getLink(env: Record<string, string | undefined>): Promise<ProductLink | null> {
   link ??= (async () => {
-    const base = (env.CENTRAL_SUPABASE_URL ?? '').replace(/\/$/, '');
-    if (!base.startsWith('https://') || !env.PRODUCT_LINK_KEY_ID || !env.PRODUCT_LINK_SECRET) return null;
+    const creds = await linkCreds(env);
+    if (!creds) { link = null; return null; }
+    const base = creds.base;
     const publicKey = await crypto.subtle.importKey('jwk', statusPublicJwk(env), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
     return new ProductLink({
-      productId: productIdFrom(env), keyId: env.PRODUCT_LINK_KEY_ID, secret: env.PRODUCT_LINK_SECRET, version: '0.0.0', instance: 'web',
+      productId: productIdFrom(env), keyId: creds.keyId, secret: creds.secret, version: '0.0.0', instance: 'web',
       mode: 'enforce', enforceApproved: true, timeoutMs: 3000,
       endpoint: `${base}/functions/v1/product-link`, statusUrl: `${base}/functions/v1/admin-api/license-status`, publicKey,
     });
