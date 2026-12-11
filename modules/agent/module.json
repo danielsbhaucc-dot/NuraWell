@@ -35,7 +35,8 @@
     "apps/web/lib/tts/",
     "apps/web/scripts/backfill-insight-vectors-upstash.mjs",
     "apps/web/scripts/measure-reply-qc.ts",
-    "apps/web/scripts/test-ai-chat.mjs"
+    "apps/web/scripts/test-ai-chat.mjs",
+    "apps/web/scripts/check-model-slugs.mjs"
   ],
   "description": "The Almog agent engine: chat, routing, prompts, memory, safety, voice. Locked by the Almog golden test.",
   "api": [

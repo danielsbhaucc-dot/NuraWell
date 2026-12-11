@@ -1,4 +1,3 @@
-import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { serve } from '@upstash/workflow/nextjs';
 import { qstashWorkflowOptions } from '@/lib/api/qstash-receivers';
 import { requireQstashConfigured } from '../../../../lib/workflows/require-qstash-configured';
@@ -11,23 +10,13 @@ import {
 import { sendOnboardingCheckInNotification } from '../../../../lib/workflows/send-onboarding-check-in';
 import { claimNotificationSend } from '../../../../lib/notifications/send-claim';
 import { checkInIdempotencyKey } from '../../../../lib/notifications/check-in-tick';
+import { loadSystemPrompt } from '../../../../lib/workflows/onboarding-check-in-prompt';
 
 export const runtime = 'nodejs';
 export const maxDuration = 120;
 export const dynamic = 'force-dynamic';
 
-type WorkflowBody = OnboardingCheckInPayload;
-
-async function loadSystemPrompt(userId: string): Promise<string> {
-  const { data } = await createAdminClient()
-    .from('profiles')
-    .select('ai_system_prompt')
-    .eq('id', userId)
-    .maybeSingle().then(decProfileResult(userId));
-  return ((data?.ai_system_prompt as string | null) ?? '').trim();
-}
-
-const { POST: workflowPost } = serve<WorkflowBody>(async (context) => {
+const { POST: workflowPost } = serve<OnboardingCheckInPayload>(async (context) => {
   const raw = context.requestPayload;
   const payload = parseOnboardingCheckInPayload(raw);
   /**
@@ -44,12 +33,7 @@ const { POST: workflowPost } = serve<WorkflowBody>(async (context) => {
 
   const gate = await context.run('gate', async () => {
     const admin = createAdminClient();
-    return gateOnboardingCheckIn(
-      admin,
-      payload.userId,
-      payload.checkInTime,
-      payload.checkpointDate
-    );
+    return gateOnboardingCheckIn(admin, payload.userId, payload.checkInTime, payload.checkpointDate);
   });
 
   if (!gate.ok) {

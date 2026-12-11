@@ -28,6 +28,7 @@
     "apps/web/lib/validation/",
     "apps/web/lib/supabase/",
     "apps/web/lib/api/",
+    "apps/web/lib/env/",
     "apps/web/lib/i18n/",
     "apps/web/lib/date/",
     "apps/web/lib/emoji-from-text.ts",
