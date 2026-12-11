@@ -5,6 +5,7 @@
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, findModules, dependencyOrder, renderIndex, renderLlms } from './lib.mjs';
+import { pathToFileURL } from 'node:url';
 
 export function scaffold(id, { tier = 'internal', category = 'feature', root = ROOT, description } = {}) {
   if (!/^[a-z][a-z0-9-]*$/.test(id)) throw new Error(`bad id "${id}" (lowercase, digits, dashes)`);
@@ -55,7 +56,7 @@ export function scaffold(id, { tier = 'internal', category = 'feature', root = R
 }
 function pascal(s) { return s.replace(/(^|-)([a-z0-9])/g, (_, __, c) => c.toUpperCase()); }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const a = process.argv.slice(2);
   const opt = (k) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : undefined; };
   const id = a.find((x, i) => !x.startsWith('--') && !(i > 0 && a[i - 1].startsWith('--')));

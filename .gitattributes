@@ -1,0 +1,23 @@
+# One line ending everywhere: LF in the repo and in every checkout, Windows included.
+# Tests hash, split and compare files (core-lock sha256, migrations, docs); CRLF checkouts broke them on Windows only.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.mp3 binary
+*.m4a binary
+*.wav binary
+*.ogg binary
+*.mp4 binary
+*.webm binary
+*.zip binary
