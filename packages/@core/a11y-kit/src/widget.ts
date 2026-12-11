@@ -32,6 +32,9 @@ export interface MountOptions {
   /** סלקטור למכשולים שהכפתור הצף חייב לעקוף (בנוסף לסרגלים קבועים בתחתית). */
   avoid?: string;
   onChange?: (s: Readonly<A11ySettings>) => void;
+  /** איך הסגנונות נכנסים לדף. 'element' (ברירת מחדל): תגיות style. 'constructed': גיליונות CSSStyleSheet דרך adoptedStyleSheets,
+   *  לאתרים עם CSP קשיח (style-src 'self' בלי unsafe-inline). דפדפן בלי תמיכה חוזר ל־'element'. */
+  styles?: 'element' | 'constructed';
 }
 
 export interface A11yWidgetHandle {
@@ -173,6 +176,11 @@ export function mountA11yWidget(o: MountOptions = {}): A11yWidgetHandle {
   const css = h(doc, 'style', {}, panelCss(t));
   // a11yBootstrapScript may already have written the saved effects before hydration: reuse that element.
   const fx = (doc.getElementById('ca11y-effects') as HTMLStyleElement | null) ?? h(doc, 'style', { id: 'ca11y-effects' });
+  type Adopting = Document & { adoptedStyleSheets: CSSStyleSheet[] };
+  const Sheet = (win as unknown as { CSSStyleSheet?: { new(): CSSStyleSheet; prototype: object } }).CSSStyleSheet;
+  const sheets: [CSSStyleSheet, CSSStyleSheet] | null = o.styles === 'constructed' && 'adoptedStyleSheets' in doc && Sheet && 'replaceSync' in Sheet.prototype
+    ? [new Sheet(), new Sheet()] : null;
+  if (sheets) { sheets[0].replaceSync(panelCss(t)); (doc as Adopting).adoptedStyleSheets = [...(doc as Adopting).adoptedStyleSheets, ...sheets]; }
   const fab = h(doc, 'button', { type: 'button', class: 'ca11y-fab', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'ca11y-sheet' });
   fab.innerHTML = ICON_A11Y; // קבוע, לא קלט
   const badge = h(doc, 'span', { class: 'ca11y-badge', 'aria-hidden': 'true', hidden: true });
@@ -378,8 +386,8 @@ export function mountA11yWidget(o: MountOptions = {}): A11yWidgetHandle {
     foot.append(h(doc, 'a', { href: o.statementHref }, 'הצהרת נגישות'));
   }
   sheet.append(handle, head, body, foot);
-  root.append(css, fab, backdrop, sheet, guide, maskTop, maskBot, live);
-  doc.head.append(fx);
+  root.append(...(sheets ? [] : [css]), fab, backdrop, sheet, guide, maskTop, maskBot, live);
+  if (!sheets) doc.head.append(fx);
   doc.body.append(root);
 
   /* ---------- safe area (root fix for FAB-over-button) ---------- */
@@ -464,7 +472,7 @@ export function mountA11yWidget(o: MountOptions = {}): A11yWidgetHandle {
   let pxScale = 1;
   function applyAll() {
     const cssText = buildEffectsCss(s, t, { fontBase });
-    if (fx.textContent !== cssText) fx.textContent = cssText;
+    if (sheets) sheets[1].replaceSync(cssText); else if (fx.textContent !== cssText) fx.textContent = cssText;
     const scale = fontScaleFor(t, s.fontSize);
     if (scale !== pxScale) { pxScale = scale; win.clearTimeout(pxT); runPx(); }
     applyMediaMute(doc, s.muteMedia);
@@ -567,6 +575,7 @@ export function mountA11yWidget(o: MountOptions = {}): A11yWidgetHandle {
     for (const id of [relayoutT, scrollT, pxT, domT]) win.clearTimeout(id);
     applyMediaMute(doc, false); applyOpaque(doc, false, t.colors.bg); applyPxTextScale(doc, 1);
     fx.remove(); root.remove();
+    if (sheets) (doc as Adopting).adoptedStyleSheets = (doc as Adopting).adoptedStyleSheets.filter((x) => !sheets.includes(x));
     for (const p of ['--a11y-fab-reserve-block', '--a11y-fab-reserve-inline', '--a11y-fab-lift']) html.style.removeProperty(p);
     for (const a of ['data-a11y-fab-side', 'data-a11y-active', 'data-a11y-reduce-motion']) html.removeAttribute(a);
   };

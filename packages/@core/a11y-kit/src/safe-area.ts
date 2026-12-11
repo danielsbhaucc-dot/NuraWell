@@ -51,7 +51,6 @@ export function liftToClear(fab: Box, obstacles: Box[], gap: number, maxLift: nu
 export function findFreeLift(fab: Box, obstacles: Box[], gap: number, maxLift: number, soft: Box[] = []): number {
   const at = (lift: number): Box => ({ ...fab, top: fab.top - lift, bottom: fab.bottom - lift });
   const clear = (lift: number, list: Box[]) => !list.some((o) => boxesOverlap(at(lift), o, gap / 2));
-  const h = fab.bottom - fab.top;
   // Slots: stay put, just above each obstacle, or just below it (the gap under a sticky header).
   const candidates = [0, ...[...obstacles, ...soft].flatMap((o) => [Math.ceil(fab.bottom - o.top + gap / 2) + 1, Math.floor(fab.top - o.bottom - gap / 2) - 1])]
     .filter((l) => l >= 0 && l <= maxLift)

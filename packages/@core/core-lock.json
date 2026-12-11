@@ -1,6 +1,6 @@
 {
   "repo": "danielsbhaucc-dot/platform-core",
-  "sha": "b1f38b48c7f85548364621caca80fb1919601087",
+  "sha": "de662f459ad33ad78d3c78a646b3bcdb6924af5c",
   "files": {
     "a11y-kit/CHANGELOG.md": "c8185e81b9c4f1d9de16c7f11e96175cfa293ad29cf13d17b59cabed466e861c",
     "a11y-kit/README.he.md": "a8c48accff5ff1d810ca317da632f1233647d90c8a082d61704b19dd59b3b070",
@@ -20,11 +20,12 @@
     "a11y-kit/src/index.ts": "ea73f2f50fc171f585ac77026e7160de011d9327eb3bab8e77bf36d85e552606",
     "a11y-kit/src/profiles.ts": "8f8a055f92d735406e493de4ce5d5e56a04504d9606f72d046f1d8b3fd39bc23",
     "a11y-kit/src/reading.ts": "924053522526310d908b7d647b2ae4a1de5e04ab00e6b486990d9834262f7fca",
-    "a11y-kit/src/safe-area.ts": "f3d674e118bbfb4972bc378107da3b159cd027b8b7bb51e7346dc425d8b82d2f",
+    "a11y-kit/src/safe-area.ts": "e5331d6b48d650fb1d8292837b06050f773e94fa954a8ea1e0c1bf861de96cad",
     "a11y-kit/src/swipe.ts": "71fcdae9fe6ddea272622627daad484735847372e0da7284415d5f489dff078b",
     "a11y-kit/src/themes.ts": "f440ac2106258da89067553b3accecfbb7c82dd116f8707e56d3dfc5cdacc5a2",
-    "a11y-kit/src/widget.ts": "6b3a208b157a4ebcf25474029d67e8aded1b1bb45dcace89f2a9c54a45a95245",
+    "a11y-kit/src/widget.ts": "cae123af4b5efd99cdd3aa577b60096b164ac30d0e11dd4302e45ff4474c36c1",
     "a11y-kit/tests/a11y-kit.test.ts": "857f943877854c1f7fdfe6412f2e9e425e9ca010397f5c154ba106eee828c8f1",
+    "a11y-kit/tests/constructed-styles.test.ts": "06c9af8629195daf533bf4f5eb15cd7fefe601a57599b43621888d12950e13e8",
     "a11y-kit/tests/fixes.test.ts": "131b9348cf5a53d7a22328c5ab7e34a4ca7f36086205eefa1ad759eba10f2cb8",
     "a11y-kit/tests/widget.test.ts": "cc62a9c7d50c384dc18850f5cbda9fd0c7839b5499c3776c190beb65033bc785",
     "audit/package.json": "09f089dcfcee3667d5a269a751151edcf729799240c67961aa7900dcf53e1695",
