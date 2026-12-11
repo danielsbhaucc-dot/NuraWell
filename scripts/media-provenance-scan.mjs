@@ -17,6 +17,8 @@ const ROOT = process.cwd();
 const WEB = 'apps/web';
 const MAX_INLINE = 3_000_000;
 const MIME = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif', gif: 'image/gif', ico: 'image/x-icon', mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg', mp4: 'video/mp4', webm: 'video/webm', ttf: 'font/ttf', otf: 'font/otf', woff: 'font/woff', woff2: 'font/woff2' };
+/** Repo-relative path with forward slashes on every OS (the manifest and git expect them). */
+const relPath = (p) => path.relative(ROOT, p).split(path.sep).join('/');
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 const git = (...a) => { try { return execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 }).trim(); } catch { return ''; } };
 
@@ -34,7 +36,7 @@ function commits(rel) {
   const rows = log.split('\n').filter(Boolean).map((l) => { const [s, date, author, subject] = l.split('\x1f'); return { sha: s, date, author, subject: (subject ?? '').slice(0, 300) }; });
   return { first: rows.at(-1) ?? null, last: rows[0] ?? null, count: rows.length };
 }
-const sources = walk(path.join(ROOT, WEB)).filter((p) => /\.(tsx?|css|json|webmanifest|html)$/.test(p) && !/\/(tests|\.next|node_modules)\//.test(p) && !p.endsWith('repo-manifest.json')).map((p) => [path.relative(ROOT, p), readFileSync(p, 'utf8')]);
+const sources = walk(path.join(ROOT, WEB)).map((p) => [p, relPath(p)]).filter(([, rel]) => /\.(tsx?|css|json|webmanifest|html)$/.test(rel) && !/\/(tests|\.next|node_modules)\//.test(rel) && !rel.endsWith('repo-manifest.json')).map(([p, rel]) => [rel, readFileSync(p, 'utf8')]);
 function routeOf(rel) {
   const m = /^apps\/web\/app\/(.*)\/(page|layout)\.tsx$/.exec(rel);
   if (!m) return rel.replace(/^apps\/web\//, '');
@@ -51,7 +53,7 @@ const entries = [];
 // 1) static files: public/** + bundled fonts
 const files = [...walk(path.join(ROOT, WEB, 'public')), ...walk(path.join(ROOT, WEB, 'lib/legal/fonts'))];
 for (const abs of files) {
-  const rel = path.relative(ROOT, abs);
+  const rel = relPath(abs);
   const ext = path.extname(rel).slice(1).toLowerCase();
   if (!MIME[ext]) continue;
   const buf = readFileSync(abs);

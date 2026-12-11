@@ -8,6 +8,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { ROOT } from './lib.mjs';
+import { pathToFileURL } from 'node:url';
 
 export const REQUIRED_ALWAYS_ON = ['consents', 'trusted-device', 'nightly-scan'];
 const TIERS = ['internal', 'shareable', 'sellable'];
@@ -69,7 +70,7 @@ export function trackedAppFiles(root = ROOT) {
   return execFileSync('git', ['ls-files', 'apps'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const errors = validateAreas(findAreas(), catalogFlags(), trackedAppFiles());
   if (errors.length) { console.error('✖ area modules:\n  ' + errors.join('\n  ')); process.exit(1); }
   console.log(`area modules: OK (${findAreas().length})`);
