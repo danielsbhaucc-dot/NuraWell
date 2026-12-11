@@ -8,6 +8,7 @@
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './lib.mjs';
+import { pathToFileURL } from 'node:url';
 
 export const REQUIRED = ['product', 'status', 'story', 'tone', 'palette', 'typography', 'motion', 'signatureInteraction'];
 export const PALETTE_KEYS = ['primary', 'accent', 'background', 'ink'];
@@ -29,7 +30,7 @@ export function checkIdentities(ids) {
   return errors;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const apps = readdirSync(join(ROOT, 'apps'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   const ids = apps.map((a) => { const f = join(ROOT, 'apps', a, 'identity.json'); return [a, existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null]; });
   const errors = checkIdentities(ids);

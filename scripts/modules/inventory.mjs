@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import { ROOT, findModules } from './lib.mjs';
 import { readBaseline } from './boundaries.mjs';
 import { findAreas, ownerOf } from './areas.mjs';
+import { pathToFileURL } from 'node:url';
 
 /** Starter kit (owner's list). `modules`: catalog ids or packaged module ids that deliver it. `mustBeCore`: cannot be disabled. */
 export const STARTER_KIT = [
@@ -73,7 +74,7 @@ export function build() {
   return { md, errors };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { md, errors } = build();
   const out = join(ROOT, 'modules/INVENTORY.md');
   if (process.argv.includes('--write')) writeFileSync(out, md);

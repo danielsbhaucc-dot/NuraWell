@@ -1,6 +1,6 @@
 // Shared helpers for the module CLI. Zero dependencies (Node built-ins only) so any repo can vendor it.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -13,7 +13,8 @@ export function findModules(root = ROOT) {
     if (!existsSync(abs)) continue;
     for (const name of readdirSync(abs)) {
       const f = join(abs, name, 'module.json');
-      if (existsSync(f)) out.push({ dir: join(d, name), file: f, json: JSON.parse(readFileSync(f, 'utf8')) });
+      // dir is repo-relative with forward slashes on every OS: it is written into INDEX.md and llms.txt.
+      if (existsSync(f)) out.push({ dir: posix.join(d, name), file: f, json: JSON.parse(readFileSync(f, 'utf8')) });
     }
   }
   return out.sort((a, b) => a.json.id.localeCompare(b.json.id));

@@ -16,7 +16,7 @@ import { genderCopy, commitmentCopy } from '../lib/onboarding/gender-copy';
 /** User-facing copy (dashboard, onboarding, auth, settings, notifications) must not use slash gender forms. */
 const ROOTS = ['components', 'app/(dashboard)', 'app/(auth)', 'lib/onboarding', 'lib/privacy', 'lib/email'];
 const EXTRA = ['lib/admin/chat-transcript-notify.ts'];
-const SKIP = [/components\/admin\//];
+const SKIP = [/components[\\/]admin[\\/]/]; // either path separator (Windows)
 
 describe('gender-aware copy', () => {
   it('gx picks by gender, neutral without slashes', () => {
