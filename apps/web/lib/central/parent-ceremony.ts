@@ -1,4 +1,4 @@
-import { CLIENT_ID, REDIRECT_URI } from './parent-connect';
+import { CLIENT_ID } from './parent-connect';
 
 /** Contract errors the product must show as themselves. Never a local password login. */
 export const CONTRACT_ERRORS = ['email_unverified', 'no_license', 'unsupported_mode', 'not_migrated'] as const;
@@ -44,6 +44,8 @@ export function readQrStart(body: Record<string, unknown>, nowMs: number): QrSta
 export async function startParentQr(input: {
   origin: string;
   secret: string;
+  /** Registered callback for the product host this ceremony runs on (the code is redeemed there). */
+  redirectUri: string;
   state: string;
   nonce: string;
   challenge: string;
@@ -59,7 +61,7 @@ export async function startParentQr(input: {
       mode: 'qr',
       client_id: CLIENT_ID,
       client_secret: input.secret,
-      redirect_uri: REDIRECT_URI,
+      redirect_uri: input.redirectUri,
       state: input.state,
       nonce: input.nonce,
       code_challenge: input.challenge,
