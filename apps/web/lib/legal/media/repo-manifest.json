@@ -12,13 +12,13 @@
    "כל האתר"
   ],
   "first_commit": {
-   "sha": "56385a6f2fb773d695d6d20ad9369ec756e94816",
+   "sha": "b6305a560e8c084f8c1de7c479dd9baabbef8d1e",
    "date": "2026-06-20T23:44:55+03:00",
-   "author": "Daniel Rahman",
+   "author": "danielsbhaucc-dot",
    "subject": "chore: clear remaining ESLint warnings and migrate fonts to next/font."
   },
   "last_commit": {
-   "sha": "ad7e12ace784b7cb0744fdb3e9f6da907dfb656b",
+   "sha": "9321ce6ba256adcc0368debd1f8489bd6d0ce708",
    "date": "2026-10-20T14:17:56+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Public pages: C3 glass design system + legal copy compliance (#212)"
@@ -39,13 +39,13 @@
    "כל האתר"
   ],
   "first_commit": {
-   "sha": "56385a6f2fb773d695d6d20ad9369ec756e94816",
+   "sha": "b6305a560e8c084f8c1de7c479dd9baabbef8d1e",
    "date": "2026-06-20T23:44:55+03:00",
-   "author": "Daniel Rahman",
+   "author": "danielsbhaucc-dot",
    "subject": "chore: clear remaining ESLint warnings and migrate fonts to next/font."
   },
   "last_commit": {
-   "sha": "ad7e12ace784b7cb0744fdb3e9f6da907dfb656b",
+   "sha": "9321ce6ba256adcc0368debd1f8489bd6d0ce708",
    "date": "2026-10-20T14:17:56+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Public pages: C3 glass design system + legal copy compliance (#212)"
@@ -66,13 +66,13 @@
    "כל האתר"
   ],
   "first_commit": {
-   "sha": "56385a6f2fb773d695d6d20ad9369ec756e94816",
+   "sha": "b6305a560e8c084f8c1de7c479dd9baabbef8d1e",
    "date": "2026-06-20T23:44:55+03:00",
-   "author": "Daniel Rahman",
+   "author": "danielsbhaucc-dot",
    "subject": "chore: clear remaining ESLint warnings and migrate fonts to next/font."
   },
   "last_commit": {
-   "sha": "ad7e12ace784b7cb0744fdb3e9f6da907dfb656b",
+   "sha": "9321ce6ba256adcc0368debd1f8489bd6d0ce708",
    "date": "2026-10-20T14:17:56+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Public pages: C3 glass design system + legal copy compliance (#212)"
@@ -93,13 +93,13 @@
    "כל האתר"
   ],
   "first_commit": {
-   "sha": "56385a6f2fb773d695d6d20ad9369ec756e94816",
+   "sha": "b6305a560e8c084f8c1de7c479dd9baabbef8d1e",
    "date": "2026-06-20T23:44:55+03:00",
-   "author": "Daniel Rahman",
+   "author": "danielsbhaucc-dot",
    "subject": "chore: clear remaining ESLint warnings and migrate fonts to next/font."
   },
   "last_commit": {
-   "sha": "ad7e12ace784b7cb0744fdb3e9f6da907dfb656b",
+   "sha": "9321ce6ba256adcc0368debd1f8489bd6d0ce708",
    "date": "2026-10-20T14:17:56+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Public pages: C3 glass design system + legal copy compliance (#212)"
@@ -120,13 +120,13 @@
    "כל האתר"
   ],
   "first_commit": {
-   "sha": "56385a6f2fb773d695d6d20ad9369ec756e94816",
+   "sha": "b6305a560e8c084f8c1de7c479dd9baabbef8d1e",
    "date": "2026-06-20T23:44:55+03:00",
-   "author": "Daniel Rahman",
+   "author": "danielsbhaucc-dot",
    "subject": "chore: clear remaining ESLint warnings and migrate fonts to next/font."
   },
   "last_commit": {
-   "sha": "ad7e12ace784b7cb0744fdb3e9f6da907dfb656b",
+   "sha": "9321ce6ba256adcc0368debd1f8489bd6d0ce708",
    "date": "2026-10-20T14:17:56+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Public pages: C3 glass design system + legal copy compliance (#212)"
@@ -148,18 +148,18 @@
    "components/ai/AIOverlaysClient.tsx"
   ],
   "first_commit": {
-   "sha": "49652d006140b4924375396e26642443dddadca8",
+   "sha": "8f08869eeffb684bde71803bcd139c0984d26b9e",
    "date": "2026-05-07T22:41:52+03:00",
-   "author": "Daniel Rahman",
+   "author": "danielsbhaucc-dot",
    "subject": "feat(ai): Almog mentor, lesson feedback, streaming chat, and docs"
   },
   "last_commit": {
-   "sha": "4cf5a2f86aa11d54aeef6d65ee7afc26805f0084",
-   "date": "2026-10-26T16:55:46+02:00",
+   "sha": "c7b053e7208b7be537e22416202fe7a298644d37",
+   "date": "2026-12-11T15:05:12+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "design: neutral surfaces, no-mint guard, solid dark cards, brand-green accents"
+   "subject": "Cross-module imports go through each module's public API (module-api re-exports)"
   },
-  "commits": 121
+  "commits": 125
  },
  {
   "asset_key": "inline:apps/web/components/ai/DeletedMessageBubble.tsx#0",
@@ -175,18 +175,18 @@
    "components/ai/AIChatWidget.tsx"
   ],
   "first_commit": {
-   "sha": "c7e4f0a5e0328d01a4ada9461127f88b1d889762",
+   "sha": "0cd43d99e444240f3b031a2ca6a1b6c060f6cdf9",
    "date": "2026-10-20T14:18:24+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Health consent: live chat redaction, Almog refusal prompt, DB-layer guard (#213)"
   },
   "last_commit": {
-   "sha": "f8c236bcf7e5220d3ba6462b81c8e8f3ef72fc0a",
-   "date": "2026-10-25T20:27:42+02:00",
-   "author": "Daniel Rahman",
-   "subject": "design: palette reset to brand tokens, near-white guard + lint, real logo, iOS Glass primitives, plans pass, route inventory"
+   "sha": "d44144aea3ad4df69b467ac5d9a3abd975074543",
+   "date": "2026-12-11T14:08:39+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
   },
-  "commits": 2
+  "commits": 4
  },
  {
   "asset_key": "inline:apps/web/components/ai/SecureVaultBox.tsx#0",
@@ -195,26 +195,26 @@
   "path": "apps/web/components/ai/SecureVaultBox.tsx",
   "title": "SecureVaultBox · SVG 1",
   "mime": "image/svg+xml",
-  "sha256": "36f28b08e1d124c2368d89a063e07ba11fb1455d72201f8b730defb941cff90c",
-  "content_b64": "PHN2ZyB3aWR0aD0iMjYiIGhlaWdodD0iMjYiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjJmMmY2IiBzdHJva2VXaWR0aD0iMi4yIiBzdHJva2VMaW5lY2FwPSJyb3VuZCI+CiAgICAgICAgICAgIDxwYXRoIGNsYXNzTmFtZT0ibnctdmF1bHRfX3NoYWNrbGUiIGQ9Ik03IDExVjhhNSA1IDAgMCAxIDEwIDB2MyIgLz4KICAgICAgICAgICAgPHJlY3QgeD0iNC41IiB5PSIxMSIgd2lkdGg9IjE1IiBoZWlnaHQ9IjEwIiByeD0iMyIgZmlsbD0iI2VjZmRmNTIyIiAvPgogICAgICAgICAgICA8Y2lyY2xlIGN4PSIxMiIgY3k9IjE2IiByPSIxLjQiIGZpbGw9IiNmMmYyZjYiIC8+CiAgICAgICAgICA8L3N2Zz4=",
+  "sha256": "7c42992cb50e2b60af81a7316ed5645a3808a6b77abeb989a84255e39845ae84",
+  "content_b64": "PHN2ZyB3aWR0aD0iMjYiIGhlaWdodD0iMjYiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjZmMmU5IiBzdHJva2VXaWR0aD0iMi4yIiBzdHJva2VMaW5lY2FwPSJyb3VuZCI+CiAgICAgICAgICAgIDxwYXRoIGNsYXNzTmFtZT0ibnctdmF1bHRfX3NoYWNrbGUiIGQ9Ik03IDExVjhhNSA1IDAgMCAxIDEwIDB2MyIgLz4KICAgICAgICAgICAgPHJlY3QgeD0iNC41IiB5PSIxMSIgd2lkdGg9IjE1IiBoZWlnaHQ9IjEwIiByeD0iMyIgZmlsbD0iI2VjZmRmNTIyIiAvPgogICAgICAgICAgICA8Y2lyY2xlIGN4PSIxMiIgY3k9IjE2IiByPSIxLjQiIGZpbGw9IiNmNmYyZTkiIC8+CiAgICAgICAgICA8L3N2Zz4=",
   "usages": [
    "components/ai/SecureVaultBox.tsx",
    "components/ai/AIChatWidget.tsx",
-   "components/profile/OnboardingChat.tsx"
+   "lib/module-api/agent/components-ai-SecureVaultBox.ts"
   ],
   "first_commit": {
-   "sha": "4e3ad4bdb274d8c86489552a3dd738806668a715",
+   "sha": "85565dde575473f920ac0925556ccdff600c5b69",
    "date": "2026-10-13T14:03:24+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Secure vault: AES-256-GCM (SECURE_VAULT_KEY, owner-bound AAD), owner-only RLS (000126), /api/v1/secure-vault returns [[VAULT:x]] + type-only chat notice; approved vault UI in Almog chat (lock button) and unified with onboarding secure channel"
   },
   "last_commit": {
-   "sha": "4cf5a2f86aa11d54aeef6d65ee7afc26805f0084",
-   "date": "2026-10-26T16:55:46+02:00",
+   "sha": "d44144aea3ad4df69b467ac5d9a3abd975074543",
+   "date": "2026-12-11T14:08:39+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "design: neutral surfaces, no-mint guard, solid dark cards, brand-green accents"
+   "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
   },
-  "commits": 4
+  "commits": 5
  },
  {
   "asset_key": "inline:apps/web/components/ai/SecureVaultBox.tsx#1",
@@ -223,26 +223,26 @@
   "path": "apps/web/components/ai/SecureVaultBox.tsx",
   "title": "SecureVaultBox · SVG 2",
   "mime": "image/svg+xml",
-  "sha256": "0ca453fb6f1b29b5092f68f3b696a845912d8fd384acded2a3822ef14986ee58",
-  "content_b64": "PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjJmMmY2IiBzdHJva2VXaWR0aD0iMyIgc3Ryb2tlTGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik01IDEyLjVsNC41IDQuNUwxOSA3LjUiIC8+PC9zdmc+",
+  "sha256": "820a930c0086fe16eb453242bfb99b1ce00e897b1a1378dbe56e526aaff9f00a",
+  "content_b64": "PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjZmMmU5IiBzdHJva2VXaWR0aD0iMyIgc3Ryb2tlTGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik01IDEyLjVsNC41IDQuNUwxOSA3LjUiIC8+PC9zdmc+",
   "usages": [
    "components/ai/SecureVaultBox.tsx",
    "components/ai/AIChatWidget.tsx",
-   "components/profile/OnboardingChat.tsx"
+   "lib/module-api/agent/components-ai-SecureVaultBox.ts"
   ],
   "first_commit": {
-   "sha": "4e3ad4bdb274d8c86489552a3dd738806668a715",
+   "sha": "85565dde575473f920ac0925556ccdff600c5b69",
    "date": "2026-10-13T14:03:24+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Secure vault: AES-256-GCM (SECURE_VAULT_KEY, owner-bound AAD), owner-only RLS (000126), /api/v1/secure-vault returns [[VAULT:x]] + type-only chat notice; approved vault UI in Almog chat (lock button) and unified with onboarding secure channel"
   },
   "last_commit": {
-   "sha": "4cf5a2f86aa11d54aeef6d65ee7afc26805f0084",
-   "date": "2026-10-26T16:55:46+02:00",
+   "sha": "d44144aea3ad4df69b467ac5d9a3abd975074543",
+   "date": "2026-12-11T14:08:39+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "design: neutral surfaces, no-mint guard, solid dark cards, brand-green accents"
+   "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
   },
-  "commits": 4
+  "commits": 5
  },
  {
   "asset_key": "inline:apps/web/components/journey/JourneyPage.tsx#0",
@@ -251,25 +251,25 @@
   "path": "apps/web/components/journey/JourneyPage.tsx",
   "title": "JourneyPage · SVG 1",
   "mime": "image/svg+xml",
-  "sha256": "f4d6016a1366e9c96266a496ceb490aa0b643ffab993345ab01b482e804a6bcb",
-  "content_b64": "PHN2ZyB3aWR0aD17c2l6ZX0gaGVpZ2h0PXtzaXplfSBjbGFzc05hbWU9Ii1yb3RhdGUtOTAiPgogICAgICAgIDxkZWZzPgogICAgICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJyaW5nR3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3BDb2xvcj17dG9rZW5zLnByaW1hcnlbMjAwXX0gLz4KICAgICAgICAgICAgPHN0b3Agb2Zmc2V0PSI2MCUiIHN0b3BDb2xvcj17dG9rZW5zLnByaW1hcnlbNDAwXX0gLz4KICAgICAgICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wQ29sb3I9e3Rva2Vucy5hY2NlbnRbNDAwXX0gLz4KICAgICAgICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICAgICAgPC9kZWZzPgogICAgICAgIDxjaXJjbGUKICAgICAgICAgIGN4PXtzaXplIC8gMn0KICAgICAgICAgIGN5PXtzaXplIC8gMn0KICAgICAgICAgIHI9e3JhZGl1c30KICAgICAgICAgIGZpbGw9Im5vbmUiCiAgICAgICAgICBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsMC4xOCkiCiAgICAgICAgICBzdHJva2VXaWR0aD17c3Ryb2tlfQogICAgICAgIC8+CiAgICAgICAgPG1vdGlvbi5jaXJjbGUKICAgICAgICAgIGN4PXtzaXplIC8gMn0KICAgICAgICAgIGN5PXtzaXplIC8gMn0KICAgICAgICAgIHI9e3JhZGl1c30KICAgICAgICAgIGZpbGw9Im5vbmUiCiAgICAgICAgICBzdHJva2U9InVybCgjcmluZ0dyYWQpIgogICAgICAgICAgc3Ryb2tlV2lkdGg9e3N0cm9rZX0KICAgICAgICAgIHN0cm9rZUxpbmVjYXA9InJvdW5kIgogICAgICAgICAgaW5pdGlhbD17cmVkdWNlZCA/IGZhbHNlIDogeyBzdHJva2VEYXNob2Zmc2V0OiBjaXJjdW1mZXJlbmNlIH19CiAgICAgICAgICBhbmltYXRlPXt7IHN0cm9rZURhc2hvZmZzZXQ6IG9mZnNldCB9fQogICAgICAgICAgdHJhbnNpdGlvbj17eyBkdXJhdGlvbjogMS4xLCBlYXNlOiBbMC4yMiwgMSwgMC4zNiwgMV0gYXMgY29uc3QgfX0KICAgICAgICAgIHN0eWxlPXt7CiAgICAgICAgICAgIHN0cm9rZURhc2hhcnJheTogY2lyY3VtZmVyZW5jZSwKICAgICAgICAgICAgZmlsdGVyOiAnZHJvcC1zaGFkb3coMCAwIDZweCByZ2JhKDIwNywyMDgsMjE0LDAuNikpJywKICAgICAgICAgIH19CiAgICAgICAgLz4KICAgICAgPC9zdmc+",
+  "sha256": "86766b9fb8689564e7dd74e371d1d65f28c9f6bc652bd783488b246b58a86453",
+  "content_b64": "PHN2ZyB3aWR0aD17c2l6ZX0gaGVpZ2h0PXtzaXplfSBjbGFzc05hbWU9Ii1yb3RhdGUtOTAiPgogICAgICAgIDxkZWZzPgogICAgICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJyaW5nR3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3BDb2xvcj17dG9rZW5zLnByaW1hcnlbMjAwXX0gLz4KICAgICAgICAgICAgPHN0b3Agb2Zmc2V0PSI2MCUiIHN0b3BDb2xvcj17dG9rZW5zLnByaW1hcnlbNDAwXX0gLz4KICAgICAgICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wQ29sb3I9e3Rva2Vucy5hY2NlbnRbNDAwXX0gLz4KICAgICAgICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICAgICAgPC9kZWZzPgogICAgICAgIDxjaXJjbGUKICAgICAgICAgIGN4PXtzaXplIC8gMn0KICAgICAgICAgIGN5PXtzaXplIC8gMn0KICAgICAgICAgIHI9e3JhZGl1c30KICAgICAgICAgIGZpbGw9Im5vbmUiCiAgICAgICAgICBzdHJva2U9InJnYmEoMjQ2LDI0MiwyMzMsMC4xOCkiCiAgICAgICAgICBzdHJva2VXaWR0aD17c3Ryb2tlfQogICAgICAgIC8+CiAgICAgICAgPG1vdGlvbi5jaXJjbGUKICAgICAgICAgIGN4PXtzaXplIC8gMn0KICAgICAgICAgIGN5PXtzaXplIC8gMn0KICAgICAgICAgIHI9e3JhZGl1c30KICAgICAgICAgIGZpbGw9Im5vbmUiCiAgICAgICAgICBzdHJva2U9InVybCgjcmluZ0dyYWQpIgogICAgICAgICAgc3Ryb2tlV2lkdGg9e3N0cm9rZX0KICAgICAgICAgIHN0cm9rZUxpbmVjYXA9InJvdW5kIgogICAgICAgICAgaW5pdGlhbD17cmVkdWNlZCA/IGZhbHNlIDogeyBzdHJva2VEYXNob2Zmc2V0OiBjaXJjdW1mZXJlbmNlIH19CiAgICAgICAgICBhbmltYXRlPXt7IHN0cm9rZURhc2hvZmZzZXQ6IG9mZnNldCB9fQogICAgICAgICAgdHJhbnNpdGlvbj17eyBkdXJhdGlvbjogMS4xLCBlYXNlOiBbMC4yMiwgMSwgMC4zNiwgMV0gYXMgY29uc3QgfX0KICAgICAgICAgIHN0eWxlPXt7CiAgICAgICAgICAgIHN0cm9rZURhc2hhcnJheTogY2lyY3VtZmVyZW5jZSwKICAgICAgICAgICAgZmlsdGVyOiAnZHJvcC1zaGFkb3coMCAwIDZweCByZ2JhKDIwNywyMDgsMjE0LDAuNikpJywKICAgICAgICAgIH19CiAgICAgICAgLz4KICAgICAgPC9zdmc+",
   "usages": [
    "components/journey/JourneyPage.tsx",
    "/journey"
   ],
   "first_commit": {
-   "sha": "99a2bb25d332b7737c6ede5c300212cfc700b967",
+   "sha": "cc6b309dc08fa7bbb017920c03157f6a24cc13bc",
    "date": "2026-05-07T20:26:43+03:00",
-   "author": "Daniel Rahman",
+   "author": "danielsbhaucc-dot",
    "subject": "Force sync local code to GitHub"
   },
   "last_commit": {
-   "sha": "4cf5a2f86aa11d54aeef6d65ee7afc26805f0084",
-   "date": "2026-10-26T16:55:46+02:00",
+   "sha": "d44144aea3ad4df69b467ac5d9a3abd975074543",
+   "date": "2026-12-11T14:08:39+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "design: neutral surfaces, no-mint guard, solid dark cards, brand-green accents"
+   "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
   },
-  "commits": 40
+  "commits": 44
  },
  {
   "asset_key": "inline:apps/web/components/journey/SummarySection.tsx#0",
@@ -278,25 +278,25 @@
   "path": "apps/web/components/journey/SummarySection.tsx",
   "title": "SummarySection · SVG 1",
   "mime": "image/svg+xml",
-  "sha256": "44d997b260aed8dc2be1ac453b08730c7a0ef4e6b0c0b36622fdb6b9f403c227",
-  "content_b64": "PHN2ZyB3aWR0aD17OTB9IGhlaWdodD17OTB9IHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBjbGFzc05hbWU9Ii1yb3RhdGUtOTAgc2hyaW5rLTAiIGFyaWEtaGlkZGVuPgogICAgICAgICAgPGRlZnM+CiAgICAgICAgICAgIDxsaW5lYXJHcmFkaWVudCBpZD17Z3JhZElkfSB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIwJSI+CiAgICAgICAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcENvbG9yPSIjNmVlN2I3IiAvPgogICAgICAgICAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wQ29sb3I9IiMzNGQzOTkiIC8+CiAgICAgICAgICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wQ29sb3I9IiMxMGI5ODEiIC8+CiAgICAgICAgICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICAgICAgICAgIDxsaW5lYXJHcmFkaWVudCBpZD17dHJhY2tJZH0geDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMCUiPgogICAgICAgICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3BDb2xvcj0icmdiYSgyNTUsMjU1LDI1NSwwLjEyKSIgLz4KICAgICAgICAgICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3BDb2xvcj0icmdiYSgyNTUsMjU1LDI1NSwwLjIyKSIgLz4KICAgICAgICAgICAgPC9saW5lYXJHcmFkaWVudD4KICAgICAgICAgIDwvZGVmcz4KICAgICAgICAgIDxjaXJjbGUgY3g9IjUwIiBjeT0iNTAiIHI9e3J9IGZpbGw9Im5vbmUiIHN0cm9rZT17YHVybCgjJHt0cmFja0lkfSlgfSBzdHJva2VXaWR0aD0iOCIgLz4KICAgICAgICAgIDxjaXJjbGUKICAgICAgICAgICAgY3g9IjUwIgogICAgICAgICAgICBjeT0iNTAiCiAgICAgICAgICAgIHI9e3J9CiAgICAgICAgICAgIGZpbGw9Im5vbmUiCiAgICAgICAgICAgIHN0cm9rZT17YHVybCgjJHtncmFkSWR9KWB9CiAgICAgICAgICAgIHN0cm9rZVdpZHRoPSI4IgogICAgICAgICAgICBzdHJva2VMaW5lY2FwPSJyb3VuZCIKICAgICAgICAgICAgc3Ryb2tlRGFzaGFycmF5PXtjfQogICAgICAgICAgICBzdHJva2VEYXNob2Zmc2V0PXtkYXNoT2Zmc2V0fQogICAgICAgICAgICBjbGFzc05hbWU9InRyYW5zaXRpb24tW3N0cm9rZS1kYXNob2Zmc2V0XSBkdXJhdGlvbi03MDAgZWFzZS1vdXQiCiAgICAgICAgICAvPgogICAgICAgIDwvc3ZnPg==",
+  "sha256": "8f6333576b8f3e2ed31c743f828598c02be352fa9811842ab58522c35108290b",
+  "content_b64": "PHN2ZyB3aWR0aD17OTB9IGhlaWdodD17OTB9IHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBjbGFzc05hbWU9Ii1yb3RhdGUtOTAgc2hyaW5rLTAiIGFyaWEtaGlkZGVuPgogICAgICAgICAgPGRlZnM+CiAgICAgICAgICAgIDxsaW5lYXJHcmFkaWVudCBpZD17Z3JhZElkfSB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIwJSI+CiAgICAgICAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcENvbG9yPSIjNmVlN2I3IiAvPgogICAgICAgICAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wQ29sb3I9IiMzNGQzOTkiIC8+CiAgICAgICAgICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wQ29sb3I9IiMxMGI5ODEiIC8+CiAgICAgICAgICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICAgICAgICAgIDxsaW5lYXJHcmFkaWVudCBpZD17dHJhY2tJZH0geDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMCUiPgogICAgICAgICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3BDb2xvcj0icmdiYSgyNDYsMjQyLDIzMywwLjEyKSIgLz4KICAgICAgICAgICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3BDb2xvcj0icmdiYSgyNDYsMjQyLDIzMywwLjIyKSIgLz4KICAgICAgICAgICAgPC9saW5lYXJHcmFkaWVudD4KICAgICAgICAgIDwvZGVmcz4KICAgICAgICAgIDxjaXJjbGUgY3g9IjUwIiBjeT0iNTAiIHI9e3J9IGZpbGw9Im5vbmUiIHN0cm9rZT17YHVybCgjJHt0cmFja0lkfSlgfSBzdHJva2VXaWR0aD0iOCIgLz4KICAgICAgICAgIDxjaXJjbGUKICAgICAgICAgICAgY3g9IjUwIgogICAgICAgICAgICBjeT0iNTAiCiAgICAgICAgICAgIHI9e3J9CiAgICAgICAgICAgIGZpbGw9Im5vbmUiCiAgICAgICAgICAgIHN0cm9rZT17YHVybCgjJHtncmFkSWR9KWB9CiAgICAgICAgICAgIHN0cm9rZVdpZHRoPSI4IgogICAgICAgICAgICBzdHJva2VMaW5lY2FwPSJyb3VuZCIKICAgICAgICAgICAgc3Ryb2tlRGFzaGFycmF5PXtjfQogICAgICAgICAgICBzdHJva2VEYXNob2Zmc2V0PXtkYXNoT2Zmc2V0fQogICAgICAgICAgICBjbGFzc05hbWU9InRyYW5zaXRpb24tW3N0cm9rZS1kYXNob2Zmc2V0XSBkdXJhdGlvbi03MDAgZWFzZS1vdXQiCiAgICAgICAgICAvPgogICAgICAgIDwvc3ZnPg==",
   "usages": [
    "components/journey/SummarySection.tsx",
    "components/journey/StepLesson.tsx"
   ],
   "first_commit": {
-   "sha": "99a2bb25d332b7737c6ede5c300212cfc700b967",
+   "sha": "cc6b309dc08fa7bbb017920c03157f6a24cc13bc",
    "date": "2026-05-07T20:26:43+03:00",
-   "author": "Daniel Rahman",
+   "author": "danielsbhaucc-dot",
    "subject": "Force sync local code to GitHub"
   },
   "last_commit": {
-   "sha": "4cf5a2f86aa11d54aeef6d65ee7afc26805f0084",
-   "date": "2026-10-26T16:55:46+02:00",
+   "sha": "d44144aea3ad4df69b467ac5d9a3abd975074543",
+   "date": "2026-12-11T14:08:39+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "design: neutral surfaces, no-mint guard, solid dark cards, brand-green accents"
+   "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
   },
-  "commits": 30
+  "commits": 31
  },
  {
   "asset_key": "inline:apps/web/components/legal/cookies/CookieNotice.tsx#0",
@@ -309,17 +309,16 @@
   "content_b64": "PHN2ZyBjbGFzc05hbWU9ImNuLWxrIiB2aWV3Qm94PSIwIDAgMTYgMTYiIGFyaWEtaGlkZGVuPSJ0cnVlIj4KICAgICAgICAgIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMiIgZmlsbD0iY3VycmVudENvbG9yIiAvPgogICAgICAgICAgPHBhdGggZD0iTTUuNSA3VjVhMi41IDIuNSAwIDAxNSAwdjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2VXaWR0aD0iMS42IiAvPgogICAgICAgIDwvc3ZnPg==",
   "usages": [
    "components/legal/cookies/CookieNotice.tsx",
-   "/cookies",
-   "app/layout.tsx"
+   "lib/module-api/legal/components-legal-cookies-CookieNotice.ts"
   ],
   "first_commit": {
-   "sha": "82783bda8aab797aabedec426a462f51882abe93",
+   "sha": "6203ce5c6639c3af3218125a4cece58074c58cc9",
    "date": "2026-10-20T17:33:53+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "feat(legal): cookie notice (jar art + forest-guard wink), designed panel, /cookies page (#219)"
   },
   "last_commit": {
-   "sha": "87128b55cf4ec3373e2c1e469e11fc22c77465fc",
+   "sha": "70044820041ad930b7fc13aaebe41a9c70bd6807",
    "date": "2026-10-20T18:44:25+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "feat(cookies): dark-forest theme (opt3) + rotating 🍪 headlines (#238)"
@@ -333,25 +332,25 @@
   "path": "apps/web/components/legal/v2/HeroArt.tsx",
   "title": "HeroArt · SVG 1",
   "mime": "image/svg+xml",
-  "sha256": "45665b0e9caaa2c02be7495c44ab3d209b244f5425b926d358ebc1ae47814656",
-  "content_b64": "PHN2ZyB2aWV3Qm94PSIwIDAgNDYwIDQ2MCIgY2xhc3NOYW1lPXtjbGFzc05hbWV9IGFyaWEtaGlkZGVuIGZvY3VzYWJsZT0iZmFsc2UiPgogICAgICA8ZGVmcz4KICAgICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImxkZy1nb2xkIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wQ29sb3I9IiNjZmQwZDYiIC8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3BDb2xvcj0iI2M5YTQ1YyIgLz48c3RvcCBvZmZzZXQ9Ii43IiBzdG9wQ29sb3I9IiNjZmQwZDYiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wQ29sb3I9IiM5YzdhMzUiIC8+PC9saW5lYXJHcmFkaWVudD4KICAgICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImxkZy1lbSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcENvbG9yPSIjNmVlN2I3IiAvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3BDb2xvcj0iIzEwYjk4MSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3BDb2xvcj0iIzBkOTQ4OCIgLz48L2xpbmVhckdyYWRpZW50PgogICAgICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ibGRnLWdsYXNzIiB4MT0iMCIgeTE9IjAiIHgyPSIuMyIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcENvbG9yPSIjZjJmMmY2IiBzdG9wT3BhY2l0eT0iLjg1IiAvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3BDb2xvcj0iI2NmZDBkNiIgc3RvcE9wYWNpdHk9Ii4zNSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3BDb2xvcj0iIzVlZWFkNCIgc3RvcE9wYWNpdHk9Ii4yNSIgLz48L2xpbmVhckdyYWRpZW50PgogICAgICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ibGRnLW9lIiBjeD0iLjM1IiBjeT0iLjMiPjxzdG9wIG9mZnNldD0iMCIgc3RvcENvbG9yPSIjZjJmMmY2IiAvPjxzdG9wIG9mZnNldD0iLjQiIHN0b3BDb2xvcj0iIzM0ZDM5OSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3BDb2xvcj0iIzA2NWY0NiIgLz48L3JhZGlhbEdyYWRpZW50PgogICAgICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ibGRnLW9hIiBjeD0iLjM1IiBjeT0iLjMiPjxzdG9wIG9mZnNldD0iMCIgc3RvcENvbG9yPSIjZjJmMmY2IiAvPjxzdG9wIG9mZnNldD0iLjQiIHN0b3BDb2xvcj0iI2ZiYmYyNCIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3BDb2xvcj0iI2MyNDEwYyIgLz48L3JhZGlhbEdyYWRpZW50PgogICAgICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ibGRnLW90IiBjeD0iLjM1IiBjeT0iLjMiPjxzdG9wIG9mZnNldD0iMCIgc3RvcENvbG9yPSIjZjJmMmY2IiAvPjxzdG9wIG9mZnNldD0iLjQ1IiBzdG9wQ29sb3I9IiMyZGQ0YmYiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wQ29sb3I9IiMxMTVlNTkiIC8+PC9yYWRpYWxHcmFkaWVudD4KICAgICAgICA8ZmlsdGVyIGlkPSJsZGctYmx1ciI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMTQiIC8+PC9maWx0ZXI+CiAgICAgICAgPGZpbHRlciBpZD0ibGRnLXNoIj48ZmVEcm9wU2hhZG93IGR4PSIwIiBkeT0iMTgiIHN0ZERldmlhdGlvbj0iMTYiIGZsb29kQ29sb3I9IiMwMjJjMjIiIGZsb29kT3BhY2l0eT0iLjQ1IiAvPjwvZmlsdGVyPgogICAgICA8L2RlZnM+CiAgICAgIDxjaXJjbGUgY3g9IjIzMCIgY3k9IjI0MCIgcj0iMTcwIiBmaWxsPSJ1cmwoI2xkZy1lbSkiIG9wYWNpdHk9Ii4zNSIgZmlsdGVyPSJ1cmwoI2xkZy1ibHVyKSIgLz4KICAgICAgPGVsbGlwc2UgY3g9IjIzMCIgY3k9IjI1MCIgcng9IjIwMCIgcnk9IjcwIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjbGRnLWdvbGQpIiBzdHJva2VXaWR0aD0iMi41IiB0cmFuc2Zvcm09InJvdGF0ZSgtMTggMjMwIDI1MCkiIG9wYWNpdHk9Ii45IiAvPgogICAgICA8Y2lyY2xlIGN4PSIyMzAiIGN5PSIyNTAiIHI9IjE3NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2xkZy1nb2xkKSIgc3Ryb2tlV2lkdGg9IjEiIHN0cm9rZURhc2hhcnJheT0iMiAxMCIgb3BhY2l0eT0iLjciIC8+CiAgICAgIDxnIGZpbHRlcj0idXJsKCNsZGctc2gpIj4KICAgICAgICA8cGF0aCBkPSJNMjMwIDcwIEwzNDAgMTEyIFYyMTAgQzM0MCAzMDAgMjkwIDM1MiAyMzAgMzgyIEMxNzAgMzUyIDEyMCAzMDAgMTIwIDIxMCBWMTEyIFoiIGZpbGw9InVybCgjbGRnLWdsYXNzKSIgc3Ryb2tlPSJ1cmwoI2xkZy1nb2xkKSIgc3Ryb2tlV2lkdGg9IjYiIHN0cm9rZUxpbmVqb2luPSJyb3VuZCIgLz4KICAgICAgICA8cGF0aCBkPSJNMjMwIDk2IEwzMTggMTMwIFYyMTAgQzMxOCAyODQgMjc4IDMyOCAyMzAgMzU0IEMxODIgMzI4IDE0MiAyODQgMTQyIDIxMCBWMTMwIFoiIGZpbGw9InVybCgjbGRnLWVtKSIgb3BhY2l0eT0iLjU1IiAvPgogICAgICAgIDxwYXRoIGQ9Ik0xNTAgMTM1IEwyMzAgMTA0IEwyMzAgMzQwIEMxOTAgMzE2IDE1MCAyODAgMTUwIDIxMFoiIGZpbGw9IiNmMmYyZjYiIG9wYWNpdHk9Ii4yOCIgLz4KICAgICAgICA8cGF0aCBkPSJNMjA4IDIwMiB2LTE4IGEyMiAyMiAwIDAgMSA0NCAwIHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2xkZy1nb2xkKSIgc3Ryb2tlV2lkdGg9IjEwIiAvPgogICAgICAgIDxyZWN0IHg9IjE5NiIgeT0iMjAwIiB3aWR0aD0iNjgiIGhlaWdodD0iNTgiIHJ4PSIxNCIgZmlsbD0idXJsKCNsZGctZ29sZCkiIC8+CiAgICAgICAgPGNpcmNsZSBjeD0iMjMwIiBjeT0iMjI0IiByPSI3IiBmaWxsPSIjMDY0ZTNiIiAvPjxyZWN0IHg9IjIyNyIgeT0iMjI2IiB3aWR0aD0iNiIgaGVpZ2h0PSIxOCIgcng9IjMiIGZpbGw9IiMwNjRlM2IiIC8+CiAgICAgIDwvZz4KICAgICAgPGVsbGlwc2UgY3g9IjE5MCIgY3k9IjE0MCIgcng9IjMwIiByeT0iOSIgZmlsbD0iI2YyZjJmNiIgb3BhY2l0eT0iLjciIHRyYW5zZm9ybT0icm90YXRlKC0zMCAxOTAgMTQwKSIgLz4KICAgICAgPGNpcmNsZSBjbGFzc05hbWU9ImxkLW9yYiIgY3g9Ijg4IiBjeT0iMTQwIiByPSIzMCIgZmlsbD0idXJsKCNsZGctb2EpIiAvPgogICAgICA8Y2lyY2xlIGNsYXNzTmFtZT0ibGQtb3JiIGxkLW9yYi0yIiBjeD0iMzc4IiBjeT0iMzIwIiByPSIzOCIgZmlsbD0idXJsKCNsZGctb3QpIiAvPgogICAgICA8Y2lyY2xlIGNsYXNzTmFtZT0ibGQtb3JiIiBjeD0iMzcyIiBjeT0iOTgiIHI9IjE4IiBmaWxsPSJ1cmwoI2xkZy1vZSkiIC8+CiAgICAgIDxjaXJjbGUgY3g9Ijk2IiBjeT0iMzUwIiByPSIxNCIgZmlsbD0idXJsKCNsZGctZ29sZCkiIC8+CiAgICAgIDxwYXRoIGQ9Ik02MCAyNTAgbDYgLTE0IGw2IDE0IGwxNCA2IGwtMTQgNiBsLTYgMTQgbC02IC0xNCBsLTE0IC02eiIgZmlsbD0idXJsKCNsZGctZ29sZCkiIC8+CiAgICAgIDxwYXRoIGQ9Ik00MDAgMjAwIGw0IC0xMCBsNCAxMCBsMTAgNCBsLTEwIDQgbC00IDEwIGwtNCAtMTAgbC0xMCAtNHoiIGZpbGw9InVybCgjbGRnLWdvbGQpIiAvPgogICAgPC9zdmc+",
+  "sha256": "dc8e2e191a59781ff0a75d6ad1b5902e63dfd1a408743712d91756bd55d80378",
+  "content_b64": "PHN2ZyB2aWV3Qm94PSIwIDAgNDYwIDQ2MCIgY2xhc3NOYW1lPXtjbGFzc05hbWV9IGFyaWEtaGlkZGVuIGZvY3VzYWJsZT0iZmFsc2UiPgogICAgICA8ZGVmcz4KICAgICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImxkZy1nb2xkIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wQ29sb3I9IiNkM2NlYzYiIC8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3BDb2xvcj0iI2M5YTQ1YyIgLz48c3RvcCBvZmZzZXQ9Ii43IiBzdG9wQ29sb3I9IiNkM2NlYzYiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wQ29sb3I9IiM5YzdhMzUiIC8+PC9saW5lYXJHcmFkaWVudD4KICAgICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImxkZy1lbSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcENvbG9yPSIjNmVlN2I3IiAvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3BDb2xvcj0iIzEwYjk4MSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3BDb2xvcj0iIzBkOTQ4OCIgLz48L2xpbmVhckdyYWRpZW50PgogICAgICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ibGRnLWdsYXNzIiB4MT0iMCIgeTE9IjAiIHgyPSIuMyIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcENvbG9yPSIjZjZmMmU5IiBzdG9wT3BhY2l0eT0iLjg1IiAvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3BDb2xvcj0iI2QzY2VjNiIgc3RvcE9wYWNpdHk9Ii4zNSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3BDb2xvcj0iIzVlZWFkNCIgc3RvcE9wYWNpdHk9Ii4yNSIgLz48L2xpbmVhckdyYWRpZW50PgogICAgICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ibGRnLW9lIiBjeD0iLjM1IiBjeT0iLjMiPjxzdG9wIG9mZnNldD0iMCIgc3RvcENvbG9yPSIjZjZmMmU5IiAvPjxzdG9wIG9mZnNldD0iLjQiIHN0b3BDb2xvcj0iIzM0ZDM5OSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3BDb2xvcj0iIzA2NWY0NiIgLz48L3JhZGlhbEdyYWRpZW50PgogICAgICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ibGRnLW9hIiBjeD0iLjM1IiBjeT0iLjMiPjxzdG9wIG9mZnNldD0iMCIgc3RvcENvbG9yPSIjZjZmMmU5IiAvPjxzdG9wIG9mZnNldD0iLjQiIHN0b3BDb2xvcj0iI2ZiYmYyNCIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3BDb2xvcj0iI2MyNDEwYyIgLz48L3JhZGlhbEdyYWRpZW50PgogICAgICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ibGRnLW90IiBjeD0iLjM1IiBjeT0iLjMiPjxzdG9wIG9mZnNldD0iMCIgc3RvcENvbG9yPSIjZjZmMmU5IiAvPjxzdG9wIG9mZnNldD0iLjQ1IiBzdG9wQ29sb3I9IiMyZGQ0YmYiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wQ29sb3I9IiMxMTVlNTkiIC8+PC9yYWRpYWxHcmFkaWVudD4KICAgICAgICA8ZmlsdGVyIGlkPSJsZGctYmx1ciI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMTQiIC8+PC9maWx0ZXI+CiAgICAgICAgPGZpbHRlciBpZD0ibGRnLXNoIj48ZmVEcm9wU2hhZG93IGR4PSIwIiBkeT0iMTgiIHN0ZERldmlhdGlvbj0iMTYiIGZsb29kQ29sb3I9IiMwMjJjMjIiIGZsb29kT3BhY2l0eT0iLjQ1IiAvPjwvZmlsdGVyPgogICAgICA8L2RlZnM+CiAgICAgIDxjaXJjbGUgY3g9IjIzMCIgY3k9IjI0MCIgcj0iMTcwIiBmaWxsPSJ1cmwoI2xkZy1lbSkiIG9wYWNpdHk9Ii4zNSIgZmlsdGVyPSJ1cmwoI2xkZy1ibHVyKSIgLz4KICAgICAgPGVsbGlwc2UgY3g9IjIzMCIgY3k9IjI1MCIgcng9IjIwMCIgcnk9IjcwIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjbGRnLWdvbGQpIiBzdHJva2VXaWR0aD0iMi41IiB0cmFuc2Zvcm09InJvdGF0ZSgtMTggMjMwIDI1MCkiIG9wYWNpdHk9Ii45IiAvPgogICAgICA8Y2lyY2xlIGN4PSIyMzAiIGN5PSIyNTAiIHI9IjE3NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2xkZy1nb2xkKSIgc3Ryb2tlV2lkdGg9IjEiIHN0cm9rZURhc2hhcnJheT0iMiAxMCIgb3BhY2l0eT0iLjciIC8+CiAgICAgIDxnIGZpbHRlcj0idXJsKCNsZGctc2gpIj4KICAgICAgICA8cGF0aCBkPSJNMjMwIDcwIEwzNDAgMTEyIFYyMTAgQzM0MCAzMDAgMjkwIDM1MiAyMzAgMzgyIEMxNzAgMzUyIDEyMCAzMDAgMTIwIDIxMCBWMTEyIFoiIGZpbGw9InVybCgjbGRnLWdsYXNzKSIgc3Ryb2tlPSJ1cmwoI2xkZy1nb2xkKSIgc3Ryb2tlV2lkdGg9IjYiIHN0cm9rZUxpbmVqb2luPSJyb3VuZCIgLz4KICAgICAgICA8cGF0aCBkPSJNMjMwIDk2IEwzMTggMTMwIFYyMTAgQzMxOCAyODQgMjc4IDMyOCAyMzAgMzU0IEMxODIgMzI4IDE0MiAyODQgMTQyIDIxMCBWMTMwIFoiIGZpbGw9InVybCgjbGRnLWVtKSIgb3BhY2l0eT0iLjU1IiAvPgogICAgICAgIDxwYXRoIGQ9Ik0xNTAgMTM1IEwyMzAgMTA0IEwyMzAgMzQwIEMxOTAgMzE2IDE1MCAyODAgMTUwIDIxMFoiIGZpbGw9IiNmNmYyZTkiIG9wYWNpdHk9Ii4yOCIgLz4KICAgICAgICA8cGF0aCBkPSJNMjA4IDIwMiB2LTE4IGEyMiAyMiAwIDAgMSA0NCAwIHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2xkZy1nb2xkKSIgc3Ryb2tlV2lkdGg9IjEwIiAvPgogICAgICAgIDxyZWN0IHg9IjE5NiIgeT0iMjAwIiB3aWR0aD0iNjgiIGhlaWdodD0iNTgiIHJ4PSIxNCIgZmlsbD0idXJsKCNsZGctZ29sZCkiIC8+CiAgICAgICAgPGNpcmNsZSBjeD0iMjMwIiBjeT0iMjI0IiByPSI3IiBmaWxsPSIjMDY0ZTNiIiAvPjxyZWN0IHg9IjIyNyIgeT0iMjI2IiB3aWR0aD0iNiIgaGVpZ2h0PSIxOCIgcng9IjMiIGZpbGw9IiMwNjRlM2IiIC8+CiAgICAgIDwvZz4KICAgICAgPGVsbGlwc2UgY3g9IjE5MCIgY3k9IjE0MCIgcng9IjMwIiByeT0iOSIgZmlsbD0iI2Y2ZjJlOSIgb3BhY2l0eT0iLjciIHRyYW5zZm9ybT0icm90YXRlKC0zMCAxOTAgMTQwKSIgLz4KICAgICAgPGNpcmNsZSBjbGFzc05hbWU9ImxkLW9yYiIgY3g9Ijg4IiBjeT0iMTQwIiByPSIzMCIgZmlsbD0idXJsKCNsZGctb2EpIiAvPgogICAgICA8Y2lyY2xlIGNsYXNzTmFtZT0ibGQtb3JiIGxkLW9yYi0yIiBjeD0iMzc4IiBjeT0iMzIwIiByPSIzOCIgZmlsbD0idXJsKCNsZGctb3QpIiAvPgogICAgICA8Y2lyY2xlIGNsYXNzTmFtZT0ibGQtb3JiIiBjeD0iMzcyIiBjeT0iOTgiIHI9IjE4IiBmaWxsPSJ1cmwoI2xkZy1vZSkiIC8+CiAgICAgIDxjaXJjbGUgY3g9Ijk2IiBjeT0iMzUwIiByPSIxNCIgZmlsbD0idXJsKCNsZGctZ29sZCkiIC8+CiAgICAgIDxwYXRoIGQ9Ik02MCAyNTAgbDYgLTE0IGw2IDE0IGwxNCA2IGwtMTQgNiBsLTYgMTQgbC02IC0xNCBsLTE0IC02eiIgZmlsbD0idXJsKCNsZGctZ29sZCkiIC8+CiAgICAgIDxwYXRoIGQ9Ik00MDAgMjAwIGw0IC0xMCBsNCAxMCBsMTAgNCBsLTEwIDQgbC00IDEwIGwtNCAtMTAgbC0xMCAtNHoiIGZpbGw9InVybCgjbGRnLWdvbGQpIiAvPgogICAgPC9zdmc+",
   "usages": [
    "components/legal/v2/HeroArt.tsx",
    "components/legal/v2/LdChrome.tsx"
   ],
   "first_commit": {
-   "sha": "ad7e12ace784b7cb0744fdb3e9f6da907dfb656b",
+   "sha": "9321ce6ba256adcc0368debd1f8489bd6d0ce708",
    "date": "2026-10-20T14:17:56+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Public pages: C3 glass design system + legal copy compliance (#212)"
   },
   "last_commit": {
-   "sha": "4cf5a2f86aa11d54aeef6d65ee7afc26805f0084",
-   "date": "2026-10-26T16:55:46+02:00",
+   "sha": "d44144aea3ad4df69b467ac5d9a3abd975074543",
+   "date": "2026-12-11T14:08:39+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "design: neutral surfaces, no-mint guard, solid dark cards, brand-green accents"
+   "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
   },
-  "commits": 4
+  "commits": 5
  },
  {
   "asset_key": "inline:apps/web/components/legal/v2/LegalDoc.tsx#0",
@@ -364,23 +363,22 @@
   "content_b64": "PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZD0iTTMgNmw1IDUgNS01IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlV2lkdGg9IjIiIHN0cm9rZUxpbmVjYXA9InJvdW5kIiAvPjwvc3ZnPg==",
   "usages": [
    "components/legal/v2/LegalDoc.tsx",
-   "/cookies",
-   "/privacy",
-   "/terms"
+   "/terms",
+   "lib/module-api/legal/components-legal-v2-LegalDoc.ts"
   ],
   "first_commit": {
-   "sha": "ad7e12ace784b7cb0744fdb3e9f6da907dfb656b",
+   "sha": "9321ce6ba256adcc0368debd1f8489bd6d0ce708",
    "date": "2026-10-20T14:17:56+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Public pages: C3 glass design system + legal copy compliance (#212)"
   },
   "last_commit": {
-   "sha": "82783bda8aab797aabedec426a462f51882abe93",
-   "date": "2026-10-20T17:33:53+03:00",
+   "sha": "1a7b62676e3f649ab78241c1613a407c165e5383",
+   "date": "2026-12-11T14:02:25+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "feat(legal): cookie notice (jar art + forest-guard wink), designed panel, /cookies page (#219)"
+   "subject": "נגישות: הווידג'ט עובד בכל הדפים (מעבר ל־@core/a11y-kit המשותף) (#523)"
   },
-  "commits": 2
+  "commits": 3
  },
  {
   "asset_key": "inline:apps/web/components/plans/PlanAccordion.tsx#0",
@@ -397,13 +395,13 @@
    "components/plans/AlmogPlanSections.tsx"
   ],
   "first_commit": {
-   "sha": "aa504e022dedb21e6e0986e887769a1279e75d0f",
+   "sha": "f717be245ff82a8d28290a36fa634338212e294a",
    "date": "2026-10-12T13:31:48+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "התוכנית שלך: עיצוב מחדש (v3) — hero, פוקוס יומי, אקורדיונים (#116)"
   },
   "last_commit": {
-   "sha": "aa504e022dedb21e6e0986e887769a1279e75d0f",
+   "sha": "f717be245ff82a8d28290a36fa634338212e294a",
    "date": "2026-10-12T13:31:48+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "התוכנית שלך: עיצוב מחדש (v3) — hero, פוקוס יומי, אקורדיונים (#116)"
@@ -424,18 +422,18 @@
    "/plans"
   ],
   "first_commit": {
-   "sha": "e572d77217fde28d4012cdd4a3f0ff0cc5bcce1b",
+   "sha": "478fb1654b5ad8d79334a6a07e393400c03b052f",
    "date": "2026-10-12T10:56:13+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "התוכנית שלי כתוכנית כתובה וחיה של אלמוג (#104)"
   },
   "last_commit": {
-   "sha": "4cf5a2f86aa11d54aeef6d65ee7afc26805f0084",
-   "date": "2026-10-26T16:55:46+02:00",
+   "sha": "d44144aea3ad4df69b467ac5d9a3abd975074543",
+   "date": "2026-12-11T14:08:39+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "design: neutral surfaces, no-mint guard, solid dark cards, brand-green accents"
+   "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
   },
-  "commits": 9
+  "commits": 10
  },
  {
   "asset_key": "inline:apps/web/components/plans/PlanMap.tsx#0",
@@ -449,21 +447,21 @@
   "usages": [
    "components/plans/PlanMap.tsx",
    "/plans",
-   "lib/journey/map-stations.ts"
+   "lib/module-api/billing/components-plans-PlanMap.ts"
   ],
   "first_commit": {
-   "sha": "3ba9f15c7a3ced857c694806a7bac40061c1cbed",
+   "sha": "9f4fb51ecb674eadfbc3bb07358056d3ee48b6f8",
    "date": "2026-10-11T13:43:43+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Plans map + lesson→task choice wiring + flow tests (#76)"
   },
   "last_commit": {
-   "sha": "f8c236bcf7e5220d3ba6462b81c8e8f3ef72fc0a",
-   "date": "2026-10-25T20:27:42+02:00",
-   "author": "Daniel Rahman",
-   "subject": "design: palette reset to brand tokens, near-white guard + lint, real logo, iOS Glass primitives, plans pass, route inventory"
+   "sha": "c7733ede9ada4456a5a20ae72437d4b2b0a32a5c",
+   "date": "2026-11-09T15:44:46+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "a11y: plan map labels stay on screen at 200% text; cookie policy lists the parent-session and QR sign-in cookies (#476)"
   },
-  "commits": 6
+  "commits": 8
  },
  {
   "asset_key": "inline:apps/web/components/plans/PlanProgressRing.tsx#0",
@@ -479,18 +477,18 @@
    "/plans"
   ],
   "first_commit": {
-   "sha": "aa504e022dedb21e6e0986e887769a1279e75d0f",
+   "sha": "f717be245ff82a8d28290a36fa634338212e294a",
    "date": "2026-10-12T13:31:48+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "התוכנית שלך: עיצוב מחדש (v3) — hero, פוקוס יומי, אקורדיונים (#116)"
   },
   "last_commit": {
-   "sha": "aa504e022dedb21e6e0986e887769a1279e75d0f",
-   "date": "2026-10-12T13:31:48+03:00",
+   "sha": "d44144aea3ad4df69b467ac5d9a3abd975074543",
+   "date": "2026-12-11T14:08:39+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "התוכנית שלך: עיצוב מחדש (v3) — hero, פוקוס יומי, אקורדיונים (#116)"
+   "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
   },
-  "commits": 1
+  "commits": 2
  },
  {
   "asset_key": "inline:apps/web/components/settings/PasskeyNudge.tsx#0",
@@ -499,25 +497,25 @@
   "path": "apps/web/components/settings/PasskeyNudge.tsx",
   "title": "PasskeyNudge · SVG 1",
   "mime": "image/svg+xml",
-  "sha256": "24892d962a386c209b2acecb67d30ece2058311958992d588a101387f814e165",
-  "content_b64": "PHN2ZyB2aWV3Qm94PSIwIDAgMTQ4IDE0OCIgY2xhc3NOYW1lPSJyZWxhdGl2ZSBoLWZ1bGwgdy1mdWxsIj4KICAgICAgICA8ZGVmcz4KICAgICAgICAgIDxsaW5lYXJHcmFkaWVudCBpZD0icGtGYWNlIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgICAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcENvbG9yPSIjNUVFQUQ0IiAvPgogICAgICAgICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3BDb2xvcj0iIzEwQjk4MSIgLz4KICAgICAgICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICAgICAgICA8bGluZWFyR3JhZGllbnQgaWQ9InBrR29sZCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICAgICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3BDb2xvcj0iI2NmZDBkNiIgLz4KICAgICAgICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wQ29sb3I9IiNDODk3M0EiIC8+CiAgICAgICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgICAgICAgPGNsaXBQYXRoIGlkPSJwa0NsaXAiPjxyZWN0IHg9IjMwIiB5PSIyNiIgd2lkdGg9Ijg4IiBoZWlnaHQ9Ijg4IiByeD0iMjYiIC8+PC9jbGlwUGF0aD4KICAgICAgICA8L2RlZnM+CiAgICAgICAgey8qIHNjYW4gZnJhbWUgY29ybmVycyAqL30KICAgICAgICA8ZyBjbGFzc05hbWU9InBrLWNvcm5lcnMiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNwa0dvbGQpIiBzdHJva2VXaWR0aD0iNCIgc3Ryb2tlTGluZWNhcD0icm91bmQiPgogICAgICAgICAgPHBhdGggZD0iTTMwIDQ4IFY0MCBhMTQgMTQgMCAwIDEgMTQgLTE0IEg1MiIgLz4KICAgICAgICAgIDxwYXRoIGQ9Ik05NiAyNiBIMTA0IGExNCAxNCAwIDAgMSAxNCAxNCBWNDgiIC8+CiAgICAgICAgICA8cGF0aCBkPSJNMTE4IDkyIFYxMDAgYTE0IDE0IDAgMCAxIC0xNCAxNCBIOTYiIC8+CiAgICAgICAgICA8cGF0aCBkPSJNNTIgMTE0IEg0NCBhMTQgMTQgMCAwIDEgLTE0IC0xNCBWOTIiIC8+CiAgICAgICAgPC9nPgogICAgICAgIHsvKiBmYWNlID0ga2V5IGJvdyAqL30KICAgICAgICA8ZyBjbGFzc05hbWU9InBrLWZhY2UiPgogICAgICAgICAgPGNpcmNsZSBjeD0iNzQiIGN5PSI3MCIgcj0iMjciIGZpbGw9InJnYmEoMTYsMTg1LDEyOSwwLjEyKSIgc3Ryb2tlPSJ1cmwoI3BrRmFjZSkiIHN0cm9rZVdpZHRoPSIzLjUiIC8+CiAgICAgICAgICA8Y2lyY2xlIGN4PSI2NC41IiBjeT0iNjUiIHI9IjMuMiIgZmlsbD0iI2NmZDBkNiIgLz4KICAgICAgICAgIDxjaXJjbGUgY3g9IjgzLjUiIGN5PSI2NSIgcj0iMy4yIiBmaWxsPSIjY2ZkMGQ2IiAvPgogICAgICAgICAgPHBhdGggZD0iTTYzIDc3IHExMSAxMCAyMiAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNjZmQwZDYiIHN0cm9rZVdpZHRoPSIzLjIiIHN0cm9rZUxpbmVjYXA9InJvdW5kIiAvPgogICAgICAgIDwvZz4KICAgICAgICB7Lyoga2V5IHNoYWZ0ICsgdGVldGggKGdvbGQpLCBoYW5naW5nIGZyb20gdGhlIGZhY2UgKi99CiAgICAgICAgPGcgY2xhc3NOYW1lPSJway1rZXkiIHN0cm9rZT0iI0Q5QUU1NyIgc3Ryb2tlV2lkdGg9IjQiIHN0cm9rZUxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj4KICAgICAgICAgIDxwYXRoIGQ9Ik03NCA5NyBWMTMyIiAvPgogICAgICAgICAgPHBhdGggZD0iTTc0IDExOCBIODQiIC8+CiAgICAgICAgICA8cGF0aCBkPSJNNzQgMTI3IEg4MSIgLz4KICAgICAgICA8L2c+CiAgICAgICAgPGcgY2xpcFBhdGg9InVybCgjcGtDbGlwKSI+CiAgICAgICAgICA8cmVjdCBjbGFzc05hbWU9InBrLXNjYW4iIHg9IjMwIiB5PSIyNiIgd2lkdGg9Ijg4IiBoZWlnaHQ9IjMiIHJ4PSIxLjUiIGZpbGw9IiM1RUVBRDQiIG9wYWNpdHk9IjAuODUiIC8+CiAgICAgICAgPC9nPgogICAgICAgIDxjaXJjbGUgY2xhc3NOYW1lPSJway1zcGFyayIgY3g9IjEyMCIgY3k9IjIyIiByPSIzIiBmaWxsPSIjY2ZkMGQ2IiAvPgogICAgICAgIDxjaXJjbGUgY2xhc3NOYW1lPSJway1zcGFyayBway1zcGFyazIiIGN4PSIyNCIgY3k9IjEyMCIgcj0iMi4yIiBmaWxsPSIjY2ZkMGQ2IiAvPgogICAgICA8L3N2Zz4=",
+  "sha256": "82bc30e2e397ada3728ad0b6d7f5c81fa07a804c149665052f68e78b4a62db6a",
+  "content_b64": "PHN2ZyB2aWV3Qm94PSIwIDAgMTQ4IDE0OCIgY2xhc3NOYW1lPSJyZWxhdGl2ZSBoLWZ1bGwgdy1mdWxsIj4KICAgICAgICA8ZGVmcz4KICAgICAgICAgIDxsaW5lYXJHcmFkaWVudCBpZD0icGtGYWNlIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgICAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcENvbG9yPSIjNUVFQUQ0IiAvPgogICAgICAgICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3BDb2xvcj0iIzEwQjk4MSIgLz4KICAgICAgICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICAgICAgICA8bGluZWFyR3JhZGllbnQgaWQ9InBrR29sZCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICAgICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3BDb2xvcj0iI2QzY2VjNiIgLz4KICAgICAgICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wQ29sb3I9IiNDODk3M0EiIC8+CiAgICAgICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgICAgICAgPGNsaXBQYXRoIGlkPSJwa0NsaXAiPjxyZWN0IHg9IjMwIiB5PSIyNiIgd2lkdGg9Ijg4IiBoZWlnaHQ9Ijg4IiByeD0iMjYiIC8+PC9jbGlwUGF0aD4KICAgICAgICA8L2RlZnM+CiAgICAgICAgey8qIHNjYW4gZnJhbWUgY29ybmVycyAqL30KICAgICAgICA8ZyBjbGFzc05hbWU9InBrLWNvcm5lcnMiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNwa0dvbGQpIiBzdHJva2VXaWR0aD0iNCIgc3Ryb2tlTGluZWNhcD0icm91bmQiPgogICAgICAgICAgPHBhdGggZD0iTTMwIDQ4IFY0MCBhMTQgMTQgMCAwIDEgMTQgLTE0IEg1MiIgLz4KICAgICAgICAgIDxwYXRoIGQ9Ik05NiAyNiBIMTA0IGExNCAxNCAwIDAgMSAxNCAxNCBWNDgiIC8+CiAgICAgICAgICA8cGF0aCBkPSJNMTE4IDkyIFYxMDAgYTE0IDE0IDAgMCAxIC0xNCAxNCBIOTYiIC8+CiAgICAgICAgICA8cGF0aCBkPSJNNTIgMTE0IEg0NCBhMTQgMTQgMCAwIDEgLTE0IC0xNCBWOTIiIC8+CiAgICAgICAgPC9nPgogICAgICAgIHsvKiBmYWNlID0ga2V5IGJvdyAqL30KICAgICAgICA8ZyBjbGFzc05hbWU9InBrLWZhY2UiPgogICAgICAgICAgPGNpcmNsZSBjeD0iNzQiIGN5PSI3MCIgcj0iMjciIGZpbGw9InJnYmEoMTYsMTg1LDEyOSwwLjEyKSIgc3Ryb2tlPSJ1cmwoI3BrRmFjZSkiIHN0cm9rZVdpZHRoPSIzLjUiIC8+CiAgICAgICAgICA8Y2lyY2xlIGN4PSI2NC41IiBjeT0iNjUiIHI9IjMuMiIgZmlsbD0iI2QzY2VjNiIgLz4KICAgICAgICAgIDxjaXJjbGUgY3g9IjgzLjUiIGN5PSI2NSIgcj0iMy4yIiBmaWxsPSIjZDNjZWM2IiAvPgogICAgICAgICAgPHBhdGggZD0iTTYzIDc3IHExMSAxMCAyMiAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNkM2NlYzYiIHN0cm9rZVdpZHRoPSIzLjIiIHN0cm9rZUxpbmVjYXA9InJvdW5kIiAvPgogICAgICAgIDwvZz4KICAgICAgICB7Lyoga2V5IHNoYWZ0ICsgdGVldGggKGdvbGQpLCBoYW5naW5nIGZyb20gdGhlIGZhY2UgKi99CiAgICAgICAgPGcgY2xhc3NOYW1lPSJway1rZXkiIHN0cm9rZT0iI0Q5QUU1NyIgc3Ryb2tlV2lkdGg9IjQiIHN0cm9rZUxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj4KICAgICAgICAgIDxwYXRoIGQ9Ik03NCA5NyBWMTMyIiAvPgogICAgICAgICAgPHBhdGggZD0iTTc0IDExOCBIODQiIC8+CiAgICAgICAgICA8cGF0aCBkPSJNNzQgMTI3IEg4MSIgLz4KICAgICAgICA8L2c+CiAgICAgICAgPGcgY2xpcFBhdGg9InVybCgjcGtDbGlwKSI+CiAgICAgICAgICA8cmVjdCBjbGFzc05hbWU9InBrLXNjYW4iIHg9IjMwIiB5PSIyNiIgd2lkdGg9Ijg4IiBoZWlnaHQ9IjMiIHJ4PSIxLjUiIGZpbGw9IiM1RUVBRDQiIG9wYWNpdHk9IjAuODUiIC8+CiAgICAgICAgPC9nPgogICAgICAgIDxjaXJjbGUgY2xhc3NOYW1lPSJway1zcGFyayIgY3g9IjEyMCIgY3k9IjIyIiByPSIzIiBmaWxsPSIjZDNjZWM2IiAvPgogICAgICAgIDxjaXJjbGUgY2xhc3NOYW1lPSJway1zcGFyayBway1zcGFyazIiIGN4PSIyNCIgY3k9IjEyMCIgcj0iMi4yIiBmaWxsPSIjZDNjZWM2IiAvPgogICAgICA8L3N2Zz4=",
   "usages": [
    "components/settings/PasskeyNudge.tsx",
-   "/ (layout)"
+   "lib/module-api/auth-signup/components-settings-PasskeyNudge.ts"
   ],
   "first_commit": {
-   "sha": "d7093232d716d5bb2fcb643eb31379baa493981c",
+   "sha": "fefeb7b54e9754916eb2fc246e6f6421eb95c485",
    "date": "2026-10-20T18:39:46+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Post-login Face ID offer sheet + privacy biometric line (#242)"
   },
   "last_commit": {
-   "sha": "4cf5a2f86aa11d54aeef6d65ee7afc26805f0084",
-   "date": "2026-10-26T16:55:46+02:00",
+   "sha": "d44144aea3ad4df69b467ac5d9a3abd975074543",
+   "date": "2026-12-11T14:08:39+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "design: neutral surfaces, no-mint guard, solid dark cards, brand-green accents"
+   "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
   },
-  "commits": 5
+  "commits": 6
  },
  {
   "asset_key": "library:lucide-react",
@@ -529,7 +527,9 @@
   "sha256": null,
   "content_b64": null,
   "usages": [
+   "app/(auth)/login/forgot/ForgotPasswordForm.tsx",
    "/login",
+   "app/(auth)/login/reset/ResetPasswordForm.tsx",
    "/settings/privacy",
    "/about",
    "/accessibility",
@@ -538,9 +538,7 @@
    "/ops/accessibility",
    "/ops/audio",
    "/ops/billing",
-   "/ops/ceo",
-   "/ops/demo-access",
-   "/ops/guides/[id]"
+   "/ops/ceo"
   ],
   "library": {
    "name": "lucide-react",
@@ -563,13 +561,13 @@
    "lib/legal/evidence-viewer.ts"
   ],
   "first_commit": {
-   "sha": "4dbdd23b427b62b527e9caab5388f945739b2119",
+   "sha": "981d81719e829dc8d5aefb6d0848d48a95226d6c",
    "date": "2026-10-20T17:55:38+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "feat(legal): signed + timestamped consent evidence, chat-triggered consent sheet, Ops משפטי (#227)"
   },
   "last_commit": {
-   "sha": "4dbdd23b427b62b527e9caab5388f945739b2119",
+   "sha": "981d81719e829dc8d5aefb6d0848d48a95226d6c",
    "date": "2026-10-20T17:55:38+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "feat(legal): signed + timestamped consent evidence, chat-triggered consent sheet, Ops משפטי (#227)"
@@ -592,13 +590,13 @@
    "lib/legal/evidence-viewer.ts"
   ],
   "first_commit": {
-   "sha": "4dbdd23b427b62b527e9caab5388f945739b2119",
+   "sha": "981d81719e829dc8d5aefb6d0848d48a95226d6c",
    "date": "2026-10-20T17:55:38+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "feat(legal): signed + timestamped consent evidence, chat-triggered consent sheet, Ops משפטי (#227)"
   },
   "last_commit": {
-   "sha": "4dbdd23b427b62b527e9caab5388f945739b2119",
+   "sha": "981d81719e829dc8d5aefb6d0848d48a95226d6c",
    "date": "2026-10-20T17:55:38+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "feat(legal): signed + timestamped consent evidence, chat-triggered consent sheet, Ops משפטי (#227)"
@@ -621,13 +619,13 @@
    "lib/legal/evidence-viewer.ts"
   ],
   "first_commit": {
-   "sha": "4dbdd23b427b62b527e9caab5388f945739b2119",
+   "sha": "981d81719e829dc8d5aefb6d0848d48a95226d6c",
    "date": "2026-10-20T17:55:38+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "feat(legal): signed + timestamped consent evidence, chat-triggered consent sheet, Ops משפטי (#227)"
   },
   "last_commit": {
-   "sha": "4dbdd23b427b62b527e9caab5388f945739b2119",
+   "sha": "981d81719e829dc8d5aefb6d0848d48a95226d6c",
    "date": "2026-10-20T17:55:38+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "feat(legal): signed + timestamped consent evidence, chat-triggered consent sheet, Ops משפטי (#227)"
@@ -649,13 +647,13 @@
    "lib/legal/evidence-pdf.ts"
   ],
   "first_commit": {
-   "sha": "4dbdd23b427b62b527e9caab5388f945739b2119",
+   "sha": "981d81719e829dc8d5aefb6d0848d48a95226d6c",
    "date": "2026-10-20T17:55:38+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "feat(legal): signed + timestamped consent evidence, chat-triggered consent sheet, Ops משפטי (#227)"
   },
   "last_commit": {
-   "sha": "4dbdd23b427b62b527e9caab5388f945739b2119",
+   "sha": "981d81719e829dc8d5aefb6d0848d48a95226d6c",
    "date": "2026-10-20T17:55:38+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "feat(legal): signed + timestamped consent evidence, chat-triggered consent sheet, Ops משפטי (#227)"
@@ -681,10 +679,10 @@
    "subject": "chore(core): install @core/a11y-kit (tag core-v2026.11.09.6), no UI change (#483)"
   },
   "last_commit": {
-   "sha": "6d5cc8d282df77b0c20831fb3c48d3213b9badf9",
-   "date": "2026-12-11T13:14:47+02:00",
-   "author": "NuraWell Dev",
-   "subject": "Make the accessibility widget work: switch to the shared @core/a11y-kit"
+   "sha": "1a7b62676e3f649ab78241c1613a407c165e5383",
+   "date": "2026-12-11T14:02:25+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "נגישות: הווידג'ט עובד בכל הדפים (מעבר ל־@core/a11y-kit המשותף) (#523)"
   },
   "commits": 2,
   "font_family": "alef"
@@ -707,10 +705,10 @@
    "subject": "chore(core): install @core/a11y-kit (tag core-v2026.11.09.6), no UI change (#483)"
   },
   "last_commit": {
-   "sha": "6d5cc8d282df77b0c20831fb3c48d3213b9badf9",
-   "date": "2026-12-11T13:14:47+02:00",
-   "author": "NuraWell Dev",
-   "subject": "Make the accessibility widget work: switch to the shared @core/a11y-kit"
+   "sha": "1a7b62676e3f649ab78241c1613a407c165e5383",
+   "date": "2026-12-11T14:02:25+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "נגישות: הווידג'ט עובד בכל הדפים (מעבר ל־@core/a11y-kit המשותף) (#523)"
   },
   "commits": 2,
   "font_family": "alef"
@@ -733,10 +731,10 @@
    "subject": "chore(core): install @core/a11y-kit (tag core-v2026.11.09.6), no UI change (#483)"
   },
   "last_commit": {
-   "sha": "6d5cc8d282df77b0c20831fb3c48d3213b9badf9",
-   "date": "2026-12-11T13:14:47+02:00",
-   "author": "NuraWell Dev",
-   "subject": "Make the accessibility widget work: switch to the shared @core/a11y-kit"
+   "sha": "1a7b62676e3f649ab78241c1613a407c165e5383",
+   "date": "2026-12-11T14:02:25+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "נגישות: הווידג'ט עובד בכל הדפים (מעבר ל־@core/a11y-kit המשותף) (#523)"
   },
   "commits": 2,
   "font_family": "alef"
@@ -759,10 +757,10 @@
    "subject": "chore(core): install @core/a11y-kit (tag core-v2026.11.09.6), no UI change (#483)"
   },
   "last_commit": {
-   "sha": "6d5cc8d282df77b0c20831fb3c48d3213b9badf9",
-   "date": "2026-12-11T13:14:47+02:00",
-   "author": "NuraWell Dev",
-   "subject": "Make the accessibility widget work: switch to the shared @core/a11y-kit"
+   "sha": "1a7b62676e3f649ab78241c1613a407c165e5383",
+   "date": "2026-12-11T14:02:25+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "נגישות: הווידג'ט עובד בכל הדפים (מעבר ל־@core/a11y-kit המשותף) (#523)"
   },
   "commits": 2,
   "font_family": "alef"
@@ -781,13 +779,13 @@
    "app/layout.tsx"
   ],
   "first_commit": {
-   "sha": "84e9f6026ff71cbdc84e80e0c61f1c3cabbe103b",
+   "sha": "66e6575a2698d0a980b66cbad3ce2b486b14afc0",
    "date": "2026-10-11T20:15:45+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Station progress = task practice; real 404 for unknown content URLs (#99)"
   },
   "last_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
@@ -809,13 +807,13 @@
    "lib/email/layout.ts"
   ],
   "first_commit": {
-   "sha": "f7e21535f46f82db487c5aa79cf1161c501bf85b",
+   "sha": "02b5f1940ce99e313290edf8e9e52830685ab183",
    "date": "2026-10-19T22:28:03+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "email: floating card via plain <img> soft shadow under card + 1px soft border (layout unchanged) (#188)"
   },
   "last_commit": {
-   "sha": "f7e21535f46f82db487c5aa79cf1161c501bf85b",
+   "sha": "02b5f1940ce99e313290edf8e9e52830685ab183",
    "date": "2026-10-19T22:28:03+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "email: floating card via plain <img> soft shadow under card + 1px soft border (layout unchanged) (#188)"
@@ -837,13 +835,13 @@
    "lib/email/layout.ts"
   ],
   "first_commit": {
-   "sha": "26d8fc02a40f521ec1c4f46989b324f0380e410e",
+   "sha": "03cc9a032eab197ac4177f42f0705aeb4ee5eafe",
    "date": "2026-10-19T21:57:56+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "email: match v5 in Gmail Android (gradient via bg image, bigger centered 8-digit code, deeper card overlap) (#181)"
   },
   "last_commit": {
-   "sha": "26d8fc02a40f521ec1c4f46989b324f0380e410e",
+   "sha": "03cc9a032eab197ac4177f42f0705aeb4ee5eafe",
    "date": "2026-10-19T21:57:56+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "email: match v5 in Gmail Android (gradient via bg image, bigger centered 8-digit code, deeper card overlap) (#181)"
@@ -865,13 +863,13 @@
    "lib/email/layout.ts"
   ],
   "first_commit": {
-   "sha": "f53a1e6fcfd47632debebdc8bc3bc2103280bd9e",
+   "sha": "d1b1c5498a6d308052003d9e366899fb17e488ba",
    "date": "2026-10-19T21:44:33+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "email: Gmail-app bulletproof layout (no gradients for overlap → bg image tab, smaller code, mso 600 wrapper, fixed table layout, wrap-safe fallback link, tighter mobile padding) (#178)"
   },
   "last_commit": {
-   "sha": "26d8fc02a40f521ec1c4f46989b324f0380e410e",
+   "sha": "03cc9a032eab197ac4177f42f0705aeb4ee5eafe",
    "date": "2026-10-19T21:57:56+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "email: match v5 in Gmail Android (gradient via bg image, bigger centered 8-digit code, deeper card overlap) (#181)"
@@ -891,13 +889,13 @@
   "content_b64": null,
   "usages": [],
   "first_commit": {
-   "sha": "fdca5636814f82bf73481c3357b7d1bc608f9865",
+   "sha": "1ab3c13e2c067d35ccd61171aa2468d1f00323a6",
    "date": "2026-10-15T12:39:33+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "email: direction B design (brand green/cream/gold, lockup header), Dolev voice copy, OTP code block, Hebrew sender names (#154)"
   },
   "last_commit": {
-   "sha": "fdca5636814f82bf73481c3357b7d1bc608f9865",
+   "sha": "1ab3c13e2c067d35ccd61171aa2468d1f00323a6",
    "date": "2026-10-15T12:39:33+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "email: direction B design (brand green/cream/gold, lockup header), Dolev voice copy, OTP code block, Hebrew sender names (#154)"
@@ -917,13 +915,13 @@
   "content_b64": null,
   "usages": [],
   "first_commit": {
-   "sha": "fdca5636814f82bf73481c3357b7d1bc608f9865",
+   "sha": "1ab3c13e2c067d35ccd61171aa2468d1f00323a6",
    "date": "2026-10-15T12:39:33+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "email: direction B design (brand green/cream/gold, lockup header), Dolev voice copy, OTP code block, Hebrew sender names (#154)"
   },
   "last_commit": {
-   "sha": "fdca5636814f82bf73481c3357b7d1bc608f9865",
+   "sha": "1ab3c13e2c067d35ccd61171aa2468d1f00323a6",
    "date": "2026-10-15T12:39:33+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "email: direction B design (brand green/cream/gold, lockup header), Dolev voice copy, OTP code block, Hebrew sender names (#154)"
@@ -945,13 +943,13 @@
    "lib/email/layout.ts"
   ],
   "first_commit": {
-   "sha": "048e06a40aa3b657e95bda3b36d9a5bf13a31747",
+   "sha": "b79c5a689510d6b644e1b808a99b2632c28510e9",
    "date": "2026-10-19T16:59:15+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Email design v5 (Direction B, iOS touches, overlapping card, logo header) (#171)"
   },
   "last_commit": {
-   "sha": "048e06a40aa3b657e95bda3b36d9a5bf13a31747",
+   "sha": "b79c5a689510d6b644e1b808a99b2632c28510e9",
    "date": "2026-10-19T16:59:15+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Email design v5 (Direction B, iOS touches, overlapping card, logo header) (#171)"
@@ -971,13 +969,13 @@
   "content_b64": null,
   "usages": [],
   "first_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
   },
   "last_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
@@ -997,13 +995,13 @@
   "content_b64": null,
   "usages": [],
   "first_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
   },
   "last_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
@@ -1025,13 +1023,13 @@
    "components/shared/MobileHeader.tsx"
   ],
   "first_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
   },
   "last_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
@@ -1051,13 +1049,13 @@
   "content_b64": null,
   "usages": [],
   "first_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
   },
   "last_commit": {
-   "sha": "10877c7eb004437c814032b6465ae306b806bd53",
+   "sha": "829581cd0d3a1360fbfb8505a220332222e73862",
    "date": "2026-10-13T09:49:24+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "UI feedback round: glass header + right hamburger, notifications load-more/divider/deep-link labels, SOS header/note/dedupe/name placeholders, FAB auto-hide, uniform bg, task expand animation, lesson static feedback + nav, plan habit cards, history from SSOT incl. Almog tasks"
@@ -1077,13 +1075,13 @@
   "content_b64": null,
   "usages": [],
   "first_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
   },
   "last_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
@@ -1103,15 +1101,15 @@
   "content_b64": null,
   "usages": [],
   "first_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
   },
   "last_commit": {
-   "sha": "31ad91bb707503d16561b54cecc5f9a808ede52b",
+   "sha": "5939dba86684a0fa65f68eb79ccea808d23182e0",
    "date": "2026-10-25T20:47:03+02:00",
-   "author": "Daniel Rahman",
+   "author": "danielsbhaucc-dot",
    "subject": "design: dark forest public pages, premium pricing, clean login logo, retuned glass surfaces, flat-cream pixel check"
   },
   "commits": 2,
@@ -1129,15 +1127,15 @@
   "content_b64": null,
   "usages": [],
   "first_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
   },
   "last_commit": {
-   "sha": "31ad91bb707503d16561b54cecc5f9a808ede52b",
+   "sha": "5939dba86684a0fa65f68eb79ccea808d23182e0",
    "date": "2026-10-25T20:47:03+02:00",
-   "author": "Daniel Rahman",
+   "author": "danielsbhaucc-dot",
    "subject": "design: dark forest public pages, premium pricing, clean login logo, retuned glass surfaces, flat-cream pixel check"
   },
   "commits": 2,
@@ -1155,17 +1153,17 @@
   "content_b64": null,
   "usages": [
    "app/landing-v2/landing-html.ts",
-   "components/legal/cookies/CookieNotice.tsx",
-   "components/legal/cookies/cookie-notice.css"
+   "components/legal/cookies/cookie-notice.css",
+   "components/legal/cookies/CookieNotice.tsx"
   ],
   "first_commit": {
-   "sha": "82783bda8aab797aabedec426a462f51882abe93",
+   "sha": "6203ce5c6639c3af3218125a4cece58074c58cc9",
    "date": "2026-10-20T17:33:53+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "feat(legal): cookie notice (jar art + forest-guard wink), designed panel, /cookies page (#219)"
   },
   "last_commit": {
-   "sha": "82783bda8aab797aabedec426a462f51882abe93",
+   "sha": "6203ce5c6639c3af3218125a4cece58074c58cc9",
    "date": "2026-10-20T17:33:53+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "feat(legal): cookie notice (jar art + forest-guard wink), designed panel, /cookies page (#219)"
@@ -1188,13 +1186,13 @@
    "proxy.ts"
   ],
   "first_commit": {
-   "sha": "84e9f6026ff71cbdc84e80e0c61f1c3cabbe103b",
+   "sha": "66e6575a2698d0a980b66cbad3ce2b486b14afc0",
    "date": "2026-10-11T20:15:45+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Station progress = task practice; real 404 for unknown content URLs (#99)"
   },
   "last_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
@@ -1216,13 +1214,13 @@
    "app/manifest.ts"
   ],
   "first_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
   },
   "last_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
@@ -1244,13 +1242,13 @@
    "app/manifest.ts"
   ],
   "first_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
   },
   "last_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
@@ -1272,13 +1270,13 @@
    "app/manifest.ts"
   ],
   "first_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
   },
   "last_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
@@ -1300,13 +1298,13 @@
    "app/manifest.ts"
   ],
   "first_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
   },
   "last_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
@@ -1329,13 +1327,13 @@
    "app/manifest.ts"
   ],
   "first_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
   },
   "last_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
@@ -1357,13 +1355,13 @@
    "app/landing-v2/landing-html.ts"
   ],
   "first_commit": {
-   "sha": "795b2b82c9c55d825ad29e6e4895d3bf2911429d",
+   "sha": "b08d11eba8b83d01e083639944b6c25f3ad18b76",
    "date": "2026-10-21T21:00:51+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "landing-v2 round 4: light-sentence intro, OFL display fonts, typographic play, dictionary rewrite card, desktop waves/seed/zoom fixes, tree auto-play (#297)"
   },
   "last_commit": {
-   "sha": "795b2b82c9c55d825ad29e6e4895d3bf2911429d",
+   "sha": "b08d11eba8b83d01e083639944b6c25f3ad18b76",
    "date": "2026-10-21T21:00:51+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "landing-v2 round 4: light-sentence intro, OFL display fonts, typographic play, dictionary rewrite card, desktop waves/seed/zoom fixes, tree auto-play (#297)"
@@ -1385,13 +1383,13 @@
    "app/landing-v2/landing-html.ts"
   ],
   "first_commit": {
-   "sha": "795b2b82c9c55d825ad29e6e4895d3bf2911429d",
+   "sha": "b08d11eba8b83d01e083639944b6c25f3ad18b76",
    "date": "2026-10-21T21:00:51+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "landing-v2 round 4: light-sentence intro, OFL display fonts, typographic play, dictionary rewrite card, desktop waves/seed/zoom fixes, tree auto-play (#297)"
   },
   "last_commit": {
-   "sha": "795b2b82c9c55d825ad29e6e4895d3bf2911429d",
+   "sha": "b08d11eba8b83d01e083639944b6c25f3ad18b76",
    "date": "2026-10-21T21:00:51+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "landing-v2 round 4: light-sentence intro, OFL display fonts, typographic play, dictionary rewrite card, desktop waves/seed/zoom fixes, tree auto-play (#297)"
@@ -1413,13 +1411,13 @@
    "app/landing-v2/landing-html.ts"
   ],
   "first_commit": {
-   "sha": "451393e8fcd75a23df490a1defc733be712fe329",
+   "sha": "b94f1d9bbcaf5c5083ffa90736e32296747f3864",
    "date": "2026-10-21T21:47:16+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "landing-v2 round 5: Hebrew font, periods, seed toss, replay, desktop transitions, proofread (#298)"
   },
   "last_commit": {
-   "sha": "451393e8fcd75a23df490a1defc733be712fe329",
+   "sha": "b94f1d9bbcaf5c5083ffa90736e32296747f3864",
    "date": "2026-10-21T21:47:16+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "landing-v2 round 5: Hebrew font, periods, seed toss, replay, desktop transitions, proofread (#298)"
@@ -1441,13 +1439,13 @@
    "app/landing-v2/landing-html.ts"
   ],
   "first_commit": {
-   "sha": "451393e8fcd75a23df490a1defc733be712fe329",
+   "sha": "b94f1d9bbcaf5c5083ffa90736e32296747f3864",
    "date": "2026-10-21T21:47:16+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "landing-v2 round 5: Hebrew font, periods, seed toss, replay, desktop transitions, proofread (#298)"
   },
   "last_commit": {
-   "sha": "451393e8fcd75a23df490a1defc733be712fe329",
+   "sha": "b94f1d9bbcaf5c5083ffa90736e32296747f3864",
    "date": "2026-10-21T21:47:16+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "landing-v2 round 5: Hebrew font, periods, seed toss, replay, desktop transitions, proofread (#298)"
@@ -1467,13 +1465,13 @@
   "content_b64": null,
   "usages": [],
   "first_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
   },
   "last_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
@@ -1493,13 +1491,13 @@
   "content_b64": null,
   "usages": [],
   "first_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
   },
   "last_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
@@ -1519,13 +1517,13 @@
   "content_b64": null,
   "usages": [],
   "first_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
   },
   "last_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
@@ -1545,13 +1543,13 @@
   "content_b64": null,
   "usages": [],
   "first_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
   },
   "last_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
@@ -1571,13 +1569,13 @@
   "content_b64": null,
   "usages": [],
   "first_commit": {
-   "sha": "d12f189fc6d2f12376a7bde5198ac4d7100aef85",
+   "sha": "e859c177a364a3b964048bd8cd83b69ebe1d4f12",
    "date": "2026-10-21T20:30:15+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "landing-v2 round 3: Almog pool 342 lines, real privacy screens, desktop+mobile fixes (#296)"
   },
   "last_commit": {
-   "sha": "d12f189fc6d2f12376a7bde5198ac4d7100aef85",
+   "sha": "e859c177a364a3b964048bd8cd83b69ebe1d4f12",
    "date": "2026-10-21T20:30:15+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "landing-v2 round 3: Almog pool 342 lines, real privacy screens, desktop+mobile fixes (#296)"
@@ -1597,13 +1595,13 @@
   "content_b64": null,
   "usages": [],
   "first_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
   },
   "last_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
@@ -1623,13 +1621,13 @@
   "content_b64": null,
   "usages": [],
   "first_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
   },
   "last_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
@@ -1649,13 +1647,13 @@
   "content_b64": null,
   "usages": [],
   "first_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
   },
   "last_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
@@ -1675,13 +1673,13 @@
   "content_b64": null,
   "usages": [],
   "first_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
   },
   "last_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
@@ -1703,13 +1701,13 @@
    "app/landing-v2/landing-html.ts"
   ],
   "first_commit": {
-   "sha": "d12f189fc6d2f12376a7bde5198ac4d7100aef85",
+   "sha": "e859c177a364a3b964048bd8cd83b69ebe1d4f12",
    "date": "2026-10-21T20:30:15+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "landing-v2 round 3: Almog pool 342 lines, real privacy screens, desktop+mobile fixes (#296)"
   },
   "last_commit": {
-   "sha": "d12f189fc6d2f12376a7bde5198ac4d7100aef85",
+   "sha": "e859c177a364a3b964048bd8cd83b69ebe1d4f12",
    "date": "2026-10-21T20:30:15+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "landing-v2 round 3: Almog pool 342 lines, real privacy screens, desktop+mobile fixes (#296)"
@@ -1731,13 +1729,13 @@
    "app/landing-v2/landing-html.ts"
   ],
   "first_commit": {
-   "sha": "d12f189fc6d2f12376a7bde5198ac4d7100aef85",
+   "sha": "e859c177a364a3b964048bd8cd83b69ebe1d4f12",
    "date": "2026-10-21T20:30:15+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "landing-v2 round 3: Almog pool 342 lines, real privacy screens, desktop+mobile fixes (#296)"
   },
   "last_commit": {
-   "sha": "d12f189fc6d2f12376a7bde5198ac4d7100aef85",
+   "sha": "e859c177a364a3b964048bd8cd83b69ebe1d4f12",
    "date": "2026-10-21T20:30:15+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "landing-v2 round 3: Almog pool 342 lines, real privacy screens, desktop+mobile fixes (#296)"
@@ -1759,13 +1757,13 @@
    "app/landing-v2/landing-html.ts"
   ],
   "first_commit": {
-   "sha": "d12f189fc6d2f12376a7bde5198ac4d7100aef85",
+   "sha": "e859c177a364a3b964048bd8cd83b69ebe1d4f12",
    "date": "2026-10-21T20:30:15+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "landing-v2 round 3: Almog pool 342 lines, real privacy screens, desktop+mobile fixes (#296)"
   },
   "last_commit": {
-   "sha": "d12f189fc6d2f12376a7bde5198ac4d7100aef85",
+   "sha": "e859c177a364a3b964048bd8cd83b69ebe1d4f12",
    "date": "2026-10-21T20:30:15+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "landing-v2 round 3: Almog pool 342 lines, real privacy screens, desktop+mobile fixes (#296)"
@@ -1787,13 +1785,13 @@
    "app/landing-v2/landing-html.ts"
   ],
   "first_commit": {
-   "sha": "d12f189fc6d2f12376a7bde5198ac4d7100aef85",
+   "sha": "e859c177a364a3b964048bd8cd83b69ebe1d4f12",
    "date": "2026-10-21T20:30:15+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "landing-v2 round 3: Almog pool 342 lines, real privacy screens, desktop+mobile fixes (#296)"
   },
   "last_commit": {
-   "sha": "d12f189fc6d2f12376a7bde5198ac4d7100aef85",
+   "sha": "e859c177a364a3b964048bd8cd83b69ebe1d4f12",
    "date": "2026-10-21T20:30:15+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "landing-v2 round 3: Almog pool 342 lines, real privacy screens, desktop+mobile fixes (#296)"
@@ -1813,13 +1811,13 @@
   "content_b64": null,
   "usages": [],
   "first_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
   },
   "last_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
@@ -1839,13 +1837,13 @@
   "content_b64": null,
   "usages": [],
   "first_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
   },
   "last_commit": {
-   "sha": "804b401a132be60e93e2842e4be8108d6b69d767",
+   "sha": "daee0dd39f64f669a353808163db7e3b22357ba0",
    "date": "2026-10-21T17:07:18+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "Landing v2 preview at /landing-v2 (noindex, not linked) (#293)"
@@ -1867,13 +1865,13 @@
    "app/layout.tsx"
   ],
   "first_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
   },
   "last_commit": {
-   "sha": "6b503bedb1e8975b625d28c74186aa32e2c15990",
+   "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
    "author": "danielsbhaucc-dot",
    "subject": "New NuraWell logo (Outfit) (#122)"
