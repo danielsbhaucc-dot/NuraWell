@@ -8,12 +8,12 @@ type Env = Record<string, string | undefined>;
 /** Parent origin when PLATFORM_PARENT_ORIGIN is unset or invalid. */
 export const DEFAULT_PARENT_ORIGIN = 'https://platform-core-preview.vercel.app';
 /**
- * Product origins whose callback is registered with the parent identity client (exact match on the parent side).
- * The first entry is canonical: a start on any other host is sent there before a transaction cookie is set.
- * Today the app is served only on nurawell.vercel.app. Moving to an owned domain (e.g. nurawell.ai) means adding its
- * callback on the parent client first, then listing it in PLATFORM_ID_APP_ORIGINS.
+ * Product origins whose callback is registered with the parent identity client (exact match on the parent side,
+ * platform-core migration 000091). The first entry is canonical: a start on any other host is sent there before a
+ * transaction cookie is set. The app is served on nurawell.vercel.app today; nurawell.ai is the owned domain and is
+ * ready for when the app moves there (then put it first, via PLATFORM_ID_APP_ORIGINS or here).
  */
-export const DEFAULT_APP_ORIGINS: readonly string[] = ['https://nurawell.vercel.app'];
+export const DEFAULT_APP_ORIGINS: readonly string[] = ['https://nurawell.vercel.app', 'https://nurawell.ai'];
 export const CALLBACK_PATH = '/api/v1/central/callback';
 
 const LOOPBACK_RE = /^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}$/;

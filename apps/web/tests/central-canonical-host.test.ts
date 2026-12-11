@@ -1,8 +1,8 @@
 /**
- * The parent link from config, not hard-coded hosts. Today the app runs only on nurawell.vercel.app (the default).
- * A second allowlisted host (here nurawell.ai, as when the owned domain goes live via PLATFORM_ID_APP_ORIGINS) runs
- * every flow (connect, sign-in, QR, callback) with its own registered callback. The request host is only matched
- * against the allowlist; an unlisted host is moved to the canonical origin before a cookie is set, and never reaches /id/token.
+ * The parent link from config, not hard-coded hosts. Defaults: nurawell.vercel.app (canonical, serves the app today)
+ * and nurawell.ai (owned domain, callback registered by platform-core 000091). Every flow (connect, sign-in, QR,
+ * callback) runs on both with that host's own callback. The request host is only matched against the allowlist; an
+ * unlisted host is moved to the canonical origin before a cookie is set, and never reaches /id/token.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
@@ -32,7 +32,6 @@ import { GET as callbackGET } from '@/app/api/v1/central/callback/route';
 import { POST as qrPOST } from '@/app/api/v1/central/qr/route';
 
 const HOSTS = ['https://nurawell.vercel.app', 'https://nurawell.ai'] as const;
-const TWO_HOSTS = HOSTS.join(',');
 const SECRET = 'x'.repeat(40);
 const b64u = (b: Uint8Array | string) => Buffer.from(b).toString('base64url');
 
@@ -43,11 +42,11 @@ const cookieValue = (res: Response, name: string): string | undefined => {
 };
 
 describe('allowlisted product origins', () => {
-  it('defaults to the one host the app runs on today', () => {
-    expect(appOrigins({})).toEqual(['https://nurawell.vercel.app']);
+  it('defaults to nurawell.vercel.app (canonical) and the owned nurawell.ai, nothing else', () => {
+    expect(appOrigins({})).toEqual(['https://nurawell.vercel.app', 'https://nurawell.ai']);
     expect(canonicalAppOrigin({})).toBe('https://nurawell.vercel.app');
     expect(parentOrigin({})).toBe('https://platform-core-preview.vercel.app');
-    for (const unowned of ['https://nurawell.co.il', 'https://nurawell.ai', 'https://ops.nurawell.ai']) expect(appOriginForRequest(`${unowned}/x`, {}), unowned).toBeNull();
+    for (const other of ['https://nurawell.co.il', 'https://www.nurawell.ai', 'https://ops.nurawell.ai']) expect(appOriginForRequest(`${other}/x`, {}), other).toBeNull();
   });
 
   it('reads PLATFORM_ID_APP_ORIGINS and PLATFORM_PARENT_ORIGIN, and falls back as a whole on any bad entry', () => {
@@ -69,7 +68,7 @@ describe('allowlisted product origins', () => {
   });
 
   it('matches the request origin exactly and never echoes an unlisted host', () => {
-    const env = { PLATFORM_ID_APP_ORIGINS: TWO_HOSTS };
+    const env = {};
     for (const host of HOSTS) expect(appOriginForRequest(`${host}/api/v1/central/connect`, env)).toBe(host);
     for (const bad of ['https://nurawell.vercel.app.evil.example/x', 'https://evil.example/x', 'http://nurawell.vercel.app/x', 'https://nurawell.vercel.app:444/x',
       'https://nurawell-git-x.vercel.app/x', 'https://ops.nurawell.ai/x', 'https://nurawell.co.il/x', 'not a url']) {
@@ -88,7 +87,6 @@ describe.each(HOSTS)('parent flows on %s', (host) => {
 
   beforeEach(async () => {
     vi.stubEnv('PLATFORM_ID_CLIENT_SECRET', SECRET);
-    vi.stubEnv('PLATFORM_ID_APP_ORIGINS', TWO_HOSTS);
     updates.length = 0; fetches.length = 0;
     keys = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']) as CryptoKeyPair;
     jwk = await crypto.subtle.exportKey('jwk', keys.publicKey);
