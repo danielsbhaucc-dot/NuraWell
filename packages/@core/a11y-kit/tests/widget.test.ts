@@ -64,7 +64,7 @@ describe('Maaser #6 fixes carried over', () => {
   });
   it('5 accordion: aria-expanded + aria-controls', () => {
     const acc = [...document.querySelectorAll<HTMLButtonElement>('.ca11y-acc')];
-    // profiles + text, colour, navigation, page structure, motion (no speech section: jsdom has no speechSynthesis)
+    // profiles (#197) + text, colour, navigation, page structure, motion (no speech section: jsdom has no speechSynthesis)
     expect(acc.length).toBe(6);
     expect(acc.filter((b) => b.getAttribute('aria-expanded') === 'true').map((b) => b.textContent)).toEqual([expect.stringContaining('טקסט')]);
     const closed = acc.find((b) => b.getAttribute('aria-expanded') === 'false')!, r = document.getElementById(closed.getAttribute('aria-controls')!)!; expect(r.hidden).toBe(true);

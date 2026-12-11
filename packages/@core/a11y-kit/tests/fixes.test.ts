@@ -252,6 +252,30 @@ describe('FAB and tall bottom sheets', () => {
     } finally { Element.prototype.getBoundingClientRect = orig; }
   });
 
+  it('findFreeLift covers as little as possible when a notice fills the screen', () => {
+    const fab = { left: 303, right: 359, top: 740, bottom: 796 };
+    // Two buttons of a full-screen cookie notice at large text, and a link high up; no slot clears all.
+    const ok = { left: 190, right: 340, top: 700, bottom: 790 };
+    const more = { left: 40, right: 180, top: 700, bottom: 790 };
+    const link = { left: 40, right: 360, top: 470, bottom: 700 };
+    const head = { left: 0, right: 375, top: 0, bottom: 470 };
+    const lift = findFreeLift(fab, [ok, more, link, head], 16, fab.top - 16);
+    const box = { left: fab.left, right: fab.right, top: fab.top - lift, bottom: fab.bottom - lift };
+    const overlap = (o: typeof ok) => Math.max(0, Math.min(box.right, o.right) - Math.max(box.left, o.left)) * Math.max(0, Math.min(box.bottom, o.bottom) - Math.max(box.top, o.top));
+    // Staying put covers 37x50 of "ok"; any other slot covers a full 56px-wide strip of something.
+    expect(overlap(ok) + overlap(more) + overlap(link) + overlap(head)).toBeLessThanOrEqual(37 * 50);
+    expect(lift).toBeLessThan(fab.top - 16);
+  });
+
+  it('findFreeLift can use the gap just under a sticky header', () => {
+    const fab = { left: 303, right: 359, top: 740, bottom: 796 };
+    const header = { left: 0, right: 375, top: 0, bottom: 100 };
+    const sheet = { left: 0, right: 375, top: 180, bottom: 812 };
+    const lift = findFreeLift(fab, [header, sheet], 16, fab.top - 16);
+    expect(fab.top - lift).toBeGreaterThanOrEqual(100);
+    expect(fab.bottom - lift).toBeLessThanOrEqual(180);
+  });
+
   it('findFreeLift never lets page text push the FAB onto a pinned header', () => {
     const fab = { left: 303, right: 359, top: 740, bottom: 796 };
     const sheet = { left: 12, right: 363, top: 301, bottom: 800 };

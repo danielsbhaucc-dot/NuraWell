@@ -51,14 +51,25 @@ export function liftToClear(fab: Box, obstacles: Box[], gap: number, maxLift: nu
 export function findFreeLift(fab: Box, obstacles: Box[], gap: number, maxLift: number, soft: Box[] = []): number {
   const at = (lift: number): Box => ({ ...fab, top: fab.top - lift, bottom: fab.bottom - lift });
   const clear = (lift: number, list: Box[]) => !list.some((o) => boxesOverlap(at(lift), o, gap / 2));
-  const candidates = [0, ...[...obstacles, ...soft].map((o) => Math.ceil(fab.bottom - o.top + gap / 2) + 1)]
+  const h = fab.bottom - fab.top;
+  // Slots: stay put, just above each obstacle, or just below it (the gap under a sticky header).
+  const candidates = [0, ...[...obstacles, ...soft].flatMap((o) => [Math.ceil(fab.bottom - o.top + gap / 2) + 1, Math.floor(fab.top - o.bottom - gap / 2) - 1])]
     .filter((l) => l >= 0 && l <= maxLift)
     .sort((a, b) => a - b);
   // Hard obstacles (pinned controls) must be cleared. Soft ones (page text under the FAB) are avoided
   // only when a slot clears both: climbing a column of text must never land the FAB on a sticky header.
   for (const l of candidates) if (clear(l, obstacles) && clear(l, soft)) return l;
   for (const l of candidates) if (clear(l, obstacles)) return l;
-  return liftToClear(fab, obstacles, gap, maxLift);
+  if (!candidates.length) return liftToClear(fab, obstacles, gap, maxLift);
+  // Nothing is free (a notice that fills the screen at large text): cover as little of the controls as
+  // possible, instead of climbing to the top edge.
+  const area = (l: number) => obstacles.reduce((sum, o) => {
+    const b = at(l), w = Math.min(b.right, o.right) - Math.max(b.left, o.left), v = Math.min(b.bottom, o.bottom) - Math.max(b.top, o.top);
+    return sum + (w > 0 && v > 0 ? w * v : 0);
+  }, 0);
+  let best = candidates[0]!, bestArea = area(best);
+  for (const l of candidates) { const a = area(l); if (a < bestArea) { best = l; bestArea = a; } }
+  return best;
 }
 
 const visible = (el: Element): boolean => {
@@ -96,10 +107,14 @@ export function collectObstacles(doc: Document, avoid = DEFAULT_AVOID, rootId = 
       const kids = r.bottom - r.top > vh * 0.3 ? [] : Array.from(el.querySelectorAll(INTERACTIVE)).filter(visible);
       if (kids.length) for (const k of kids) out.push(k.getBoundingClientRect());
       else out.push(r);
-    } else if ((pos === 'fixed' || pos === 'sticky') && r.bottom > 0 && r.top < vh && r.bottom - r.top < vh * 0.9 && visible(el)) {
-      // Any other pinned strip in view (a sticky header, a side rail): its controls stay put while the
-      // page scrolls, so the FAB must never land on them. Full-screen shells are skipped.
-      for (const k of Array.from(el.querySelectorAll(INTERACTIVE))) if (!skip(k) && visible(k)) out.push(k.getBoundingClientRect());
+    } else if ((pos === 'fixed' || pos === 'sticky') && r.bottom > 0 && r.top < vh && visible(el)) {
+      // Any other pinned element in view (a sticky header, a side rail, a notice that fills the screen
+      // at large text): its controls stay put while the page scrolls, so the FAB must not land on them.
+      for (const k of Array.from(el.querySelectorAll(INTERACTIVE))) {
+        if (skip(k) || !visible(k)) continue;
+        const kr = k.getBoundingClientRect();
+        if (kr.bottom > 0 && kr.top < vh) out.push(kr);
+      }
     }
   }
   return out;
