@@ -163,7 +163,7 @@ export function QuizResultMapCard({
       </p>
       {!ok && correctLabel ? (
         <p className="text-xs font-bold mb-1" style={{ color: palette.muted }}>
-          התשובה הנכונה: <span className="text-primary-700">{correctLabel}</span>
+          התשובה הנכונה: <span className="text-primary-800">{correctLabel}</span>
         </p>
       ) : null}
       <p

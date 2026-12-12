@@ -648,7 +648,7 @@ function LessonCardContent({
       {/* Content */}
       <div className="flex-1 min-w-0">
         <p className={cn('text-sm font-semibold line-clamp-1', isDone ? 'line-through' : '')}
-          style={{ color: isDone ? '#9896B8' : '#1A1730' }}>
+          style={{ color: isDone ? 'var(--color-ink-faint)' : '#1A1730' }}>
           {lesson.title}
         </p>
         <div className="flex items-center gap-2 mt-1">
@@ -660,18 +660,18 @@ function LessonCardContent({
             {config.label}
           </span>
           {lesson.duration_minutes && (
-            <span className="text-xs" style={{ color: '#9896B8' }}>{lesson.duration_minutes} דק&apos;</span>
+            <span className="text-xs" style={{ color: 'var(--color-ink-faint)' }}>{lesson.duration_minutes} דק&apos;</span>
           )}
         </div>
       </div>
 
       {/* Right icon */}
       {isLocked ? (
-        <Lock className="w-4 h-4 flex-shrink-0" style={{ color: '#9896B8' }} />
+        <Lock className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--color-ink-faint)' }} />
       ) : isDone ? (
         <CheckCircle2 className="w-4 h-4 text-primary-500 flex-shrink-0" />
       ) : (
-        <ChevronLeft className="w-4 h-4 flex-shrink-0" style={{ color: '#9896B8' }} />
+        <ChevronLeft className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--color-ink-faint)' }} />
       )}
     </>
   );

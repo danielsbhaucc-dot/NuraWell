@@ -103,7 +103,7 @@ export function ProfileRhythmCard({
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="inline-flex items-center gap-1 text-xs font-bold text-primary-700 px-2 py-1 rounded-lg hover:bg-primary-50"
+            className="inline-flex items-center gap-1 text-xs font-bold text-primary-800 px-2 py-1 rounded-lg hover:bg-primary-50"
           >
             <Pencil className="w-3.5 h-3.5" />
             עריכה

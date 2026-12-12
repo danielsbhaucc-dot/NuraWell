@@ -133,7 +133,7 @@ export function MiniGame({ items, existingAnswers, onComplete, onResetGame, onTt
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-3"
           style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)' }}>
           <Gamepad2 className="w-4 h-4 text-accent-600" />
-          <span className="text-sm font-bold text-accent-700">{copy.gameLetsCheck}</span>
+          <span className="text-sm font-bold text-accent-800">{copy.gameLetsCheck}</span>
         </div>
         <p className="text-sm text-accent-900/70 font-medium">{currentIdx + 1} מתוך {items.length} · אני איתך</p>
         <QuestionTtsPlayer

@@ -33,7 +33,7 @@ function ChatButton({ label, prefill }: { label: string; prefill: string }) {
     <button
       type="button"
       onClick={() => dispatchOpenAlmogChatWithPrefill(prefill)}
-      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold text-secondary-700 bg-secondary-500/8 border border-secondary-500/20 transition active:scale-[0.98]"
+      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold text-secondary-800 bg-secondary-500/8 border border-secondary-500/20 transition active:scale-[0.98]"
     >
       <MessageCircle className="w-4 h-4" />
       {label}
@@ -94,7 +94,7 @@ export function WeightTrendInsightCard() {
           </div>
           <span className="text-sm font-black text-[#1A1730]">מעקב משקל</span>
         </div>
-        <p className="text-[13px] text-[#9896B8] leading-relaxed mb-3 text-center">
+        <p className="text-[13px] text-ink-faint leading-relaxed mb-3 text-center">
           עוד אין מספיק מדידות לניתוח מגמה. אפשר פשוט לכתוב לאלמוג את המשקל — בלי טפסים.
         </p>
         <div className="flex justify-center">
@@ -125,7 +125,7 @@ export function WeightTrendInsightCard() {
           <span className="text-sm font-black text-[#1A1730]">תובנת משקל מאלמוג</span>
         </div>
         {stats?.latestKg != null ? (
-          <span className="text-[12px] font-bold text-[#9896B8] tabular-nums">
+          <span className="text-[12px] font-bold text-ink-faint tabular-nums">
             {stats.latestKg} ק&quot;ג
           </span>
         ) : null}
@@ -136,7 +136,7 @@ export function WeightTrendInsightCard() {
       {insight.checklist.length > 0 ? (
         <ul className="space-y-1.5 mb-3">
           {insight.checklist.map((c, i) => (
-            <li key={i} className="flex items-start gap-2 text-[12.5px] text-[#9896B8]">
+            <li key={i} className="flex items-start gap-2 text-[12.5px] text-ink-faint">
               <Check className="w-3.5 h-3.5 text-secondary-600 shrink-0 mt-0.5" strokeWidth={3} />
               <span className="leading-snug">{c}</span>
             </li>

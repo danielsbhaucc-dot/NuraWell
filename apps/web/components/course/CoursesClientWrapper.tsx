@@ -119,7 +119,7 @@ export function CoursesClientWrapper({
               >
                 {hebrewActiveGuidesLabel(stats.activeCoursesCount)}
               </p>
-              <p style={{ fontSize: '12px', color: '#9896B8', margin: '2px 0 8px' }}>
+              <p style={{ fontSize: '12px', color: 'var(--color-ink-faint)', margin: '2px 0 8px' }}>
                 {stats.totalLessonsCompleted} פרקים הושלמו ✦
               </p>
               <div className="flex gap-1">
@@ -252,7 +252,7 @@ export function CoursesClientWrapper({
             >
               אין מדריכים עדיין
             </h3>
-            <p className="text-sm max-w-[220px] mx-auto leading-relaxed" style={{ color: '#9896B8' }}>
+            <p className="text-sm max-w-[220px] mx-auto leading-relaxed" style={{ color: 'var(--color-ink-faint)' }}>
               המנהל יפתח עבורך גישה למדריכים בקרוב
             </p>
           </motion.div>

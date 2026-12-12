@@ -81,7 +81,7 @@ export function TaskHistoryCalendar({ days, onSelect, todayKey, activeKey }: Pro
           <span
             key={letter}
             className={`text-center text-xs font-black ${
-              i === 6 ? 'text-primary-700/55' : 'text-primary-900/55'
+              i === 6 ? 'text-primary-800/55' : 'text-primary-900/55'
             }`}
           >
             {letter}

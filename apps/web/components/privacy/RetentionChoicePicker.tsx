@@ -63,7 +63,7 @@ export function RetentionChoicePicker({ value, onChange, disabled, tone = 'dark'
               ].join(' ')}
             >
               <span className="flex items-start gap-3">
-                <span className={`shrink-0 w-10 h-10 rounded-xl flex items-center justify-center ${dark ? 'bg-on-dark/10 text-primary-200' : 'bg-secondary-100 text-secondary-700'}`}>
+                <span className={`shrink-0 w-10 h-10 rounded-xl flex items-center justify-center ${dark ? 'bg-on-dark/10 text-primary-200' : 'bg-secondary-100 text-secondary-800'}`}>
                   <Icon className="w-5 h-5" aria-hidden />
                 </span>
                 <span className="flex-1 min-w-0">

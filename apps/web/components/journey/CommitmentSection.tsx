@@ -58,7 +58,7 @@ export function CommitmentSection({
           style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)' }}
         >
           <Heart className="w-4 h-4 text-accent-600" />
-          <span className="text-sm font-bold text-accent-700">התחייבות</span>
+          <span className="text-sm font-bold text-accent-800">התחייבות</span>
         </div>
         <h2 className="text-2xl font-black" style={{ color: '#1A1730', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}>
           {lessonCopy.commitmentLetsTalk}
@@ -100,7 +100,7 @@ export function CommitmentSection({
                 style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.3)' }}
               >
                 <CheckCircle2 className="w-5 h-5 text-primary-600" />
-                <span className="text-primary-700 font-bold">קיבלת על עצמך! 🌟</span>
+                <span className="text-primary-800 font-bold">קיבלת על עצמך! 🌟</span>
               </motion.div>
               <AlmogLessonFeedback
                 isCorrect

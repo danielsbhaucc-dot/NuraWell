@@ -257,7 +257,7 @@ export function AlmogAssignmentsSection() {
               </span>
             ) : null}
             <ChevronDown
-              className={`h-5 w-5 text-primary-700 transition-transform ${expanded ? 'rotate-180' : ''}`}
+              className={`h-5 w-5 text-primary-800 transition-transform ${expanded ? 'rotate-180' : ''}`}
               aria-hidden
             />
           </div>
@@ -480,11 +480,11 @@ function FocusBanner({
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
             style={{ background: 'rgba(16,185,129,0.14)', border: '1px solid rgba(52,211,153,0.35)' }}
           >
-            <Snowflake className="h-4 w-4 text-primary-700" />
+            <Snowflake className="h-4 w-4 text-primary-800" />
           </div>
           <div className="min-w-0 flex-1">
             <p
-              className="text-xs font-black tracking-wide text-primary-700"
+              className="text-xs font-black tracking-wide text-primary-800"
               style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
             >
               {isProposed ? 'הצעה שלי: מצב פוקוס' : 'אנחנו במצב פוקוס'}

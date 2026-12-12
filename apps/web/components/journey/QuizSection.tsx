@@ -155,7 +155,7 @@ export function QuizSection({
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-3"
           style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)' }}>
           <HelpCircle className="w-4 h-4 text-primary-600" />
-          <span className="text-sm font-bold text-primary-700">{copy.quizLetsCheck}</span>
+          <span className="text-sm font-bold text-primary-800">{copy.quizLetsCheck}</span>
         </div>
         <p className="text-sm text-primary-800/75 font-medium">שאלה {currentQ + 1} מתוך {questions.length} · אני איתך שלב שלב</p>
         <QuestionTtsPlayer

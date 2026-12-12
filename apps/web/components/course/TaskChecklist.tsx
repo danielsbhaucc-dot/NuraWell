@@ -51,7 +51,7 @@ export function TaskChecklist({ tasks, completedTaskIds, lessonId, onTaskToggle 
           </div>
           <div>
             <h3 className="font-black text-base leading-tight" style={{ color: '#1A1730' }}>משימות הפרק</h3>
-            <p className="text-xs" style={{ color: '#9896B8' }}>{completedCount} מתוך {totalCount} הושלמו</p>
+            <p className="text-xs" style={{ color: 'var(--color-ink-faint)' }}>{completedCount} מתוך {totalCount} הושלמו</p>
           </div>
         </div>
         <span className={cn('guide-chip', allDone ? 'guide-chip-emerald' : 'guide-chip-amber')}>
@@ -100,7 +100,7 @@ export function TaskChecklist({ tasks, completedTaskIds, lessonId, onTaskToggle 
               </div>
               <div className="flex-1 min-w-0">
                 <p className={cn('text-sm font-semibold leading-snug text-start', isDone && 'line-through')}
-                  style={{ color: isDone ? '#9896B8' : '#1A1730' }}>
+                  style={{ color: isDone ? 'var(--color-ink-faint)' : '#1A1730' }}>
                   {task.title}
                 </p>
                 {task.description && !isDone && (

@@ -56,7 +56,7 @@ export function PolicyReacceptGate({ show, version }: { show: boolean; version: 
     >
       <div data-testid="policy-reaccept" className="flex flex-col gap-4">
         <div className="flex items-start gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-100 text-primary-700" aria-hidden>
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-100 text-primary-800" aria-hidden>
             <FileCheck2 className="size-5" />
           </span>
           <div>
@@ -75,9 +75,9 @@ export function PolicyReacceptGate({ show, version }: { show: boolean; version: 
         </ul>
         <p className="text-sm text-ink-soft">
           הנוסח המלא:{' '}
-          <Link href="/privacy" className="font-semibold text-primary-700 underline">מדיניות הפרטיות</Link>
+          <Link href="/privacy" className="font-semibold text-primary-800 underline">מדיניות הפרטיות</Link>
           {' · '}
-          <Link href="/terms" className="font-semibold text-primary-700 underline">תנאי השימוש</Link>
+          <Link href="/terms" className="font-semibold text-primary-800 underline">תנאי השימוש</Link>
         </p>
         <label className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border border-hairline p-3 text-sm text-ink">
           <input

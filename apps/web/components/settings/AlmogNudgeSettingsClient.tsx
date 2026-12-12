@@ -282,7 +282,7 @@ export function AlmogNudgeSettingsClient({
 
           {testResult?.kind === 'ok' ? (
             <div className="rounded-2xl border-2 border-primary-400 bg-background-card px-4 py-3 text-start space-y-2">
-              <p className="text-xs font-black text-primary-700">
+              <p className="text-xs font-black text-primary-800">
                 ✓ ההתראה נשלחה ({testResult.slot}
                 {testResult.usedFallback ? ' · פלייסהולדר' : ''})
               </p>
@@ -318,7 +318,7 @@ export function AlmogNudgeSettingsClient({
                   <ul className="text-xs text-ink-soft space-y-0.5">
                     {testResult.recent.map((r) => (
                       <li key={r.id} className="font-mono flex gap-1">
-                        <span className={r.archived_at ? 'text-coral-500' : 'text-primary-700'}>
+                        <span className={r.archived_at ? 'text-coral-500' : 'text-primary-800'}>
                           {r.archived_at ? '🗄️' : '📬'}
                         </span>
                         <span className="truncate">
@@ -343,7 +343,7 @@ export function AlmogNudgeSettingsClient({
                 </p>
               </div>
 
-              <p className="text-xs text-primary-700 pt-2 font-bold">
+              <p className="text-xs text-primary-800 pt-2 font-bold">
                 פתחו את הפעמון עכשיו — אמורה להופיע ההתראה האחרונה.
               </p>
             </div>
@@ -395,13 +395,13 @@ export function AlmogNudgeSettingsClient({
               <p className="mt-1 text-sm text-ink-soft leading-relaxed">
                 בוחרים טון — חבר, עדין, או ישיר. משפיע על התראות ועל הצ׳אט.
               </p>
-              <details className="group mt-2 text-xs text-slate-500" data-testid="quality-check-info">
-                <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 rounded-lg text-violet-700 hover:text-violet-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
+              <details className="group mt-2 text-xs text-ink-soft" data-testid="quality-check-info">
+                <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 rounded-lg text-iris-700 hover:text-iris-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-iris-400">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden />
                   חלק מההתראות ומהתשובות עוברות בקרת איכות אוטומטית
-                  <span className="text-slate-400 group-open:hidden" aria-hidden>ⓘ</span>
+                  <span className="text-ink-400 group-open:hidden" aria-hidden>ⓘ</span>
                 </summary>
-                <p className="mt-1 rounded-xl bg-violet-50/70 p-3 leading-relaxed text-slate-600">
+                <p className="mt-1 border-s-2 border-s-iris-600 ps-3 leading-relaxed text-ink-soft">
                   לפני שחלק מההתראות יוצאות, בקרת איכות אוטומטית בודקת דקדוק, פנייה ומגדר נכונים, שימוש בשם
                   הנכון, משפטים שבורים או לא הגיוניים ובלבול בפרטים בתוך הטקסט. גם חלק מהתשובות של אלמוג בצ׳אט
                   נבדקות כך מיד אחרי שנכתבו. השם הפרטי מוסתר בבקרה ולא נשלח שום פרט מזהה. התיקונים נשמרים בלי שם ובלי מזהה משתמש, כדי שהניסוח
@@ -637,7 +637,7 @@ export function AlmogNudgeSettingsClient({
             {saving ? 'שומרים…' : 'שמירת העדפות'}
           </button>
           {savedAt && !dirty ? (
-            <p className="text-center text-sm font-medium text-primary-700 sm:text-start">נשמר בהצלחה</p>
+            <p className="text-center text-sm font-medium text-primary-800 sm:text-start">נשמר בהצלחה</p>
           ) : null}
           {error ? (
             <p className="text-center text-sm font-medium text-coral-600 sm:text-start" role="alert">

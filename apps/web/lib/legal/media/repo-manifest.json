@@ -387,8 +387,8 @@
   "path": "apps/web/components/plans/PlanAccordion.tsx",
   "title": "PlanAccordion · SVG 1",
   "mime": "image/svg+xml",
-  "sha256": "952a43875e26bf32143cb36755e0b1d5583902130f7d2e6c94ba20ca12062e73",
-  "content_b64": "PHN2ZyBhcmlhLWhpZGRlbiB2aWV3Qm94PSIwIDAgMjAgMjAiIGNsYXNzTmFtZT0ic2l6ZS01IHNocmluay0wIHRleHQtcHJpbWFyeS03MDAgdHJhbnNpdGlvbi10cmFuc2Zvcm0gZ3JvdXAtb3Blbjpyb3RhdGUtMTgwIj4KICAgICAgICAgIDxwYXRoIGQ9Ik01IDhsNSA1IDUtNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZVdpZHRoPSIyIiBzdHJva2VMaW5lY2FwPSJyb3VuZCIgc3Ryb2tlTGluZWpvaW49InJvdW5kIiAvPgogICAgICAgIDwvc3ZnPg==",
+  "sha256": "837e23c00ad6cc2fca78f80988e149690d60e4af0370f8465b4190bdcca824b7",
+  "content_b64": "PHN2ZyBhcmlhLWhpZGRlbiB2aWV3Qm94PSIwIDAgMjAgMjAiIGNsYXNzTmFtZT0ic2l6ZS01IHNocmluay0wIHRleHQtcHJpbWFyeS04MDAgdHJhbnNpdGlvbi10cmFuc2Zvcm0gZ3JvdXAtb3Blbjpyb3RhdGUtMTgwIj4KICAgICAgICAgIDxwYXRoIGQ9Ik01IDhsNSA1IDUtNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZVdpZHRoPSIyIiBzdHJva2VMaW5lY2FwPSJyb3VuZCIgc3Ryb2tlTGluZWpvaW49InJvdW5kIiAvPgogICAgICAgIDwvc3ZnPg==",
   "usages": [
    "components/plans/PlanAccordion.tsx",
    "/plans",

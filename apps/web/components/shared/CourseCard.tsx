@@ -217,8 +217,8 @@ export function CourseCard({ course, progress, isEnrolled, accentIndex = 0 }: Co
 
           {/* Meta + status row */}
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1" style={{ fontSize: '12px', color: '#9896B8' }}>
-              <Clock className="w-3.5 h-3.5" style={{ color: '#9896B8' }} />
+            <div className="flex items-center gap-1" style={{ fontSize: '12px', color: 'var(--color-ink-faint)' }}>
+              <Clock className="w-3.5 h-3.5" style={{ color: 'var(--color-ink-faint)' }} />
               <span style={{ color: accent.strong, fontWeight: 700 }}>{chaptersLabel}</span>
             </div>
             {isEnrolled && !isCompleted && (
@@ -244,7 +244,7 @@ export function CourseCard({ course, progress, isEnrolled, accentIndex = 0 }: Co
             {!isEnrolled && (
               <div style={{
                 fontSize: '11px', fontWeight: 700,
-                color: '#9896B8',
+                color: 'var(--color-ink-faint)',
                 background: 'rgba(0,0,0,0.05)',
                 padding: '4px 10px', borderRadius: '20px',
               }}>
@@ -257,7 +257,7 @@ export function CourseCard({ course, progress, isEnrolled, accentIndex = 0 }: Co
           {isEnrolled && (
             <div style={{ marginTop: '10px' }}>
               <div className="flex justify-between items-center" style={{ marginBottom: '5px' }}>
-                <span style={{ fontSize: '11px', fontWeight: 500, color: '#9896B8' }}>התקדמות</span>
+                <span style={{ fontSize: '11px', fontWeight: 500, color: 'var(--color-ink-faint)' }}>התקדמות</span>
                 <span style={{ fontSize: '11px', fontWeight: 900, color: isCompleted ? '#059669' : accent.strong }}>{progress}%</span>
               </div>
               <div style={{ height: '6px', borderRadius: '10px', background: 'rgba(0,0,0,0.06)', overflow: 'hidden' }}>

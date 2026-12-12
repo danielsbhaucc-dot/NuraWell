@@ -86,7 +86,7 @@ export function AlmogFirstLoginDrawer({ profile }: AlmogFirstLoginDrawerProps) {
               />
               <div>
                 <p className="text-lg font-black text-primary-900">אלמוג</p>
-                <p className="text-sm text-primary-700">המנטור האישי שלך</p>
+                <p className="text-sm text-primary-800">המנטור האישי שלך</p>
               </div>
             </motion.div>
 

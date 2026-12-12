@@ -294,7 +294,7 @@ export function LessonAudioController({ tracks, videoActive, ttsActive = false, 
                   className="flex h-7 w-7 items-center justify-center rounded-[10px]"
                   style={{ background: 'rgba(16,185,129,0.14)', border: '0.5px solid rgba(16,185,129,0.25)' }}
                 >
-                  <Music2 className={`h-3.5 w-3.5 text-primary-700 ${muted ? '' : 'animate-pulse'}`} />
+                  <Music2 className={`h-3.5 w-3.5 text-primary-800 ${muted ? '' : 'animate-pulse'}`} />
                 </span>
                 מוזיקת רקע
               </span>

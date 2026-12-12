@@ -210,7 +210,7 @@ export function SecuritySettingsClient() {
           <section className="crystal-surface rounded-2xl p-5 space-y-4" aria-labelledby="pk-h">
             <div className="flex items-start gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-primary-100 to-accent-100 ring-1 ring-accent-300/60">
-                <Fingerprint className="h-5 w-5 text-primary-700" aria-hidden />
+                <Fingerprint className="h-5 w-5 text-primary-800" aria-hidden />
               </div>
               <div>
                 <h2 id="pk-h" className="font-black text-ink" style={{ fontFamily: 'var(--font-rubik), var(--font-heebo), sans-serif' }}>
@@ -266,7 +266,7 @@ export function SecuritySettingsClient() {
           <section className="crystal-surface rounded-2xl p-5 space-y-4" aria-labelledby="bc-h">
             <div className="flex items-start gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-accent-100 to-secondary-100 ring-1 ring-accent-300/60">
-                <KeyRound className="h-5 w-5 text-accent-700" aria-hidden />
+                <KeyRound className="h-5 w-5 text-accent-800" aria-hidden />
               </div>
               <div>
                 <h2 id="bc-h" className="font-black text-ink" style={{ fontFamily: 'var(--font-rubik), var(--font-heebo), sans-serif' }}>
@@ -280,7 +280,7 @@ export function SecuritySettingsClient() {
             <Divider />
             <div className="flex items-center justify-between rounded-xl border border-[#d3cec6] bg-glass-hi/80 p-3">
               <span className="text-sm font-bold text-ink">קודים שנשארו</span>
-              <span className={`text-lg font-black ${state.backup_codes_left <= 2 ? 'text-coral-600' : 'text-primary-700'}`}>
+              <span className={`text-lg font-black ${state.backup_codes_left <= 2 ? 'text-coral-600' : 'text-primary-800'}`}>
                 {state.backup_codes_left} / 10
               </span>
             </div>

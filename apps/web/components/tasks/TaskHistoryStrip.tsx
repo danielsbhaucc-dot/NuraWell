@@ -96,7 +96,7 @@ export function TaskHistoryStrip({ days, onSelect, todayKey, activeKey }: Props)
           >
             <span
               className={`text-xs font-black ${
-                isToday ? 'text-secondary-700' : 'text-primary-900/50'
+                isToday ? 'text-secondary-800' : 'text-primary-900/50'
               }`}
             >
               {wd}

@@ -96,7 +96,7 @@ export function GenerateSummaryButton({
       aria-busy={loading}
       aria-label={`צור סיכום ${TYPE_LABEL_HE[type]} ל-${periodKey}`}
       className={`group relative w-full flex flex-col items-stretch gap-2 p-3 rounded-2xl
-        ring-1 ${colors.ring} ${colors.bg}
+        ring-1 ring-hairline bg-transparent hover:bg-surface-sunken/60
         text-start transition-all
         hover:shadow-md hover:-translate-y-0.5
         active:translate-y-0

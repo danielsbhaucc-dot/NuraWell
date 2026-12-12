@@ -185,7 +185,7 @@ export function DayDetailPopup({ open, dateKey, todayKey, rows, onClose }: Props
                         <p className="text-sm font-black text-primary-900">
                           יום עתידי
                         </p>
-                        <Sparkles className="w-4 h-4 text-primary-700" />
+                        <Sparkles className="w-4 h-4 text-primary-800" />
                       </div>
                       <p className="text-xs text-primary-900/80 leading-relaxed">
                         עוד לא הגענו לכאן — נמשיך צעד אחד בכל פעם.
