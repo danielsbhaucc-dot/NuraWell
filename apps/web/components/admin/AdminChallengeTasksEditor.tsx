@@ -156,7 +156,7 @@ export function AdminChallengeTasksEditor() {
                   type="button"
                   disabled={saving === task.id}
                   onClick={() => saveTask(task)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-primary-600 px-3 py-1.5 text-xs font-semibold text-gc"
+                  className="inline-flex items-center gap-1 rounded-lg bg-primary-700 px-3 py-1.5 text-xs font-semibold text-on-dark"
                 >
                   {saving === task.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
                   שמור
@@ -164,7 +164,7 @@ export function AdminChallengeTasksEditor() {
                 <button
                   type="button"
                   onClick={() => deleteTask(task.id)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-coral-200 px-3 py-1.5 text-xs text-coral-600"
+                  className="inline-flex items-center gap-1 rounded-lg border border-coral-200 px-3 py-1.5 text-xs text-coral-800"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   מחק

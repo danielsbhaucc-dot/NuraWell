@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink, FlaskConical, Loader2, Play, Route, Trash2 } from 'lucide-react';
 import { OpsPageHeader } from '@/components/admin/OpsPageHeader';
+import { opsGlassBtnClass, opsGlassCardClass } from '@/components/admin/OpsPanel';
+import { cn } from '@/lib/cn';
 import { AdminChallengeTasksEditor } from '@/components/admin/AdminChallengeTasksEditor';
 import { AdminChallengeIntroEditor } from '@/components/admin/AdminChallengeIntroEditor';
 import { AdminChallengeEatingWindowEditor } from '@/components/admin/AdminChallengeEatingWindowEditor';
@@ -113,24 +115,28 @@ export function AdminChallengePanel() {
   return (
     <div className="space-y-6">
       {error ? (
-        <p className="rounded-xl bg-coral-50 px-4 py-3 text-sm text-coral-700">{error}</p>
+        <p role="alert" className="rounded-xl border-s-4 border-s-coral-600 bg-surface/85 px-4 py-3 text-sm font-semibold text-coral-800 ring-1 ring-hairline/70">{error}</p>
       ) : null}
 
-      <div className="rounded-3xl border border-hairline/60 bg-background-card/70 p-5 shadow-xs backdrop-blur-md sm:p-6">
+      <div className={opsGlassCardClass}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-ink">קמפיין פעיל</h2>
-            <p className="text-sm text-ink-faint">14-day-reset — הרשמות חדשות נכנסות לאתגר</p>
+            <p className="text-sm text-ink-soft">14-day-reset — הרשמות חדשות נכנסות לאתגר</p>
           </div>
           {challengeEnabled !== null ? (
             <button
               type="button"
               disabled={toggleLoading}
               onClick={toggleChallenge}
-              className={`rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60 ${
-                challengeEnabled ? 'bg-primary-100 text-primary-800' : 'bg-hairline text-ink-soft'
+              aria-pressed={challengeEnabled}
+              className={`inline-flex min-h-11 items-center gap-2 rounded-xl bg-surface px-4 py-2 text-sm font-semibold ring-1 ring-hairline shadow-xs transition hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:opacity-60 ${
+                challengeEnabled ? 'text-primary-800' : 'text-ink-soft'
               }`}
             >
+              {!toggleLoading ? (
+                <span className={`size-2 rounded-full ${challengeEnabled ? 'bg-primary-600' : 'bg-ink-400'}`} aria-hidden />
+              ) : null}
               {toggleLoading ? (
                 <span className="inline-flex items-center gap-2">
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -154,7 +160,7 @@ export function AdminChallengePanel() {
       <AdminChallengeEatingWindowEditor />
       <AdminChallengeTasksEditor />
 
-      <div className="rounded-3xl border border-iris-200/60 bg-background-card/70 p-5 shadow-xs backdrop-blur-md sm:p-6">
+      <div className={opsGlassCardClass}>
         <div className="mb-4 flex items-center gap-2">
           <FlaskConical className="h-5 w-5 text-iris-600" />
           <h2 className="text-lg font-bold text-ink">דמו אתגר — מנהל בלבד</h2>
@@ -169,9 +175,9 @@ export function AdminChallengePanel() {
           type="button"
           disabled={loading !== null}
           onClick={() => startDemo(FULL_EXPERIENCE.key)}
-          className="mb-4 flex w-full flex-col items-start rounded-2xl border-2 border-iris-400 bg-linear-to-br from-iris-100 to-background-card p-5 text-start transition hover:border-iris-500 hover:shadow-md disabled:opacity-60"
+          className="mb-5 flex w-full flex-col items-start rounded-2xl border-s-4 border-s-iris-600 bg-surface-elevated px-5 py-4 text-start ring-1 ring-hairline shadow-xs transition hover:shadow-float focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris-600 disabled:opacity-60"
         >
-          <span className="flex items-center gap-2 text-base font-black text-iris-950">
+          <span className="flex items-center gap-2 text-base font-black text-ink">
             {loading === 'full-0' ? (
               <Loader2 className="h-5 w-5 animate-spin" />
             ) : (
@@ -182,9 +188,9 @@ export function AdminChallengePanel() {
           <span className="mt-2 text-sm text-ink-soft">{FULL_EXPERIENCE.desc}</span>
         </button>
 
-        <p className="mb-3 text-xs font-semibold text-ink-faint">קפיצה ישירה למסך:</p>
+        <p className="mb-1 text-xs font-semibold text-ink-soft">קפיצה ישירה למסך:</p>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid border-t border-hairline/70 sm:grid-cols-2 sm:gap-x-6">
           {SCENARIOS.map((s) => {
             const key = `${s.key}-${s.day ?? 0}`;
             return (
@@ -193,9 +199,9 @@ export function AdminChallengePanel() {
                 type="button"
                 disabled={loading !== null}
                 onClick={() => startDemo(s.key, s.day)}
-                className="flex min-h-22 flex-col items-start rounded-2xl border border-iris-200/80 bg-linear-to-br from-iris-50 to-background-card p-4 text-start transition hover:border-iris-400 hover:shadow-md disabled:opacity-60"
+                className="group flex min-h-16 flex-col items-start border-b border-hairline/70 px-1 py-3 text-start transition-colors hover:bg-forest-950/3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-iris-600 disabled:opacity-60"
               >
-                <span className="flex items-center gap-2 font-bold text-iris-900">
+                <span className="flex items-center gap-2 font-bold text-ink [&>svg]:text-iris-700">
                   {loading === key ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
@@ -203,14 +209,14 @@ export function AdminChallengePanel() {
                   )}
                   {s.label}
                 </span>
-                <span className="mt-1 text-xs text-ink-faint">{s.desc}</span>
+                <span className="mt-1 text-xs text-ink-soft">{s.desc}</span>
               </button>
             );
           })}
         </div>
 
         {lastUrl ? (
-          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-primary-50 px-4 py-3">
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-s-4 border-s-primary-600 ps-4">
             <a
               href={lastUrl}
               target="_blank"
@@ -223,7 +229,7 @@ export function AdminChallengePanel() {
             <button
               type="button"
               onClick={exitDemo}
-              className="ms-auto inline-flex items-center gap-1 rounded-lg bg-background-card px-3 py-1.5 text-xs font-semibold text-ink-soft shadow-xs"
+              className={cn(opsGlassBtnClass, 'ms-auto')}
             >
               <Trash2 className="h-3.5 w-3.5" />
               נקה דמו

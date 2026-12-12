@@ -54,7 +54,7 @@ export function OpsAdminNotificationDialog({
       zIndex={340}
       aria-labelledby="ops-notif-popup-title"
       backdropClassName="absolute inset-0 bg-ink-900/35 backdrop-blur-sm"
-      panelClassName="max-w-sm overflow-hidden rounded-3xl border border-gc/50 bg-glass/95 p-0 shadow-2xl backdrop-blur-xl"
+      panelClassName="max-w-sm overflow-hidden rounded-3xl border border-hairline bg-glass/95 p-0 shadow-2xl backdrop-blur-xl"
     >
       <div className="flex items-center justify-between border-b border-[#d3cec6] bg-glass-hi/90 px-4 py-3">
         <div className="flex items-center gap-2">
@@ -87,7 +87,7 @@ export function OpsAdminNotificationDialog({
             <Link
               href={href}
               onClick={onDismiss}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-l from-primary-600 to-secondary-500 px-4 py-2.5 text-sm font-black text-gc shadow-md"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-l from-primary-700 to-secondary-700 px-4 py-2.5 text-sm font-black text-on-dark shadow-md"
             >
               <ExternalLink className="h-4 w-4" />
               פתח בפאנל

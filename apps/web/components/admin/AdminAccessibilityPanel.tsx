@@ -52,7 +52,7 @@ export function AdminAccessibilityPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-gc/50 bg-background-card/35 p-4 backdrop-blur-xl">
+      <div className="rounded-2xl border border-hairline bg-background-card/35 p-4 backdrop-blur-xl">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="font-display text-sm font-black text-ink">ביקורת alt במדיה</p>
@@ -73,7 +73,7 @@ export function AdminAccessibilityPanel() {
         ) : null}
 
         {error ? (
-          <p className="mt-4 rounded-xl border border-coral-200 bg-coral-50 px-3 py-2 text-sm text-coral-800" role="alert">
+          <p className="mt-4 rounded-xl border border-hairline border-s-4 border-s-coral-600 bg-surface/85 px-3 py-2 text-sm text-coral-800" role="alert">
             {error}
           </p>
         ) : null}
@@ -88,8 +88,8 @@ export function AdminAccessibilityPanel() {
       </div>
 
       {audit && audit.samples.length > 0 ? (
-        <div className="overflow-hidden rounded-2xl border border-gc/50 bg-background-card/30 backdrop-blur-xl">
-          <div className="border-b border-gc/40 px-4 py-3">
+        <div className="overflow-hidden rounded-2xl border border-hairline bg-background-card/30 backdrop-blur-xl">
+          <div className="border-b border-hairline px-4 py-3">
             <p className="text-sm font-black text-ink">דוגמאות לתיקון</p>
           </div>
           <ul className="divide-y divide-hairline/60">
@@ -122,7 +122,7 @@ export function AdminAccessibilityPanel() {
         </div>
       ) : null}
 
-      <div className="rounded-2xl border border-secondary-200/60 bg-secondary-50/70 px-4 py-3 text-xs leading-relaxed text-secondary-950">
+      <div className="rounded-2xl border border-hairline border-s-4 border-s-secondary-600 bg-surface/85 px-4 py-3 text-xs leading-relaxed text-secondary-950">
         <p className="font-bold">טיפ</p>
         <p className="mt-1">
           בעריכת מדיה בודדת ניתן גם ליצור alt ולערוך לפני שמירה. מומלץ לבדוק alt אוטומטי לפני פרסום.
@@ -146,7 +146,7 @@ function StatCard({
       className={cn(
         'rounded-xl border px-3 py-3',
         tone === 'warn'
-          ? 'border-accent-200/80 bg-accent-50/80'
+          ? 'border-hairline border-s-4 border-s-accent-600 bg-surface/85'
           : 'border-hairline/70 bg-background-card/70',
       )}
     >

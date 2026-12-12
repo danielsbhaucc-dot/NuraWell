@@ -19,18 +19,18 @@ export function ProductsControlPlane({ rows, error }: { rows: ProductMetrics[]; 
       />
 
       {error ? (
-        <div className={cn(opsGlassCardClass, 'text-sm font-semibold text-rose-700')} role="alert">
+        <div className={cn(opsGlassCardClass, 'text-sm font-semibold text-coral-800')} role="alert">
           לא הצלחתי לטעון את המספרים כרגע. הרשימה תופיע כשהחיבור יחזור.
         </div>
       ) : null}
 
       {!error && rows.length === 0 ? (
-        <div className={cn(opsGlassCardClass, 'text-sm text-slate-600')}>אין מוצרים שיש לך הרשאה לראות.</div>
+        <div className={cn(opsGlassCardClass, 'text-sm text-ink-600')}>אין מוצרים שיש לך הרשאה לראות.</div>
       ) : null}
 
       {rows.length > 0 ? (
-        <p className="px-1 text-sm text-slate-600">
-          עלות AI ב-30 הימים האחרונים בכל המוצרים יחד: <span className="font-bold text-slate-900">{usd(totalCost)}</span>
+        <p className="px-1 text-sm text-ink-600">
+          עלות AI ב-30 הימים האחרונים בכל המוצרים יחד: <span className="font-bold text-ink-900">{usd(totalCost)}</span>
         </p>
       ) : null}
 
@@ -39,13 +39,13 @@ export function ProductsControlPlane({ rows, error }: { rows: ProductMetrics[]; 
           <li key={r.productId} className={opsGlassCardClass}>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="truncate font-display text-xl font-black text-slate-900">{r.name}</h2>
-                {r.description ? <p className="mt-1 text-sm leading-relaxed text-slate-600">{r.description}</p> : null}
+                <h2 className="truncate font-display text-xl font-black text-ink-900">{r.name}</h2>
+                {r.description ? <p className="mt-1 text-sm leading-relaxed text-ink-600">{r.description}</p> : null}
               </div>
               <span
                 className={cn(
                   'shrink-0 rounded-full px-2.5 py-1 text-xs font-bold',
-                  r.status === 'active' ? 'bg-emerald-500/15 text-emerald-800' : 'bg-slate-500/15 text-slate-700',
+                  r.status === 'active' ? 'bg-primary-500/15 text-primary-800' : 'bg-ink-500/15 text-ink-700',
                 )}
               >
                 {r.status === 'active' ? 'פעיל' : 'מושבת'}
@@ -57,7 +57,7 @@ export function ProductsControlPlane({ rows, error }: { rows: ProductMetrics[]; 
               <Stat icon={Activity} label="קריאות AI ב-30 יום" value={num(r.aiCalls30d)} />
               <Stat icon={TriangleAlert} label="שגיאות ב-7 ימים" value={num(r.errors7d)} warn={r.errors7d > 0} />
             </dl>
-            <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
+            <p className="mt-3 flex items-center gap-1.5 text-xs text-ink-500">
               <KeyRound size={14} aria-hidden />
               מפתח הצפנה נפרד למוצר הזה
             </p>
@@ -70,12 +70,12 @@ export function ProductsControlPlane({ rows, error }: { rows: ProductMetrics[]; 
 
 function Stat({ icon: Icon, label, value, warn }: { icon: typeof Users; label: string; value: string; warn?: boolean }) {
   return (
-    <div className="rounded-2xl border border-gc/50 bg-background-card/35 p-3">
-      <dt className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+    <div className="rounded-2xl border border-hairline bg-background-card/35 p-3">
+      <dt className="flex items-center gap-1.5 text-xs font-semibold text-ink-500">
         <Icon size={14} aria-hidden />
         {label}
       </dt>
-      <dd className={cn('mt-1 text-lg font-black', warn ? 'text-rose-700' : 'text-slate-900')}>{value}</dd>
+      <dd className={cn('mt-1 text-lg font-black', warn ? 'text-coral-800' : 'text-ink-900')}>{value}</dd>
     </div>
   );
 }

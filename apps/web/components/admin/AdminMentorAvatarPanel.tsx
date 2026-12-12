@@ -94,7 +94,7 @@ export function AdminMentorAvatarPanel({ mentorId }: AdminMentorAvatarPanelProps
 
   return (
     <section
-      className="relative mb-6 overflow-hidden rounded-3xl border border-gc/40 bg-background-card/45 p-4 shadow-[0_12px_40px_rgba(15,23,42,0.12)] backdrop-blur-2xl sm:p-6"
+      className="relative mb-6 overflow-hidden rounded-3xl border border-hairline bg-background-card/45 p-4 shadow-[0_12px_40px_rgba(15,23,42,0.12)] backdrop-blur-2xl sm:p-6"
       dir="rtl"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -175,7 +175,7 @@ export function AdminMentorAvatarPanel({ mentorId }: AdminMentorAvatarPanelProps
         }}
         className={[
           'mt-5 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-8 transition-all',
-          dragOver ? 'border-primary-500 bg-primary-50/90' : 'border-primary-200/90 bg-primary-50/40',
+          dragOver ? 'border-primary-500 bg-primary-50/90' : 'border-hairline border-s-4 border-s-primary-600 bg-surface/85',
         ].join(' ')}
       >
         <Upload className="h-6 w-6 text-primary-600" />
@@ -187,7 +187,7 @@ export function AdminMentorAvatarPanel({ mentorId }: AdminMentorAvatarPanelProps
         type="button"
         onClick={() => void onUpload()}
         disabled={!file || busy}
-        className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-primary-600 to-secondary-500 px-6 py-3 font-bold text-gc disabled:opacity-45 sm:w-auto sm:self-end"
+        className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-primary-700 to-secondary-700 px-6 py-3 font-bold text-on-dark disabled:opacity-45 sm:w-auto sm:self-end"
       >
         {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImageUp className="h-5 w-5" />}
         שמור תמונת {mentor.name}

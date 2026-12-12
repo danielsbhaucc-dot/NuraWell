@@ -7799,6 +7799,44 @@ html[data-a11y-reduce-motion] .nw-chat-receive {
   }
 }
 
+/* ── Ops console (פאנל ניהול) ──────────────────────────────────────────────────────────────
+   Admin chrome sits on the forest signature (DESIGN_SYSTEM §2 "admin chrome"); the work area stays on
+   the warm canvas with a faint emerald/teal light so glass surfaces have something to sit on. */
+.ops-canvas {
+  background-color: var(--color-gc-canvas);
+  background-image:
+    radial-gradient(60rem 28rem at 100% -6rem, rgba(16, 185, 129, 0.10), transparent 70%),
+    radial-gradient(48rem 24rem at 0 110%, rgba(20, 184, 166, 0.08), transparent 70%);
+  background-attachment: fixed;
+}
+@media screen {
+  .ops-rail {
+    background:
+      radial-gradient(22rem 16rem at 100% 0, rgba(31, 194, 176, 0.20), transparent 70%),
+      radial-gradient(18rem 14rem at 0 100%, rgba(15, 138, 104, 0.22), transparent 70%),
+      linear-gradient(180deg, #0b2a20, #082019 45%, #061812);
+    box-shadow: inset -1px 0 0 rgba(232, 198, 106, 0.14), 12px 0 40px -24px rgba(4, 20, 14, 0.6);
+  }
+  /* Nav scroll edge: fades the last rows instead of a hard cut, so "there is more" reads at a glance. */
+  .ops-rail-scroll {
+    mask-image: linear-gradient(to bottom, transparent 0, #000 0.75rem, #000 calc(100% - 1.75rem), transparent);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(185, 205, 191, 0.25) transparent;
+  }
+  /* Hero band for Ops home: the same forest as the rail, so the console reads as one object. */
+  .ops-hero {
+    background:
+      radial-gradient(36rem 18rem at 100% 0, rgba(31, 194, 176, 0.24), transparent 70%),
+      radial-gradient(28rem 16rem at 0 100%, rgba(243, 164, 59, 0.12), transparent 70%),
+      linear-gradient(160deg, #0f3a2c, #0a281f 55%, #071c16);
+  }
+}
+/* The a11y launcher avoids pinned obstacles; in Ops the whole start edge is the rail, so on desktop it would
+   climb over the logo. Park it on the free (end) side instead. */
+@media (min-width: 1024px) {
+  html[data-ops-shell] #ca11y-root .ca11y-fab { inset-inline-start: auto !important; inset-inline-end: 1rem !important; }
+}
+
 /* /license-required only: the night background covers the whole scroll height (gradient scrolls with the page, not
    viewport-fixed) and html/body share its base colour, so overscroll / rubber-band never flashes the light page colour. */
 /* Unlayered on purpose: .public-dark-bg (fixed attachment) and body's bg-background are outside/above the components layer. */

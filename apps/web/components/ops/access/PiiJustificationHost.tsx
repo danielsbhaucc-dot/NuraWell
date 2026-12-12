@@ -56,7 +56,7 @@ export function PiiJustificationHost() {
           הגישה נפתחת ל-30 דקות ולמשתמש הזה בלבד. הסיבה וכל צפייה נרשמות ביומן שאי אפשר למחוק, ונבדקות בבדיקת האבטחה הלילית.
         </p>
         <label className="block space-y-1.5">
-          <span className="text-[11px] font-bold text-primary-700">סיבה</span>
+          <span className="text-[11px] font-bold text-primary-800">סיבה</span>
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
@@ -68,7 +68,7 @@ export function PiiJustificationHost() {
           <span className="text-[11px] text-ink-faint">{left > 0 ? `עוד ${left} תווים לפחות` : 'מצוין'}</span>
         </label>
         <label className="block space-y-1.5">
-          <span className="text-[11px] font-bold text-primary-700">מספר פנייה (לא חובה)</span>
+          <span className="text-[11px] font-bold text-primary-800">מספר פנייה (לא חובה)</span>
           <Input value={ticket} onChange={(e) => setTicket(e.target.value)} maxLength={40} dir="ltr" placeholder="#1234" />
         </label>
         {err ? <Banner tone="danger" title={err} /> : null}

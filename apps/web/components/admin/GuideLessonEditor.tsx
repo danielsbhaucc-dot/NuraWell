@@ -93,7 +93,7 @@ export function GuideLessonEditor({
           type="button"
           disabled={saving}
           onClick={() => void save()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-primary-600 px-3 py-2 text-xs font-bold text-gc disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-primary-700 px-3 py-2 text-xs font-bold text-on-dark disabled:opacity-50"
         >
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
           שמור פרק
@@ -157,7 +157,7 @@ export function GuideLessonEditor({
         </article>
       )}
 
-      {msg ? <p className="text-xs font-bold text-primary-700">{msg}</p> : null}
+      {msg ? <p className="text-xs font-bold text-primary-800">{msg}</p> : null}
     </div>
   );
 }

@@ -52,7 +52,7 @@ export function GideonTelegramIdentities() {
                 <button className="rounded-xl bg-primary-700 px-3 py-1.5 text-on-dark" onClick={() => run({ action: 'allow', from_id: r.from_id })}>✅ זה אני, אשר</button>
               ) : null}
               {r.status !== 'blocked' ? (
-                <button className="rounded-xl border border-coral-200 px-3 py-1.5 text-coral-700" onClick={async () => { if (await confirmDialog({ title: 'לחסום את החשבון?', message: 'גדעון יפסיק לענות לו לגמרי.', danger: true, confirmLabel: 'חסום' })) void run({ action: 'block', from_id: r.from_id }); }}>🚫 חסום</button>
+                <button className="rounded-xl border border-coral-200 px-3 py-1.5 text-coral-800" onClick={async () => { if (await confirmDialog({ title: 'לחסום את החשבון?', message: 'גדעון יפסיק לענות לו לגמרי.', danger: true, confirmLabel: 'חסום' })) void run({ action: 'block', from_id: r.from_id }); }}>🚫 חסום</button>
               ) : (
                 <button className="rounded-xl border px-3 py-1.5" onClick={() => run({ action: 'unblock', from_id: r.from_id })}>🔓 שחרר חסימה</button>
               )}

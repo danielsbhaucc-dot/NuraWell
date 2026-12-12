@@ -57,7 +57,7 @@ export function AdminBillingPanel() {
               <span>{s.plan_code ?? '-'} · {STATUS_HE[s.status === 'expired' ? 'ended' : s.status] ?? s.status}{s.status === 'past_due' && s.next_retry_at ? ` · ניסיון הבא ${d(s.next_retry_at)}` : ''}</span>
               {s.status === 'ended' || s.status === 'expired'
                 ? <button onClick={() => override({ userId: s.user_id, action: 'reactivate' })} className="rounded-lg border px-2 py-1 text-xs">הפעלה מחדש</button>
-                : <button onClick={() => override({ userId: s.user_id, action: 'end' })} className="rounded-lg border border-rose-400/40 px-2 py-1 text-xs">סיום ידני</button>}
+                : <button onClick={() => override({ userId: s.user_id, action: 'end' })} className="rounded-lg border border-coral-400/40 px-2 py-1 text-xs">סיום ידני</button>}
             </li>
           ))}
         </ul>

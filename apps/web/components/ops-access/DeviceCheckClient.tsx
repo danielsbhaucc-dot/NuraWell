@@ -139,7 +139,7 @@ export function DeviceCheckClient({ initialError }: { initialError: string | nul
       <div className="pointer-events-none absolute bottom-[-6rem] start-[-4rem] h-72 w-72 rounded-full bg-accent-200/40 blur-3xl" />
 
       <main className="relative w-full max-w-md md:max-w-lg">
-        <div className="rounded-[32px] border border-gc/70 bg-gc/70 p-5 shadow-[0_20px_60px_-20px_rgba(15,61,46,0.35)] backdrop-blur-2xl sm:p-7">
+        <div className="rounded-[32px] border border-hairline bg-gc/70 p-5 shadow-[0_20px_60px_-20px_rgba(15,61,46,0.35)] backdrop-blur-2xl sm:p-7">
           <header className="mb-5 flex items-center gap-4">
             <GideonAvatar state={phase} />
             <div className="min-w-0">
@@ -186,7 +186,7 @@ export function DeviceCheckClient({ initialError }: { initialError: string | nul
             {phase === 'error' && <Bubble tone="warn">{err ?? 'לא הצלחתי להמשיך.'} <button type="button" onClick={start} className="font-bold text-[#0b6b4b] underline underline-offset-4">לנסות שוב</button></Bubble>}
 
             {info && phase === 'waiting' && <p className="px-1 text-sm text-[#0b6b4b]">{info}</p>}
-            {err && phase === 'waiting' && <p className="px-1 text-sm font-medium text-coral-700" role="alert">{err}</p>}
+            {err && phase === 'waiting' && <p className="px-1 text-sm font-medium text-coral-800" role="alert">{err}</p>}
           </div>
 
           {(phase === 'waiting' || phase === 'expired' || phase === 'error') && (
@@ -209,14 +209,14 @@ export function DeviceCheckClient({ initialError }: { initialError: string | nul
 
               <div className="mt-6 border-t border-forest-950/5 pt-4">
                 {!confirmDeny ? (
-                  <button type="button" onClick={() => setConfirmDeny(true)} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-coral-200 bg-coral-50 py-3 font-bold text-coral-700 transition hover:bg-coral-100">
+                  <button type="button" onClick={() => setConfirmDeny(true)} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-coral-600/35 bg-surface py-3 font-bold text-coral-800 transition hover:bg-coral-100">
                     <ShieldAlert className="h-5 w-5" />זה לא אני
                   </button>
                 ) : (
-                  <div className="rounded-2xl bg-coral-50 p-3 ring-1 ring-coral-200">
+                  <div className="rounded-2xl border-s-4 border-s-coral-600 bg-surface/85 ring-1 ring-hairline/70 p-3 ring-1 ring-coral-200">
                     <p className="mb-2 text-sm text-coral-900">לחסום את הכניסה הזו ולנתק את כל החיבורים לחשבון בכל המכשירים?</p>
                     <div className="flex gap-2">
-                      <button type="button" onClick={denySelf} disabled={busy === 'deny'} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-coral-600 py-2.5 text-sm font-bold text-gc">{busy === 'deny' ? <Loader2 className="h-4 w-4 animate-spin" /> : null}כן, לחסום</button>
+                      <button type="button" onClick={denySelf} disabled={busy === 'deny'} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-coral-700 py-2.5 text-sm font-bold text-on-dark">{busy === 'deny' ? <Loader2 className="h-4 w-4 animate-spin" /> : null}כן, לחסום</button>
                       <button type="button" onClick={() => setConfirmDeny(false)} className="flex-1 rounded-xl bg-gc py-2.5 text-sm font-semibold text-ink-soft ring-1 ring-forest-950/10">ביטול</button>
                     </div>
                   </div>

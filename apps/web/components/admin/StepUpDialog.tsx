@@ -112,7 +112,7 @@ export function StepUpDialog({ open, purpose, reason, onClose, onVerified, varia
       <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[30px] border border-accent-200/40 bg-[linear-gradient(160deg,rgba(232,232,237,0.95),rgba(246,242,233,0.93))] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl backdrop-blur-xl sm:rounded-[30px]">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold tracking-wide text-accent-700">{eyebrow ?? (variant === 'login' ? 'כניסה עם הטלפון' : 'אימות לפני פעולה רגישה')}</p>
+            <p className="text-[11px] font-bold tracking-wide text-accent-800">{eyebrow ?? (variant === 'login' ? 'כניסה עם הטלפון' : 'אימות לפני פעולה רגישה')}</p>
             <h3 className="font-[Rubik] text-lg font-bold text-ink">{reason}</h3>
           </div>
           <button type="button" onClick={onClose} aria-label="סגירה" className="rounded-full p-1.5 text-ink-soft hover:bg-glass/50"><X size={18} /></button>
@@ -122,14 +122,14 @@ export function StepUpDialog({ open, purpose, reason, onClose, onVerified, varia
         ) : (
           <>
             {variant === 'ops' && (m?.totp || (m?.backup_left ?? 0) > 0) ? (
-              <div className="mb-4 flex gap-1 rounded-3xl border border-gc/50 bg-glass/30 p-1">
+              <div className="mb-4 flex gap-1 rounded-3xl border border-hairline bg-glass/30 p-1">
               {tab('qr', 'עם הטלפון')}{tab('totp', 'אפליקציית קודים', variant === 'ops' && !!m?.totp)}{tab('backup', 'קוד גיבוי', variant === 'ops' && (m?.backup_left ?? 0) > 0)}
               </div>
             ) : null}
             {mode === 'qr' ? (
               <div className="text-center">
                 <p className="mb-3 text-sm text-ink-soft">{variant === 'login' ? 'סורקים במצלמה של טלפון שכבר מחובר לחשבון, ומאשרים שם עם Face ID. המסך הזה ייכנס לבד.' : 'סורקים במצלמה של הטלפון שלך ומאשרים שם עם Face ID. המסך הזה ימשיך לבד.'}</p>
-                <div className="mx-auto grid h-52 w-52 place-items-center rounded-[26px] border border-accent-300/50 bg-accent-50/40 p-3 shadow-inner" data-testid="stepup-qr">
+                <div className="mx-auto grid h-52 w-52 place-items-center rounded-[26px] border border-accent-600/35 bg-surface p-3 shadow-inner" data-testid="stepup-qr">
                   {qr ? <div className="h-full w-full [&_svg]:h-full [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: sanitizeSvg(qr.svg) }} /> : <Loader2 className="animate-spin text-ink-faint" />}
                 </div>
                 {qr?.match ? (
@@ -158,7 +158,7 @@ export function StepUpDialog({ open, purpose, reason, onClose, onVerified, varia
                 {mode === 'backup' && m ? <p className="mt-2 text-center text-[11px] text-ink-faint">נשארו {m.backup_left} קודים</p> : null}
               </div>
             )}
-            {err ? <p role="alert" className="mt-3 rounded-xl border border-coral-300/60 bg-coral-100/50 px-3 py-2 text-sm font-semibold text-coral-800">{err}</p> : null}
+            {err ? <p role="alert" className="mt-3 rounded-xl border border-hairline border-s-4 border-s-coral-600 bg-surface/85 px-3 py-2 text-sm font-semibold text-coral-800">{err}</p> : null}
           </>
         )}
       </div>

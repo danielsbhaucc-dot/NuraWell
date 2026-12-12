@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  ChevronLeft,
   Edit3,
   Footprints,
   ImageIcon,
@@ -317,8 +318,8 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
       />
 
       {/* חיפוש + טאבי תצוגה */}
-      <section className="overflow-hidden rounded-2xl border border-gc/50 bg-background-card/30 shadow-[0_8px_28px_rgba(15,23,42,0.06)] backdrop-blur-xl">
-        <div className="border-b border-gc/40 p-3">
+      <section className="overflow-hidden rounded-2xl bg-surface/85 ring-1 ring-hairline/70 shadow-float backdrop-blur-md">
+        <div className="border-b border-hairline p-3">
           <div className="relative">
             <Search className="absolute inset-s-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" aria-hidden />
             <input
@@ -331,7 +332,7 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
             />
           </div>
         </div>
-        <div className="flex gap-1.5 p-2">
+        <div className="flex gap-1 px-2" role="tablist" aria-label="תצוגה">
           {(
             [
               { key: 'stations' as const, label: 'תחנות', count: filteredStations.length, icon: Layers },
@@ -341,17 +342,19 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
             <button
               key={key}
               type="button"
+              role="tab"
+              aria-selected={viewTab === key}
               onClick={() => setViewTab(key)}
               className={cn(
-                'flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-bold transition-all sm:text-sm',
+                'relative flex min-h-11 flex-1 items-center justify-center gap-1.5 px-2 py-2 text-sm font-bold transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-600',
                 viewTab === key
-                  ? 'border border-accent-300/50 bg-accent-500/15 text-accent-900 shadow-xs backdrop-blur-md'
-                  : 'border border-transparent text-ink-soft hover:border-gc/50 hover:bg-background-card/35',
+                  ? 'text-ink after:bg-accent-600'
+                  : 'text-ink-soft after:bg-transparent hover:text-ink',
               )}
             >
               <Icon className="h-4 w-4" aria-hidden />
               {label}
-              <span className="rounded-full bg-background-card/40 px-1.5 py-0.5 text-[10px] tabular-nums">{count}</span>
+              <span className="text-xs font-semibold text-ink-soft tabular-nums">({count})</span>
             </button>
           ))}
         </div>
@@ -364,7 +367,7 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
             {q ? 'לא נמצאו תחנות תואמות' : 'אין תחנות עדיין — צרו תחנה חדשה'}
           </p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="divide-y divide-hairline/70 overflow-hidden rounded-2xl bg-surface/85 ring-1 ring-hairline/70 shadow-float backdrop-blur-md">
             {filteredStations.map((st) => {
               const stepCount = stepsByStation(st.id).length;
               return (
@@ -372,27 +375,28 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
                   <button
                     type="button"
                     onClick={() => openStation(st.id)}
-                    className="flex w-full items-center gap-3 rounded-2xl border border-gc/50 bg-background-card/28 px-3 py-3 text-start shadow-xs backdrop-blur-xl transition hover:border-accent-300/45 hover:bg-background-card/40 active:scale-[0.995] sm:px-4"
+                    className="group flex min-h-16 w-full items-center gap-3 px-3 py-3 text-start transition-colors hover:bg-forest-950/3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-600 sm:px-4"
                   >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent-300/40 bg-linear-to-br from-accent-500/70 to-energy-500/70 text-sm font-black text-gc shadow-xs backdrop-blur-sm">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-accent-800 to-energy-800 text-sm font-black text-on-dark shadow-btn">
                       {st.sort_order}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-display text-[15px] font-black text-ink">
                         {st.title}
                         {st.is_foundation ? (
-                          <span className="ms-2 rounded-full bg-primary-500/15 px-2 py-0.5 text-[10px] font-bold text-primary-800">
+                          <span className="ms-2 text-[11px] font-bold text-primary-800">· 
                             תחנת חובה
                           </span>
                         ) : null}
                       </span>
-                      <span className="text-[11px] text-ink-faint">
+                      <span className="text-xs text-ink-soft">
                         {stepCount} צעדים
                         {st.coverImageUrl ? ' · תמונה' : ''}
                       </span>
                     </span>
-                    <span className={cn(opsGlassBtnClass, 'pointer-events-none shrink-0 px-2.5 py-1.5 text-[11px]')}>
+                    <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-primary-800">
                       פתח
+                      <ChevronLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" aria-hidden />
                     </span>
                   </button>
                 </li>
@@ -405,11 +409,11 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
           {q ? 'לא נמצאו צעדים תואמים' : 'כל הצעדים משויכים לתחנות'}
         </p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="divide-y divide-hairline/70 overflow-hidden rounded-2xl bg-surface/85 ring-1 ring-hairline/70 shadow-float backdrop-blur-md">
           {filteredOrphans.map((s) => (
             <li
               key={s.id}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-gc/50 bg-background-card/28 px-3 py-2.5 backdrop-blur-xl sm:px-4"
+              className="flex min-h-14 items-center justify-between gap-3 px-3 py-2.5 sm:px-4"
             >
               <span className="flex min-w-0 items-center gap-2">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary-300/35 bg-primary-500/10 text-xs font-black text-primary-800 backdrop-blur-sm">
@@ -448,19 +452,19 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
             <div className="pointer-events-none absolute -inset-e-12 -top-16 h-44 w-44 rounded-full bg-accent-400/25 blur-3xl" aria-hidden />
             <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent via-background-card/90 to-transparent" />
 
-            <header className="relative shrink-0 border-b border-gc/40 bg-linear-to-bl from-accent-100/55 via-background-card/25 to-energy-100/40 px-4 pb-3 pt-4 sm:px-6">
+            <header className="relative shrink-0 border-b border-hairline bg-linear-to-bl from-accent-100/55 via-background-card/25 to-energy-100/40 px-4 pb-3 pt-4 sm:px-6">
               <button
                 type="button"
                 onClick={() => !busy && closeStation()}
                 disabled={!!busy}
-                className="absolute inset-e-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-gc/55 bg-background-card/30 text-ink-soft backdrop-blur-md transition hover:bg-background-card/50 disabled:opacity-50 sm:inset-e-4 sm:top-4"
+                className="absolute inset-e-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-hairline bg-background-card/30 text-ink-soft backdrop-blur-md transition hover:bg-background-card/50 disabled:opacity-50 sm:inset-e-4 sm:top-4"
                 aria-label="סגור"
               >
                 <X className="h-4 w-4" />
               </button>
 
               <div className="flex items-center gap-3 pe-10">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-accent-300/40 bg-linear-to-br from-accent-500 to-energy-600 text-lg font-black text-gc shadow-md ring-1 ring-gc/50">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-accent-300/40 bg-linear-to-br from-accent-800 to-energy-800 text-lg font-black text-on-dark shadow-md ring-1 ring-gc/50">
                   {selected.sort_order}
                 </span>
                 <div className="min-w-0">
@@ -476,13 +480,13 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
                 </div>
               </div>
 
-              <label className="mt-3 flex cursor-pointer items-center gap-2 rounded-xl border border-primary-200/50 bg-primary-50/40 px-3 py-2 text-sm text-primary-900">
+              <label className="mt-3 flex cursor-pointer items-center gap-2 rounded-xl border border-hairline border-s-4 border-s-primary-600 bg-surface/85 px-3 py-2 text-sm text-primary-900">
                 <input
                   type="checkbox"
                   checked={selected.is_foundation === true}
                   disabled={busy === `foundation-${selected.id}`}
                   onChange={(e) => void toggleFoundation(selected.id, e.target.checked)}
-                  className="h-4 w-4 rounded border-primary-400 text-primary-600"
+                  className="h-4 w-4 rounded border-primary-400 text-primary-800"
                 />
                 <span>
                   <strong>תחנת חובה (Foundation)</strong> — כל המשתמשים עוברים כאן לפני שיעורים
@@ -523,7 +527,7 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
                 </label>
               </div>
 
-              <div className="mt-4 flex gap-1.5 rounded-2xl border border-gc/50 bg-background-card/30 p-1 backdrop-blur-md">
+              <div className="mt-4 flex gap-1 rounded-2xl bg-surface-sunken/80 p-1 ring-1 ring-hairline/70">
                 {(
                   [
                     { key: 'steps' as const, label: 'צעדים', icon: Footprints },
@@ -537,7 +541,7 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
                     className={cn(
                       'flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-bold transition-all sm:text-sm',
                       popupTab === key
-                        ? 'border border-accent-300/50 bg-accent-500/20 text-accent-900 shadow-xs backdrop-blur-md'
+                        ? 'bg-surface text-ink shadow-xs ring-1 ring-hairline'
                         : 'border border-transparent text-ink-soft hover:bg-background-card/40',
                     )}
                   >
@@ -552,14 +556,14 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
               {popupTab === 'steps' ? (
                 <ul className="space-y-2">
                   {stepsByStation(selected.id).length === 0 ? (
-                    <li className="rounded-2xl border border-dashed border-gc/55 bg-background-card/20 py-10 text-center text-sm text-ink-faint backdrop-blur-md">
+                    <li className="rounded-2xl border border-dashed border-hairline bg-background-card/20 py-10 text-center text-sm text-ink-faint backdrop-blur-md">
                       אין צעדים בתחנה זו
                     </li>
                   ) : (
                     stepsByStation(selected.id).map((s) => (
                       <li
                         key={s.id}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-gc/45 bg-background-card/25 px-3 py-2.5 backdrop-blur-md"
+                        className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-background-card/25 px-3 py-2.5 backdrop-blur-md"
                       >
                         <span className="flex min-w-0 items-center gap-2">
                           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary-300/35 bg-primary-500/10 text-xs font-black text-primary-800">
@@ -603,7 +607,7 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
               )}
             </div>
 
-            <footer className="shrink-0 border-t border-gc/40 bg-background-card/20 px-4 py-3 backdrop-blur-md sm:px-6">
+            <footer className="shrink-0 border-t border-hairline bg-background-card/20 px-4 py-3 backdrop-blur-md sm:px-6">
               <button
                 type="button"
                 onClick={() => void deleteStation(selected.id)}
@@ -640,7 +644,7 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
             <button
               type="button"
               onClick={() => !busy && setShowAddPopup(false)}
-              className="absolute inset-e-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gc/55 bg-background-card/30 text-ink-soft backdrop-blur-md hover:bg-background-card/50"
+              className="absolute inset-e-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-hairline bg-background-card/30 text-ink-soft backdrop-blur-md hover:bg-background-card/50"
               aria-label="סגור"
             >
               <X className="h-4 w-4" />
@@ -698,7 +702,7 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
             <button
               type="button"
               onClick={() => !aiBusy && setShowAiPopup(false)}
-              className="absolute inset-e-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gc/55 bg-background-card/30 text-ink-soft backdrop-blur-md hover:bg-background-card/50"
+              className="absolute inset-e-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-hairline bg-background-card/30 text-ink-soft backdrop-blur-md hover:bg-background-card/50"
               aria-label="סגור"
             >
               <X className="h-4 w-4" />
@@ -714,7 +718,7 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
 
             {aiResult ? (
               <div className="space-y-3">
-                <div className="rounded-2xl border border-primary-300/50 bg-primary-500/10 px-4 py-3 text-sm font-semibold text-primary-900">
+                <div className="rounded-2xl border-s-4 border-s-primary-600 bg-surface/85 ring-1 ring-hairline/70 px-4 py-3 text-sm font-semibold text-primary-900">
                   ✦ נוצרו {aiResult.stations} תחנות ו-{aiResult.steps} צעדים כטיוטה. הם מופיעים ברשימה — לחצו על צעד כדי ללטש עם AI-fill.
                 </div>
                 <button
@@ -768,7 +772,7 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
                   </label>
                 </div>
                 {aiError ? (
-                  <p className="rounded-xl border border-coral-300/50 bg-coral-500/10 px-3 py-2 text-xs font-semibold text-coral-800">
+                  <p className="rounded-xl border-s-4 border-s-coral-600 bg-surface/85 ring-1 ring-hairline/70 px-3 py-2 text-xs font-semibold text-coral-800">
                     {aiError}
                   </p>
                 ) : null}

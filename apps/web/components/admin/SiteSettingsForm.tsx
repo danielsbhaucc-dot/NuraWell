@@ -104,8 +104,8 @@ export function SiteSettingsForm() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl border border-gc/35 bg-background-card/40 p-5 shadow-lg backdrop-blur-xl sm:p-6">
+    <div className="divide-y divide-hairline/70">
+      <section className="pb-6">
         <p className="flex items-center gap-2 text-sm font-bold text-ink">
           <Globe className="h-4 w-4 text-primary-700" aria-hidden />
           כתובת האתר הציבורי
@@ -116,18 +116,20 @@ export function SiteSettingsForm() {
         </p>
         <p
           dir="ltr"
-          className="mt-3 rounded-xl border border-hairline/80 bg-background-card/70 px-4 py-3 text-start text-sm text-ink"
+          className="mt-3 rounded-xl bg-surface-sunken/80 px-4 py-3 text-start text-sm text-ink ring-1 ring-hairline/70"
         >
           {url || '—'}
         </p>
         {updatedAt && (
-          <p className="mt-2 text-xs text-ink-faint">עדכון אחרון: {new Date(updatedAt).toLocaleString('he-IL')}</p>
+          <p className="mt-2 text-xs text-ink-soft">עדכון אחרון: {new Date(updatedAt).toLocaleString('he-IL')}</p>
         )}
-      </div>
+      </section>
 
-      <div className="rounded-2xl border border-accent-400/35 bg-accent-50/50 p-5 shadow-md backdrop-blur-xl sm:p-6">
-        <p className="text-sm font-bold text-accent-950">שלב מעבר — הפניה ל־NuraWell</p>
-        <p className="mt-2 text-sm text-accent-950/90">
+      <section className="py-6">
+        <p className="flex items-center gap-2 text-sm font-bold text-ink">
+          <span className="h-4 w-1 rounded-full bg-accent-600" aria-hidden />
+          שלב מעבר — הפניה ל־NuraWell</p>
+        <p className="mt-2 text-sm leading-relaxed text-ink-soft">
           לחיצה אחת מעדכנת את כתובת ההפניות ל־<strong className="font-semibold">{PRESET_PROD}</strong> ומעתיקה תזכורת לניקוי
           ההגדרה כשתסיים עם השלב.
         </p>
@@ -135,13 +137,13 @@ export function SiteSettingsForm() {
           type="button"
           disabled={busy}
           onClick={() => void previewProdPreset()}
-          className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-accent-600 px-6 py-3 font-bold text-gc shadow-lg transition hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+          className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-accent-800 px-6 py-3 font-bold text-on-dark shadow-btn transition hover:bg-accent-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
         >
           {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Sparkles className="h-5 w-5" aria-hidden />}
           בדוק מה ישתנה
         </button>
         {preview && (
-          <div className="mt-4 rounded-2xl bg-gc/80 p-4 text-sm text-ink shadow-sm" role="status">
+          <div className="mt-4 border-s-4 border-s-accent-600 ps-4 text-sm text-ink" role="status">
             <p className="font-bold">תצוגה מקדימה, שום דבר עוד לא נשמר</p>
             <ul className="mt-2 list-disc space-y-1 pe-1 ps-5">
               <li>ישתנה: כתובת האתר במסד ({url || '—'} ← {PRESET_PROD}).</li>
@@ -155,27 +157,27 @@ export function SiteSettingsForm() {
                 type="button"
                 disabled={busy || !preview.live}
                 onClick={() => void applyProdPreset()}
-                className="min-h-11 rounded-xl bg-primary-700 px-4 font-bold text-gc disabled:opacity-40"
+                className="min-h-11 rounded-xl bg-primary-700 px-4 font-bold text-on-dark disabled:opacity-40"
               >
                 אשר ושמור
               </button>
-              <button type="button" onClick={() => setPreview(null)} className="min-h-11 rounded-xl bg-hairline px-4 font-bold text-ink">
+              <button type="button" onClick={() => setPreview(null)} className="min-h-11 rounded-xl bg-surface px-4 font-bold text-ink ring-1 ring-hairline">
                 ביטול
               </button>
             </div>
           </div>
         )}
-      </div>
+      </section>
 
-      <div className="rounded-xl border border-ink-300/60 bg-surface-sunken/80 p-4 text-sm text-ink-soft">
+      <section className="pt-6 text-sm text-ink-soft">
         <p className="font-semibold text-ink">טקסט התזכורת (להעתקה ידנית)</p>
-        <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap rounded-lg bg-background-card/90 p-3 text-xs leading-relaxed text-ink">
+        <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap rounded-xl bg-surface-sunken/80 p-3 text-xs leading-relaxed text-ink ring-1 ring-hairline/70">
           {REMINDER_TEXT}
         </pre>
-      </div>
+      </section>
 
-      {message && <p className="text-sm font-medium text-primary-800">{message}</p>}
-      {error && <p className="text-sm font-medium text-coral-700">{error}</p>}
+      {message && <p className="pt-4 text-sm font-medium text-primary-800" role="status">{message}</p>}
+      {error && <p className="pt-4 text-sm font-medium text-coral-800" role="alert">{error}</p>}
     </div>
   );
 }

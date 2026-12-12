@@ -145,7 +145,7 @@ export default function RagDebugPage() {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            className="rounded-lg bg-primary-700 px-4 py-2 text-sm font-medium text-gc hover:bg-primary-800 disabled:opacity-50"
+            className="rounded-lg bg-primary-700 px-4 py-2 text-sm font-medium text-on-dark hover:bg-primary-800 disabled:opacity-50"
             disabled={busy}
             onClick={() => void checkConnection()}
           >
@@ -173,7 +173,7 @@ export default function RagDebugPage() {
         </div>
 
         {error ? (
-          <div className="rounded-lg border border-coral-200 bg-coral-50 p-3 text-sm text-coral-800">{error}</div>
+          <div className="rounded-lg border border-hairline border-s-4 border-s-coral-600 bg-surface/85 p-3 text-sm text-coral-800">{error}</div>
         ) : null}
 
         {status ? (
@@ -184,11 +184,11 @@ export default function RagDebugPage() {
               <li>Upstash (משתני סביבה): {status.upstash_env_configured ? 'כן' : 'לא'}</li>
               <li>Upstash (רשת): {status.upstash_reachable ? 'כן' : 'לא'}</li>
               {status.upstash_error ? (
-                <li className="text-coral-700">שגיאה: {status.upstash_error}</li>
+                <li className="text-coral-800">שגיאה: {status.upstash_error}</li>
               ) : null}
               <li className="pt-1 font-medium">
                 סה״כ:{' '}
-                <span className={status.ok ? 'text-primary-700' : 'text-accent-800'}>
+                <span className={status.ok ? 'text-primary-800' : 'text-accent-800'}>
                   {status.ok ? 'מוכן לחילוץ' : 'חסר משהו — תקן env והרץ שוב'}
                 </span>
               </li>

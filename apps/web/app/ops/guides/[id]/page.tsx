@@ -247,7 +247,7 @@ export default function OpsGuideDetailPage() {
                     setBgKey('');
                     void saveBackground('');
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-coral-500/90 px-3 py-1.5 text-xs font-bold text-gc shadow-sm hover:bg-coral-500"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-coral-700/90 px-3 py-1.5 text-xs font-bold text-on-dark shadow-sm hover:bg-coral-800"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   הסר
@@ -268,7 +268,7 @@ export default function OpsGuideDetailPage() {
           {saveMsg && (
             <p
               className={`mt-2 flex items-center gap-1.5 text-xs font-bold ${
-                saveMsg.type === 'ok' ? 'text-primary-700' : 'text-coral-600'
+                saveMsg.type === 'ok' ? 'text-primary-800' : 'text-coral-800'
               }`}
             >
               {saveMsg.type === 'ok' && <CheckCircle2 className="w-3.5 h-3.5" />}
@@ -307,7 +307,7 @@ export default function OpsGuideDetailPage() {
           <button
             type="button"
             onClick={() => void addLesson()}
-            className="text-sm font-bold text-primary-700"
+            className="text-sm font-bold text-primary-800"
           >
             + פרק
           </button>

@@ -59,9 +59,9 @@ export function AdminLegalPasswords({ refreshKey = 0 }: { refreshKey?: number })
 
   return (
     <section dir="rtl" className={cn(opsGlassCardClass, 'p-4 sm:p-5')} aria-label="סיסמאות" data-testid="legal-passwords">
-      <h2 className="mb-1 flex items-center gap-2 font-bold text-ink"><KeyRound size={18} className="text-accent-600" />סיסמאות</h2>
+      <h2 className="mb-1 flex items-center gap-2 font-bold text-ink"><KeyRound size={18} className="text-accent-800" />סיסמאות</h2>
       <p className="mb-3 text-[13px] text-ink-soft">כל קובץ ראיות מוצפן בסיסמה משלו. להצגה מאשרים עם הטלפון (Face ID), קוד מאפליקציה או קוד גיבוי, וכל הצגה נרשמת. הסיסמה נמחקת יחד עם הקובץ אחרי 7 ימים.</p>
-      {err ? <p role="alert" className="mb-3 rounded-xl border border-coral-300/60 bg-coral-100/50 px-3 py-2 text-sm font-semibold text-coral-800 backdrop-blur">{err}</p> : null}
+      {err ? <p role="alert" className="mb-3 rounded-xl border border-hairline border-s-4 border-s-coral-600 bg-surface/85 px-3 py-2 text-sm font-semibold text-coral-800 backdrop-blur">{err}</p> : null}
       {!items ? <Loader2 className="mx-auto my-4 animate-spin text-ink-faint" /> : items.length === 0 ? <p className="py-4 text-center text-sm text-ink-faint">עוד לא הופקו קבצים</p> : (
         <ul className="space-y-2">
           {items.map((it) => (
@@ -77,8 +77,8 @@ export function AdminLegalPasswords({ refreshKey = 0 }: { refreshKey?: number })
                   </button>
                 ) : (
                   <div className="flex flex-wrap items-center gap-2">
-                    <span dir="rtl" className="rounded-xl border border-accent-300/60 bg-accent-50/40 px-3 py-1.5 text-[15px] font-bold text-primary-900 backdrop-blur select-all" data-testid="legal-pw-value">{shown[it.id]}</span>
-                    <button type="button" onClick={() => copy(it)} className={cn(opsGlassBtnClass, 'gap-1.5')} aria-label="העתקת הסיסמה">{copied === it.id ? <Check size={16} className="text-primary-600" /> : <Copy size={16} />}{copied === it.id ? 'הועתק' : 'העתקה'}</button>
+                    <span dir="rtl" className="rounded-xl border border-accent-600/35 bg-surface/85 px-3 py-1.5 text-[15px] font-bold text-primary-900 backdrop-blur select-all" data-testid="legal-pw-value">{shown[it.id]}</span>
+                    <button type="button" onClick={() => copy(it)} className={cn(opsGlassBtnClass, 'gap-1.5')} aria-label="העתקת הסיסמה">{copied === it.id ? <Check size={16} className="text-primary-800" /> : <Copy size={16} />}{copied === it.id ? 'הועתק' : 'העתקה'}</button>
                     <button type="button" onClick={() => openDraft(it)} className={cn(opsGlassBtnClass, 'gap-1.5')}><Mail size={16} />שליחה למישהו</button>
                   </div>
                 )}

@@ -139,29 +139,27 @@ export function AdminNotificationsBell({ opsHref }: AdminNotificationsBellProps)
   return (
     <>
       <div className="relative shrink-0" ref={panelRef}>
-        <div className="inline-flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className="relative inline-flex size-11 items-center justify-center rounded-xl bg-surface/85 text-ink shadow-float ring-1 ring-hairline/70 backdrop-blur-md transition-[background-color,transform] duration-200 hover:bg-surface active:scale-[0.97] motion-reduce:active:scale-100"
+          aria-label={formatUnreadBellAriaLabel(unreadCount)}
+          aria-expanded={open}
+        >
+          <Bell size={19} aria-hidden />
           {unreadCount > 0 ? (
             <span
-              className="min-w-[1.35rem] rounded-full bg-coral-500 px-1.5 py-0.5 text-center text-[10px] font-black leading-none text-gc shadow-xs ring-2 ring-[#f6f2e9]"
+              className="absolute -top-1 -end-1 min-w-5 rounded-full bg-coral-700 px-1.5 py-[3px] text-center text-[10px] font-black leading-none text-on-dark ring-2 ring-canvas"
               aria-hidden
             >
               {formatUnreadBadgeCount(unreadCount)}
             </span>
           ) : null}
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-2xl border border-gc/55 bg-background-card/45 text-primary-900 shadow-xs backdrop-blur-md transition-colors hover:bg-background-card/70"
-            aria-label={formatUnreadBellAriaLabel(unreadCount)}
-            aria-expanded={open}
-          >
-            <Bell size={19} className="opacity-90" />
-          </button>
-        </div>
+        </button>
 
         {open ? (
           <div
-            className="absolute inset-s-0 top-[calc(100%+0.5rem)] z-50 w-[min(20rem,calc(100vw-1.25rem))] max-w-[calc(100vw-1.25rem)] overflow-hidden rounded-2xl border border-gc/60 bg-glass/95 shadow-2xl backdrop-blur-xl sm:w-88"
+            className="absolute inset-s-0 top-[calc(100%+0.5rem)] z-50 w-[min(20rem,calc(100vw-1.25rem))] max-w-[calc(100vw-1.25rem)] overflow-hidden rounded-2xl border border-hairline bg-glass/95 shadow-2xl backdrop-blur-xl sm:w-88"
             dir="rtl"
           >
             <div className="flex items-center justify-between border-b border-ink-200/80 bg-glass-hi/80 px-3 py-2.5">

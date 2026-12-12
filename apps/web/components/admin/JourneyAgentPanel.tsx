@@ -141,7 +141,7 @@ export function JourneyAgentPanel({ stepId, onApply }: { stepId?: string | null;
     draft: 'bg-primary-50 text-primary-950 ring-1 ring-primary-200',
     done: '',
     error: 'bg-coral-50 text-coral-800 ring-1 ring-coral-200',
-    me: 'bg-gradient-to-l from-iris-600 to-secondary-600 text-gc',
+    me: 'bg-gradient-to-l from-iris-700 to-secondary-700 text-on-dark',
   };
 
   return (
@@ -149,7 +149,7 @@ export function JourneyAgentPanel({ stepId, onApply }: { stepId?: string | null;
       {!sessionId || (!busy && lines.length === 0) ? (
         <>
           <textarea value={source} onChange={(e) => setSource(e.target.value)} disabled={busy} className="input-field min-h-[140px] leading-relaxed" placeholder="הדביקו כאן את התוכן הגולמי (תמלול / מחקרים / קישורים). הסוכן יקרא, יגיד מה הוא חושב, ישאל אם צריך, ויכתוב את כל הסעיפים חוץ מהווידאו." />
-          <button type="button" onClick={start} disabled={busy || source.trim().length < 40} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-l from-iris-600 to-secondary-600 px-4 py-2.5 text-sm font-bold text-gc shadow-lg disabled:opacity-50">
+          <button type="button" onClick={start} disabled={busy || source.trim().length < 40} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-l from-iris-700 to-secondary-700 px-4 py-2.5 text-sm font-bold text-on-dark shadow-lg disabled:opacity-50">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} הפעל את הסוכן
           </button>
         </>
@@ -177,7 +177,7 @@ export function JourneyAgentPanel({ stepId, onApply }: { stepId?: string | null;
           </div>
 
           {!busy && questions.length > 0 && (
-            <div className="space-y-2 rounded-xl bg-accent-50/60 p-2">
+            <div className="space-y-2 rounded-xl border-s-4 border-s-accent-600 bg-surface/85 ring-1 ring-hairline/70 p-2">
               {questions.map((q) => (
                 <label key={q.id} className="block text-sm">
                   <span className="font-semibold text-ink">{q.label}</span>
@@ -197,8 +197,8 @@ export function JourneyAgentPanel({ stepId, onApply }: { stepId?: string | null;
 
           {!busy && draft && (
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => { onApply(draft); setApplied(true); }} className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2 text-sm font-bold text-gc hover:bg-primary-700"><CheckCircle2 className="h-4 w-4" /> מלא את הטופס בטיוטה</button>
-              {applied ? <span className="text-xs font-semibold text-primary-700">מולא. עברו על הסעיפים, הוסיפו וידאו ושמרו.</span> : null}
+              <button type="button" onClick={() => { onApply(draft); setApplied(true); }} className="inline-flex items-center gap-2 rounded-xl bg-primary-700 px-4 py-2 text-sm font-bold text-on-dark hover:bg-primary-800"><CheckCircle2 className="h-4 w-4" /> מלא את הטופס בטיוטה</button>
+              {applied ? <span className="text-xs font-semibold text-primary-800">מולא. עברו על הסעיפים, הוסיפו וידאו ושמרו.</span> : null}
               <button type="button" onClick={() => { setSessionId(null); setLines([]); setDraft(null); setProgress(0); }} className="text-xs font-semibold text-ink-faint underline">סשן חדש</button>
             </div>
           )}

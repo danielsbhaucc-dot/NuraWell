@@ -147,10 +147,10 @@ export function StepListClient({ initialSteps, stations }: { initialSteps: StepL
         }
       />
 
-      <section className="grid gap-2 rounded-2xl border border-gc/50 bg-background-card/40 p-3 sm:grid-cols-3">
+      <section className="grid gap-2 rounded-2xl bg-surface/85 p-3 ring-1 ring-hairline/70 shadow-float backdrop-blur-md sm:grid-cols-3">
         <label className="relative block">
           <span className="sr-only">חיפוש שיעור</span>
-          <Search className="pointer-events-none absolute inset-s-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" aria-hidden />
+          <Search className="pointer-events-none absolute inset-s-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-ink-soft" aria-hidden />
           <input
             type="search"
             value={q}
@@ -181,7 +181,7 @@ export function StepListClient({ initialSteps, stations }: { initialSteps: StepL
         </label>
       </section>
 
-      <div className="sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-2xl border border-gc/50 bg-background-card/90 p-2 shadow-xs backdrop-blur-md">
+      <div className="sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-2xl bg-surface-elevated/95 p-2 ring-1 ring-hairline/70 shadow-float backdrop-blur-md">
         <label className="flex min-h-11 cursor-pointer items-center gap-2 px-2 text-sm font-semibold text-ink">
           <input
             type="checkbox"
@@ -215,8 +215,8 @@ export function StepListClient({ initialSteps, stations }: { initialSteps: StepL
         <p
           role={message.tone === 'error' ? 'alert' : 'status'}
           className={cn(
-            'rounded-xl px-3 py-2 text-sm font-semibold',
-            message.tone === 'error' ? 'border border-coral-300/60 bg-coral-500/10 text-coral-900' : 'bg-primary-500/12 text-primary-900',
+            'rounded-xl border-s-4 bg-surface/85 px-3 py-2 text-sm font-semibold text-ink ring-1 ring-hairline/70',
+            message.tone === 'error' ? 'border-s-coral-600' : 'border-s-primary-600',
           )}
         >
           {message.text}
@@ -226,9 +226,9 @@ export function StepListClient({ initialSteps, stations }: { initialSteps: StepL
       {visible.length === 0 ? (
         <p className="py-10 text-center text-sm text-ink-soft">אין שיעורים שמתאימים לסינון.</p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="divide-y divide-hairline/70 overflow-hidden rounded-2xl bg-surface/85 ring-1 ring-hairline/70 shadow-float backdrop-blur-md">
           {visible.map((s, i) => (
-            <li key={s.id} className="flex flex-wrap items-center gap-2 rounded-2xl border border-gc/50 bg-background-card/50 px-2 py-2 sm:flex-nowrap sm:px-3">
+            <li key={s.id} className="flex flex-wrap items-center gap-2 px-2 py-2 transition-colors hover:bg-forest-950/3 sm:flex-nowrap sm:px-3">
               <label className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center">
                 <span className="sr-only">בחירת {s.title}</span>
                 <input type="checkbox" className="h-5 w-5" checked={selected.has(s.id)} onChange={() => toggle(s.id)} />
@@ -242,10 +242,11 @@ export function StepListClient({ initialSteps, stations }: { initialSteps: StepL
               </span>
               <span
                 className={cn(
-                  'shrink-0 rounded-full px-2.5 py-1 text-xs font-bold',
-                  s.is_published ? 'bg-primary-500/15 text-primary-900' : 'bg-accent-400/20 text-accent-950',
+                  'inline-flex shrink-0 items-center gap-1.5 text-xs font-bold',
+                  s.is_published ? 'text-primary-800' : 'text-accent-800',
                 )}
               >
+                <span className={cn('size-2 rounded-full', s.is_published ? 'bg-primary-600' : 'bg-accent-500')} aria-hidden />
                 {s.is_published ? 'מפורסם' : 'טיוטה'}
               </span>
               <span className="flex shrink-0 items-center gap-1">

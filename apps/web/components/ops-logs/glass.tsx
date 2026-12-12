@@ -8,10 +8,10 @@ import { cn } from '@/lib/cn';
 export type Status = 'success' | 'failed' | 'warning' | 'pending' | 'security' | 'info';
 
 export const STATUS: Record<Status, { label: string; dot: string; text: string; stripe: string; glow: string }> = {
-  success: { label: 'הצליח', dot: 'bg-primary-500', text: 'text-primary-700', stripe: 'bg-primary-500/70', glow: '' },
-  failed: { label: 'נכשל', dot: 'bg-coral-500', text: 'text-coral-700', stripe: 'bg-gradient-to-b from-coral-500 to-coral-600', glow: 'shadow-[0_10px_40px_-16px_rgba(225,29,72,0.45)] ring-1 ring-coral-400/30' },
-  warning: { label: 'אזהרה', dot: 'bg-accent-500', text: 'text-accent-700', stripe: 'bg-gradient-to-b from-accent-400 to-accent-500', glow: 'ring-1 ring-accent-400/30' },
-  pending: { label: 'ממתין', dot: 'bg-secondary-500', text: 'text-secondary-700', stripe: 'bg-secondary-400/80', glow: '' },
+  success: { label: 'הצליח', dot: 'bg-primary-500', text: 'text-primary-800', stripe: 'bg-primary-500/70', glow: '' },
+  failed: { label: 'נכשל', dot: 'bg-coral-500', text: 'text-coral-800', stripe: 'bg-gradient-to-b from-coral-500 to-coral-600', glow: 'shadow-[0_10px_40px_-16px_rgba(225,29,72,0.45)] ring-1 ring-coral-400/30' },
+  warning: { label: 'אזהרה', dot: 'bg-accent-500', text: 'text-accent-800', stripe: 'bg-gradient-to-b from-accent-400 to-accent-500', glow: 'ring-1 ring-accent-400/30' },
+  pending: { label: 'ממתין', dot: 'bg-secondary-500', text: 'text-secondary-800', stripe: 'bg-secondary-400/80', glow: '' },
   security: { label: 'אבטחה', dot: 'bg-iris-500', text: 'text-iris-700', stripe: 'bg-gradient-to-b from-iris-500 to-iris-500', glow: 'ring-1 ring-iris-400/30' },
   info: { label: 'מידע', dot: 'bg-ink-400', text: 'text-ink-600', stripe: '', glow: '' },
 };
@@ -30,7 +30,7 @@ export function CatIcon({ cat, className }: { cat: string; className?: string })
 }
 
 /** Frosted cream glass: translucent, backdrop blur, inner highlight, soft depth. Optional status glow. */
-export const GLASS = 'relative rounded-3xl border border-gc/70 bg-gc/70 shadow-[0_1px_0_0_rgba(241,244,234,0.6)_inset,0_12px_36px_-18px_rgba(30,41,30,0.28)] backdrop-blur-xl backdrop-saturate-150 supports-[not(backdrop-filter:blur(1px))]:bg-gc/95 dark:border-gc/10 dark:bg-ink-900/55';
+export const GLASS = 'relative rounded-3xl border border-hairline bg-gc/70 shadow-[0_1px_0_0_rgba(241,244,234,0.6)_inset,0_12px_36px_-18px_rgba(30,41,30,0.28)] backdrop-blur-xl backdrop-saturate-150 supports-[not(backdrop-filter:blur(1px))]:bg-gc/95 dark:border-hairline dark:bg-ink-900/55';
 export function Glass({ children, className, glow }: { children: ReactNode; className?: string; glow?: Status }) {
   return <div className={cn(GLASS, glow && STATUS[glow].glow, className)}>{children}</div>;
 }
@@ -63,7 +63,7 @@ export function Metrics({ items }: { items: { label: string; value: ReactNode; s
   return (
     <Glass className="grid grid-cols-2 divide-forest-950/[0.06] sm:grid-cols-4 sm:divide-x sm:divide-x-reverse dark:divide-gc/10">
       {items.slice(0, 4).map((m, i) => (
-        <div key={m.label} className={cn('flex flex-col gap-1 px-4 py-4', i < 2 && 'border-b border-forest-950/[0.06] sm:border-b-0 dark:border-gc/10', i % 2 === 0 && 'border-e border-forest-950/[0.06] sm:border-e-0 dark:border-gc/10')}>
+        <div key={m.label} className={cn('flex flex-col gap-1 px-4 py-4', i < 2 && 'border-b border-forest-950/[0.06] sm:border-b-0 dark:border-hairline', i % 2 === 0 && 'border-e border-forest-950/[0.06] sm:border-e-0 dark:border-hairline')}>
           <span className="flex items-center gap-1.5 text-[12px] text-ink-500 dark:text-ink-500">{m.status ? <Dot status={m.status} /> : null}{m.label}</span>
           <span className="font-display text-[1.6rem] font-semibold tabular-nums leading-none text-ink-900 dark:text-gc">{m.value}</span>
           {m.sub ? <span className="text-[11px] text-ink-500">{m.sub}</span> : null}
@@ -87,13 +87,13 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
 export function SearchBar({ value, onChange, placeholder, onFilters, activeCount, trailing }: { value: string; onChange: (v: string) => void; placeholder: string; onFilters?: () => void; activeCount?: number; trailing?: ReactNode }) {
   return (
     <div className="flex items-center gap-2">
-      <label className="flex h-10 flex-1 items-center gap-2 rounded-2xl border border-gc/70 bg-gc/70 px-3 shadow-[0_1px_0_0_rgba(241,244,234,0.6)_inset] focus-within:border-primary-700 focus-within:ring-2 focus-within:ring-primary-700/30 dark:border-gc/10 dark:bg-ink-900/60">
+      <label className="flex h-10 flex-1 items-center gap-2 rounded-2xl border border-hairline bg-gc/70 px-3 shadow-[0_1px_0_0_rgba(241,244,234,0.6)_inset] focus-within:border-primary-700 focus-within:ring-2 focus-within:ring-primary-700/30 dark:border-hairline dark:bg-ink-900/60">
         <Search size={16} className="text-ink-500" aria-hidden />
         <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="w-full bg-transparent text-[14px] text-ink-800 outline-none placeholder:text-ink-500 dark:text-gc" />
         {value ? <button type="button" onClick={() => onChange('')} aria-label="נקה חיפוש" className="text-ink-500"><X size={14} /></button> : null}
       </label>
       {onFilters ? (
-        <button type="button" onClick={onFilters} className="relative flex h-10 items-center gap-1.5 rounded-2xl border border-gc/70 bg-gc/70 px-3 shadow-[0_1px_0_0_rgba(241,244,234,0.6)_inset] text-[13px] font-medium text-ink-700 dark:border-gc/10 dark:bg-ink-900/60 dark:text-ink-200">
+        <button type="button" onClick={onFilters} className="relative flex h-10 items-center gap-1.5 rounded-2xl border border-hairline bg-gc/70 px-3 shadow-[0_1px_0_0_rgba(241,244,234,0.6)_inset] text-[13px] font-medium text-ink-700 dark:border-hairline dark:bg-ink-900/60 dark:text-ink-200">
           <SlidersHorizontal size={15} />סינון
           {activeCount ? <span className="grid h-4 min-w-4 place-items-center rounded-full bg-ink-900 px-1 text-[10px] text-gc dark:bg-gc dark:text-ink-900">{activeCount}</span> : null}
         </button>
@@ -111,7 +111,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-start sm:pt-28" role="dialog" aria-modal="true" aria-label={title}>
       <button type="button" aria-label="סגור" className="absolute inset-0 bg-ink-900/25" onClick={onClose} />
-      <div ref={ref} tabIndex={-1} className="relative w-full max-w-md rounded-t-[28px] border border-gc/70 bg-gc/75 p-5 shadow-[0_1px_0_0_rgba(241,244,234,0.7)_inset,0_24px_60px_-20px_rgba(30,41,30,0.4)] outline-none backdrop-blur-2xl backdrop-saturate-150 supports-[not(backdrop-filter:blur(1px))]:bg-gc sm:rounded-3xl dark:border-gc/10 dark:bg-ink-900/80">
+      <div ref={ref} tabIndex={-1} className="relative w-full max-w-md rounded-t-[28px] border border-hairline bg-gc/75 p-5 shadow-[0_1px_0_0_rgba(241,244,234,0.7)_inset,0_24px_60px_-20px_rgba(30,41,30,0.4)] outline-none backdrop-blur-2xl backdrop-saturate-150 supports-[not(backdrop-filter:blur(1px))]:bg-gc sm:rounded-3xl dark:border-hairline dark:bg-ink-900/80">
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-forest-950/10 sm:hidden" />
         <div className="mb-4 flex items-center justify-between"><h3 className="text-[15px] font-semibold text-ink-900 dark:text-gc">{title}</h3><button type="button" onClick={onClose} aria-label="סגור" className="text-ink-500"><X size={18} /></button></div>
         <div className="flex flex-col gap-5">{children}</div>
@@ -127,7 +127,7 @@ export function OptionGroup<T extends string>({ label, value, options, onChange 
       <div className="flex flex-wrap gap-1.5">
         {options.map(([k, l, s]) => (
           <button key={k} type="button" onClick={() => onChange(k)} aria-pressed={value === k}
-            className={cn('inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] transition', value === k ? 'border-ink-900 bg-ink-900 text-gc dark:border-gc dark:bg-gc dark:text-ink-900' : 'border-gc/80 bg-gc/60 text-ink-700 hover:border-forest-950/15 dark:border-gc/15 dark:text-ink-300')}>
+            className={cn('inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] transition', value === k ? 'border-ink-900 bg-ink-900 text-gc dark:border-gc dark:bg-gc dark:text-ink-900' : 'border-hairline bg-gc/60 text-ink-700 hover:border-forest-950/15 dark:border-hairline dark:text-ink-300')}>
             {s ? <Dot status={s} /> : null}{l}
           </button>
         ))}

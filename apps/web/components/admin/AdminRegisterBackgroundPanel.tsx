@@ -70,9 +70,9 @@ export function AdminRegisterBackgroundPanel() {
   };
 
   return (
-    <section className="rounded-3xl border border-gc/50 bg-background-card/45 p-4 backdrop-blur-xl sm:p-5" dir="rtl">
+    <section className="rounded-3xl border border-hairline bg-background-card/45 p-4 backdrop-blur-xl sm:p-5" dir="rtl">
       <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-secondary-500 to-secondary-600 text-gc shadow-md shadow-secondary-600/25">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-secondary-800 to-secondary-700 text-on-dark shadow-md shadow-secondary-600/25">
           <ImageIcon className="h-5 w-5" aria-hidden />
         </span>
         <div>
@@ -82,7 +82,7 @@ export function AdminRegisterBackgroundPanel() {
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <div className="h-20 w-32 overflow-hidden rounded-xl border border-gc/60 bg-background-card/25">
+        <div className="h-20 w-32 overflow-hidden rounded-xl border border-hairline bg-background-card/25">
           {coverUrl ? (
             <img src={coverUrl} alt="" aria-hidden className="h-full w-full object-cover" />
           ) : (

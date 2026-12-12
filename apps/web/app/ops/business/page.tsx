@@ -10,7 +10,7 @@ export const metadata = { title: 'מדדים עסקיים' };
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
     <Card className="flex flex-col gap-1">
-      <span className="text-xs font-semibold text-primary-700">{label}</span>
+      <span className="text-xs font-semibold text-primary-800">{label}</span>
       <span className="text-2xl font-black text-primary-900">{value}</span>
       {hint ? <span className="text-xs text-primary-800/70">{hint}</span> : null}
     </Card>

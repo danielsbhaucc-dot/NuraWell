@@ -127,7 +127,7 @@ export function AdminNotifyQualityClient() {
         description="כל תיקון ופסילה נרשמים בלי פרטים מזהים. בכל לילה נבנית מהם רשימה קצרה של כללי ניסוח שנכנסת לכתיבת ההתראות."
       />
 
-      {error ? <p className="rounded-xl border border-coral-200/70 bg-coral-50/70 px-3 py-2 text-sm font-medium text-coral-800">{error}</p> : null}
+      {error ? <p className="rounded-xl border border-hairline border-s-4 border-s-coral-600 bg-surface/85 px-3 py-2 text-sm font-medium text-coral-800">{error}</p> : null}
 
       {!data ? (
         <p className="flex justify-center py-10">
@@ -142,7 +142,7 @@ export function AdminNotifyQualityClient() {
               { label: 'התראות ב-7 ימים', v: String(totals.last.n), sub: 'נוצרו על ידי אלמוג' },
               { label: 'גרסת הכללים', v: String(data.meta?.version ?? 0), sub: `${data.rules.filter((r) => r.active).length} כללים פעילים` },
             ].map((c) => (
-              <div key={c.label} className="rounded-3xl border border-gc/60 bg-background-card/55 p-4 backdrop-blur-xl">
+              <div key={c.label} className="rounded-3xl border border-hairline bg-background-card/55 p-4 backdrop-blur-xl">
                 <p className="text-xs font-semibold text-ink-faint">{c.label}</p>
                 <p className="mt-1 text-2xl font-extrabold text-ink">{c.v}</p>
                 <p className="mt-0.5 text-xs text-ink-faint">{c.sub}</p>
@@ -150,7 +150,7 @@ export function AdminNotifyQualityClient() {
             ))}
           </section>
 
-          <section className="rounded-3xl border border-gc/60 bg-background-card/55 p-4 backdrop-blur-xl">
+          <section className="rounded-3xl border border-hairline bg-background-card/55 p-4 backdrop-blur-xl">
             <h2 className="text-sm font-bold text-ink-soft">שיעור פסילות ועריכות לפי יום</h2>
             <div className="mt-3 flex h-32 items-end gap-1" aria-label="גרף פסילות ועריכות ב-30 הימים האחרונים">
               {data.daily.map((d) => {
@@ -174,7 +174,7 @@ export function AdminNotifyQualityClient() {
             </p>
           </section>
 
-          <section className="rounded-3xl border border-gc/60 bg-background-card/55 p-4 backdrop-blur-xl">
+          <section className="rounded-3xl border border-hairline bg-background-card/55 p-4 backdrop-blur-xl">
             <h2 className="text-sm font-bold text-ink-soft">כללי ניסוח שנלמדו</h2>
             <p className="mt-0.5 text-xs text-ink-faint">
               רק טעויות שחזרו לפחות פעמיים. &quot;תיקון אוטומטי&quot; מחליף את הביטוי בכל התראה חדשה גם בלי בינה מלאכותית.
@@ -187,8 +187,8 @@ export function AdminNotifyQualityClient() {
                   <li key={r.id} className={['flex flex-wrap items-center gap-3 py-3', r.active ? '' : 'opacity-60'].join(' ')}>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm text-ink">
-                        <span className="text-coral-700 line-through decoration-coral-400/70">{r.avoid}</span>
-                        {r.prefer ? <> ← <span className="font-semibold text-primary-700">{r.prefer}</span></> : null}
+                        <span className="text-coral-800 line-through decoration-coral-400/70">{r.avoid}</span>
+                        {r.prefer ? <> ← <span className="font-semibold text-primary-800">{r.prefer}</span></> : null}
                       </p>
                       <p className="text-xs text-ink-faint">
                         חזר {r.hits} פעמים · {r.category}
@@ -205,7 +205,7 @@ export function AdminNotifyQualityClient() {
                     </label>
                     {confirmDelete === r.id ? (
                       <span className="flex items-center gap-1">
-                        <button type="button" onClick={() => void remove(r.id)} className="rounded-xl bg-coral-600 px-3 py-1.5 text-xs font-bold text-gc">
+                        <button type="button" onClick={() => void remove(r.id)} className="rounded-xl bg-coral-700 px-3 py-1.5 text-xs font-bold text-on-dark">
                           כן, למחוק
                         </button>
                         <button type="button" onClick={() => setConfirmDelete(null)} className="rounded-xl px-3 py-1.5 text-xs text-ink-soft">
@@ -223,11 +223,11 @@ export function AdminNotifyQualityClient() {
             )}
           </section>
 
-          <section className="rounded-3xl border border-gc/60 bg-background-card/55 p-4 backdrop-blur-xl">
+          <section className="rounded-3xl border border-hairline bg-background-card/55 p-4 backdrop-blur-xl">
             <h2 className="text-sm font-bold text-ink-soft">דוגמאות אחרונות</h2>
             <ul className="mt-3 space-y-2">
               {data.recent.map((e, i) => (
-                <li key={i} className="rounded-2xl border border-gc/40 bg-background-card/40 p-3 text-sm">
+                <li key={i} className="rounded-2xl border border-hairline bg-background-card/40 p-3 text-sm">
                   <p className="text-xs font-semibold text-ink-faint">
                     {STAGE_HE[e.stage] ?? e.stage} · {e.category} · {new Date(e.created_at).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem' })}
                   </p>

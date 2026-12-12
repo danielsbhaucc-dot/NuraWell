@@ -40,7 +40,7 @@ export function HubSearch({ open, onClose, onPick }: { open: boolean; onClose: (
     <div className="fixed inset-0 z-[55] flex items-start justify-center bg-primary-950/40 p-0 backdrop-blur-sm sm:p-6 sm:pt-[10vh]" role="dialog" aria-modal="true" aria-label="חיפוש" dir="rtl" onClick={onClose} data-testid="hub-search">
       <div onClick={(e) => e.stopPropagation()} className="flex max-h-[100dvh] w-full max-w-2xl flex-col overflow-hidden border border-accent-200/40 bg-[linear-gradient(160deg,rgba(232,232,237,0.96),rgba(246,242,233,0.94))] shadow-2xl backdrop-blur-xl sm:max-h-[78vh] sm:rounded-[28px]">
         <div className="flex items-center gap-3 border-b border-primary-900/10 px-4 py-3.5 pt-[max(0.875rem,env(safe-area-inset-top))]">
-          <Search size={18} className="text-secondary-700" />
+          <Search size={18} className="text-secondary-800" />
           <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder="מה מחפשים?" className="min-w-0 flex-1 bg-transparent rounded-md text-[16px] font-semibold text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent placeholder:text-ink-faint" data-testid="hub-search-input" />
           {loading ? <Loader2 size={16} className="animate-spin text-ink-faint" /> : null}
           <button type="button" onClick={onClose} aria-label="סגירה" className="rounded-full p-1.5 text-ink-faint hover:bg-glass/50"><X size={18} /></button>
@@ -55,14 +55,14 @@ export function HubSearch({ open, onClose, onPick }: { open: boolean; onClose: (
           {!hits ? (
             <div className="p-3">
               <p className="mb-2 text-[12px] font-bold text-ink-faint">אפשר לכתוב חופשי, גם עם טעויות. למשל:</p>
-              <div className="flex flex-wrap gap-2">{EXAMPLES.map((x) => <button key={x} type="button" onClick={() => setQ(x)} className="rounded-full border border-gc/50 bg-glass/40 px-3 py-1.5 text-[13px] font-semibold text-ink-soft hover:bg-glass/70">{x}</button>)}</div>
+              <div className="flex flex-wrap gap-2">{EXAMPLES.map((x) => <button key={x} type="button" onClick={() => setQ(x)} className="rounded-full border border-hairline bg-glass/40 px-3 py-1.5 text-[13px] font-semibold text-ink-soft hover:bg-glass/70">{x}</button>)}</div>
             </div>
           ) : flat.length === 0 && !loading ? <p className="p-6 text-center text-sm text-ink-faint">לא נמצא. אפשר לנסות מילה אחרת, שם של ספק או חודש.</p> : groups.map(([g, list]) => (
             <div key={g} className="mb-1">
               <p className="px-2.5 pb-1 pt-2 font-[Rubik] text-[12px] font-bold text-secondary-800">{GROUP[g].label} · {list.length}</p>
               {list.map((h) => { idx++; const i = idx; const I = GROUP[h.type].Icon; return (
                 <button key={`${h.type}:${h.id}`} type="button" onMouseEnter={() => setSel(i)} onClick={() => onPick(h)} className={cn('flex w-full items-center gap-3 rounded-2xl px-2.5 py-2.5 text-start', sel === i ? 'bg-secondary-700/12 ring-1 ring-secondary-700/15' : 'hover:bg-glass/40')} data-testid="hub-search-hit">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-50/40 text-primary-700 ring-1 ring-primary-900/10"><I size={17} /></span>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-50/40 text-primary-800 ring-1 ring-primary-900/10"><I size={17} /></span>
                   <span className="min-w-0 flex-1"><span className="block truncate font-[Rubik] text-[14px] font-bold text-ink">{h.title}</span><span className="block truncate text-[12px] text-ink-faint">{h.sub}</span></span>
                 </button>
               ); })}

@@ -79,11 +79,11 @@ export function GuideRulesPanel() {
         <input className="mt-1 w-full rounded-lg border border-ink-300 px-2 py-1" value={phrases} onChange={(e) => { setPhrases(e.target.value); setState('idle'); }} />
       </label>
       <div className="mt-3 flex items-center gap-3">
-        <button type="button" onClick={save} disabled={state === 'saving'} className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2 text-sm font-bold text-gc hover:bg-primary-700 disabled:opacity-60">
+        <button type="button" onClick={save} disabled={state === 'saving'} className="inline-flex items-center gap-2 rounded-xl bg-primary-700 px-4 py-2 text-sm font-bold text-on-dark hover:bg-primary-800 disabled:opacity-60">
           {state === 'saving' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} שמירה
         </button>
-        {state === 'saved' ? <span className="text-sm text-primary-700">נשמר</span> : null}
-        {state === 'error' ? <span className="text-sm text-coral-600">השמירה נכשלה</span> : null}
+        {state === 'saved' ? <span className="text-sm text-primary-800">נשמר</span> : null}
+        {state === 'error' ? <span className="text-sm text-coral-800">השמירה נכשלה</span> : null}
       </div>
     </section>
   );

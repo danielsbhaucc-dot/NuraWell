@@ -70,7 +70,7 @@ export function SecurityKeysPanel() {
       </div>
       <div className="space-y-3 p-4">
         {keys === null && !loadErr && <div className="flex items-center gap-2 text-sm text-ink-faint"><Loader2 className="h-4 w-4 animate-spin" />טוען…</div>}
-        {loadErr && <p className="text-sm text-coral-700" role="alert">לא הצלחתי לטעון את המפתחות. <button type="button" onClick={load} className="font-semibold underline">לנסות שוב</button></p>}
+        {loadErr && <p className="text-sm text-coral-800" role="alert">לא הצלחתי לטעון את המפתחות. <button type="button" onClick={load} className="font-semibold underline">לנסות שוב</button></p>}
         {keys && (
           <ul className="space-y-2">
             {keys.map((k) => (
@@ -83,11 +83,11 @@ export function SecurityKeysPanel() {
           </ul>
         )}
         {removing && (
-          <div className="rounded-2xl border border-coral-200 bg-coral-50 p-3 text-sm">
+          <div className="rounded-2xl border border-hairline border-s-4 border-s-coral-600 bg-surface/85 p-3 text-sm">
             <p className="font-semibold text-coral-800">הסרת &quot;{removing.label}&quot; מחלישה את ההגנה, לכן צריך קוד גיבוי.</p>
             <input value={code} onChange={(e) => setCode(e.target.value)} dir="ltr" autoComplete="one-time-code" placeholder="XXXXX-XXXXX" className="mt-2 w-full rounded-xl border border-coral-200 bg-gc px-3 py-2 text-center font-mono" />
             <div className="mt-2 flex gap-2">
-              <button type="button" onClick={remove} disabled={busy === 'remove' || code.length < 8} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-coral-600 py-2 font-bold text-gc disabled:opacity-50">{busy === 'remove' && <Loader2 className="h-4 w-4 animate-spin" />}הסרה</button>
+              <button type="button" onClick={remove} disabled={busy === 'remove' || code.length < 8} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-coral-700 py-2 font-bold text-on-dark disabled:opacity-50">{busy === 'remove' && <Loader2 className="h-4 w-4 animate-spin" />}הסרה</button>
               <button type="button" onClick={() => setRemoving(null)} className="flex-1 rounded-xl bg-gc py-2 font-semibold text-ink-soft ring-1 ring-forest-950/10">ביטול</button>
             </div>
           </div>

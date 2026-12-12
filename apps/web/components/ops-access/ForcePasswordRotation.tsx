@@ -39,7 +39,7 @@ export function ForcePasswordRotation() {
     <main dir="rtl" className="flex min-h-dvh items-center justify-center bg-linear-to-b from-primary-900 to-primary-950 p-4">
       <form onSubmit={submit} className="w-full max-w-md space-y-4 rounded-3xl bg-primary-50/5 p-6 shadow-2xl ring-1 ring-primary-100/15 backdrop-blur-2xl">
         <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-200 ring-1 ring-amber-300/30"><ShieldAlert /></span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-400/15 text-accent-200 ring-1 ring-accent-300/30"><ShieldAlert /></span>
           <div>
             <h1 className="text-xl font-black text-primary-50">הגדרת סיסמה חדשה</h1>
             <p className="text-sm text-primary-100/80">בוצעה שבירת זכוכית. לפני כל פעולה בפאנל צריך סיסמה חדשה.</p>
@@ -62,10 +62,10 @@ export function ForcePasswordRotation() {
         <label className="block text-sm font-semibold text-primary-50">אימות סיסמה
           <input dir="ltr" type={show ? 'text' : 'password'} autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)}
             className="mt-1 block min-h-12 w-full rounded-2xl border border-primary-100/20 bg-primary-950/40 px-4 text-primary-50 outline-hidden backdrop-blur-md transition placeholder:text-primary-100/40 focus:border-primary-300/50 focus:ring-2 focus:ring-primary-400/40" />
-          {pw2 && pw !== pw2 && <span className="mt-1 block text-xs text-rose-200">הסיסמאות לא תואמות.</span>}
+          {pw2 && pw !== pw2 && <span className="mt-1 block text-xs text-coral-200">הסיסמאות לא תואמות.</span>}
         </label>
-        {err && <p role="alert" className="rounded-2xl bg-rose-500/15 px-4 py-3 text-sm font-semibold text-rose-100 ring-1 ring-rose-300/30">{err}</p>}
-        {done && <p role="status" className="rounded-2xl bg-primary-400/15 px-4 py-3 text-sm font-semibold text-primary-100 ring-1 ring-primary-300/30">הסיסמה הוחלפה. טוען את הפאנל…</p>}
+        {err && <p role="alert" className="rounded-2xl border-s-4 border-s-coral-600 bg-surface/85 ring-1 ring-hairline/70 px-4 py-3 text-sm font-semibold text-coral-100 ring-1 ring-coral-300/30">{err}</p>}
+        {done && <p role="status" className="rounded-2xl border-s-4 border-s-primary-600 bg-surface/85 ring-1 ring-hairline/70 px-4 py-3 text-sm font-semibold text-primary-100 ring-1 ring-primary-300/30">הסיסמה הוחלפה. טוען את הפאנל…</p>}
         <Button type="submit" size="lg" disabled={!can} loading={busy} className="w-full gap-2 rounded-2xl font-bold">
           {!busy && <KeyRound size={18} />} שמירת סיסמה חדשה
         </Button>

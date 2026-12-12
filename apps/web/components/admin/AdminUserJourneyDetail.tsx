@@ -61,7 +61,7 @@ function StepCard({ step }: { step: AdminUserJourneyStepRow }) {
           </p>
           <Link
             href={`/ops/steps/${step.id}`}
-            className="text-[10px] text-primary-700 hover:underline font-medium"
+            className="text-[10px] text-primary-800 hover:underline font-medium"
           >
             עריכת צעד ב-Ops
           </Link>
@@ -73,7 +73,7 @@ function StepCard({ step }: { step: AdminUserJourneyStepRow }) {
             </span>
           ) : null}
           {step.is_completed ? (
-            <span className="text-[10px] rounded-md bg-primary-600 text-gc px-1.5 py-0.5 font-bold">
+            <span className="text-[10px] rounded-md bg-primary-700 text-on-dark px-1.5 py-0.5 font-bold">
               הושלם
             </span>
           ) : step.started ? (
@@ -149,7 +149,7 @@ function StepCard({ step }: { step: AdminUserJourneyStepRow }) {
                       className={[
                         'rounded-md px-1.5 py-0.5 font-bold',
                         h.achieved
-                          ? 'bg-primary-600 text-gc'
+                          ? 'bg-primary-700 text-on-dark'
                           : 'bg-iris-100 text-iris-900',
                       ].join(' ')}
                     >
@@ -255,7 +255,7 @@ function TaskRow({ task }: { task: AdminUserJourneyTaskRow }) {
               <span
                 className={[
                   'rounded px-1.5 py-0.5 font-bold',
-                  task.execution_done ? 'bg-primary-600 text-gc' : 'bg-surface text-ink-soft',
+                  task.execution_done ? 'bg-primary-700 text-on-dark' : 'bg-surface text-ink-soft',
                 ].join(' ')}
               >
                 {task.execution_done ? 'בוצע פעם' : 'לא סומן'}
@@ -314,7 +314,7 @@ export function AdminUserJourneyDetail({ steps }: { steps: AdminUserJourneyStepR
             <button
               type="button"
               onClick={() => setShowAllSteps(true)}
-              className="text-xs font-bold text-primary-700 hover:underline"
+              className="text-xs font-bold text-primary-800 hover:underline"
             >
               הצג את כל הצעדים ({steps.length})
             </button>

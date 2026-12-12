@@ -33,17 +33,17 @@ function Row({ r, onSaved }: { r: Receipt; onSaved: () => void }) {
   if (r.source === 'gmail_confirmation') {
     if (r.confirmed_at) return (
       <li className="flex items-center gap-2 rounded-2xl border border-primary-300/60 bg-primary-500/10 px-3 py-2 text-xs font-bold text-primary-900">
-        <CheckCircle2 size={14} className="text-primary-700" />ההעברה האוטומטית מ־Gmail אושרה ופועלת
+        <CheckCircle2 size={14} className="text-primary-800" />ההעברה האוטומטית מ־Gmail אושרה ופועלת
       </li>
     );
     const safeLink = r.confirmation_link && /^https:\/\/([\w-]+\.)*google\.com\//.test(r.confirmation_link) ? r.confirmation_link : null;
     return (
-      <li className="rounded-2xl border border-accent-200/70 bg-accent-50/70 p-3 text-sm text-accent-950">
+      <li className="rounded-2xl border border-hairline border-s-4 border-s-accent-600 bg-surface/85 p-3 text-sm text-accent-950">
         <p className="font-bold">Gmail מבקש לאשר העברה אוטומטית לכתובת הקבלות</p>
         {r.confirmation_code ? <p className="mt-1">קוד האישור: <span className="font-mono text-base font-black" dir="ltr">{r.confirmation_code}</span></p> : null}
         {!r.confirmation_code && !safeLink ? <p className="mt-1 text-xs">אפשר לאשר מתוך הגדרות ההעברה ב־Gmail.</p> : null}
         <div className="mt-2 flex flex-wrap gap-2">
-          {safeLink ? <a href={safeLink} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-full border border-accent-300 bg-accent-100/80 px-3 py-1 text-xs font-bold text-accent-950 underline-offset-2 hover:underline">לאישור בלחיצה אחת ב־Gmail</a> : null}
+          {safeLink ? <a href={safeLink} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-full border border-accent-600/35 bg-surface/85 px-3 py-1 text-xs font-bold text-accent-950 underline-offset-2 hover:underline">לאישור בלחיצה אחת ב־Gmail</a> : null}
           <button type="button" disabled={!!busy} onClick={async () => { setBusy('confirm'); await fetch('/api/v1/ops/legal/receipts/item', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: r.id, confirmed: true }) }).catch(() => undefined); setBusy(null); onSaved(); }} className="inline-flex rounded-full border border-primary-300/70 bg-primary-500/10 px-3 py-1 text-xs font-bold text-primary-900">כבר אישרתי</button>
         </div>
         <p className="mt-2 text-[11px] text-accent-900/80">ברגע שתגיע לכאן קבלה ראשונה דרך ההעברה, ההודעה תסומן כמאושרת לבד.</p>
@@ -51,7 +51,7 @@ function Row({ r, onSaved }: { r: Receipt; onSaved: () => void }) {
     );
   }
   return (
-    <li className="rounded-2xl border border-gc/50 bg-glass/55 backdrop-blur-md p-3">
+    <li className="rounded-2xl border border-hairline bg-glass/55 backdrop-blur-md p-3">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="font-bold text-ink">{VENDORS[r.vendor]?.label ?? r.vendor}</span>
         {r.plan ? <span className="text-ink-soft">· {r.plan}</span> : null}
@@ -69,7 +69,7 @@ function Row({ r, onSaved }: { r: Receipt; onSaved: () => void }) {
         <button type="button" disabled={!!busy || !dirty} onClick={() => save()} className={cn(opsGlassBtnClass, !dirty && 'opacity-50')} title={dirty ? undefined : 'אין שינויים לשמירה'}>{busy === 'save' ? <Loader2 size={14} className="animate-spin" /> : null}שמירת השינויים</button>
         {r.trust !== 'verified' ? <button type="button" disabled={!!busy} onClick={() => save('verified')} className={opsGlassBtnPrimaryClass}>{busy === 'verified' ? <Loader2 size={14} className="animate-spin" /> : null}אישור הקבלה</button> : null}
         {r.trust !== 'rejected' ? <button type="button" disabled={!!busy} onClick={() => save('rejected')} className={opsGlassBtnClass}>{busy === 'rejected' ? <Loader2 size={14} className="animate-spin" /> : null}לא רלוונטי</button> : null}
-        {msg ? <span role="status" aria-live="polite" className={cn('text-xs font-bold', msg.ok ? 'text-secondary-800' : 'text-coral-700')}>{msg.text}</span> : !dirty && !busy ? <span className="text-[11px] text-ink-faint">כדי לשמור, קודם משנים ספק, מסלול או תאריכים</span> : null}
+        {msg ? <span role="status" aria-live="polite" className={cn('text-xs font-bold', msg.ok ? 'text-secondary-800' : 'text-coral-800')}>{msg.text}</span> : !dirty && !busy ? <span className="text-[11px] text-ink-faint">כדי לשמור, קודם משנים ספק, מסלול או תאריכים</span> : null}
       </div>
     </li>
   );
@@ -112,16 +112,16 @@ export function ReceiptsSection({ onChanged, defaultOpen = false }: { onChanged:
   return (
     <section id="receipts" className={cn(opsGlassCardClass, 'p-4')}>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center justify-between text-start">
-        <span className="flex items-center gap-2 font-bold text-ink"><Mail size={16} className="text-secondary-700" />קבלות ומנויים{pending ? <span className="rounded-full bg-energy-100 px-2 text-xs text-energy-800">{pending} לבדיקה</span> : null}</span>
+        <span className="flex items-center gap-2 font-bold text-ink"><Mail size={16} className="text-secondary-800" />קבלות ומנויים{pending ? <span className="rounded-full bg-energy-100 px-2 text-xs text-energy-800">{pending} לבדיקה</span> : null}</span>
         <ChevronDown size={16} className={cn('text-ink-faint transition', open && 'rotate-180')} />
       </button>
       {open ? !data ? <Loader2 className="mx-auto my-4 animate-spin text-ink-faint" /> : (
         <div className="mt-3 space-y-3">
           <Divider tone="gold" />
           <p className="text-sm text-ink-soft">קבלות שמגיעות לכתובת <span className="font-bold" dir="ltr">{data.address}</span> נשמרות כאן אוטומטית, עם המייל המקורי, בדיקת חתימת הספק וחותמת זמן. כך כל תמונה ושיר מ־AI מראים אם נוצרו בזמן מנוי בתשלום.</p>
-          {!data.configured ? <p className="rounded-xl bg-energy-50 px-3 py-2 text-xs font-bold text-energy-800">קליטת המיילים עוד לא הופעלה. בינתיים אפשר להעלות קבלה ידנית.</p> : null}
+          {!data.configured ? <p className="rounded-xl border-s-4 border-s-energy-600 bg-surface/85 ring-1 ring-hairline/70 px-3 py-2 text-xs font-bold text-energy-800">קליטת המיילים עוד לא הופעלה. בינתיים אפשר להעלות קבלה ידנית.</p> : null}
           <Divider variant="section" label="הוספה ידנית" className="pt-1" />
-          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-gc/70 p-3">
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-hairline p-3">
             <select value={vendor} onChange={(e) => setVendor(e.target.value as VendorId)} className={cn(opsInputClass, 'w-40 py-1.5 text-xs')} aria-label="ספק">{Object.entries(VENDORS).filter(([k]) => k !== 'unknown').map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select>
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={cn(opsInputClass, 'w-40 py-1.5 text-xs')} aria-label="תאריך הקבלה" />
             <label className={cn(opsGlassBtnClass, 'cursor-pointer')}><Paperclip size={14} />{file ? file.name.slice(0, 22) : 'PDF, תמונה או ‎.eml'}
