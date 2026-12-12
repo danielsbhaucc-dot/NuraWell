@@ -192,7 +192,7 @@ export function LiveNotificationToast({
           >
             {n.body}
           </p>
-          <div className="mt-1.5 flex items-center gap-1.5 text-xs font-bold text-primary-700/75">
+          <div className="mt-1.5 flex items-center gap-1.5 text-xs font-bold text-primary-800/75">
             <span>{mentorLabel}</span>
             <span aria-hidden>•</span>
             <span>עכשיו</span>

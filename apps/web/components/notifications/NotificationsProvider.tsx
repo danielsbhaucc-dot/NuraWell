@@ -919,7 +919,7 @@ export function NotificationsProvider({
                       className="shrink-0 inline-flex items-center gap-1 rounded-full bg-primary-50/95 px-2.5 py-1.5 text-xs font-black text-primary-900 shadow-md shadow-primary-950/10 ring-1 ring-primary-100/80 transition active:scale-[0.97]"
                       onClick={() => void markAll()}
                     >
-                      <CheckCheck className="h-3.5 w-3.5 text-primary-700" strokeWidth={2.5} />
+                      <CheckCheck className="h-3.5 w-3.5 text-primary-800" strokeWidth={2.5} />
                       סמן הכל כנקרא
                     </button>
                   ) : (

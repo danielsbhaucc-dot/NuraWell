@@ -19,13 +19,13 @@ const HEBREW_HEAD: CSSProperties = {
 };
 
 const HEADER_GRADIENT =
-  'linear-gradient(155deg, #034d3a 0%, #059669 45%, #10b981 85%)';
+  'linear-gradient(155deg, #034d3a 0%, #065f46 45%, #047857 85%)';
 
 /** טקסטים בהירים על הירוק — לא לבן חד */
 const HEADER_TEXT = {
   greeting: '#ece8e0',
   title: '#f6f2e9',
-  body: '#d3cec6',
+  body: '#ece8e0',
   accent: '#ece8e0',
 } as const;
 

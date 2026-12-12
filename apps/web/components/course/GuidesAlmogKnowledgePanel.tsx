@@ -46,7 +46,7 @@ export function GuidesAlmogKnowledgePanel({ entries }: GuidesAlmogKnowledgePanel
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-black text-primary-950">מה אלמוג יודע על המדריכים שלך</p>
-          <p className="text-xs text-primary-700/80 mt-0.5">
+          <p className="text-xs text-primary-800/80 mt-0.5">
             {allIndexed
               ? `אלמוג מכיר את כל ${entries.length} המדריכים — תוכן מלא, פרקים ומשימות`
               : `אלמוג מכיר ${indexed.length} מתוך ${entries.length} מדריכים`}
@@ -71,7 +71,7 @@ export function GuidesAlmogKnowledgePanel({ entries }: GuidesAlmogKnowledgePanel
               <BookOpen className="h-4 w-4 shrink-0 text-primary-600" />
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-primary-950 truncate">{entry.title}</p>
-                <p className="text-xs text-primary-700/75">
+                <p className="text-xs text-primary-800/75">
                   {entry.chapterCount} פרקים
                   {entry.indexed ? ` · ${entry.chunkCount} קטעי ידע` : ' · עדיין לא נסרק ל-RAG'}
                 </p>

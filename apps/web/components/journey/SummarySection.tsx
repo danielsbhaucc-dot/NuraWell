@@ -118,7 +118,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
               border: '1px solid rgba(16,185,129,0.22)',
             }}
           >
-            <FileCheck className="w-4 h-4 text-primary-700 shrink-0" />
+            <FileCheck className="w-4 h-4 text-primary-800 shrink-0" />
             <span className="text-sm font-black text-primary-900">סיכום השיעור</span>
           </div>
           <p className="text-sm text-primary-900/85 font-bold max-w-xs leading-relaxed">
@@ -193,7 +193,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                   {progress.commitment_accepted ? (
                     <Heart className="w-4 h-4 text-primary-600 inline mb-0.5" fill="currentColor" aria-hidden />
                   ) : (
-                    <Heart className="w-4 h-4 text-accent-700 inline mb-0.5" fill="none" strokeWidth={2} aria-hidden />
+                    <Heart className="w-4 h-4 text-accent-800 inline mb-0.5" fill="none" strokeWidth={2} aria-hidden />
                   )}
                   <span
                     className={`font-bold block text-sm ${progress.commitment_accepted ? 'text-primary-800' : 'text-accent-900'}`}
@@ -969,7 +969,7 @@ function ResearchItem({ research, isExpanded, onToggle }: { research: Research; 
         className="w-full flex items-start gap-3 p-3.5 text-start transition-all hover:bg-background-card/25 active:bg-background-card/30"
       >
         <ChevronDown
-          className={`w-4 h-4 text-primary-700/50 transition-transform shrink-0 mt-1 ${isExpanded ? 'rotate-180' : ''}`}
+          className={`w-4 h-4 text-primary-800/50 transition-transform shrink-0 mt-1 ${isExpanded ? 'rotate-180' : ''}`}
         />
         <div className="flex-1 min-w-0 dir-ltr text-left">
           <p

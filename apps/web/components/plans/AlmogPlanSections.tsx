@@ -125,7 +125,7 @@ export function AlmogPlanSections() {
         <PlanCard tone="sky">
           <h3 className="text-[16px] font-extrabold leading-snug text-primary-900">{focus.status === 'proposed' ? 'אלמוג מציע לקחת רגע פוקוס' : 'מצב פוקוס פעיל'}</h3>
           {focus.reason ? <p className="text-sm text-primary-800/80">{focus.reason}</p> : null}
-          {focus.ends_at ? <p className="text-xs text-primary-700">עד {fmt(focus.ends_at)}</p> : null}
+          {focus.ends_at ? <p className="text-xs text-primary-800">עד {fmt(focus.ends_at)}</p> : null}
           <div className="mt-1 flex flex-wrap gap-2">
             {focus.status === 'proposed' ? (
               <>
@@ -167,7 +167,7 @@ export function AlmogPlanSections() {
             <span className="shrink-0 rounded-full bg-primary-50 px-2 py-0.5 text-xs text-primary-800">{SCHEDULE[a.schedule]}</span>
           </div>
           {a.detail || a.reason ? <p className="text-sm text-primary-800/80">{a.detail || a.reason}</p> : null}
-          {a.done_count > 0 ? <p className="text-xs text-primary-700">בוצע {a.done_count} פעמים</p> : null}
+          {a.done_count > 0 ? <p className="text-xs text-primary-800">בוצע {a.done_count} פעמים</p> : null}
           {rateFor === a.id ? (
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label="איך היה?">
               <span className="text-sm font-semibold text-primary-900">איך היה?</span>
@@ -252,10 +252,10 @@ export function AlmogPlanSections() {
             {reminders.map((r) => (
               <li key={r.id} className="flex items-start justify-between gap-3 rounded-xl bg-cream px-3 py-2 text-sm text-primary-900">
                 <span className="min-w-0">
-                  <span className="block text-xs font-bold text-primary-700">{REMINDER_KIND[r.kind] ?? 'תזכורת'}</span>
+                  <span className="block text-xs font-bold text-primary-800">{REMINDER_KIND[r.kind] ?? 'תזכורת'}</span>
                   {r.title}
                 </span>
-                <span className="shrink-0 text-xs font-semibold text-primary-700">{fmt(r.fire_at)}</span>
+                <span className="shrink-0 text-xs font-semibold text-primary-800">{fmt(r.fire_at)}</span>
               </li>
             ))}
           </ul>
@@ -309,7 +309,7 @@ function PlanCard({
 export function SectionHead({ id, kicker, title }: { id: string; kicker: string; title: string }) {
   return (
     <div className="mt-2">
-      <p className="text-xs font-bold tracking-[0.08em] text-primary-700/80">{kicker}</p>
+      <p className="text-xs font-bold tracking-[0.08em] text-primary-800/80">{kicker}</p>
       <h2 id={id} className="text-[21px] font-black leading-tight text-primary-900">
         {title}
       </h2>

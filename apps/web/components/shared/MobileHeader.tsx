@@ -131,7 +131,7 @@ export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
                   className="flex items-center gap-3.5 border-t border-ink-100 px-5 py-4 transition-all hover:bg-ink-50 active:bg-ink-100 no-tap-highlight"
                 >
                   <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 bg-primary-50 border border-primary-100">
-                    <ShoppingBag className="text-primary-700" />
+                    <ShoppingBag className="text-primary-800" />
                   </div>
                   <span className="font-bold text-ink-800 flex-1">{PARENT_PURCHASES_LABEL}</span>
                   <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 text-ink-500" />

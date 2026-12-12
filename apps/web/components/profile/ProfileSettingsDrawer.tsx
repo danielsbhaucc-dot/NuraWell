@@ -110,13 +110,13 @@ export function ProfileSettingsDrawer({ open, onOpenChange }: Props) {
             ))}
 
             <div className="mt-4 rounded-2xl border border-accent-100 bg-accent-50/80 px-4 py-3 flex gap-2">
-              <Shield className="h-5 w-5 text-accent-700 shrink-0 mt-0.5" />
+              <Shield className="h-5 w-5 text-accent-800 shrink-0 mt-0.5" />
               <p className="text-xs text-accent-900 leading-relaxed">
                 כל ההגדרות נשמרות לחשבון שלך. אלמוג משתמש בהן כדי להתאים את הליווי — בלי לשתף אותן עם אחרים.
               </p>
             </div>
 
-            <div className="flex items-center justify-center gap-1.5 pt-2 text-xs text-primary-700/80">
+            <div className="flex items-center justify-center gap-1.5 pt-2 text-xs text-primary-800/80">
               <Heart className="h-3.5 w-3.5" />
               <Bell className="h-3.5 w-3.5" />
               <span>ניהול מלא של החוויה האישית שלך</span>

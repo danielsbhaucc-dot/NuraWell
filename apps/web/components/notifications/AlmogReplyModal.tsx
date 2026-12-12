@@ -135,7 +135,7 @@ export function AlmogReplyModal() {
                   className="rounded-2xl border border-primary-100 bg-linear-to-br from-primary-50/95 to-secondary-50/85 p-3.5 text-right shadow-xs"
                   style={{ borderInlineStartWidth: '4px', borderInlineStartColor: '#10b981' }}
                 >
-                  <p className="mb-1 text-xs font-bold text-primary-700">אלמוג</p>
+                  <p className="mb-1 text-xs font-bold text-primary-800">אלמוג</p>
                   {detail.title && (
                     <p className="mb-1 text-[13px] font-bold text-primary-950">{detail.title}</p>
                   )}
@@ -166,7 +166,7 @@ export function AlmogReplyModal() {
                   type="button"
                   disabled={!reply.trim() || submitting}
                   onClick={handleSubmit}
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-background-card py-3.5 text-sm font-black text-primary-700 shadow-lg transition active:scale-[0.98] disabled:opacity-60"
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-background-card py-3.5 text-sm font-black text-primary-800 shadow-lg transition active:scale-[0.98] disabled:opacity-60"
                 >
                   {submitting ? (
                     <span className="h-5 w-5 animate-spin rounded-full border-2 border-primary-200 border-t-primary-700" />

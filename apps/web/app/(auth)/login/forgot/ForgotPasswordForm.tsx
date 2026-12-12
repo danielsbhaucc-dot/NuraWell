@@ -46,7 +46,7 @@ export function ForgotPasswordForm() {
           <p className="text-ink-700">נשלח לכתובת האימייל של החשבון קישור לבחירת סיסמה חדשה.</p>
           <div>
             <label htmlFor="forgot-email" className="mb-2 flex items-center gap-1.5 text-sm font-bold text-ink-700">
-              <Mail className="h-4 w-4 text-primary-700" aria-hidden />
+              <Mail className="h-4 w-4 text-primary-800" aria-hidden />
               אימייל
             </label>
             <input
@@ -68,7 +68,7 @@ export function ForgotPasswordForm() {
         </form>
       )}
       <p className="mt-5">
-        <Link href="/login" className="inline-flex min-h-[44px] items-center text-sm font-bold text-primary-700 underline-offset-4 hover:underline">
+        <Link href="/login" className="inline-flex min-h-[44px] items-center text-sm font-bold text-primary-800 underline-offset-4 hover:underline">
           חזרה להתחברות
         </Link>
       </p>

@@ -284,10 +284,10 @@
   "rawButton": 2
  },
  "components/course/CourseDetailClient.tsx": {
-  "rawHex": 40
+  "rawHex": 36
  },
  "components/course/CoursesClientWrapper.tsx": {
-  "rawHex": 27
+  "rawHex": 25
  },
  "components/course/GuideLearningPath.tsx": {
   "rawHex": 17,
@@ -297,25 +297,25 @@
   "rawHex": 4
  },
  "components/course/HabitTracker.tsx": {
-  "rawHex": 7
+  "rawHex": 5
  },
  "components/course/LessonImmersivePath.tsx": {
   "rawHex": 17,
   "rawButton": 4
  },
  "components/course/ProgressPageClient.tsx": {
-  "rawHex": 52,
-  "arbitraryColor": 25
+  "rawHex": 32,
+  "arbitraryColor": 9
  },
  "components/course/TaskChecklist.tsx": {
-  "rawHex": 11
+  "rawHex": 9
  },
  "components/course/VideoPlayer.tsx": {
   "rawHex": 1
  },
  "components/course/WeightTrendInsightCard.tsx": {
-  "rawHex": 10,
-  "arbitraryColor": 6
+  "rawHex": 7,
+  "arbitraryColor": 3
  },
  "components/demo-access/DemoAccessBanner.tsx": {
   "rawButton": 1
@@ -345,7 +345,7 @@
   "rawButton": 1
  },
  "components/home/HomeClient.tsx": {
-  "rawHex": 27
+  "rawHex": 26
  },
  "components/home/ProgramOrchestratorGate.tsx": {
   "rawHex": 8,
@@ -551,8 +551,8 @@
   "rawHex": 6
  },
  "components/progress/TaskHistoryClient.tsx": {
-  "rawHex": 27,
-  "arbitraryColor": 4
+  "rawHex": 21,
+  "arbitraryColor": 2
  },
  "components/progress-report/ProgressReportProvider.tsx": {
   "rawHex": 3,
@@ -594,11 +594,10 @@
   "arbitraryColor": 3
  },
  "components/shared/BottomNav.tsx": {
-  "rawHex": 4,
-  "arbitraryColor": 1
+  "rawHex": 3
  },
  "components/shared/CourseCard.tsx": {
-  "rawHex": 68
+  "rawHex": 64
  },
  "components/shared/MobileHeader.tsx": {
   "rawHex": 5,

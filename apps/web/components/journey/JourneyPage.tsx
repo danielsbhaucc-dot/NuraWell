@@ -1349,7 +1349,7 @@ function StationDetailView({
               />
               <div className="text-start">
                 <p
-                  className="text-xs font-black uppercase tracking-[0.12em] text-primary-700"
+                  className="text-xs font-black uppercase tracking-[0.12em] text-primary-800"
                   style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                 >
                   הצעדים בתחנה
@@ -1379,7 +1379,7 @@ function StationDetailView({
             ) : (
               <div className="glass-pill flex items-center gap-2 rounded-full px-3 py-1.5">
                 <span
-                  className="text-[13px] font-black text-primary-700 tabular-nums"
+                  className="text-[13px] font-black text-primary-800 tabular-nums"
                   style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                 >
                   {pct}%
@@ -1688,7 +1688,7 @@ function StepsTimeline({
                         {step.description.trim().length > 90 ? (
                           <button
                             type="button"
-                            className="mt-1 text-xs font-bold text-primary-700 underline-offset-2 hover:underline"
+                            className="mt-1 text-xs font-bold text-primary-800 underline-offset-2 hover:underline"
                             onClick={(e) => {
                               e.preventDefault();
                               e.stopPropagation();

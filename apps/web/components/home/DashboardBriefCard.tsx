@@ -166,7 +166,7 @@ export function DashboardBriefCard({ onOpenTasks, firstName }: DashboardBriefCar
           onClick={() => void load(true)}
           disabled={refreshing}
           aria-label="רענן תקציר"
-          className="text-primary-700/50 hover:text-primary-700 transition"
+          className="text-primary-800/50 hover:text-primary-700 transition"
         >
           <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden />
         </button>

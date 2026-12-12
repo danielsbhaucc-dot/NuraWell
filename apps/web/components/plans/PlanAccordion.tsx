@@ -12,7 +12,7 @@ export function PlanAccordion({ id, icon, title, meta, children, open = false }:
           <span className="block text-[15px] font-bold text-primary-900">{title}</span>
           {meta ? <span className="block text-xs text-primary-800/65">{meta}</span> : null}
         </span>
-        <svg aria-hidden viewBox="0 0 20 20" className="size-5 shrink-0 text-primary-700 transition-transform group-open:rotate-180">
+        <svg aria-hidden viewBox="0 0 20 20" className="size-5 shrink-0 text-primary-800 transition-transform group-open:rotate-180">
           <path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </summary>

@@ -401,7 +401,7 @@ export function ProfilePageClient({
               <button
                 type="button"
                 onClick={() => setIsChatOpen(true)}
-                className="text-xs font-bold text-primary-700 flex items-center gap-1 hover:underline relative after:absolute after:-inset-1.5 after:content-['']"
+                className="text-xs font-bold text-primary-800 flex items-center gap-1 hover:underline relative after:absolute after:-inset-1.5 after:content-['']"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
                 עדכן
@@ -489,7 +489,7 @@ export function ProfilePageClient({
             className="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-primary-50/60 border-t border-primary-50"
           >
             <div className="crystal-pill w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0">
-              <ShoppingBag className="w-4 h-4 text-primary-700" />
+              <ShoppingBag className="w-4 h-4 text-primary-800" />
             </div>
             <span className="flex-1 min-w-0 text-start">
               <span className="block text-sm font-semibold text-ink-700">{PARENT_PURCHASES_LABEL}</span>

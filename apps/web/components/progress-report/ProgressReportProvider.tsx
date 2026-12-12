@@ -422,7 +422,7 @@ export function ProgressReportProvider({
                                   className="glass-inset flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-start transition active:scale-[0.99] disabled:opacity-60"
                                 >
                                   {busy ? (
-                                    <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary-700" />
+                                    <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary-800" />
                                   ) : (
                                     <CheckCircle2 className="h-5 w-5 shrink-0 text-primary-600" />
                                   )}

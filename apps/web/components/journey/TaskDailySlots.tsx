@@ -465,7 +465,7 @@ export function TaskDailySlots({
         className="glass-inset mt-2 rounded-2xl px-3 py-3 text-[12px] font-semibold text-primary-900/85 leading-relaxed text-start"
         style={{ borderStyle: 'dashed' }}
       >
-        <RotateCcw className="inline w-3.5 h-3.5 me-1 -mt-0.5 text-primary-700" />
+        <RotateCcw className="inline w-3.5 h-3.5 me-1 -mt-0.5 text-primary-800" />
         משימה שבועית — מופיעה לסימון רק ביום שנקבע ({scheduleLabel(schedule, times_per_day, weekly_day, meal_timing, meal_target)}).
       </div>
     );
@@ -632,7 +632,7 @@ export function TaskDailySlots({
           className="flex items-start gap-2 rounded-xl px-3 py-2 text-xs font-semibold leading-relaxed text-accent-900"
           style={{ background: 'rgba(246,242,233,0.85)', border: '1px solid rgba(217,119,6,0.45)' }}
         >
-          <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0 text-accent-700" aria-hidden />
+          <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0 text-accent-800" aria-hidden />
           <span className="wrap-break-word">{errMsg}</span>
         </div>
       ) : null}

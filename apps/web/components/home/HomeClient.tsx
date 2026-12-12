@@ -492,7 +492,7 @@ export function HomeClient({
               >
                 בואו נתחיל את המסע
               </h3>
-              <p className="text-sm max-w-[240px] mx-auto leading-relaxed mb-4" style={{ color: '#9896B8' }}>
+              <p className="text-sm max-w-[240px] mx-auto leading-relaxed mb-4" style={{ color: 'var(--color-ink-faint)' }}>
                 קופצים למסע, ואני אפתח לך את המדריכים ברגע שהם מוכנים בשבילך
               </p>
               <Link

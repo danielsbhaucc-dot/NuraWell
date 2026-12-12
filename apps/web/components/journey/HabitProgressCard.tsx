@@ -109,7 +109,7 @@ export function HabitProgressCard({ title, emoji, snapshot }: HabitProgressCardP
           <p className="text-sm font-black text-[#1A1730] leading-snug">{title}</p>
           <p className="text-xs text-primary-800/75 mt-0.5 font-semibold">
             {achieved ? (
-              <span className="inline-flex items-center gap-1 text-primary-700">
+              <span className="inline-flex items-center gap-1 text-primary-800">
                 <Check className="w-3.5 h-3.5" strokeWidth={3} />
                 הרגל הושג! 🎉
               </span>

@@ -34,7 +34,7 @@ export function TranscriptAccessTransparencyPanel({
   return (
     <div className={cn('space-y-3', className)} dir="rtl">
       <div className="flex items-center gap-2">
-        <Shield className="h-4 w-4 text-primary-700" />
+        <Shield className="h-4 w-4 text-primary-800" />
         <h3 className="text-sm font-black text-ink">מה חשוף לצוות כרגע</h3>
       </div>
       <p className="text-xs leading-relaxed text-ink-soft">
