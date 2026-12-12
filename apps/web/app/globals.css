@@ -7803,6 +7803,18 @@ html[data-a11y-reduce-motion] .nw-chat-receive {
    Admin chrome sits on the forest signature (DESIGN_SYSTEM §2 "admin chrome"); the work area stays on
    the warm canvas with a faint emerald/teal light so glass surfaces have something to sit on. */
 .ops-canvas {
+  /* Owner: "too much white". Inside the console the card material steps down from near-white cream to a
+     warm stone; every text token still passes AA here (ink-faint 4.69:1 on the canvas). The dark rail
+     (.public-dark) sets its own values and is not affected. */
+  --color-canvas: var(--color-cream-400);
+  --color-gc-canvas: var(--color-cream-400);
+  --color-surface: var(--color-cream-300);
+  --color-surface-elevated: var(--color-cream-200);
+  --color-surface-sunken: color-mix(in oklab, var(--color-cream-300) 50%, var(--color-cream-400));
+  --color-hairline: color-mix(in oklab, var(--color-cream-400) 82%, var(--color-ink-soft));
+  --color-nav: var(--color-cream-300);
+  --color-background-card: var(--color-cream-300);
+  --color-gc: var(--color-cream-300);
   background-color: var(--color-gc-canvas);
   background-image:
     radial-gradient(60rem 28rem at 100% -6rem, rgba(16, 185, 129, 0.10), transparent 70%),
