@@ -7804,17 +7804,17 @@ html[data-a11y-reduce-motion] .nw-chat-receive {
    the warm canvas with a faint emerald/teal light so glass surfaces have something to sit on. */
 .ops-canvas {
   /* Owner: "too much white". Inside the console the card material steps down from near-white cream to a
-     warm stone; every text token still passes AA here (ink-faint 4.69:1 on the canvas). The dark rail
+     warm stone; every text token still passes AA here (ink-faint 4.79:1 on the canvas; R-B kept at 13 like the base palette). The dark rail
      (.public-dark) sets its own values and is not affected. */
-  --color-canvas: var(--color-cream-400);
-  --color-gc-canvas: var(--color-cream-400);
-  --color-surface: var(--color-cream-300);
-  --color-surface-elevated: var(--color-cream-200);
-  --color-surface-sunken: color-mix(in oklab, var(--color-cream-300) 50%, var(--color-cream-400));
-  --color-hairline: color-mix(in oklab, var(--color-cream-400) 82%, var(--color-ink-soft));
-  --color-nav: var(--color-cream-300);
-  --color-background-card: var(--color-cream-300);
-  --color-gc: var(--color-cream-300);
+  --color-canvas: #d8d3cb;
+  --color-gc-canvas: #d8d3cb;
+  --color-surface: #e8e4db;
+  --color-surface-elevated: #ece8df;
+  --color-surface-sunken: #e0dbd3;
+  --color-hairline: #c9c4bc;
+  --color-nav: #e4dfd7;
+  --color-background-card: #e8e4db;
+  --color-gc: #e4dfd7;
   background-color: var(--color-gc-canvas);
   background-image:
     radial-gradient(60rem 28rem at 100% -6rem, rgba(16, 185, 129, 0.10), transparent 70%),
