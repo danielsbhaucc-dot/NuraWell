@@ -44,12 +44,12 @@
  "app/challenge/page.tsx": {
   "rawHex": 1
  },
+ "app/demo/layout.tsx": {
+  "rawHex": 1
+ },
  "app/demo/[token]/page.tsx": {
   "rawHex": 1,
   "arbitraryColor": 1
- },
- "app/demo/layout.tsx": {
-  "rawHex": 1
  },
  "app/layout.tsx": {
   "rawHex": 2
@@ -147,6 +147,21 @@
  "components/admin/GuideRulesPanel.tsx": {
   "rawButton": 1
  },
+ "components/admin/hub/AssetSheet.tsx": {
+  "rawButton": 1
+ },
+ "components/admin/hub/ComplianceTasks.tsx": {
+  "rawButton": 2
+ },
+ "components/admin/hub/HubSearch.tsx": {
+  "rawButton": 1
+ },
+ "components/admin/hub/IncidentSheet.tsx": {
+  "rawButton": 2
+ },
+ "components/admin/hub/LogsSection.tsx": {
+  "rawButton": 1
+ },
  "components/admin/JourneyAgentPanel.tsx": {
   "rawButton": 2
  },
@@ -172,21 +187,6 @@
  },
  "components/admin/UserQuickActions.tsx": {
   "rawButton": 2
- },
- "components/admin/hub/AssetSheet.tsx": {
-  "rawButton": 1
- },
- "components/admin/hub/ComplianceTasks.tsx": {
-  "rawButton": 2
- },
- "components/admin/hub/HubSearch.tsx": {
-  "rawButton": 1
- },
- "components/admin/hub/IncidentSheet.tsx": {
-  "rawButton": 2
- },
- "components/admin/hub/LogsSection.tsx": {
-  "rawButton": 1
  },
  "components/ai/AIChatWidget.tsx": {
   "rawHex": 31,
@@ -288,10 +288,10 @@
   "rawButton": 2
  },
  "components/course/CourseDetailClient.tsx": {
-  "rawHex": 40
+  "rawHex": 36
  },
  "components/course/CoursesClientWrapper.tsx": {
-  "rawHex": 27
+  "rawHex": 25
  },
  "components/course/GuideLearningPath.tsx": {
   "rawHex": 17,
@@ -301,25 +301,25 @@
   "rawHex": 4
  },
  "components/course/HabitTracker.tsx": {
-  "rawHex": 7
+  "rawHex": 5
  },
  "components/course/LessonImmersivePath.tsx": {
   "rawHex": 17,
   "rawButton": 4
  },
  "components/course/ProgressPageClient.tsx": {
-  "rawHex": 52,
-  "arbitraryColor": 25
+  "rawHex": 32,
+  "arbitraryColor": 9
  },
  "components/course/TaskChecklist.tsx": {
-  "rawHex": 11
+  "rawHex": 9
  },
  "components/course/VideoPlayer.tsx": {
   "rawHex": 1
  },
  "components/course/WeightTrendInsightCard.tsx": {
-  "rawHex": 10,
-  "arbitraryColor": 6
+  "rawHex": 7,
+  "arbitraryColor": 3
  },
  "components/demo-access/DemoAccessBanner.tsx": {
   "rawButton": 1
@@ -349,7 +349,7 @@
   "rawButton": 1
  },
  "components/home/HomeClient.tsx": {
-  "rawHex": 27
+  "rawHex": 26
  },
  "components/home/ProgramOrchestratorGate.tsx": {
   "rawHex": 8,
@@ -440,21 +440,21 @@
   "rawHex": 12,
   "rawButton": 3
  },
- "components/landing/LandingPageClient.tsx": {
-  "rawButton": 1
- },
  "components/landing/landing-ai.module.css": {
   "rawHex": 23
+ },
+ "components/landing/LandingPageClient.tsx": {
+  "rawButton": 1
  },
  "components/legal/ConsentEvidenceSheet.tsx": {
   "rawHex": 1,
   "rawButton": 2
  },
- "components/legal/cookies/CookieNotice.tsx": {
-  "rawButton": 5
- },
  "components/legal/cookies/cookie-notice.css": {
   "rawHex": 50
+ },
+ "components/legal/cookies/CookieNotice.tsx": {
+  "rawButton": 5
  },
  "components/legal/v2/HeroArt.tsx": {
   "rawHex": 24
@@ -464,6 +464,9 @@
  },
  "components/media-manager/FinderPathBar.tsx": {
   "rawButton": 1
+ },
+ "components/media-manager/glass-styles.ts": {
+  "rawHex": 4
  },
  "components/media-manager/GlassConfirmDialog.tsx": {
   "rawButton": 2
@@ -476,9 +479,6 @@
  },
  "components/media-manager/MediaUploadZone.tsx": {
   "rawButton": 1
- },
- "components/media-manager/glass-styles.ts": {
-  "rawHex": 4
  },
  "components/not-found/NotFoundClient.tsx": {
   "rawHex": 2
@@ -535,6 +535,9 @@
  "components/plans/PlanProgressRing.tsx": {
   "rawHex": 1
  },
+ "components/profile/onboarding-fun-experience.tsx": {
+  "rawHex": 34
+ },
  "components/profile/OnboardingChat.tsx": {
   "rawHex": 13,
   "arbitraryColor": 1,
@@ -551,12 +554,9 @@
  "components/profile/ProfileRhythmCard.tsx": {
   "rawHex": 6
  },
- "components/profile/onboarding-fun-experience.tsx": {
-  "rawHex": 34
- },
  "components/progress/TaskHistoryClient.tsx": {
-  "rawHex": 27,
-  "arbitraryColor": 4
+  "rawHex": 21,
+  "arbitraryColor": 2
  },
  "components/progress-report/ProgressReportProvider.tsx": {
   "rawHex": 3,
@@ -598,11 +598,10 @@
   "arbitraryColor": 3
  },
  "components/shared/BottomNav.tsx": {
-  "rawHex": 4,
-  "arbitraryColor": 1
+  "rawHex": 3
  },
  "components/shared/CourseCard.tsx": {
-  "rawHex": 68
+  "rawHex": 64
  },
  "components/shared/MobileHeader.tsx": {
   "rawHex": 5,

@@ -235,7 +235,7 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
       <div className="crystal-surface rounded-2xl p-5">
         <div className="flex items-center gap-3 mb-2">
           <div className="crystal-pill w-10 h-10 rounded-xl flex items-center justify-center">
-            <Shield className="w-5 h-5 text-primary-700" />
+            <Shield className="w-5 h-5 text-primary-800" />
           </div>
           <div>
             <h1 className="text-xl font-black text-ink">פרטיות ונתונים</h1>
@@ -244,7 +244,7 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
         </div>
         <p className="text-sm text-ink-soft leading-relaxed mt-3">
           כאן אפשר לייצא עותק של הנתונים השמורים עליך, או לבקש מחיקת חשבון. לשאלות נוספות:{' '}
-          <a href="mailto:privacy@nurawell.ai" className="font-semibold text-primary-700 underline">
+          <a href="mailto:privacy@nurawell.ai" className="font-semibold text-primary-800 underline">
             privacy@nurawell.ai
           </a>
         </p>

@@ -113,7 +113,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
         ) : null}
 
         <div className="relative mt-3 rounded-[22px] bg-hero-card border border-hero-card-line p-4 text-brand shadow-xl">
-          <p className="text-xs font-bold tracking-[0.08em] text-primary-700">{allDone ? 'היום' : 'הפוקוס של היום'}</p>
+          <p className="text-xs font-bold tracking-[0.08em] text-primary-800">{allDone ? 'היום' : 'הפוקוס של היום'}</p>
           {today ? (
             <a href={`#task-${today.id}`} className="mt-1 flex items-center gap-3">
               <span className="text-3xl" aria-hidden>{today.emoji}</span>
@@ -123,7 +123,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
                   {today.doneToday}/{today.targetToday} היום{today.streakDays > 0 ? ` · ${today.streakDays} ${today.streakDays === 1 ? 'יום' : 'ימים'} ברצף` : ''}
                 </span>
               </span>
-              <span aria-hidden className="text-lg text-primary-700">←</span>
+              <span aria-hidden className="text-lg text-primary-800">←</span>
             </a>
           ) : (
             <p className="mt-1 text-[15px] font-bold leading-snug">
@@ -138,7 +138,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
           <AlmogAvatarChip size={40} />
         </div>
         <p className="min-w-0 text-[14px] leading-[1.7] text-primary-900/90">
-          <span className="font-bold text-primary-700">אלמוג: </span>
+          <span className="font-bold text-primary-800">אלמוג: </span>
           {summary}
         </p>
       </section>
@@ -155,7 +155,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
             title="עוד אין הרגלים בתוכנית"
             description="כל שיעור במסע מציע הרגל אחד קטן. כשבוחרים אותו, הוא נכנס לכאן ואני בונה סביבו את הצעדים."
             action={
-              <Link href="/journey" className="font-bold text-primary-700 underline">
+              <Link href="/journey" className="font-bold text-primary-800 underline">
                 לשיעור הבא
               </Link>
             }
@@ -171,7 +171,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
           <PlanAccordion icon="🗺️" title="המסלול המלא" meta={`${mapStations.length} שלבים · ${journeySummary.done}/${journeySummary.total} צעדים`}>
             {principles.length ? (
               <div className="rounded-2xl bg-cream p-3.5">
-                <p className="text-xs font-bold text-primary-700">העקרונות שלמדנו עד עכשיו</p>
+                <p className="text-xs font-bold text-primary-800">העקרונות שלמדנו עד עכשיו</p>
                 <ul className="mt-1.5 flex flex-col gap-1.5">
                   {principles.map((p) => (
                     <li key={p.title} className="text-[13px] leading-relaxed text-primary-900">
@@ -190,7 +190,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
             <ol className="flex flex-col gap-2">
               {log.map((e) => (
                 <li key={e.id} className="rounded-xl bg-cream px-3 py-2.5">
-                  <p className="text-xs font-bold text-primary-700">
+                  <p className="text-xs font-bold text-primary-800">
                     {e.note.direction === 'down' ? '↓' : e.note.direction === 'up' ? '↑' : '•'} {formatPlanDate(e.note.at)} · {e.habit}
                   </p>
                   <p className="mt-0.5 text-[13px] leading-relaxed text-primary-900">{e.note.text}</p>
@@ -205,10 +205,10 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
       <PatternInsightsCard userId={user.id} max={2} />
 
       <div className="flex items-center justify-center gap-5 text-sm font-semibold">
-        <Link href="/progress" className="text-primary-700 underline-offset-4 hover:underline">
+        <Link href="/progress" className="text-primary-800 underline-offset-4 hover:underline">
           ההתקדמות שלי
         </Link>
-        <Link href="/progress/history" className="text-primary-700 underline-offset-4 hover:underline">
+        <Link href="/progress/history" className="text-primary-800 underline-offset-4 hover:underline">
           היסטוריה מלאה
         </Link>
       </div>

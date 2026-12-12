@@ -535,7 +535,7 @@ export function FullscreenVideoPlayer({
               transition={{ duration: 0.26, ease: 'easeOut' as const }}
             >
               <motion.div
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-4 text-xs font-bold text-primary-700"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-4 text-xs font-bold text-primary-800"
                 style={{
                   background: 'rgba(246,242,233,0.72)',
                   border: '1px solid rgba(16,185,129,0.22)',

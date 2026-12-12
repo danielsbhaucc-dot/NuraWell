@@ -161,7 +161,7 @@ function ProgressSectionHeader({
           </h2>
         </div>
         {subtitle ? (
-          <p className="mt-0.5 text-xs font-medium text-[#9896B8] leading-relaxed">{subtitle}</p>
+          <p className="mt-0.5 text-xs font-medium text-ink-faint leading-relaxed">{subtitle}</p>
         ) : null}
       </div>
     </div>
@@ -195,10 +195,10 @@ const PROGRESS_DIVIDER_COLORS: Record<
 };
 
 const PROGRESS_DIVIDER_TEXT_COLORS: Record<StripeTone, { title: string; subtitle: string }> = {
-  teal: { title: '#0f766e', subtitle: 'rgba(15,118,110,0.55)' },
-  indigo: { title: '#6366f1', subtitle: 'rgba(99,102,241,0.55)' },
-  emerald: { title: '#059669', subtitle: 'rgba(5,150,105,0.55)' },
-  amber: { title: '#d97706', subtitle: 'rgba(217,119,6,0.55)' },
+  teal: { title: 'var(--color-secondary-800)', subtitle: 'var(--color-ink-faint)' },
+  indigo: { title: 'var(--color-iris-800)', subtitle: 'var(--color-ink-faint)' },
+  emerald: { title: 'var(--color-primary-800)', subtitle: 'var(--color-ink-faint)' },
+  amber: { title: 'var(--color-accent-800)', subtitle: 'var(--color-ink-faint)' },
 };
 
 /** מפריד בין אזורים — כמו עמוד הבית, עם כותרת וצבעי accent משתנים */
@@ -400,7 +400,7 @@ export function ProgressPageClient({
         className="-mt-16 relative overflow-hidden pt-16"
         style={{
           background:
-            'linear-gradient(155deg, #034d3a 0%, #059669 35%, #0d9488 65%, #10b981 85%, #34d399 100%)',
+            'linear-gradient(155deg, #034d3a 0%, #065f46 35%, #115e59 65%, #047857 85%, #047857 100%)',
           boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.2)',
           isolation: 'isolate',
         }}
@@ -496,7 +496,7 @@ export function ProgressPageClient({
                   <p className="text-xl font-black text-[#1A1730] leading-none tabular-nums">
                     {s.value}
                   </p>
-                  <p className="mt-1 text-xs font-semibold text-[#9896B8]">{s.label}</p>
+                  <p className="mt-1 text-xs font-semibold text-ink-faint">{s.label}</p>
                 </div>
               </motion.div>
             ))}
@@ -530,7 +530,7 @@ export function ProgressPageClient({
           >
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <div className="flex justify-between text-xs font-semibold text-[#9896B8]">
+                <div className="flex justify-between text-xs font-semibold text-ink-faint">
                   <span className="tabular-nums text-[#1A1730]">{journeyPct}%</span>
                   <span>התקדמות במסע</span>
                 </div>
@@ -538,7 +538,7 @@ export function ProgressPageClient({
               </div>
 
               <div className="space-y-1.5">
-                <div className="flex justify-between text-xs font-semibold text-[#9896B8]">
+                <div className="flex justify-between text-xs font-semibold text-ink-faint">
                   <span className="tabular-nums text-[#1A1730]">{taskFollowPct}%</span>
                   <span className="inline-flex items-center gap-1">
                     <ListChecks className="h-3.5 w-3.5 text-accent-600" />
@@ -550,7 +550,7 @@ export function ProgressPageClient({
             </div>
 
             {journeyHabitChecks > 0 ? (
-              <p className="mt-4 text-xs font-medium text-[#9896B8] text-right">
+              <p className="mt-4 text-xs font-medium text-ink-faint text-right">
                 סימוני הרגלים: {journeyHabitChecks}
               </p>
             ) : null}
@@ -570,7 +570,7 @@ export function ProgressPageClient({
               />
               <Link
                 href="/progress/history"
-                className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-3 py-1.5 text-xs font-bold text-[#6366f1]"
+                className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-3 py-1.5 text-xs font-bold text-iris-700"
                 style={{
                   background: 'rgba(99,102,241,0.08)',
                   border: '1px solid rgba(99,102,241,0.18)',
@@ -589,7 +589,7 @@ export function ProgressPageClient({
             >
               <div className="space-y-4">
                 <div>
-                  <p className="mb-2 text-right text-xs font-bold uppercase tracking-wide text-[#9896B8]">
+                  <p className="mb-2 text-right text-xs font-bold uppercase tracking-wide text-ink-faint">
                     השבוע האחרון
                   </p>
                   <TaskHistoryStrip
@@ -601,7 +601,7 @@ export function ProgressPageClient({
                 </div>
 
                 <div>
-                  <p className="mb-2 text-right text-xs font-bold uppercase tracking-wide text-[#9896B8]">
+                  <p className="mb-2 text-right text-xs font-bold uppercase tracking-wide text-ink-faint">
                     חודש לאחור
                   </p>
                   <TaskHistoryCalendar
@@ -612,7 +612,7 @@ export function ProgressPageClient({
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 pt-1 text-xs font-medium text-[#9896B8]">
+                <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 pt-1 text-xs font-medium text-ink-faint">
                   <span className="inline-flex items-center gap-1">
                     <span className="h-2 w-2 rounded-full bg-secondary-500" />
                     הושלם
@@ -641,7 +641,7 @@ export function ProgressPageClient({
                     role="note"
                   >
                     <AlertCircle
-                      className="mt-0.5 h-4 w-4 shrink-0 text-accent-700"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-accent-800"
                       strokeWidth={2.4}
                       aria-hidden
                     />
@@ -669,7 +669,7 @@ export function ProgressPageClient({
             >
               <Link
                 href="/progress/history"
-                className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-3 py-1.5 text-xs font-bold text-[#6366f1]"
+                className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-3 py-1.5 text-xs font-bold text-iris-700"
                 style={{
                   background: 'rgba(99,102,241,0.08)',
                   border: '1px solid rgba(99,102,241,0.18)',
@@ -680,7 +680,7 @@ export function ProgressPageClient({
               </Link>
               <div className="min-w-0 text-right">
                 <p className="text-sm font-black text-[#1A1730]">היסטוריית משימות</p>
-                <p className="mt-0.5 text-xs text-[#9896B8]">כשתתחיל לבצע — זה יופיע כאן</p>
+                <p className="mt-0.5 text-xs text-ink-faint">כשתתחיל לבצע — זה יופיע כאן</p>
               </div>
             </motion.section>
           </section>
@@ -728,14 +728,14 @@ export function ProgressPageClient({
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center">
-                          <BookOpen className="h-5 w-5 text-[#9896B8]" />
+                          <BookOpen className="h-5 w-5 text-ink-faint" />
                         </div>
                       )}
                     </div>
                     <div className="min-w-0 flex-1 text-right">
                       <p className="mb-2 line-clamp-1 text-sm font-bold text-[#1A1730]">{course.title}</p>
                       <ProgressTrack value={course.progress} />
-                      <div className="mt-1.5 flex items-center justify-between text-xs font-medium text-[#9896B8]">
+                      <div className="mt-1.5 flex items-center justify-between text-xs font-medium text-ink-faint">
                         <span className="tabular-nums text-[#1A1730]">{course.progress}%</span>
                         <span>
                           {course.completed}/{course.total} פרקים
@@ -762,10 +762,10 @@ export function ProgressPageClient({
                       href={`/lessons/${a.lesson_id}`}
                       className="crystal-surface flex items-center gap-3 rounded-2xl p-3 transition hover:opacity-95"
                     >
-                      <IconComp className="h-4 w-4 flex-shrink-0 text-[#9896B8]" />
+                      <IconComp className="h-4 w-4 flex-shrink-0 text-ink-faint" />
                       <div className="min-w-0 flex-1 text-start">
                         <p className="line-clamp-1 text-sm font-semibold text-[#1A1730]">{a.lesson_title}</p>
-                        <p className="mt-0.5 text-xs text-[#9896B8]">
+                        <p className="mt-0.5 text-xs text-ink-faint">
                           הושלם · {formatHebrewRelative(a.completed_at)}
                         </p>
                       </div>
@@ -790,7 +790,7 @@ export function ProgressPageClient({
             <h3 className="mb-2 text-lg font-black text-[#1A1730]" style={{ fontFamily: hebrewFont }}>
               כאן יופיע הסיכום שלך
             </h3>
-            <p className="mx-auto mb-6 max-w-xs text-sm leading-relaxed text-[#9896B8]">
+            <p className="mx-auto mb-6 max-w-xs text-sm leading-relaxed text-ink-faint">
               התחל מפרק או מהמסע — והנתונים יתעדכנו כאן אוטומטית. אני איתך.
             </p>
             <Link

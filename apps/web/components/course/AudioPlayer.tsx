@@ -90,7 +90,7 @@ export function AudioPlayer({ src, title, duration }: AudioPlayerProps) {
 
         <div dir="rtl" className="flex items-center gap-3 mb-4">
           <div className="lesson-audio-player__icon-wrap">
-            <Headphones className="w-5 h-5 text-primary-700" />
+            <Headphones className="w-5 h-5 text-primary-800" />
           </div>
           {title && (
             <p className="text-[15px] font-black text-ink line-clamp-2 leading-snug flex-1">

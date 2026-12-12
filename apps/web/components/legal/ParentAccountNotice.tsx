@@ -13,11 +13,11 @@ export function ParentAccountNotice({ className = '' }: { className?: string }) 
       data-testid="parent-account-notice"
       className={`flex items-start gap-3 rounded-2xl border border-primary-100 bg-primary-50/60 p-4 text-sm leading-relaxed text-ink-soft ${className}`}
     >
-      <Building2 className="mt-0.5 size-4 shrink-0 text-primary-700" aria-hidden />
+      <Building2 className="mt-0.5 size-4 shrink-0 text-primary-800" aria-hidden />
       <p>
         החשבון מנוהל בחשבון המרכזי של חברת האם, ואותו חשבון משמש לכניסה לכל המוצרים שלה. הנתונים של{' '}
         <bdi className="font-semibold text-ink">NuraWell</bdi> נשמרים בנפרד ולא עוברים למוצרים האחרים.{' '}
-        <Link href="/privacy#who" className="font-semibold text-primary-700 underline">
+        <Link href="/privacy#who" className="font-semibold text-primary-800 underline">
           פרטים במדיניות הפרטיות
         </Link>
       </p>

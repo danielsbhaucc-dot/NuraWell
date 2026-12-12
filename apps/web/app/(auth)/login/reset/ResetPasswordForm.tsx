@@ -57,7 +57,7 @@ export function ResetPasswordForm() {
   }
 
   const back = (
-    <Link href="/login" className="inline-flex min-h-[44px] items-center text-sm font-bold text-primary-700 underline-offset-4 hover:underline">
+    <Link href="/login" className="inline-flex min-h-[44px] items-center text-sm font-bold text-primary-800 underline-offset-4 hover:underline">
       להתחברות
     </Link>
   );
@@ -73,14 +73,14 @@ export function ResetPasswordForm() {
       ) : done?.kind === 'parent' ? (
         <div role="status" className="mt-4 space-y-3 text-ink-700">
           <p>הכניסה לחשבון הזה נעשית עם החשבון המרכזי, ולכן את הסיסמה מאפסים שם.</p>
-          <a href={done.url} className="inline-flex min-h-[44px] items-center text-sm font-bold text-primary-700 underline-offset-4 hover:underline">
+          <a href={done.url} className="inline-flex min-h-[44px] items-center text-sm font-bold text-primary-800 underline-offset-4 hover:underline">
             לאיפוס בחשבון המרכזי
           </a>
         </div>
       ) : done?.kind === 'expired' || (hydrated && !token) ? (
         <div role="alert" className="mt-4 space-y-3 text-ink-700">
           <p>הקישור כבר לא בתוקף. קישור איפוס הוא חד־פעמי ותקף לשעה.</p>
-          <Link href="/login/forgot" className="inline-flex min-h-[44px] items-center text-sm font-bold text-primary-700 underline-offset-4 hover:underline">
+          <Link href="/login/forgot" className="inline-flex min-h-[44px] items-center text-sm font-bold text-primary-800 underline-offset-4 hover:underline">
             לבקשת קישור חדש
           </Link>
         </div>
@@ -88,7 +88,7 @@ export function ResetPasswordForm() {
         <form onSubmit={(e) => void onSubmit(e)} className="mt-4 space-y-4" noValidate>
           <div>
             <label htmlFor="reset-password" className="mb-2 flex items-center gap-1.5 text-sm font-bold text-ink-700">
-              <Lock className="h-4 w-4 text-primary-700" aria-hidden />
+              <Lock className="h-4 w-4 text-primary-800" aria-hidden />
               סיסמה חדשה
             </label>
             <div className="relative">

@@ -254,7 +254,7 @@ export function NotificationCard({
               </div>
             ) : (
               <div className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-200/50 text-lg ring-1 ring-primary-300/40">
-                {n.icon_emoji ?? <Zap className="h-5 w-5 text-primary-700" strokeWidth={2.2} />}
+                {n.icon_emoji ?? <Zap className="h-5 w-5 text-primary-800" strokeWidth={2.2} />}
               </div>
             )}
           </div>

@@ -49,7 +49,7 @@ export function PlanHabitCard({ habit, canStepDown, canStepUp, highlighted }: { 
       </div>
 
       <details className="group mt-3 rounded-[20px] bg-surface-sunken/70 ring-1 ring-hairline/70 backdrop-blur-md">
-        <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 text-[13px] font-bold text-primary-700 [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 text-[13px] font-bold text-primary-800 [&::-webkit-details-marker]:hidden">
           <span>הצעדים ויום קשה</span>
           <svg aria-hidden viewBox="0 0 20 20" className="size-4 transition-transform group-open:rotate-180">
             <path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -76,7 +76,7 @@ export function PlanHabitCard({ habit, canStepDown, canStepUp, highlighted }: { 
           <p className="text-xs leading-relaxed text-primary-800/80">{habit.progressNote}</p>
           {habit.latestNote ? (
             <p className="border-s-2 border-primary-300 ps-2.5 text-[13px] leading-relaxed text-primary-900">
-              <span className="block text-xs font-bold text-primary-700">למה אלמוג שינה · {formatPlanDate(habit.latestNote.at)}</span>
+              <span className="block text-xs font-bold text-primary-800">למה אלמוג שינה · {formatPlanDate(habit.latestNote.at)}</span>
               {habit.latestNote.text}
               {habit.latestNote.quote ? <span className="block text-xs italic text-primary-800/75">״{habit.latestNote.quote}״</span> : null}
             </p>

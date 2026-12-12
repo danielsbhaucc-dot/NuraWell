@@ -848,7 +848,7 @@ export function SosDialog({
                           : 'rounded-2xl border border-dashed border-ink-300 bg-ink-50/90 text-ink-600 hover:border-primary-300 hover:bg-primary-50/60 hover:text-primary-900'
                       }`}
                     >
-                      <span className={selectedTask === null ? 'text-primary-700' : SOS_MUTED}>
+                      <span className={selectedTask === null ? 'text-primary-800' : SOS_MUTED}>
                         {selectedTask === null ? 'נבחר' : 'אפשרות נוספת'}
                       </span>
                       <span
@@ -1019,7 +1019,7 @@ export function SosDialog({
                 </div>
               ) : null}
 
-              {error ? <p className="text-xs font-semibold text-accent-700">{error}</p> : null}
+              {error ? <p className="text-xs font-semibold text-accent-800">{error}</p> : null}
 
               {response.follow_up_scheduled ? (
                 <p className="text-xs font-semibold text-ink-600">

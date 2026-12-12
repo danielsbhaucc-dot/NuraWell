@@ -487,7 +487,7 @@ const LoginFormContent = () => { // skipcq: JS-R1005
                       href="/login/forgot"
                       className={[
                         'inline-flex min-h-[44px] items-center px-1 text-sm font-bold underline-offset-4 hover:underline',
-                        isDarkUi ? 'text-primary-100' : 'text-primary-700',
+                        isDarkUi ? 'text-primary-100' : 'text-primary-800',
                       ].join(' ')}
                     >
                       שכחתי סיסמה

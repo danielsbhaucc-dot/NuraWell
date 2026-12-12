@@ -53,7 +53,7 @@ export function DeclinedTasksPageClient() {
         <button
           type="button"
           onClick={() => void load()}
-          className="mt-4 text-sm font-bold text-primary-700 underline"
+          className="mt-4 text-sm font-bold text-primary-800 underline"
         >
           ננסה שוב
         </button>
@@ -71,7 +71,7 @@ export function DeclinedTasksPageClient() {
             border: '1px solid rgba(16,185,129,0.25)',
           }}
         >
-          <UserX className="h-8 w-8 text-primary-700" strokeWidth={2} />
+          <UserX className="h-8 w-8 text-primary-800" strokeWidth={2} />
         </div>
         <p className="text-[15px] font-black text-[#1A1730]">אין משימות שלא לקחת על עצמך</p>
         <p className="text-sm text-ink-600 leading-relaxed">

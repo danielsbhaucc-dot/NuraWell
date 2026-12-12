@@ -248,7 +248,7 @@ function HistorySectionHeader({
           </h2>
         </div>
         {subtitle ? (
-          <p className="mt-0.5 text-xs font-medium text-[#9896B8] leading-relaxed">{subtitle}</p>
+          <p className="mt-0.5 text-xs font-medium text-ink-faint leading-relaxed">{subtitle}</p>
         ) : null}
       </div>
     </div>
@@ -263,10 +263,10 @@ const DIVIDER_COLORS: Record<StripeTone, { lineStrong: string; lineSoft: string;
 };
 
 const DIVIDER_TEXT: Record<StripeTone, { title: string; subtitle: string }> = {
-  teal: { title: '#0f766e', subtitle: 'rgba(15,118,110,0.55)' },
-  indigo: { title: '#6366f1', subtitle: 'rgba(99,102,241,0.55)' },
-  emerald: { title: '#059669', subtitle: 'rgba(5,150,105,0.55)' },
-  amber: { title: '#d97706', subtitle: 'rgba(217,119,6,0.55)' },
+  teal: { title: 'var(--color-secondary-800)', subtitle: 'var(--color-ink-faint)' },
+  indigo: { title: 'var(--color-iris-800)', subtitle: 'var(--color-ink-faint)' },
+  emerald: { title: 'var(--color-primary-800)', subtitle: 'var(--color-ink-faint)' },
+  amber: { title: 'var(--color-accent-800)', subtitle: 'var(--color-ink-faint)' },
 };
 
 function HistorySectionDivider({
@@ -627,7 +627,7 @@ function MetaRow({ icon, label, value }: { icon: React.ReactNode; label: string;
       <span className="font-bold tabular-nums text-primary-900">{value}</span>
       <span className="flex items-center gap-1.5 text-primary-900/75 font-semibold">
         {label}
-        <span className="text-primary-700">{icon}</span>
+        <span className="text-primary-800">{icon}</span>
       </span>
     </div>
   );
@@ -790,7 +790,7 @@ export function TaskHistoryClient({
         className="-mt-16 relative overflow-hidden pt-16"
         style={{
           background:
-            'linear-gradient(155deg, #034d3a 0%, #059669 35%, #0d9488 65%, #10b981 85%, #34d399 100%)',
+            'linear-gradient(155deg, #034d3a 0%, #065f46 35%, #115e59 65%, #047857 85%, #047857 100%)',
           boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.2)',
           isolation: 'isolate',
         }}
@@ -890,7 +890,7 @@ export function TaskHistoryClient({
                   <p className="text-xl font-black text-[#1A1730] leading-none tabular-nums">
                     {s.value}
                   </p>
-                  <p className="mt-1 text-xs font-semibold text-[#9896B8]">{s.label}</p>
+                  <p className="mt-1 text-xs font-semibold text-ink-faint">{s.label}</p>
                 </div>
               </motion.div>
             ))}
@@ -963,7 +963,7 @@ export function TaskHistoryClient({
                 );
               })}
               {loading ? (
-                <span className="flex items-center px-2 text-primary-700">
+                <span className="flex items-center px-2 text-primary-800">
                   <Loader2 className="w-4 h-4 animate-spin" />
                 </span>
               ) : null}
@@ -980,7 +980,7 @@ export function TaskHistoryClient({
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.8 }}
-                    className="inline-flex items-center gap-1 text-primary-700"
+                    className="inline-flex items-center gap-1 text-primary-800"
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-primary-500 animate-pulse" />
                     לייב
@@ -991,7 +991,7 @@ export function TaskHistoryClient({
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.8 }}
-                    className="inline-flex items-center gap-1 text-primary-700"
+                    className="inline-flex items-center gap-1 text-primary-800"
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-primary-500" />
                     סונכרן

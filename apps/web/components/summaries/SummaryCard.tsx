@@ -50,43 +50,43 @@ export const TYPE_COLORS: Record<
   daily: {
     bg: 'bg-primary-50',
     ring: 'ring-primary-200',
-    text: 'text-primary-700',
-    accent: 'bg-primary-500',
+    text: 'text-primary-800',
+    accent: 'bg-primary-700',
     icon: CalendarDays,
   },
   weekly: {
     bg: 'bg-secondary-50',
     ring: 'ring-secondary-200',
-    text: 'text-secondary-700',
-    accent: 'bg-secondary-500',
+    text: 'text-secondary-800',
+    accent: 'bg-secondary-700',
     icon: CalendarRange,
   },
   monthly: {
     bg: 'bg-iris-50',
     ring: 'ring-iris-200',
     text: 'text-iris-700',
-    accent: 'bg-iris-500',
+    accent: 'bg-iris-700',
     icon: CalendarCheck,
   },
   quarterly: {
     bg: 'bg-accent-50',
     ring: 'ring-accent-200',
-    text: 'text-accent-700',
-    accent: 'bg-accent-500',
+    text: 'text-accent-800',
+    accent: 'bg-accent-700',
     icon: CalendarClock,
   },
   semi_annual: {
     bg: 'bg-coral-50',
     ring: 'ring-coral-200',
     text: 'text-coral-700',
-    accent: 'bg-coral-500',
+    accent: 'bg-coral-700',
     icon: CalendarHeart,
   },
   annual: {
     bg: 'bg-iris-50',
     ring: 'ring-iris-200',
     text: 'text-iris-700',
-    accent: 'bg-iris-500',
+    accent: 'bg-iris-700',
     icon: Trophy,
   },
 };
@@ -209,8 +209,8 @@ interface ChipProps {
 }
 
 const CHIP_TONES: Record<ChipProps['tone'], { bg: string; text: string }> = {
-  emerald: { bg: 'bg-primary-50', text: 'text-primary-700' },
-  sky: { bg: 'bg-secondary-50', text: 'text-secondary-700' },
+  emerald: { bg: 'bg-primary-50', text: 'text-primary-800' },
+  sky: { bg: 'bg-secondary-50', text: 'text-secondary-800' },
   amber: { bg: 'bg-accent-50', text: 'text-accent-800' },
   rose: { bg: 'bg-coral-50', text: 'text-coral-700' },
   violet: { bg: 'bg-iris-50', text: 'text-iris-700' },

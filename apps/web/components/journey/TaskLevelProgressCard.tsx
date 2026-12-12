@@ -162,7 +162,7 @@ export function TaskLevelProgressCard({
             עוד {snapshot.daysUntilLevelUpSuggestion} ימים להצעת עלייה
           </span>
         ) : snapshot.shouldSuggestLevelUp ? (
-          <span className="inline-flex items-center gap-1 text-primary-700">
+          <span className="inline-flex items-center gap-1 text-primary-800">
             <ArrowUp className="w-3.5 h-3.5" />
             עולים לרמה הבאה?
           </span>
@@ -209,7 +209,7 @@ export function TaskLevelProgressCard({
         <div className="flex justify-end">
           <Link
             href="/plans"
-            className="text-xs font-bold text-primary-700 underline underline-offset-2"
+            className="text-xs font-bold text-primary-800 underline underline-offset-2"
           >
             לצעד המותאם בהתוכנית שלי →
           </Link>

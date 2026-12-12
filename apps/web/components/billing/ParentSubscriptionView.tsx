@@ -38,7 +38,7 @@ export function ParentSubscriptionView({ view }: { view: SubscriptionView }) {
       <GlassCard className="overflow-hidden p-0" data-testid="my-subscription" data-state={view.state}>
         <div className="flex items-start gap-3 p-4">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary-500/10 ring-1 ring-primary-500/20">
-            <CreditCard className="h-5 w-5 text-primary-700" aria-hidden />
+            <CreditCard className="h-5 w-5 text-primary-800" aria-hidden />
           </div>
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -71,7 +71,7 @@ export function ParentSubscriptionView({ view }: { view: SubscriptionView }) {
       </GlassCard>
 
       <GlassCard className="flex items-start gap-3 p-4">
-        <LifeBuoy className="mt-0.5 h-5 w-5 shrink-0 text-primary-700" aria-hidden />
+        <LifeBuoy className="mt-0.5 h-5 w-5 shrink-0 text-primary-800" aria-hidden />
         <div className="min-w-0 space-y-1 text-sm leading-relaxed text-ink-soft">
           <p>שאלה על חיוב או גישה? אפשר לכתוב לתמיכה:</p>
           <a href="mailto:support@nurawell.ai" className="block w-fit max-w-full font-bold text-primary-800 underline [overflow-wrap:anywhere]" dir="ltr">support@nurawell.ai</a>

@@ -58,7 +58,7 @@ export function TaskLadderCard({ task, onChanged }: { task: LadderCardTask; onCh
           {task.emoji ?? '🎯'}
         </span>
         <div className="min-w-0 flex-1">
-          {task.isMain ? <span className="text-xs font-bold text-primary-700">המשימה הראשית</span> : null}
+          {task.isMain ? <span className="text-xs font-bold text-primary-800">המשימה הראשית</span> : null}
           <h3 className="text-base font-bold text-primary-900">{task.title}</h3>
           <p className="text-sm text-primary-800/80">
             היום {task.doneToday}/{task.targetToday} · רצף {task.streakDays} ימים

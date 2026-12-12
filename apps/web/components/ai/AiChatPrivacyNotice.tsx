@@ -25,7 +25,7 @@ export function AiChatPrivacyNotice({ variant = 'dark', className = '' }: AiChat
         .join(' ')}
     >
       <ShieldAlert
-        className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${isDark ? 'text-accent-300/90' : 'text-accent-700'}`}
+        className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${isDark ? 'text-accent-300/90' : 'text-accent-800'}`}
         aria-hidden
       />
       <span>

@@ -148,7 +148,7 @@ function NavItem({ item, isActive }: { item: { href: string; label: string; icon
         <span
           className={cn(
             'text-xs leading-none font-bold relative z-10 whitespace-nowrap transition-all',
-            isActive ? 'text-primary-700' : 'text-[#9896B8]'
+            isActive ? 'text-primary-800' : 'text-ink-faint'
           )}
         >
           {item.label}
