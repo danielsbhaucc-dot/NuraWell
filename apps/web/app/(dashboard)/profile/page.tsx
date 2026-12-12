@@ -107,7 +107,7 @@ export default async function ProfilePage() {
         meal_times: mealTimes,
       }}
     />
-    <CurrentPlanCard plan={(rawProfile as { plan?: string } | null)?.plan} />
+    <CurrentPlanCard userId={user.id} appMetadata={user.app_metadata ?? null} />
     </>
   );
 }
