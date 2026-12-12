@@ -723,6 +723,20 @@ export function NotificationsProvider({
     []
   );
 
+  /**
+   * Push deep link (`?n=<notification id>`, set by the server and sw.js): the tap opened this exact message,
+   * so it counts as read. The parameter is then dropped from the address bar (no re-mark on reload/share).
+   */
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    const n = url.searchParams.get('n');
+    if (!n || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(n)) return;
+    url.searchParams.delete('n');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    void markOne(n, false).then(() => loadBadgeOnly()).catch(() => undefined);
+  }, [markOne, loadBadgeOnly]);
+
   const markAll = useCallback(async () => {
     await fetch('/api/v1/notifications', {
       method: 'PATCH',
