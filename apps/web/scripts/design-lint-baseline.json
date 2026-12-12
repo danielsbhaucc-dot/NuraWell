@@ -44,12 +44,12 @@
  "app/challenge/page.tsx": {
   "rawHex": 1
  },
+ "app/demo/layout.tsx": {
+  "rawHex": 1
+ },
  "app/demo/[token]/page.tsx": {
   "rawHex": 1,
   "arbitraryColor": 1
- },
- "app/demo/layout.tsx": {
-  "rawHex": 1
  },
  "app/layout.tsx": {
   "rawHex": 2
@@ -113,10 +113,6 @@
  "components/admin/AdminMediaEvidencePanel.tsx": {
   "rawButton": 4
  },
- "components/admin/AdminNotificationsBell.tsx": {
-  "rawHex": 1,
-  "arbitraryColor": 1
- },
  "components/admin/AdminPrivacyCompliancePanel.tsx": {
   "rawHex": 1
  },
@@ -147,6 +143,21 @@
  "components/admin/GuideRulesPanel.tsx": {
   "rawButton": 1
  },
+ "components/admin/hub/AssetSheet.tsx": {
+  "rawButton": 1
+ },
+ "components/admin/hub/ComplianceTasks.tsx": {
+  "rawButton": 2
+ },
+ "components/admin/hub/HubSearch.tsx": {
+  "rawButton": 1
+ },
+ "components/admin/hub/IncidentSheet.tsx": {
+  "rawButton": 2
+ },
+ "components/admin/hub/LogsSection.tsx": {
+  "rawButton": 1
+ },
  "components/admin/JourneyAgentPanel.tsx": {
   "rawButton": 2
  },
@@ -172,21 +183,6 @@
  },
  "components/admin/UserQuickActions.tsx": {
   "rawButton": 2
- },
- "components/admin/hub/AssetSheet.tsx": {
-  "rawButton": 1
- },
- "components/admin/hub/ComplianceTasks.tsx": {
-  "rawButton": 2
- },
- "components/admin/hub/HubSearch.tsx": {
-  "rawButton": 1
- },
- "components/admin/hub/IncidentSheet.tsx": {
-  "rawButton": 2
- },
- "components/admin/hub/LogsSection.tsx": {
-  "rawButton": 1
  },
  "components/ai/AIChatWidget.tsx": {
   "rawHex": 31,
@@ -440,21 +436,21 @@
   "rawHex": 12,
   "rawButton": 3
  },
- "components/landing/LandingPageClient.tsx": {
-  "rawButton": 1
- },
  "components/landing/landing-ai.module.css": {
   "rawHex": 23
+ },
+ "components/landing/LandingPageClient.tsx": {
+  "rawButton": 1
  },
  "components/legal/ConsentEvidenceSheet.tsx": {
   "rawHex": 1,
   "rawButton": 2
  },
- "components/legal/cookies/CookieNotice.tsx": {
-  "rawButton": 5
- },
  "components/legal/cookies/cookie-notice.css": {
   "rawHex": 50
+ },
+ "components/legal/cookies/CookieNotice.tsx": {
+  "rawButton": 5
  },
  "components/legal/v2/HeroArt.tsx": {
   "rawHex": 24
@@ -464,6 +460,9 @@
  },
  "components/media-manager/FinderPathBar.tsx": {
   "rawButton": 1
+ },
+ "components/media-manager/glass-styles.ts": {
+  "rawHex": 4
  },
  "components/media-manager/GlassConfirmDialog.tsx": {
   "rawButton": 2
@@ -476,9 +475,6 @@
  },
  "components/media-manager/MediaUploadZone.tsx": {
   "rawButton": 1
- },
- "components/media-manager/glass-styles.ts": {
-  "rawHex": 4
  },
  "components/not-found/NotFoundClient.tsx": {
   "rawHex": 2
@@ -535,6 +531,9 @@
  "components/plans/PlanProgressRing.tsx": {
   "rawHex": 1
  },
+ "components/profile/onboarding-fun-experience.tsx": {
+  "rawHex": 34
+ },
  "components/profile/OnboardingChat.tsx": {
   "rawHex": 13,
   "arbitraryColor": 1,
@@ -550,9 +549,6 @@
  },
  "components/profile/ProfileRhythmCard.tsx": {
   "rawHex": 6
- },
- "components/profile/onboarding-fun-experience.tsx": {
-  "rawHex": 34
  },
  "components/progress/TaskHistoryClient.tsx": {
   "rawHex": 27,

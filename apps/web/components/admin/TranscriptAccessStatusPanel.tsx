@@ -36,9 +36,9 @@ function StepIcon({ status }: { status: TranscriptAccessTimelineStep['status'] }
 }
 
 const INSIGHT_STYLES: Record<TranscriptAccessInsight['tone'], string> = {
-  success: 'border-primary-200 bg-primary-50/90 text-primary-900',
-  info: 'border-secondary-200 bg-secondary-50/90 text-secondary-900',
-  warning: 'border-accent-200 bg-accent-50/90 text-accent-900',
+  success: 'border-hairline border-s-4 border-s-primary-600 bg-surface/85 text-primary-900',
+  info: 'border-hairline border-s-4 border-s-secondary-600 bg-surface/85 text-secondary-900',
+  warning: 'border-hairline border-s-4 border-s-accent-600 bg-surface/85 text-accent-900',
   neutral: 'border-ink-200 bg-glass/80 text-ink-700',
 };
 
@@ -61,7 +61,7 @@ export function TranscriptAccessStatusPanel({
     <div className="space-y-2">
       {showSuccess && successMessage ? (
         <div
-          className="flex items-start gap-2 rounded-xl border border-primary-300 bg-primary-50 px-3 py-2.5 text-primary-900"
+          className="flex items-start gap-2 rounded-xl border border-hairline border-s-4 border-s-primary-600 bg-surface/85 px-3 py-2.5 text-primary-900"
           role="status"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" />

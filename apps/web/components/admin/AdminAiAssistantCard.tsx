@@ -71,25 +71,26 @@ export function AdminAiAssistantCard({ opsHref }: AdminAiAssistantCardProps) {
   return (
     <section
       dir="rtl"
-      className="relative overflow-hidden rounded-3xl border border-gc/55 bg-background-card/35 px-4 py-3.5 shadow-[0_14px_40px_rgba(99,102,241,0.10)] backdrop-blur-2xl"
+      className="relative overflow-hidden rounded-2xl bg-surface/85 px-4 py-4 ring-1 ring-hairline/70 shadow-float backdrop-blur-md sm:px-5"
     >
-      <div className="pointer-events-none absolute -inset-e-10 -top-12 h-32 w-32 rounded-full bg-iris-400/20 blur-3xl" />
-      <div className="pointer-events-none absolute -inset-s-8 -bottom-12 h-32 w-32 rounded-full bg-primary-400/20 blur-3xl" />
-      <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* Category accent: a single violet edge, never a tinted fill (one background layer per area). */}
+      <span aria-hidden className="absolute inset-y-3 inset-s-0 w-[3px] rounded-full bg-linear-to-b from-iris-500 to-primary-600" />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-3 text-start">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-iris-600 to-primary-500 text-gc shadow-lg">
-            <Icon className="h-5 w-5" />
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-iris-800 to-iris-700 text-on-dark shadow-btn">
+            <Icon className="h-5 w-5" aria-hidden />
           </span>
           <div className="min-w-0">
-            <p className="font-display text-base font-black text-ink-950">{copy.title}</p>
-            <p className="mt-1 text-sm leading-relaxed text-ink-soft">{copy.body}</p>
+            <p className="font-display text-[15px] font-extrabold text-ink">{copy.title}</p>
+            <p className="mt-0.5 text-[13px] leading-relaxed text-ink-soft">{copy.body}</p>
           </div>
         </div>
-        <Link prefetch={false}
+        <Link
+          prefetch={false}
           href={opsHref(copy.href)}
-          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-2xl border border-iris-300/45 bg-iris-500/15 px-4 py-2 text-sm font-black text-iris-950 transition hover:bg-iris-500/20"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-surface px-4 py-2 text-sm font-bold text-iris-800 ring-1 ring-iris-500/30 shadow-float transition-[background-color,transform] duration-200 ease-(--ease-spring) hover:bg-surface-elevated active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris-600"
         >
-          <Sparkles className="h-4 w-4" />
+          <Sparkles className="h-4 w-4" aria-hidden />
           {copy.cta}
         </Link>
       </div>

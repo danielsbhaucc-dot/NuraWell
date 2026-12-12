@@ -22,7 +22,7 @@ const input = 'min-w-0 rounded-xl border border-hairline/80 bg-glass/70 px-3 py-
 
 function ErrorCard({ text, onRetry }: { text: string; onRetry: () => void }) {
   return (
-    <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border border-coral-300/60 bg-coral-500/10 px-4 py-3 text-sm font-semibold text-coral-800">
+    <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border-s-4 border-s-coral-600 bg-surface/85 ring-1 ring-hairline/70 px-4 py-3 text-sm font-semibold text-coral-800">
       {text}
       <button type="button" onClick={onRetry} className="inline-flex items-center gap-1 rounded-xl border border-coral-400/40 px-3 py-1.5 text-[13px]"><RotateCw size={14} />לנסות שוב</button>
     </div>
@@ -41,7 +41,7 @@ function StoragePanel() {
   const pct = Math.min(100, (s.db_bytes / s.limit_bytes) * 100);
   return (
     <div className={cn(opsGlassCardClass, 'space-y-3 p-4')} data-testid="logs-storage">
-      <div className="flex items-center gap-2 text-sm font-bold text-ink"><Database size={16} className="text-secondary-600" />נפח מסד הנתונים</div>
+      <div className="flex items-center gap-2 text-sm font-bold text-ink"><Database size={16} className="text-secondary-800" />נפח מסד הנתונים</div>
       <div>
         <div className="flex justify-between text-[13px] text-ink-soft"><span>{mb(s.db_bytes)} מתוך {mb(s.limit_bytes)} (חינמי)</span><span>{pct.toFixed(1)}%</span></div>
         <div className="mt-1 h-2 overflow-hidden rounded-full bg-hairline/70"><div className={cn('h-full rounded-full', LEVEL_CLS[s.level])} style={{ width: `${Math.max(pct, 1)}%` }} /></div>

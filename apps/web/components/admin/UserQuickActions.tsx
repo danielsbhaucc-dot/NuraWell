@@ -29,7 +29,7 @@ export function UserQuickActions({ userId }: { userId: string | null }) {
       <div className="space-y-2">
         <input placeholder="כותרת התראה" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full rounded-lg border px-2 py-1.5" />
         <textarea placeholder="תוכן (בקול של אלמוג)" value={body} onChange={(e) => setBody(e.target.value)} className="w-full rounded-lg border px-2 py-1.5" rows={2} />
-        <button disabled={title.length < 2 || body.length < 2} className="rounded-xl bg-primary-700 px-3 py-1.5 text-gc disabled:opacity-50" onClick={() => call({ action: 'notify', title, body }, 'ההתראה נשלחה')}>
+        <button disabled={title.length < 2 || body.length < 2} className="rounded-xl bg-primary-700 px-3 py-1.5 text-on-dark disabled:opacity-50" onClick={() => call({ action: 'notify', title, body }, 'ההתראה נשלחה')}>
           שליחת התראה
         </button>
       </div>

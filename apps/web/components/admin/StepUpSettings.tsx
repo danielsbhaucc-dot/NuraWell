@@ -34,12 +34,12 @@ export function StepUpSettings() {
 
   return (
     <section dir="rtl" className={cn(opsGlassCardClass, 'p-4 sm:p-5')} aria-label="דרכי אימות" data-testid="stepup-settings">
-      <h2 className="mb-1 flex items-center gap-2 font-bold text-ink"><Smartphone size={18} className="text-secondary-700" />דרכי אימות לפעולות רגישות</h2>
+      <h2 className="mb-1 flex items-center gap-2 font-bold text-ink"><Smartphone size={18} className="text-secondary-800" />דרכי אימות לפעולות רגישות</h2>
       <p className="mb-3 text-[13px] text-ink-soft">הדרך הראשית: סורקים קוד במחשב ומאשרים עם Face ID בטלפון. אפשר להוסיף אפליקציית קודים כגיבוי.</p>
       <div className="grid gap-2 sm:grid-cols-3">
-        <div className="rounded-2xl border border-gc/50 bg-glass/40 p-3"><p className="text-[11px] font-bold text-ink-faint">טלפון עם Face ID</p><p className="mt-1 text-sm font-bold text-primary-800">{m ? (m.passkeys ? `${m.passkeys} מחוברים` : 'עוד לא מחובר') : '…'}</p></div>
-        <div className="rounded-2xl border border-gc/50 bg-glass/40 p-3"><p className="text-[11px] font-bold text-ink-faint">אפליקציית קודים</p><p className={cn('mt-1 text-sm font-bold', m?.totp ? 'text-primary-800' : 'text-accent-800')}>{m ? (m.totp ? 'פעילה' : 'לא הוגדרה') : '…'}</p></div>
-        <div className="rounded-2xl border border-gc/50 bg-glass/40 p-3"><p className="text-[11px] font-bold text-ink-faint">קודי גיבוי</p><p className="mt-1 text-sm font-bold text-primary-800"><KeyRound size={13} className="inline" /> {m ? `נשארו ${m.backup_left}` : '…'}</p></div>
+        <div className="rounded-2xl border border-hairline bg-glass/40 p-3"><p className="text-[11px] font-bold text-ink-faint">טלפון עם Face ID</p><p className="mt-1 text-sm font-bold text-primary-800">{m ? (m.passkeys ? `${m.passkeys} מחוברים` : 'עוד לא מחובר') : '…'}</p></div>
+        <div className="rounded-2xl border border-hairline bg-glass/40 p-3"><p className="text-[11px] font-bold text-ink-faint">אפליקציית קודים</p><p className={cn('mt-1 text-sm font-bold', m?.totp ? 'text-primary-800' : 'text-accent-800')}>{m ? (m.totp ? 'פעילה' : 'לא הוגדרה') : '…'}</p></div>
+        <div className="rounded-2xl border border-hairline bg-glass/40 p-3"><p className="text-[11px] font-bold text-ink-faint">קודי גיבוי</p><p className="mt-1 text-sm font-bold text-primary-800"><KeyRound size={13} className="inline" /> {m ? `נשארו ${m.backup_left}` : '…'}</p></div>
       </div>
       {m && !m.totp && step !== 'scan' ? <button type="button" onClick={() => setStep('verify')} className={cn(opsGlassBtnClass, 'mt-3')}>הוספת אפליקציית קודים</button> : null}
       {step === 'scan' && qr ? (
@@ -54,7 +54,7 @@ export function StepUpSettings() {
         </div>
       ) : null}
       {step === 'done' ? <p className="mt-3 flex items-center gap-2 text-sm font-bold text-primary-800"><CheckCircle2 size={16} />אפליקציית הקודים פעילה</p> : null}
-      {err ? <p role="alert" className="mt-2 text-sm font-semibold text-coral-700">{err}</p> : null}
+      {err ? <p role="alert" className="mt-2 text-sm font-semibold text-coral-800">{err}</p> : null}
       <StepUpDialog open={step === 'verify'} purpose="ops.factor" reason="הוספת אפליקציית קודים" onClose={() => setStep('idle')} onVerified={() => void begin()} />
     </section>
   );

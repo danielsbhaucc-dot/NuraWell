@@ -22,8 +22,8 @@ const LEVEL = {
   low: { chip: 'border-primary-400/50 bg-primary-500/15 text-primary-800', ring: 'ring-primary-400/30', label: 'נראה תקין' },
 } as const;
 const KIND: Record<Kind, { I: typeof LogIn; cls: string }> = {
-  fail: { I: XCircle, cls: 'text-coral-600' }, success: { I: CheckCircle2, cls: 'text-primary-600' }, session: { I: LogIn, cls: 'text-secondary-700' },
-  auth: { I: KeyRound, cls: 'text-iris-600' }, route: { I: Route, cls: 'text-ink-faint' }, export: { I: Download, cls: 'text-accent-600' }, security: { I: ShieldAlert, cls: 'text-iris-600' },
+  fail: { I: XCircle, cls: 'text-coral-800' }, success: { I: CheckCircle2, cls: 'text-primary-800' }, session: { I: LogIn, cls: 'text-secondary-800' },
+  auth: { I: KeyRound, cls: 'text-iris-700' }, route: { I: Route, cls: 'text-ink-faint' }, export: { I: Download, cls: 'text-accent-800' }, security: { I: ShieldAlert, cls: 'text-iris-700' },
 };
 const ACTIONS: { op: Op; label: string; sub: string; I: typeof Ban; needs: 'session' | 'ipHash' | 'user'; danger?: boolean }[] = [
   { op: 'revoke_session', label: 'ניתוק החיבור', sub: 'החיבור הזה יפסיק לעבוד מיד', I: LogOut, needs: 'session' },
@@ -91,10 +91,10 @@ export function IncidentSheet({ inv, onClose }: { inv: LogInv; onClose: () => vo
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-stretch sm:justify-start" dir="rtl" data-testid="incident-sheet">
       <button type="button" aria-label="סגירה" onClick={onClose} className="absolute inset-0 bg-ink-950/40 backdrop-blur-[2px]" />
       <section role="dialog" aria-modal="true" aria-labelledby="inc-title"
-        className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-gc/60 bg-gc/95 shadow-2xl backdrop-blur-xl sm:max-h-none sm:w-[30rem] sm:rounded-none sm:rounded-e-3xl dark:bg-ink-900/95">
+        className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-hairline bg-gc/95 shadow-2xl backdrop-blur-xl sm:max-h-none sm:w-[30rem] sm:rounded-none sm:rounded-e-3xl dark:bg-ink-900/95">
         <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-ink-300/80 sm:hidden" aria-hidden />
         <header className="flex items-center justify-between gap-3 px-5 pb-3 pt-3">
-          <h2 id="inc-title" className="flex items-center gap-2 text-[16px] font-bold text-ink dark:text-gc"><ShieldAlert size={18} className="text-iris-600" />איך הוא נכנס</h2>
+          <h2 id="inc-title" className="flex items-center gap-2 text-[16px] font-bold text-ink dark:text-gc"><ShieldAlert size={18} className="text-iris-700" />איך הוא נכנס</h2>
           <button ref={closeRef} type="button" onClick={onClose} aria-label="סגירה" className="grid h-9 w-9 place-items-center rounded-full text-ink-faint hover:bg-ink-900/5"><X size={18} /></button>
         </header>
 
@@ -104,7 +104,7 @@ export function IncidentSheet({ inv, onClose }: { inv: LogInv; onClose: () => vo
               {[0, 1, 2].map((i) => <div key={i} className="h-16 animate-pulse rounded-2xl bg-ink-900/[0.06]" />)}
             </div>
           ) : err && !data ? (
-            <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border border-coral-300/60 bg-coral-500/10 px-4 py-3 text-sm font-semibold text-coral-800">
+            <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border-s-4 border-s-coral-600 bg-surface/85 ring-1 ring-hairline/70 px-4 py-3 text-sm font-semibold text-coral-800">
               {err}<button type="button" onClick={() => void load()} className="inline-flex items-center gap-1 rounded-xl border border-coral-400/40 px-3 py-1.5 text-[13px]"><RotateCw size={14} />לנסות שוב</button>
             </div>
           ) : data && lv ? (
@@ -115,8 +115,8 @@ export function IncidentSheet({ inv, onClose }: { inv: LogInv; onClose: () => vo
                 <ul className="mt-2 space-y-1 text-[13px] text-ink-soft dark:text-hairline">{data.verdict.reasons.map((r) => <li key={r} className="flex gap-2"><span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-ink-400" />{r}</li>)}</ul>
                 <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-ink-faint">
                   {data.subject.country ? <span className="inline-flex items-center gap-1"><Globe size={12} />{data.subject.country}</span> : null}
-                  <span>{data.facts.failsBefore} ניסיונות כושלים לפני</span><span>{data.facts.routes} פעולות</span>{data.facts.exports ? <span className="font-semibold text-accent-700">{data.facts.exports} ייצואים</span> : null}
-                  {data.subject.knownPlace ? <span className="inline-flex items-center gap-1 text-primary-700"><ShieldCheck size={12} />מקום מוכר</span> : null}
+                  <span>{data.facts.failsBefore} ניסיונות כושלים לפני</span><span>{data.facts.routes} פעולות</span>{data.facts.exports ? <span className="font-semibold text-accent-800">{data.facts.exports} ייצואים</span> : null}
+                  {data.subject.knownPlace ? <span className="inline-flex items-center gap-1 text-primary-800"><ShieldCheck size={12} />מקום מוכר</span> : null}
                 </div>
               </div>
 
@@ -127,15 +127,15 @@ export function IncidentSheet({ inv, onClose }: { inv: LogInv; onClose: () => vo
                   return (
                     <div key={a.op} className={cn('rounded-2xl border px-3 py-2.5 transition', isArmed ? 'border-coral-400/60 bg-coral-500/[0.07]' : 'border-hairline/70 bg-gc/60')}>
                       <div className="flex items-center gap-3">
-                        <a.I size={17} className={a.danger ? 'text-coral-600' : 'text-ink-soft'} aria-hidden />
+                        <a.I size={17} className={a.danger ? 'text-coral-800' : 'text-ink-soft'} aria-hidden />
                         <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold text-ink dark:text-gc">{a.label}</span><span className="block text-[12px] text-ink-faint">{a.sub}</span></span>
-                        {ok ? <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-primary-700"><CheckCircle2 size={14} />בוצע</span>
+                        {ok ? <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-primary-800"><CheckCircle2 size={14} />בוצע</span>
                           : isArmed ? null
                           : <button type="button" disabled={!!busy} onClick={() => setArmed(a.op)} className="min-h-9 rounded-xl border border-ink-300/80 px-3 text-[12.5px] font-semibold text-ink-soft disabled:opacity-50">ביצוע</button>}
                       </div>
                       {isArmed && !ok ? (
                         <div className="mt-2 flex items-center gap-2 border-t border-coral-300/40 pt-2">
-                          <AlertTriangle size={14} className="shrink-0 text-coral-600" /><span className="flex-1 text-[12.5px] text-coral-800">בטוח? הפעולה מיידית ונרשמת ביומן.</span>
+                          <AlertTriangle size={14} className="shrink-0 text-coral-800" /><span className="flex-1 text-[12.5px] text-coral-800">בטוח? הפעולה מיידית ונרשמת ביומן.</span>
                           <button type="button" onClick={() => setArmed(null)} className="min-h-9 rounded-xl px-3 text-[12.5px] text-ink-soft">ביטול</button>
                           <button type="button" disabled={!!busy} onClick={() => void run(a.op)} className="inline-flex min-h-9 items-center gap-1 rounded-xl bg-coral-600 px-3 text-[12.5px] font-bold text-coral-50 disabled:opacity-60">
                             {busy === a.op ? <Loader2 size={14} className="animate-spin" /> : null}כן, לבצע
@@ -145,7 +145,7 @@ export function IncidentSheet({ inv, onClose }: { inv: LogInv; onClose: () => vo
                     </div>
                   );
                 })}
-                {msg ? <p role={msg.tone === 'err' ? 'alert' : 'status'} className={cn('px-1 text-[12.5px] font-semibold', msg.tone === 'ok' ? 'text-primary-700' : 'text-coral-700')}>{msg.text}</p> : null}
+                {msg ? <p role={msg.tone === 'err' ? 'alert' : 'status'} className={cn('px-1 text-[12.5px] font-semibold', msg.tone === 'ok' ? 'text-primary-800' : 'text-coral-800')}>{msg.text}</p> : null}
                 <p className="px-1 text-[11.5px] text-ink-faint">שחרור חסימה דורש קוד שחזור, במסך אבטחה.</p>
               </div>
 

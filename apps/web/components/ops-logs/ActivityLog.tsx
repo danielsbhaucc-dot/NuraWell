@@ -56,7 +56,7 @@ function StoryRow({ s }: { s: Story }) {
         <ChevronLeft size={16} className={cn('shrink-0 text-ink-500 transition', open && '-rotate-90')} />
       </button>
       {open ? (
-        <ol className="mb-3 me-4 ms-[1.6rem] border-s border-forest-950/10 ps-5 dark:border-gc/15">
+        <ol className="mb-3 me-4 ms-[1.6rem] border-s border-forest-950/10 ps-5 dark:border-hairline">
           {s.events.map((e) => (
             <li key={e.id} className="relative py-1.5 text-[13px] text-ink-700 dark:text-ink-200">
               <span className={cn('absolute -start-[1.6rem] top-[0.7rem] h-1.5 w-1.5 rounded-full', STATUS[e.status].dot)} />
@@ -143,7 +143,7 @@ export function ActivityLog() {
               : (shown.length ? <ul className="divide-y divide-forest-950/[0.05] dark:divide-gc/10">{shown.map((e) => <EventRow key={e.id} e={e} />)}</ul> : <Empty title="שקט כאן" sub="אין אירועים שמתאימים לסינון." />)}
           </Glass>
         )}
-        {err && feed ? <p className="px-1 text-[12px] text-coral-700">{err}</p> : null}
+        {err && feed ? <p className="px-1 text-[12px] text-coral-800">{err}</p> : null}
       </Section>
 
       <Sheet open={sheet.open} onClose={sheet.hide} title="סינון">

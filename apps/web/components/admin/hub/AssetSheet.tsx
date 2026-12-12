@@ -30,7 +30,7 @@ export function AssetSheet({ assetKey, hub, onClose, onChanged }: { assetKey: st
         <div className="flex items-start gap-4">
           {hub ? <AssetThumb thumb={hub.thumb} kind={hub.kind} size="lg" className="h-24 w-24 shrink-0 rounded-[22px] sm:h-28 sm:w-28" /> : <div className="h-24 w-24 shrink-0 animate-pulse rounded-[22px] bg-primary-900/10" />}
           <div className="min-w-0 flex-1">
-            <p className="text-[11.5px] font-bold text-accent-700">{hub ? `${kindHe(hub.kind)}${hub.created_on ? ` · ${hub.created_on.split('-').reverse().join('.')}` : ''}` : '…'}</p>
+            <p className="text-[11.5px] font-bold text-accent-800">{hub ? `${kindHe(hub.kind)}${hub.created_on ? ` · ${hub.created_on.split('-').reverse().join('.')}` : ''}` : '…'}</p>
             <h2 className="mt-0.5 break-words font-[Rubik] text-xl font-bold leading-tight text-ink">{hub?.title || item?.title || assetKey.split('/').pop()}</h2>
             {st ? <span className={cn('mt-2 inline-flex rounded-full border px-2.5 py-0.5 text-[11.5px] font-bold', st.cls)}>{st.label}</span> : null}
           </div>

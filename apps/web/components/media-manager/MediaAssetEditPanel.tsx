@@ -146,7 +146,7 @@ export function MediaAssetEditPanel({
         </p>
       ) : null}
       {asset.kind === 'audio' && asset.folder?.startsWith('tts/') ? (
-        <p className="rounded-xl bg-iris-50/80 px-3 py-2 text-[11px] leading-relaxed text-iris-900 border border-iris-200/60">
+        <p className="rounded-xl border-s-4 border-s-iris-600 bg-surface/85 ring-1 ring-hairline/70 px-3 py-2 text-[11px] leading-relaxed text-iris-900 border border-iris-200/60">
           הקראת שאלה (ElevenLabs · Liam · מנוי מסחרי). ליצירה מחדש — ערכו את הטקסט בעורך הצעד ושמרו.
           {asset.credit?.license ? (
             <span className="mt-1 block text-iris-800/90">רישיון: {asset.credit.license}</span>
@@ -155,7 +155,7 @@ export function MediaAssetEditPanel({
       ) : null}
       <a
         href={`/ops/legal?tab=media&asset=${encodeURIComponent(`db:${asset.id}`)}`}
-        className="flex items-center justify-between rounded-xl border border-secondary-200/70 bg-secondary-50/70 px-3 py-2 text-[11px] font-bold text-secondary-900"
+        className="flex items-center justify-between rounded-xl border border-hairline border-s-4 border-s-secondary-600 bg-surface/85 px-3 py-2 text-[11px] font-bold text-secondary-900"
       >
         <span>מקור, רישיון וראיות משפטיות לקובץ הזה</span>
         <span aria-hidden>←</span>

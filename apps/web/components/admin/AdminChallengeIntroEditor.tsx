@@ -106,7 +106,7 @@ export function AdminChallengeIntroEditor() {
         type="button"
         disabled={saving}
         onClick={saveLines}
-        className="mt-4 inline-flex items-center gap-1 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-gc"
+        className="mt-4 inline-flex items-center gap-1 rounded-xl bg-primary-700 px-4 py-2 text-sm font-semibold text-on-dark"
       >
         {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
         שמור שורות

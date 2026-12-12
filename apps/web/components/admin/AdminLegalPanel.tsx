@@ -27,7 +27,7 @@ const LOG: Record<string, string> = { legal_view_timeline: 'צפייה בציר 
 function Pill({ ok, label }: { ok: boolean | null; label: string }) {
   return (
     <span className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold',
-      ok === null ? 'border-gc/60 text-ink-faint' : ok ? 'border-primary-300/70 bg-primary-500/10 text-primary-800' : 'border-coral-300/70 bg-coral-500/10 text-coral-800')}>
+      ok === null ? 'border-hairline text-ink-faint' : ok ? 'border-primary-300/70 bg-primary-500/10 text-primary-800' : 'border-coral-300/70 bg-coral-500/10 text-coral-800')}>
       {ok === null ? '•' : ok ? '✓' : '✗'} {label}
     </span>
   );
@@ -112,10 +112,10 @@ export function AdminLegalPanel() {
     <div dir="rtl" className="grid gap-5 lg:grid-cols-[320px_1fr]">
       {exportStepUp.dialog}
       <section className={cn(opsGlassCardClass, 'p-4')} aria-label="משתמשים">
-        <h2 className="mb-3 flex items-center gap-2 font-bold text-ink"><span className="grid h-6 w-6 place-items-center rounded-full bg-accent-100 text-xs text-accent-700">1</span>משתמשים עם תיעוד</h2>
+        <h2 className="mb-3 flex items-center gap-2 font-bold text-ink"><span className="grid h-6 w-6 place-items-center rounded-full bg-accent-100 text-xs text-accent-800">1</span>משתמשים עם תיעוד</h2>
         <label className="relative block">
           <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-faint" aria-hidden />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש לפי שם או מייל" className="w-full rounded-xl border border-gc/60 bg-glass/70 backdrop-blur-md py-2.5 pr-9 pl-3 text-sm outline-none focus:ring-2 focus:ring-primary-300" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש לפי שם או מייל" className="w-full rounded-xl border border-hairline bg-glass/70 backdrop-blur-md py-2.5 pr-9 pl-3 text-sm outline-none focus:ring-2 focus:ring-primary-300" />
         </label>
         <OpsDivider className="my-3 px-0 sm:px-0" />
         {!users ? <Loader2 className="mx-auto my-6 animate-spin text-ink-faint" /> : filtered.length === 0 ? <p className="py-6 text-center text-sm text-ink-faint">אין עדיין תיעוד</p> : (
@@ -123,7 +123,7 @@ export function AdminLegalPanel() {
             {filtered.map((u, i) => (
               <li key={u.user_id} className="relative py-1">
                 {i > 0 ? <Divider tone="teal" className="absolute inset-x-3 top-0" /> : null}
-                <button type="button" onClick={() => pick(u.user_id)} className={cn('w-full rounded-xl border px-3 py-2.5 text-start transition', sel === u.user_id ? 'border-primary-300 bg-primary-50/80' : 'border-transparent hover:bg-glass/60')}>
+                <button type="button" onClick={() => pick(u.user_id)} className={cn('w-full rounded-xl border px-3 py-2.5 text-start transition', sel === u.user_id ? 'border-hairline border-s-4 border-s-primary-600 bg-surface/85' : 'border-transparent hover:bg-glass/60')}>
                   <span className="block truncate text-sm font-bold text-ink">{u.name || 'ללא שם'}</span>
                   <span className="block truncate text-xs text-ink-faint" dir="ltr">{u.email}</span>
                   <span className="mt-1 flex items-center gap-2 text-[11px] text-ink-faint">{u.events} אירועים · אחרון: {u.last_action === 'grant' ? 'הסכמה' : 'ביטול'} {fmt(u.last_at)}</span>
@@ -135,7 +135,7 @@ export function AdminLegalPanel() {
       </section>
 
       <section className="space-y-4">
-        {err ? <p role="alert" className="rounded-xl bg-coral-50 px-3 py-2 text-sm font-semibold text-coral-700">{err}</p> : null}
+        {err ? <p role="alert" className="rounded-xl border-s-4 border-s-coral-600 bg-surface/85 ring-1 ring-hairline/70 px-3 py-2 text-sm font-semibold text-coral-800">{err}</p> : null}
         {!sel ? (
           <div className={cn(opsGlassCardClass, 'grid place-items-center p-10 text-center text-ink-faint')}><Scale className="mb-2 text-accent-500" />בחרו משתמש כדי לראות את ציר ההסכמות</div>
         ) : loading || !detail ? (
@@ -152,7 +152,7 @@ export function AdminLegalPanel() {
                   <button type="button" onClick={verify} disabled={!!busy} className={cn(opsGlassBtnClass, 'gap-2')}>{busy === 'verify' ? <Loader2 size={16} className="animate-spin" /> : <ShieldCheck size={16} />}בדיקת שלמות</button>
                   <button type="button" onClick={() => download('pdf')} disabled={!!busy || (blocked && !overrideReady)} className={cn(opsGlassBtnClass, 'gap-2')}>{busy === 'pdf' ? <Loader2 size={16} className="animate-spin" /> : <FileText size={16} />}PDF בלבד</button>
                   <button type="button" onClick={() => download('zip')} disabled={!!busy || (blocked && !overrideReady)} data-testid="legal-need-evidence"
-                    className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-gradient-to-l from-accent-500 to-accent-600 px-4 text-sm font-bold text-on-dark shadow-lg shadow-accent-900/15 disabled:opacity-50">
+                    className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-gradient-to-l from-accent-800 to-accent-800 px-4 text-sm font-bold text-on-dark shadow-lg shadow-accent-900/15 disabled:opacity-50">
                     {busy === 'export' ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}אני צריך ראיה
                   </button>
                 </div>
@@ -165,7 +165,7 @@ export function AdminLegalPanel() {
                     <div className="space-y-2">
                       <p className="text-[13px] leading-relaxed text-coral-900">העקיפה נרשמת ביומן, והמסמך יציין בעמוד הראשון שהופק למרות הכשלים, מי אישר, מתי ולמה.</p>
                       <label className="block text-xs font-bold text-ink-soft">למה צריך להפיק עכשיו (לפחות 10 תווים)
-                        <textarea value={ovrReason} onChange={(e) => setOvrReason(e.target.value)} maxLength={500} rows={2} className="mt-1 w-full rounded-xl border border-gc/60 bg-glass/70 px-3 py-2 text-sm font-normal outline-none backdrop-blur-md focus:ring-2 focus:ring-coral-300" />
+                        <textarea value={ovrReason} onChange={(e) => setOvrReason(e.target.value)} maxLength={500} rows={2} className="mt-1 w-full rounded-xl border border-hairline bg-glass/70 px-3 py-2 text-sm font-normal outline-none backdrop-blur-md focus:ring-2 focus:ring-coral-300" />
                       </label>
                       <label className="flex items-center gap-2 text-[13px] font-semibold text-ink">
                         <input type="checkbox" checked={ovrAck} onChange={(e) => setOvrAck(e.target.checked)} className="h-4 w-4 accent-coral-600" />
@@ -176,10 +176,10 @@ export function AdminLegalPanel() {
                 </div>
               ) : null}
               {made ? (
-                <p className="mt-3 rounded-xl border border-accent-300/50 bg-accent-50/40 px-3 py-2 text-[13px] font-semibold text-primary-900 backdrop-blur">הקובץ {made} הורד ומוצפן. הסיסמה שלו מחכה בלשונית ״תיקי ראיות״.</p>
+                <p className="mt-3 rounded-xl border border-hairline border-s-4 border-s-accent-600 bg-surface/85 px-3 py-2 text-[13px] font-semibold text-primary-900 backdrop-blur">הקובץ {made} הורד ומוצפן. הסיסמה שלו מחכה בלשונית ״תיקי ראיות״.</p>
               ) : null}
               {checks ? (
-                <div className={cn('mt-4 flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold', checks.ok ? 'border-primary-300/70 bg-primary-50/80 text-primary-800' : 'border-coral-300/70 bg-coral-50 text-coral-800')}>
+                <div className={cn('mt-4 flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold', checks.ok ? 'border-hairline border-s-4 border-s-primary-600 bg-surface/85 text-primary-800' : 'border-hairline border-s-4 border-s-coral-600 bg-surface/85 text-coral-800')}>
                   {checks.ok ? <CheckCircle2 size={18} /> : <ShieldAlert size={18} />}
                   {checks.ok ? `כל ${checks.checks.length} הרשומות תקינות: שרשרת, חתימה, נוסח, חותמת זמן וצילום` : 'נמצאו חריגות — פירוט בכל אירוע'} · {fmt(checks.checked_at)}
                 </div>
@@ -187,7 +187,7 @@ export function AdminLegalPanel() {
             </div>
 
             <AdminLegalPrecheck userId={detail.user.id} onChange={setPre} />
-            <div className="flex items-center gap-2 text-sm font-bold text-ink-soft"><span className="grid h-6 w-6 place-items-center rounded-full bg-accent-100 text-xs text-accent-700">2</span>ציר זמן</div>
+            <div className="flex items-center gap-2 text-sm font-bold text-ink-soft"><span className="grid h-6 w-6 place-items-center rounded-full bg-accent-100 text-xs text-accent-800">2</span>ציר זמן</div>
             <ol className="relative space-y-3 border-r-2 border-accent-200/80 pr-5">
               {detail.events.map((e, i) => {
                 const c = checkFor(e.id);
@@ -230,7 +230,7 @@ export function AdminLegalPanel() {
                               <img src={`/api/v1/ops/legal/image/${e.id}`} alt="צילום חלון ההסכמה" className="max-h-[420px] w-full object-contain" loading="lazy" />
                               <figcaption className="flex items-center justify-between px-3 py-2 text-xs text-ink-faint">
                                 <span className="flex items-center gap-1"><ImageIcon size={13} />צילום החלון</span>
-                                <a href={`/api/v1/ops/legal/image/${e.id}?download=1`} className="font-bold text-primary-700 underline">הורדה</a>
+                                <a href={`/api/v1/ops/legal/image/${e.id}?download=1`} className="font-bold text-primary-800 underline">הורדה</a>
                               </figcaption>
                             </figure>
                           ) : <p className="rounded-xl bg-glass/60 backdrop-blur-md p-3 text-xs text-ink-faint">אין צילום לאירוע זה</p>}
@@ -241,7 +241,7 @@ export function AdminLegalPanel() {
                             <summary className="cursor-pointer font-bold">הנוסח שהוצג</summary>
                             <div className="mt-2 space-y-1">{e.text_lines.map((l, j) => <p key={j}>{l}</p>)}</div>
                           </details>
-                          {c && c.problems.length ? <p className="rounded-xl bg-coral-50 p-3 text-xs font-semibold text-coral-700">חריגות: {c.problems.join(', ')}</p> : null}
+                          {c && c.problems.length ? <p className="rounded-xl border-s-4 border-s-coral-600 bg-surface/85 ring-1 ring-hairline/70 p-3 text-xs font-semibold text-coral-800">חריגות: {c.problems.join(', ')}</p> : null}
                         </div>
                       </div>
                     ) : null}
@@ -250,7 +250,7 @@ export function AdminLegalPanel() {
               })}
             </ol>
 
-            <div className="flex items-center gap-2 text-sm font-bold text-ink-soft"><span className="grid h-6 w-6 place-items-center rounded-full bg-accent-100 text-xs text-accent-700">3</span>יומן גישה לתיעוד</div>
+            <div className="flex items-center gap-2 text-sm font-bold text-ink-soft"><span className="grid h-6 w-6 place-items-center rounded-full bg-accent-100 text-xs text-accent-800">3</span>יומן גישה לתיעוד</div>
             <ul className={cn(opsGlassCardClass, 'p-2 text-sm')}>
               {detail.access_log.length === 0 ? <li className="p-3 text-ink-faint">אין גישות קודמות</li> : detail.access_log.map((l, i) => (
                 <li key={i} className="relative flex justify-between gap-3 px-3 py-2">{i > 0 ? <Divider tone="teal" className="absolute inset-x-3 top-0" /> : null}<span>{LOG[l.path] ?? l.path}</span><span className="text-xs text-ink-faint">{fmt(l.created_at)}</span></li>

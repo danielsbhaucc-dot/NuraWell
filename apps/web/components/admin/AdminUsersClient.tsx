@@ -148,12 +148,12 @@ function initialsOf(name: string | null | undefined, fallback = '?'): string {
 
 /** ערכת צבע יציבה לפי מזהה — נותן מראה צבעוני ועקבי לאווטארים */
 const AVATAR_GRADIENTS = [
-  'from-primary-400 to-secondary-500',
-  'from-iris-400 to-iris-500',
-  'from-secondary-400 to-secondary-500',
-  'from-accent-400 to-energy-500',
-  'from-coral-400 to-coral-500',
-  'from-iris-400 to-secondary-500',
+  'from-primary-600 to-secondary-700',
+  'from-iris-500 to-iris-700',
+  'from-secondary-600 to-secondary-800',
+  'from-accent-600 to-energy-700',
+  'from-coral-500 to-coral-700',
+  'from-iris-600 to-secondary-700',
 ];
 
 function gradientFor(id: string): string {
@@ -167,7 +167,7 @@ function Avatar({ id, name, size = 'md' }: { id: string; name: string | null; si
   return (
     <div
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-2xl bg-linear-to-br font-display font-black text-gc shadow-md ring-1 ring-gc/50',
+        'flex shrink-0 items-center justify-center rounded-2xl bg-linear-to-br font-display font-black text-on-dark shadow-btn',
         gradientFor(id),
         dim,
       )}
@@ -435,26 +435,27 @@ export function AdminUsersClient() {
 
       {/* חיפוש + תוצאות */}
       <div className="relative">
-        <Search className="pointer-events-none absolute inset-s-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary-600/70" />
+        <Search className="pointer-events-none absolute inset-s-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-ink-500" aria-hidden />
         <input
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="חיפוש לפי שם, אימייל או מזהה..."
+          aria-label="חיפוש משתמשים"
           dir="rtl"
-          className="w-full rounded-2xl border border-gc/60 bg-background-card/55 py-3.5 ps-12 pe-4 text-sm font-medium text-ink shadow-[0_8px_28px_rgba(16,185,129,0.08)] outline-hidden backdrop-blur-xl transition placeholder:text-ink-faint focus:border-primary-300/70 focus:ring-2 focus:ring-primary-400/40"
+          className="min-h-12 w-full rounded-2xl bg-surface/85 py-3 ps-12 pe-4 text-[15px] font-medium text-ink ring-1 ring-hairline shadow-float outline-hidden backdrop-blur-md transition-[box-shadow,background-color] duration-200 placeholder:text-ink-faint focus:bg-surface focus:ring-2 focus:ring-primary-600/45"
         />
       </div>
 
       {message ? (
         <p
-          className={cn(
-            'rounded-2xl border px-4 py-2.5 text-sm font-semibold backdrop-blur-md',
-            message.kind === 'ok'
-              ? 'border-primary-300/60 bg-primary-50/80 text-primary-800'
-              : 'border-coral-300/60 bg-coral-50/80 text-coral-800',
-          )}
+          role={message.kind === 'ok' ? 'status' : 'alert'}
+          className="relative overflow-hidden rounded-2xl bg-surface/85 py-3 pe-4 ps-5 text-sm font-semibold text-ink ring-1 ring-hairline/70 shadow-float"
         >
+          <span
+            aria-hidden
+            className={cn('absolute inset-y-2.5 inset-s-0 w-[3px] rounded-full', message.kind === 'ok' ? 'bg-primary-600' : 'bg-coral-600')}
+          />
           {message.text}
         </p>
       ) : null}
@@ -473,41 +474,43 @@ export function AdminUsersClient() {
           <p className="text-sm font-semibold text-ink-faint">לא נמצאו משתמשים</p>
         </div>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {list.map((u) => {
-            const label = u.full_name || u.email || u.id;
-            return (
-              <li key={u.id}>
-                <div className="group flex items-stretch rounded-2xl border border-gc/60 bg-background-card/45 shadow-[0_8px_24px_rgba(99,102,241,0.07)] backdrop-blur-xl transition-all hover:border-primary-300/70 hover:bg-background-card/70 hover:shadow-[0_12px_32px_rgba(16,185,129,0.16)]">
+        <section aria-label="רשימת משתמשים">
+          <p className="mb-2 px-1 text-[13px] font-semibold text-ink-soft">
+            {list.length === 1 ? 'משתמש אחד' : `${list.length} משתמשים`}
+          </p>
+          <ul className="overflow-hidden rounded-2xl bg-surface/85 ring-1 ring-hairline/70 shadow-float backdrop-blur-md divide-y divide-hairline/70 md:grid md:grid-cols-2 md:divide-y-0 md:[&>li]:border-b md:[&>li]:border-hairline/70 md:[&>li:nth-child(odd)]:border-e md:[&>li:last-child]:border-b-0 md:[&>li:nth-last-child(2):nth-child(odd)]:border-b-0">
+            {list.map((u) => {
+              const label = u.full_name || u.email || u.id;
+              return (
+                <li key={u.id} className="group/user relative flex items-center">
                   <button
                     type="button"
                     onClick={() => openUser(u.id)}
-                    className="flex min-w-0 flex-1 items-center gap-3 p-3.5 text-start active:scale-[0.99]"
+                    className="flex min-h-18 min-w-0 flex-1 items-center gap-3 py-3 pe-2 ps-4 text-start transition-colors duration-200 hover:bg-forest-950/3 active:bg-forest-950/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-600"
                   >
                     <Avatar id={u.id} name={u.full_name} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-display text-sm font-black text-ink">
-                        {u.full_name || 'ללא שם'}
+                      <p className="truncate text-[15px] font-bold text-ink">{u.full_name || 'ללא שם'}</p>
+                      <p className="truncate text-right text-[13px] text-ink-faint" dir="ltr">
+                        {u.email ?? u.id}
                       </p>
-                      <p className="truncate text-xs text-ink-faint">{u.email ?? u.id}</p>
-                      <div className="mt-1.5 flex flex-wrap gap-1">
-                        <span
-                          className={cn(
-                            'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold',
-                            u.onboarding_completed
-                              ? 'bg-primary-100/90 text-primary-800'
-                              : 'bg-accent-100/90 text-accent-800',
-                          )}
-                        >
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] font-medium text-ink-soft">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span aria-hidden className={cn('size-1.5 rounded-full', u.onboarding_completed ? 'bg-primary-600' : 'bg-accent-600')} />
                           {u.onboarding_completed ? 'השלים הרשמה' : 'הרשמה חלקית'}
                         </span>
                         {u.email_confirmed ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-secondary-100/90 px-2 py-0.5 text-[10px] font-bold text-secondary-800">
-                            <CheckCircle2 className="h-3 w-3" /> מאומת
+                          <span className="inline-flex items-center gap-1">
+                            <CheckCircle2 className="h-3.5 w-3.5 text-secondary-700" aria-hidden /> מאומת
                           </span>
-                        ) : null}
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 text-ink-faint">
+                            <span aria-hidden className="size-1.5 rounded-full ring-1 ring-ink-500" /> לא אומת
+                          </span>
+                        )}
                         {u.role && u.role !== 'user' ? (
-                          <span className="inline-flex items-center rounded-full bg-iris-100/90 px-2 py-0.5 text-[10px] font-bold text-iris-800">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-iris-800">
+                            <span aria-hidden className="size-1.5 rounded-full bg-iris-600" />
                             {u.role}
                           </span>
                         ) : null}
@@ -520,19 +523,19 @@ export function AdminUsersClient() {
                     disabled={deleting}
                     aria-label={`מחק את ${label}`}
                     title="מחיקת משתמש"
-                    className="m-2 shrink-0 self-center rounded-xl border border-coral-200/80 bg-coral-50/80 p-2 text-coral-700 transition hover:bg-coral-100 disabled:opacity-50"
+                    className="me-2 inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-ink-500 transition-colors duration-200 hover:bg-coral-500/10 hover:text-coral-700 focus-visible:text-coral-700 focus-visible:outline-2 focus-visible:outline-coral-700 disabled:opacity-50"
                   >
                     {deleting && pendingDelete?.id === u.id ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
                     ) : (
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4" aria-hidden />
                     )}
                   </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
 
       {/* פופאפ פרטי משתמש */}
@@ -567,7 +570,7 @@ export function AdminUsersClient() {
                 <button
                   type="button"
                   onClick={closeUser}
-                  className="absolute inset-e-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-gc/55 bg-background-card/45 text-ink-soft backdrop-blur-md hover:bg-background-card/70"
+                  className="absolute inset-e-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-hairline bg-background-card/45 text-ink-soft backdrop-blur-md hover:bg-background-card/70"
                   aria-label="סגור"
                 >
                   <X className="h-4 w-4" />
@@ -576,12 +579,12 @@ export function AdminUsersClient() {
             ) : (
               <>
                 {/* כותרת הפופאפ */}
-                <header className="relative shrink-0 border-b border-gc/40 bg-linear-to-l from-primary-100/50 via-background-card/30 to-secondary-100/40 px-4 pb-3 pt-4 sm:px-6">
+                <header className="relative shrink-0 border-b border-hairline bg-linear-to-l from-primary-100/50 via-background-card/30 to-secondary-100/40 px-4 pb-3 pt-4 sm:px-6">
                   <button
                     type="button"
                     onClick={closeUser}
                     disabled={saving || deleting}
-                    className="absolute inset-e-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-gc/55 bg-background-card/45 text-ink-soft backdrop-blur-md transition hover:bg-background-card/70 disabled:opacity-50 sm:inset-e-4 sm:top-4"
+                    className="absolute inset-e-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-hairline bg-background-card/45 text-ink-soft backdrop-blur-md transition hover:bg-background-card/70 disabled:opacity-50 sm:inset-e-4 sm:top-4"
                     aria-label="סגור"
                   >
                     <X className="h-4 w-4" />
@@ -602,7 +605,7 @@ export function AdminUsersClient() {
 
                   {/* טאבים */}
                   <div
-                    className="mt-4 flex gap-1.5 overflow-x-auto overscroll-x-contain rounded-2xl border border-gc/50 bg-background-card/35 p-1 backdrop-blur-md [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden"
+                    className="mt-4 flex gap-1.5 overflow-x-auto overscroll-x-contain rounded-2xl border border-hairline bg-background-card/35 p-1 backdrop-blur-md [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden"
                     style={{ WebkitOverflowScrolling: 'touch' }}
                   >
                     {(
@@ -622,7 +625,7 @@ export function AdminUsersClient() {
                         className={cn(
                           'flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all sm:text-sm',
                           tab === key
-                            ? 'bg-linear-to-br from-primary-500 to-secondary-600 text-gc shadow-md shadow-primary-600/25'
+                            ? 'bg-linear-to-br from-primary-700 to-secondary-700 text-on-dark shadow-md shadow-primary-600/25'
                             : 'text-ink-soft hover:bg-background-card/55 hover:text-ink',
                         )}
                         aria-pressed={tab === key}
@@ -747,7 +750,7 @@ export function AdminUsersClient() {
                           <StatChip key={c.label} label={c.label} value={c.value} tone={c.tone} />
                         ))}
                       </div>
-                      <div className="rounded-2xl border border-gc/45 bg-background-card/35 p-3 backdrop-blur-md">
+                      <div className="rounded-2xl border border-hairline bg-background-card/35 p-3 backdrop-blur-md">
                         <AdminUserJourneyDetail steps={detail.journeyReport.steps} />
                       </div>
                     </div>
@@ -764,7 +767,7 @@ export function AdminUsersClient() {
                             className={cn(
                               'flex-1 rounded-lg py-1.5 text-xs font-bold transition',
                               costDays === w.days
-                                ? 'bg-primary-600 text-gc shadow-xs'
+                                ? 'bg-primary-700 text-on-dark shadow-xs'
                                 : 'text-ink-soft hover:bg-background-card/70',
                             )}
                           >
@@ -790,7 +793,7 @@ export function AdminUsersClient() {
                             </p>
                           </div>
                           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2">
-                            <div className="rounded-2xl border border-primary-200/70 bg-primary-50/60 p-3">
+                            <div className="rounded-2xl border border-hairline border-s-4 border-s-primary-600 bg-surface/85 p-3">
                               <p className="flex items-center gap-1.5 text-xs font-bold text-primary-800">
                                 <MessageSquare className="h-3.5 w-3.5" /> צ׳אט
                               </p>
@@ -799,7 +802,7 @@ export function AdminUsersClient() {
                               </p>
                               <p className="text-[11px] text-ink-faint">{cost.counts.chatMessages} הודעות</p>
                             </div>
-                            <div className="rounded-2xl border border-accent-200/70 bg-accent-50/60 p-3">
+                            <div className="rounded-2xl border border-hairline border-s-4 border-s-accent-600 bg-surface/85 p-3">
                               <p className="flex items-center gap-1.5 text-xs font-bold text-accent-800">
                                 <Sparkles className="h-3.5 w-3.5" /> נתב וקובץ חי
                               </p>
@@ -808,7 +811,7 @@ export function AdminUsersClient() {
                               </p>
                               <p className="text-[11px] text-ink-faint">אומדן לכל תור</p>
                             </div>
-                            <div className="rounded-2xl border border-iris-200/70 bg-iris-50/60 p-3">
+                            <div className="rounded-2xl border border-hairline border-s-4 border-s-iris-600 bg-surface/85 p-3">
                               <p className="flex items-center gap-1.5 text-xs font-bold text-iris-800">
                                 <Bell className="h-3.5 w-3.5" /> התראות
                               </p>
@@ -822,7 +825,7 @@ export function AdminUsersClient() {
                                   : ''}
                               </p>
                             </div>
-                            <div className="rounded-2xl border border-secondary-200/70 bg-secondary-50/60 p-3">
+                            <div className="rounded-2xl border border-hairline border-s-4 border-s-secondary-600 bg-surface/85 p-3">
                               <p className="flex items-center gap-1.5 text-xs font-bold text-secondary-800">
                                 <Video className="h-3.5 w-3.5" /> וידאו
                               </p>
@@ -835,7 +838,7 @@ export function AdminUsersClient() {
                             </div>
                           </div>
                           {cost.byModel && cost.byModel.length > 0 ? (
-                            <div className="rounded-2xl border border-gc/45 bg-background-card/40 p-3">
+                            <div className="rounded-2xl border border-hairline bg-background-card/40 p-3">
                               <p className="mb-2 text-xs font-bold text-ink-soft">פירוק לפי מודל כותב</p>
                               <ul className="space-y-1.5">
                                 {cost.byModel.map((m) => (
@@ -871,13 +874,13 @@ export function AdminUsersClient() {
                 </div>
 
                 {/* פעולות */}
-                <footer className="shrink-0 border-t border-gc/40 bg-background-card/25 px-4 py-3 backdrop-blur-md sm:px-6">
+                <footer className="shrink-0 border-t border-hairline bg-background-card/25 px-4 py-3 backdrop-blur-md sm:px-6">
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => void save()}
                       disabled={saving || deleting}
-                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-primary-600 to-secondary-500 px-4 py-3 text-sm font-black text-gc shadow-lg shadow-primary-500/25 transition active:scale-[0.99] disabled:opacity-60"
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-primary-700 to-secondary-700 px-4 py-3 text-sm font-black text-on-dark shadow-lg shadow-primary-500/25 transition active:scale-[0.99] disabled:opacity-60"
                     >
                       {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                       שמירה ועדכון אלמוג
@@ -891,7 +894,7 @@ export function AdminUsersClient() {
                         )
                       }
                       disabled={saving || deleting}
-                      className="inline-flex items-center justify-center gap-2 rounded-2xl border border-coral-300/70 bg-coral-50/70 px-4 py-3 text-sm font-bold text-coral-700 backdrop-blur-md transition hover:bg-coral-100/80 disabled:opacity-60"
+                      className="inline-flex items-center justify-center gap-2 rounded-2xl border border-coral-600/35 bg-surface/85 px-4 py-3 text-sm font-bold text-coral-800 backdrop-blur-md transition hover:bg-coral-100/80 disabled:opacity-60"
                       aria-label="מחיקה מלאה"
                     >
                       {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
@@ -902,7 +905,7 @@ export function AdminUsersClient() {
                     <p
                       className={cn(
                         'mt-2 flex items-center gap-1.5 text-xs font-semibold',
-                        message.kind === 'ok' ? 'text-primary-700' : 'text-coral-700',
+                        message.kind === 'ok' ? 'text-primary-800' : 'text-coral-800',
                       )}
                     >
                       <Activity className="h-3.5 w-3.5" />
@@ -920,7 +923,7 @@ export function AdminUsersClient() {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-gc/60 bg-background-card/60 px-3 py-2.5 text-sm font-medium text-ink outline-hidden backdrop-blur-sm transition focus:border-primary-300/70 focus:ring-2 focus:ring-primary-400/40';
+  'w-full rounded-xl border border-hairline bg-background-card/60 px-3 py-2.5 text-sm font-medium text-ink outline-hidden backdrop-blur-sm transition focus:border-primary-300/70 focus:ring-2 focus:ring-primary-400/40';
 
 function SelectInput({
   value,
@@ -951,10 +954,10 @@ function SelectInput({
 }
 
 const SECTION_TONES = {
-  emerald: 'from-primary-500 to-secondary-600 text-primary-700',
-  sky: 'from-secondary-500 to-secondary-600 text-secondary-700',
+  emerald: 'from-primary-500 to-secondary-600 text-primary-800',
+  sky: 'from-secondary-500 to-secondary-600 text-secondary-800',
   violet: 'from-iris-500 to-iris-600 text-iris-700',
-  amber: 'from-accent-500 to-energy-600 text-accent-700',
+  amber: 'from-accent-500 to-energy-600 text-accent-800',
 } as const;
 
 function Section({
@@ -969,7 +972,7 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-gc/45 bg-background-card/30 p-3.5 backdrop-blur-md sm:p-4">
+    <section className="rounded-2xl border border-hairline bg-background-card/30 p-3.5 backdrop-blur-md sm:p-4">
       <div className="mb-3 flex items-center gap-2">
         <span
           className={cn(
@@ -997,9 +1000,9 @@ function Field({ label, className, children }: { label: string; className?: stri
 
 const CHIP_TONES = {
   slate: 'border-hairline/70 bg-surface-sunken/70 text-ink-soft',
-  emerald: 'border-primary-200/70 bg-primary-50/80 text-primary-800',
-  sky: 'border-secondary-200/70 bg-secondary-50/80 text-secondary-800',
-  violet: 'border-iris-200/70 bg-iris-50/80 text-iris-800',
+  emerald: 'border-hairline border-s-4 border-s-primary-600 bg-surface/85 text-primary-800',
+  sky: 'border-hairline border-s-4 border-s-secondary-600 bg-surface/85 text-secondary-800',
+  violet: 'border-hairline border-s-4 border-s-iris-600 bg-surface/85 text-iris-800',
 } as const;
 
 function StatChip({ label, value, tone }: { label: string; value: number; tone: keyof typeof CHIP_TONES }) {
@@ -1058,7 +1061,7 @@ function NotifyTestToggle({
             ? 'חשבון אדמין — מקבל התראות אוטומטיות רק כשהמתג פעיל.'
             : 'משתמש רגיל מקבל התראות בכל מקרה; המתג מסמן אותו כחשבון בדיקה.'}
         </p>
-        {err ? <p className="mt-1 text-xs text-coral-600">{err}</p> : null}
+        {err ? <p className="mt-1 text-xs text-coral-800">{err}</p> : null}
       </div>
       <button
         type="button"

@@ -165,11 +165,11 @@ function TtsStatusBadge({ text, tts }: { text: string; tts?: QuestionTtsMeta | n
   }
   if (tts?.status === 'ready' && tts.url) {
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-700">
+      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-800">
         <Volume2 className="w-3 h-3" />
         הקראה מוכנה
         {tts.size_bytes ? (
-          <span className="font-normal text-primary-600/80">
+          <span className="font-normal text-primary-800/80">
             ({Math.max(1, Math.round(tts.size_bytes / 1024))}KB)
           </span>
         ) : null}
@@ -178,13 +178,13 @@ function TtsStatusBadge({ text, tts }: { text: string; tts?: QuestionTtsMeta | n
   }
   if (tts?.status === 'error') {
     return (
-      <span className="text-[11px] font-bold text-coral-600" title={tts.error}>
+      <span className="text-[11px] font-bold text-coral-800" title={tts.error}>
         שגיאת הקראה — ינסה שוב בשמירה
       </span>
     );
   }
   return (
-    <span className="text-[11px] font-semibold text-accent-700">יווצר/יעודכן בשמירה</span>
+    <span className="text-[11px] font-semibold text-accent-800">יווצר/יעודכן בשמירה</span>
   );
 }
 
@@ -970,7 +970,7 @@ export function StepEditor({ step }: StepEditorProps) {
           <button
             type="button"
             onClick={() => router.push(`${pathname.startsWith('/ops') ? '/ops' : ''}/steps/${step!.id}/preview`)}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-gc/55 bg-background-card/40 px-4 py-2 text-sm font-bold text-ink"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-hairline bg-background-card/40 px-4 py-2 text-sm font-bold text-ink"
             title="כך המשתמשים יראו את הגרסה השמורה"
           >
             <BookOpen className="w-4 h-4" />
@@ -1130,7 +1130,7 @@ export function StepEditor({ step }: StepEditorProps) {
             </Field>
             <Field label="סטטוס">
               <button onClick={() => setIsPublished(!isPublished)}
-                className={`w-full py-2.5 rounded-xl font-bold text-sm transition-all ${isPublished ? 'bg-primary-100 text-primary-700' : 'bg-surface text-ink-faint'}`}>
+                className={`w-full py-2.5 rounded-xl font-bold text-sm transition-all ${isPublished ? 'bg-primary-100 text-primary-800' : 'bg-surface text-ink-faint'}`}>
                 {isPublished ? '✓ פורסם' : 'טיוטה'}
               </button>
             </Field>
@@ -1252,7 +1252,7 @@ export function StepEditor({ step }: StepEditorProps) {
             {immersiveAttentionStops.map((stop, si) => (
               <div key={stop.id || si} className="p-3 rounded-xl bg-background-card border border-secondary-100 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-secondary-700">נקודה {si + 1}</span>
+                  <span className="text-xs font-bold text-secondary-800">נקודה {si + 1}</span>
                   <button
                     onClick={() => setImmersiveAttentionStops(prev => prev.filter((_, i) => i !== si))}
                     className="text-coral-400 hover:text-coral-600"
@@ -1313,7 +1313,7 @@ export function StepEditor({ step }: StepEditorProps) {
                           }}
                           className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold ${
                             stop.correct_option_index === oi
-                              ? 'border-primary-500 bg-primary-500 text-gc'
+                              ? 'border-primary-500 bg-primary-700 text-on-dark'
                               : 'border-ink-300 text-ink-faint'
                           }`}
                         >
@@ -1367,7 +1367,7 @@ export function StepEditor({ step }: StepEditorProps) {
                           arr[si] = { ...arr[si], options };
                           setImmersiveAttentionStops(arr);
                         }}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-secondary-600 hover:text-secondary-800"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-secondary-800 hover:text-secondary-800"
                       >
                         <Plus className="h-3.5 w-3.5" /> הוסף אפשרות
                       </button>
@@ -1453,7 +1453,7 @@ export function StepEditor({ step }: StepEditorProps) {
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
-                  <ChevronDown className={`w-4 h-4 text-primary-700 transition-transform ${expandedQuiz === qi ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-4 h-4 text-primary-800 transition-transform ${expandedQuiz === qi ? 'rotate-180' : ''}`} />
                 </div>
               </button>
               {expandedQuiz === qi && (
@@ -1471,7 +1471,7 @@ export function StepEditor({ step }: StepEditorProps) {
                     <div key={oi} className="flex items-center gap-2">
                       <button type="button" onClick={() => {
                         const arr = [...quizQuestions]; arr[qi] = { ...arr[qi], correct_index: oi }; setQuizQuestions(arr);
-                      }} className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0 ${q.correct_index === oi ? 'bg-primary-500 text-gc' : 'bg-hairline text-ink-faint'}`}>
+                      }} className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0 ${q.correct_index === oi ? 'bg-primary-700 text-on-dark' : 'bg-hairline text-ink-faint'}`}>
                         {String.fromCharCode(1488 + oi)}
                       </button>
                       <input value={opt} onChange={e => {
@@ -1522,7 +1522,7 @@ export function StepEditor({ step }: StepEditorProps) {
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
-                  <ChevronDown className={`w-4 h-4 text-accent-700 transition-transform ${expandedGame === gi ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-4 h-4 text-accent-800 transition-transform ${expandedGame === gi ? 'rotate-180' : ''}`} />
                 </div>
               </button>
               {expandedGame === gi && (
@@ -1538,11 +1538,11 @@ export function StepEditor({ step }: StepEditorProps) {
                   }} className="input-field" placeholder="טקסט הטענה" />
                   <div className="flex items-center gap-3">
                     <button type="button" onClick={() => { const arr = [...gameItems]; arr[gi] = { ...arr[gi], is_true: true }; setGameItems(arr); }}
-                      className={`px-4 py-2 rounded-lg font-bold text-sm ${g.is_true ? 'bg-primary-100 text-primary-700' : 'bg-surface text-ink-faint'}`}>
+                      className={`px-4 py-2 rounded-lg font-bold text-sm ${g.is_true ? 'bg-primary-100 text-primary-800' : 'bg-surface text-ink-faint'}`}>
                       ✓ נכון
                     </button>
                     <button type="button" onClick={() => { const arr = [...gameItems]; arr[gi] = { ...arr[gi], is_true: false }; setGameItems(arr); }}
-                      className={`px-4 py-2 rounded-lg font-bold text-sm ${!g.is_true ? 'bg-coral-100 text-coral-600' : 'bg-surface text-ink-faint'}`}>
+                      className={`px-4 py-2 rounded-lg font-bold text-sm ${!g.is_true ? 'bg-coral-100 text-coral-800' : 'bg-surface text-ink-faint'}`}>
                       ✗ לא נכון
                     </button>
                   </div>
@@ -1584,7 +1584,7 @@ export function StepEditor({ step }: StepEditorProps) {
                   </Field>
                 </div>
               </div>
-              <button onClick={() => setCommitment(null)} className="text-sm text-coral-500 hover:text-coral-700">
+              <button onClick={() => setCommitment(null)} className="text-sm text-coral-800 hover:text-coral-700">
                 הסר התחייבות
               </button>
             </div>
@@ -1697,13 +1697,13 @@ export function StepEditor({ step }: StepEditorProps) {
                   )}
 
                   {r.scan_error && (
-                    <p className="rounded-lg bg-coral-50 px-2 py-1 text-xs font-semibold text-coral-700 border border-coral-200">
+                    <p className="rounded-lg border-s-4 border-s-coral-600 bg-surface/85 ring-1 ring-hairline/70 px-2 py-1 text-xs font-semibold text-coral-800 border border-coral-200">
                       {r.scan_error}
                     </p>
                   )}
 
                   <button type="button" onClick={() => setResearches(prev => prev.filter((_, i) => i !== ri))}
-                    className="text-coral-500 hover:text-coral-700 text-sm font-semibold">מחק מחקר</button>
+                    className="text-coral-800 hover:text-coral-700 text-sm font-semibold">מחק מחקר</button>
                 </div>
               )}
             </div>
@@ -1746,7 +1746,7 @@ export function StepEditor({ step }: StepEditorProps) {
                 style={{ background: 'linear-gradient(135deg, rgba(249,115,22,0.15), rgba(251,146,60,0.10))' }}
               >
                 <span className="text-sm font-bold text-energy-900">משימה {ti + 1}: {t.title || 'ללא כותרת'}</span>
-                <ChevronDown className={`w-4 h-4 text-energy-700 transition-transform ${expandedTask === ti ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`w-4 h-4 text-energy-800 transition-transform ${expandedTask === ti ? 'rotate-180' : ''}`} />
               </button>
               {expandedTask === ti && (
                 <div className="p-3 space-y-2">
@@ -1986,7 +1986,7 @@ export function StepEditor({ step }: StepEditorProps) {
                           }
                           setTasks(arr);
                         }}
-                        className="text-[11px] font-semibold text-energy-700 hover:text-energy-900"
+                        className="text-[11px] font-semibold text-energy-800 hover:text-energy-900"
                       >
                         {t.leveling ? 'הסר סולם' : 'הוסף סולם'}
                       </button>
@@ -2085,7 +2085,7 @@ export function StepEditor({ step }: StepEditorProps) {
                                     })
                                   );
                                 }}
-                                className="text-coral-500 text-[10px] font-semibold"
+                                className="text-coral-800 text-[10px] font-semibold"
                               >
                                 מחק
                               </button>
@@ -2127,7 +2127,7 @@ export function StepEditor({ step }: StepEditorProps) {
                               })
                             );
                           }}
-                          className="text-[11px] font-semibold text-energy-700"
+                          className="text-[11px] font-semibold text-energy-800"
                         >
                           + הוסף רמה
                         </button>
@@ -2138,7 +2138,7 @@ export function StepEditor({ step }: StepEditorProps) {
                   </div>
 
                   <button onClick={() => setTasks(prev => prev.filter((_, i) => i !== ti))}
-                    className="text-coral-500 hover:text-coral-700 text-sm font-semibold">מחק משימה</button>
+                    className="text-coral-800 hover:text-coral-700 text-sm font-semibold">מחק משימה</button>
                 </div>
               )}
             </div>
@@ -2163,7 +2163,7 @@ export function StepEditor({ step }: StepEditorProps) {
                 style={{ background: 'linear-gradient(135deg, rgba(16,185,129,0.16), rgba(6,182,212,0.10))' }}
               >
                 <span className="text-sm font-bold text-primary-900">הרגל {hi + 1}: {h.title || 'ללא כותרת'}</span>
-                <ChevronDown className={`w-4 h-4 text-primary-700 transition-transform ${expandedHabit === hi ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`w-4 h-4 text-primary-800 transition-transform ${expandedHabit === hi ? 'rotate-180' : ''}`} />
               </button>
               {expandedHabit === hi && (
                 <div className="p-3 space-y-2">
@@ -2244,7 +2244,7 @@ export function StepEditor({ step }: StepEditorProps) {
                     </Field>
                   ) : null}
                   <button onClick={() => setHabits(prev => prev.filter((_, i) => i !== hi))}
-                    className="text-coral-500 hover:text-coral-700 text-sm font-semibold">מחק הרגל</button>
+                    className="text-coral-800 hover:text-coral-700 text-sm font-semibold">מחק הרגל</button>
                 </div>
               )}
             </div>
@@ -2331,7 +2331,7 @@ export function StepEditor({ step }: StepEditorProps) {
             <h3 className="text-lg font-black" style={{ color: '#1A1730' }}>
               {saveHasTts ? 'שומר ויוצר הקראות' : 'שומר צעד'}
             </h3>
-            <p className="mt-1 text-sm font-bold text-primary-700">
+            <p className="mt-1 text-sm font-bold text-primary-800">
               {saveHasTts ? `${SAVE_STAGES[saveStageIndex]?.label}…` : 'שומר את הצעד…'}
             </p>
 

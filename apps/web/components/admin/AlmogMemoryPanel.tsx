@@ -164,7 +164,7 @@ export function AlmogMemoryPanel({ userId }: Props) {
       style={glassPanelStyle}
       aria-labelledby="almog-memory-heading"
     >
-      <header className="flex items-start justify-between gap-3 px-4 py-3 border-b border-gc/40">
+      <header className="flex items-start justify-between gap-3 px-4 py-3 border-b border-hairline">
         <div className="flex items-center gap-2">
           <div
             className="flex h-9 w-9 items-center justify-center rounded-xl text-iris-700"
@@ -182,7 +182,7 @@ export function AlmogMemoryPanel({ userId }: Props) {
           </div>
         </div>
         {!loading && items.length > 0 ? (
-          <span className="shrink-0 rounded-lg bg-background-card/40 px-2 py-1 text-[10px] font-bold text-iris-900 border border-gc/50">
+          <span className="shrink-0 rounded-lg bg-background-card/40 px-2 py-1 text-[10px] font-bold text-iris-900 border border-hairline">
             {items.length} פריטים
           </span>
         ) : null}
@@ -204,7 +204,7 @@ export function AlmogMemoryPanel({ userId }: Props) {
         ) : (
           <div className="space-y-4">
             {error ? (
-              <p className="text-xs font-medium text-coral-700 bg-coral-50/80 rounded-lg px-2 py-1">
+              <p className="text-xs font-medium text-coral-800 border-s-4 border-s-coral-600 bg-surface/85 ring-1 ring-hairline/70 rounded-lg px-2 py-1">
                 {error}
               </p>
             ) : null}
@@ -249,7 +249,7 @@ export function AlmogMemoryPanel({ userId }: Props) {
                         onClick={() => void remove(item.id)}
                         disabled={deletingId === item.id}
                         title="מחק זיכרון שגוי"
-                        className="shrink-0 p-1.5 rounded-lg text-coral-700/80 hover:bg-coral-50/80 hover:text-coral-800 disabled:opacity-50"
+                        className="shrink-0 p-1.5 rounded-lg text-coral-800/80 hover:bg-coral-50/80 hover:text-coral-800 disabled:opacity-50"
                       >
                         {deletingId === item.id ? (
                           <Loader2 className="w-4 h-4 animate-spin" />

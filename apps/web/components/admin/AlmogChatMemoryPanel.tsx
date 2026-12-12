@@ -506,7 +506,7 @@ export function AlmogChatMemoryPanel({
 
   if (error || !data) {
     return (
-      <div className="rounded-xl border border-coral-200 bg-coral-50/80 p-4 text-coral-800">
+      <div className="rounded-xl border border-hairline border-s-4 border-s-coral-600 bg-surface/85 p-4 text-coral-800">
         {error ?? 'לא נטען'}
       </div>
     );
@@ -514,7 +514,7 @@ export function AlmogChatMemoryPanel({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-iris-200/80 bg-iris-50/60 p-4">
+      <section className="rounded-2xl border border-hairline border-s-4 border-s-iris-600 bg-surface/85 p-4">
         <div className="flex items-start gap-2">
           <Shield className="mt-0.5 h-4 w-4 shrink-0 text-iris-700" />
           <div className="text-xs leading-relaxed text-iris-900">
@@ -632,7 +632,7 @@ export function AlmogChatMemoryPanel({
                         type="button"
                         disabled={busy}
                         onClick={() => void runAction(s.id, 'delete')}
-                        className="inline-flex items-center gap-1 rounded-lg border border-coral-200 bg-coral-50 px-2 py-1 font-medium text-coral-700 disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-coral-600/35 bg-surface/85 px-2 py-1 font-medium text-coral-800 disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         מחיקה
@@ -641,7 +641,7 @@ export function AlmogChatMemoryPanel({
                     </div>
 
                     {actionMsg ? (
-                      <p className="flex items-center gap-1 text-primary-700">
+                      <p className="flex items-center gap-1 text-primary-800">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         {actionMsg}
                       </p>
@@ -708,7 +708,7 @@ export function AlmogChatMemoryPanel({
                             type="button"
                             disabled={busy}
                             onClick={() => void cancelAccessRequest(s.id)}
-                            className="mb-2 inline-flex items-center gap-1 rounded-lg border border-coral-300 bg-glass/80 px-3 py-1.5 text-xs font-bold text-coral-700 disabled:opacity-50"
+                            className="mb-2 inline-flex items-center gap-1 rounded-lg border border-coral-300 bg-glass/80 px-3 py-1.5 text-xs font-bold text-coral-800 disabled:opacity-50"
                           >
                             <Ban className="h-3.5 w-3.5" />
                             בטל בקשה (מחק התראה מהמשתמש)
@@ -774,7 +774,7 @@ export function AlmogChatMemoryPanel({
                             type="button"
                             disabled={busy}
                             onClick={() => void sendToUser(s.id)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-iris-200 bg-iris-50 px-2 py-1 font-medium text-iris-800 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg border border-iris-600/35 bg-surface/85 px-2 py-1 font-medium text-iris-800 disabled:opacity-50"
                           >
                             <Download className="h-3.5 w-3.5" />
                             שלח קישור למשתמש
@@ -797,7 +797,7 @@ export function AlmogChatMemoryPanel({
                           {transcriptLoading ? (
                             <Loader2 className="h-4 w-4 animate-spin text-ink-faint" />
                           ) : transcriptError ? (
-                            <p className="text-coral-600">{transcriptError}</p>
+                            <p className="text-coral-800">{transcriptError}</p>
                           ) : filteredTranscript && filteredTranscript.length > 0 ? (
                             <ul className="max-h-80 space-y-2 overflow-auto rounded-lg bg-surface-sunken p-2">
                               {filteredTranscript.map((t, i) => (

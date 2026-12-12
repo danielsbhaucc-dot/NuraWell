@@ -52,12 +52,12 @@ export function TranscriptAccessCountdown({ accessUntil, className }: Transcript
 
   const boxClass =
     tone === 'expired'
-      ? 'border-coral-300 bg-coral-50/90 text-coral-900'
+      ? 'border-hairline border-s-4 border-s-coral-600 bg-surface/85 text-coral-900'
       : tone === 'critical'
-        ? 'border-energy-300 bg-energy-50/90 text-energy-950'
+        ? 'border-hairline border-s-4 border-s-energy-600 bg-surface/85 text-energy-950'
         : tone === 'warning'
-          ? 'border-accent-300 bg-accent-50/90 text-accent-950'
-          : 'border-primary-300 bg-primary-50/90 text-primary-950';
+          ? 'border-hairline border-s-4 border-s-accent-600 bg-surface/85 text-accent-950'
+          : 'border-hairline border-s-4 border-s-primary-600 bg-surface/85 text-primary-950';
 
   let endLabel = '—';
   try {

@@ -21,7 +21,7 @@ const fmt = (iso: string | null | undefined) =>
 const STATE: Record<ItemState, { label: string; cls: string; Icon: typeof Circle }> = {
   done: { label: 'הושלם', cls: 'border-primary-300/60 bg-primary-500/15 text-primary-800', Icon: CheckCircle2 },
   partial: { label: 'בתהליך', cls: 'border-accent-300/60 bg-accent-400/15 text-accent-800', Icon: Clock },
-  open: { label: 'פתוח', cls: 'border-gc/60 bg-background-card/40 text-ink-soft', Icon: Circle },
+  open: { label: 'פתוח', cls: 'border-hairline bg-background-card/40 text-ink-soft', Icon: Circle },
   overdue: { label: 'דורש טיפול', cls: 'border-coral-300/60 bg-coral-500/10 text-coral-800', Icon: AlertTriangle },
 };
 
@@ -32,7 +32,7 @@ function Badge({ s }: { s: ItemState }) {
 
 function Toggle({ checked, label, busy, onChange }: { checked: boolean; label: string; busy: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className={cn('flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border px-3 py-2 text-sm transition', checked ? 'border-primary-300/60 bg-primary-500/10' : 'border-gc/50 bg-background-card/30 hover:bg-background-card/50')}>
+    <label className={cn('flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border px-3 py-2 text-sm transition', checked ? 'border-primary-300/60 bg-primary-500/10' : 'border-hairline bg-background-card/30 hover:bg-background-card/50')}>
       <input type="checkbox" className="peer sr-only" checked={checked} disabled={busy} onChange={(e) => onChange(e.target.checked)} />
       <span aria-hidden className={cn('grid size-5 shrink-0 place-items-center rounded-md border transition peer-focus-visible:ring-2 peer-focus-visible:ring-primary-400/50', checked ? 'border-primary-500 bg-primary-500 text-background-card' : 'border-ink-300 bg-background-card/60')}>
         {busy ? <Loader2 size={12} className="animate-spin" /> : checked ? '✓' : null}
@@ -56,7 +56,7 @@ function ItemCard({ n, item, data, rows, busy, set }: { n: number; item: Complia
   return (
     <div className={cn('transition-colors', open && 'bg-background-card/30')}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={pid} className="flex min-h-14 w-full items-center gap-3 px-4 py-3.5 text-start transition hover:bg-background-card/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-400/50 sm:px-5">
-        <span className={cn('grid size-8 shrink-0 place-items-center rounded-xl font-display text-xs font-black shadow-sm', state === 'done' ? 'bg-primary-500/15 text-primary-700' : 'bg-gradient-to-br from-primary-500 to-secondary-600 text-background-card shadow-primary-600/30')}>{String(n).padStart(2, '0')}</span>
+        <span className={cn('grid size-8 shrink-0 place-items-center rounded-xl font-display text-xs font-black shadow-sm', state === 'done' ? 'bg-primary-500/15 text-primary-800' : 'bg-gradient-to-br from-primary-500 to-secondary-600 text-background-card shadow-primary-600/30')}>{String(n).padStart(2, '0')}</span>
         <span className="min-w-0 flex-1">
           <span className={cn('block font-display text-[15px] font-bold leading-snug', state === 'done' ? 'text-ink-soft' : 'text-ink')}>{item.title}</span>
           {due ? <span className="mt-0.5 block text-[11px] font-semibold text-ink-faint">{due}</span> : null}
@@ -66,8 +66,8 @@ function ItemCard({ n, item, data, rows, busy, set }: { n: number; item: Complia
       </button>
       {open ? (
         <div id={pid} className="space-y-4 px-4 pb-5 pt-1 sm:px-5 sm:ps-16">
-          <div className="rounded-2xl border border-accent-300/40 bg-accent-50/40 px-3.5 py-3"><p className="text-[11px] font-black tracking-wide text-accent-700">למה זה חשוב</p><p className="mt-1 text-sm leading-relaxed text-ink-soft">{item.why}</p></div>
-          <p className="text-[11px] font-black tracking-wide text-primary-700">איך עושים</p>
+          <div className="rounded-2xl border border-hairline border-s-4 border-s-accent-600 bg-surface/85 px-3.5 py-3"><p className="text-[11px] font-black tracking-wide text-accent-800">למה זה חשוב</p><p className="mt-1 text-sm leading-relaxed text-ink-soft">{item.why}</p></div>
+          <p className="text-[11px] font-black tracking-wide text-primary-800">איך עושים</p>
           <ol className="-mt-2 list-decimal space-y-1.5 ps-5 text-sm leading-relaxed text-ink-soft marker:font-bold marker:text-primary-600">{item.how.map((h) => <li key={h}>{h}</li>)}</ol>
 
           {item.auto === 'thresholds' ? (
@@ -75,7 +75,7 @@ function ItemCard({ n, item, data, rows, busy, set }: { n: number; item: Complia
               {[{ at: THRESHOLDS.dpo, l: 'בדיקה חוזרת של ממונה פרטיות' }, { at: THRESHOLDS.ppaNotice, l: 'הודעה לרשות להגנת הפרטיות' }].map((t) => {
                 const pct = Math.min(100, (u / t.at) * 100);
                 return (
-                  <div key={t.at} className="rounded-2xl border border-gc/50 bg-background-card/30 p-3">
+                  <div key={t.at} className="rounded-2xl border border-hairline bg-background-card/30 p-3">
                     <div className="flex items-center justify-between text-xs font-bold text-ink-soft"><span className="inline-flex items-center gap-1"><Users size={13} />{t.l}</span><span dir="ltr">{u.toLocaleString('he-IL')} / {t.at.toLocaleString('he-IL')}</span></div>
                     <div className="mt-2 h-2 overflow-hidden rounded-full bg-hairline/60"><div className={cn('h-full rounded-full', u >= t.at ? 'bg-coral-500' : 'bg-primary-500/80')} style={{ width: `${Math.max(pct, 1.5)}%` }} /></div>
                   </div>
@@ -83,9 +83,9 @@ function ItemCard({ n, item, data, rows, busy, set }: { n: number; item: Complia
               })}
             </div>
           ) : null}
-          {item.auto === 'access_log' ? <p className="rounded-2xl border border-primary-300/50 bg-primary-500/10 px-3 py-2 text-xs font-semibold text-primary-900">{data.facts.auditEvents30d.toLocaleString('he-IL')} פעולות נרשמו ב־30 הימים האחרונים</p> : null}
+          {item.auto === 'access_log' ? <p className="rounded-2xl border-s-4 border-s-primary-600 bg-surface/85 ring-1 ring-hairline/70 px-3 py-2 text-xs font-semibold text-primary-900">{data.facts.auditEvents30d.toLocaleString('he-IL')} פעולות נרשמו ב־30 הימים האחרונים</p> : null}
           {item.auto === 'backup_drill' ? (
-            <div className="rounded-2xl border border-gc/50 bg-background-card/30 px-3 py-2 text-xs leading-relaxed text-ink-soft">
+            <div className="rounded-2xl border border-hairline bg-background-card/30 px-3 py-2 text-xs leading-relaxed text-ink-soft">
               {data.facts.drill ? (
                 <>תרגול אחרון: <b>{fmt(data.facts.drill.at)}</b> · {data.facts.drill.ok ? 'הצליח' : 'נכשל'}
                   {typeof data.drillMeta.tables === 'number' ? ` · ${data.drillMeta.tables} טבלאות, ${Number(data.drillMeta.rows ?? 0).toLocaleString('he-IL')} שורות נבדקו` : ''}
@@ -179,7 +179,7 @@ export function AdminPrivacyCompliancePanel() {
   const chipsFor = (list: ComplianceItem[]) => {
     const st = list.map((it) => stateOf(it, rows, data));
     const d = st.filter((x) => x === 'done').length, od = st.filter((x) => x === 'overdue').length;
-    return <>{od ? <MiniChip k="overdue" n={od} /> : null}<span className="rounded-full border border-gc/50 bg-background-card/50 px-2 py-0.5 text-[11px] font-black text-ink-soft" dir="ltr">{d}/{st.length}</span></>;
+    return <>{od ? <MiniChip k="overdue" n={od} /> : null}<span className="rounded-full border border-hairline bg-background-card/50 px-2 py-0.5 text-[11px] font-black text-ink-soft" dir="ltr">{d}/{st.length}</span></>;
   };
   const FILTERS: { k: Filter; l: string }[] = [{ k: 'all', l: 'הכול' }, { k: 'open', l: 'פתוח' }, { k: 'overdue', l: 'באיחור' }, { k: 'done', l: 'בוצע' }];
 
@@ -189,12 +189,12 @@ export function AdminPrivacyCompliancePanel() {
         <label className="relative block">
           <span className="sr-only">חיפוש במשימות ובמסמכים</span>
           <Search size={16} aria-hidden className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-ink-faint" />
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש משימה או מסמך…" className="h-11 w-full rounded-2xl border border-gc/50 bg-background-card/80 pe-10 ps-10 text-sm font-semibold text-ink placeholder:text-ink-faint focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-400/30 [&::-webkit-search-cancel-button]:hidden" />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש משימה או מסמך…" className="h-11 w-full rounded-2xl border border-hairline bg-background-card/80 pe-10 ps-10 text-sm font-semibold text-ink placeholder:text-ink-faint focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-400/30 [&::-webkit-search-cancel-button]:hidden" />
           {q ? <button type="button" onClick={() => setQ('')} aria-label="ניקוי החיפוש" className="absolute end-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-xl text-ink-faint hover:bg-surface"><X size={15} /></button> : null}
         </label>
         <div role="radiogroup" aria-label="סינון לפי סטטוס" className="mt-2 flex gap-1.5 overflow-x-auto">
           {FILTERS.map((f) => (
-            <button key={f.k} type="button" role="radio" aria-checked={filter === f.k} onClick={() => setFilter(f.k)} className={cn('h-9 shrink-0 rounded-full border px-3.5 text-xs font-bold transition', filter === f.k ? 'border-primary-500 bg-gradient-to-br from-primary-500 to-secondary-600 text-background-card shadow-md shadow-primary-600/25' : 'border-gc/50 bg-background-card/60 text-ink-soft hover:bg-background-card')}>{f.l}</button>
+            <button key={f.k} type="button" role="radio" aria-checked={filter === f.k} onClick={() => setFilter(f.k)} className={cn('h-9 shrink-0 rounded-full border px-3.5 text-xs font-bold transition', filter === f.k ? 'border-primary-500 bg-gradient-to-br from-primary-500 to-secondary-600 text-background-card shadow-md shadow-primary-600/25' : 'border-hairline bg-background-card/60 text-ink-soft hover:bg-background-card')}>{f.l}</button>
           ))}
           {searching ? <span className="ms-auto self-center whitespace-nowrap ps-2 text-[11px] font-semibold text-ink-faint">{total} תוצאות</span> : null}
         </div>
@@ -211,7 +211,7 @@ export function AdminPrivacyCompliancePanel() {
               <p className="mt-1 text-[11px] font-semibold text-ink-faint">עדכון אחרון: {fmt(data.lastUpdated)}</p>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2 border-t border-gc/40 pt-4 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 border-t border-hairline pt-4 sm:grid-cols-4">
             {(['done', 'partial', 'open', 'overdue'] as const).map((k) => {
               const { label, cls, Icon } = STATE[k];
               return <div key={k} className={cn('flex items-center justify-between rounded-2xl border px-3 py-2', cls)}><span className="inline-flex items-center gap-1.5 text-xs font-bold"><Icon size={14} />{label}</span><span className="font-display text-base font-black">{count(k)}</span></div>;
@@ -219,7 +219,7 @@ export function AdminPrivacyCompliancePanel() {
           </div>
         </div>
       </Group>
-      {error ? <p role="alert" className="rounded-2xl border border-coral-300/50 bg-coral-500/10 px-3 py-2 text-sm font-semibold text-coral-800">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-2xl border-s-4 border-s-coral-600 bg-surface/85 ring-1 ring-hairline/70 px-3 py-2 text-sm font-semibold text-coral-800">{error}</p> : null}
 
       <Group n={2} open={secOpen(2, ownerF.length)} hidden={searching && !ownerF.length} onToggle={toggleSec} chips={chipsFor(owner)} title="המשימות שלך" sub="מה שרק בעל המאגר יכול לעשות. לחיצה על שורה פותחת הסבר">
         <div className={cn(opsGlassCardClass, 'divide-y divide-gc/40 overflow-hidden p-0 sm:p-0')}>
@@ -240,7 +240,7 @@ export function AdminPrivacyCompliancePanel() {
               const pct = Math.min(100, (u / t.at) * 100);
               return (
                 <div key={t.at} className={cn(opsGlassCardClass, 'space-y-3')}>
-                  <div className="flex items-start justify-between gap-2"><span className="inline-flex items-center gap-1.5 text-sm font-bold text-ink"><Users size={15} className="text-primary-600" />{t.l}</span><Badge s={u >= t.at ? 'overdue' : 'done'} /></div>
+                  <div className="flex items-start justify-between gap-2"><span className="inline-flex items-center gap-1.5 text-sm font-bold text-ink"><Users size={15} className="text-primary-800" />{t.l}</span><Badge s={u >= t.at ? 'overdue' : 'done'} /></div>
                   <div className="h-2.5 overflow-hidden rounded-full bg-hairline/60"><div className={cn('h-full rounded-full', u >= t.at ? 'bg-coral-500' : 'bg-primary-500/80')} style={{ width: `${Math.max(pct, 1.5)}%` }} /></div>
                   <p className="text-xs font-semibold text-ink-faint" dir="ltr" style={{ textAlign: 'end' }}>{u.toLocaleString('he-IL')} / {t.at.toLocaleString('he-IL')}</p>
                 </div>
@@ -250,12 +250,12 @@ export function AdminPrivacyCompliancePanel() {
         </Group>
       ) : null}
 
-      <Group n={thr ? 5 : 4} open={secOpen(thr ? 5 : 4, docsF.length)} hidden={searching && !docsF.length} onToggle={toggleSec} chips={<span className="rounded-full border border-gc/50 bg-background-card/50 px-2 py-0.5 text-[11px] font-black text-ink-soft">{COMPLIANCE_DOCS.length} מסמכים</span>} title="המסמכים" sub="נפתחים רק לך, אחרי בדיקת הרשאה בשרת. מסמך 06 חסוי">
+      <Group n={thr ? 5 : 4} open={secOpen(thr ? 5 : 4, docsF.length)} hidden={searching && !docsF.length} onToggle={toggleSec} chips={<span className="rounded-full border border-hairline bg-background-card/50 px-2 py-0.5 text-[11px] font-black text-ink-soft">{COMPLIANCE_DOCS.length} מסמכים</span>} title="המסמכים" sub="נפתחים רק לך, אחרי בדיקת הרשאה בשרת. מסמך 06 חסוי">
         <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
           {docsF.map((d) => (
             <div key={d.slug} className={cn(opsGlassCardClass, 'flex flex-col gap-3 p-3.5 sm:p-4')}>
               <div className="flex items-start gap-2.5">
-                <span className={cn('grid size-9 shrink-0 place-items-center rounded-xl', d.sensitive ? 'bg-accent-400/15 text-accent-700' : 'bg-primary-500/10 text-primary-700')}>{d.sensitive ? <Lock size={16} /> : <FileText size={16} />}</span>
+                <span className={cn('grid size-9 shrink-0 place-items-center rounded-xl', d.sensitive ? 'bg-accent-400/15 text-accent-800' : 'bg-primary-500/10 text-primary-800')}>{d.sensitive ? <Lock size={16} /> : <FileText size={16} />}</span>
                 <div className="min-w-0 flex-1"><p className="font-display text-[11px] font-black text-ink-faint" dir="ltr" style={{ textAlign: 'start' }}>{d.slug.slice(0, 2)}</p><p className="text-sm font-bold leading-snug text-ink">{d.title}</p></div>
               </div>
               <div className="mt-auto flex gap-2">
@@ -269,7 +269,7 @@ export function AdminPrivacyCompliancePanel() {
       </Group>
       {searching && total === 0 ? (
         <div className={cn(opsGlassCardClass, 'flex flex-col items-center gap-3 py-12 text-center')}>
-          <span className="grid size-14 place-items-center rounded-2xl bg-primary-500/10 ring-1 ring-primary-500/20 text-primary-700 shadow-inner"><SearchX size={24} /></span>
+          <span className="grid size-14 place-items-center rounded-2xl bg-primary-500/10 ring-1 ring-primary-500/20 text-primary-800 shadow-inner"><SearchX size={24} /></span>
           <p className="font-display text-base font-black text-ink">לא מצאתי כלום</p>
           <p className="max-w-xs text-xs leading-relaxed text-ink-faint">נסה מילה אחרת או סינון אחר.</p>
           <button type="button" onClick={() => { setQ(''); setFilter('all'); }} className={opsGlassBtnClass}>ניקוי החיפוש</button>

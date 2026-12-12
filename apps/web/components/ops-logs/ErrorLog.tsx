@@ -25,7 +25,7 @@ function IssueRow({ i, onChange }: { i: Issue; onChange: () => void }) {
     <li className={cn('relative', i.status === 'resolved' && 'opacity-55')}>
       {i.status !== 'resolved' ? <Stripe status={i.severity >= 8 ? 'failed' : i.severity >= 5 ? 'warning' : 'info'} /> : null}
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-3 px-4 py-3.5 text-start hover:bg-gc/50">
-        <span className={cn('w-7 shrink-0 text-center text-[13px] font-semibold tabular-nums', i.severity >= 8 ? 'text-coral-700' : i.severity >= 5 ? 'text-accent-700' : 'text-ink-500')} title="חומרה מתוך 10">{i.severity}</span>
+        <span className={cn('w-7 shrink-0 text-center text-[13px] font-semibold tabular-nums', i.severity >= 8 ? 'text-coral-800' : i.severity >= 5 ? 'text-accent-800' : 'text-ink-500')} title="חומרה מתוך 10">{i.severity}</span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2"><Dot status={ST[i.status].status} /><span className="truncate text-[14px] font-medium text-ink-900 dark:text-gc">{i.cause}</span></span>
           <span className="mt-0.5 flex gap-2 ps-4 text-[12.5px] text-ink-500"><span dir="ltr" className="truncate font-mono text-[12px]">{i.source}</span><span>· {i.count}× · {ago(i.lastSeen)}</span></span>

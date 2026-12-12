@@ -57,7 +57,7 @@ export function AdminLegalPrecheck({ userId, onChange }: { userId: string; onCha
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="flex items-center gap-2 font-bold text-ink">
-            <span className="grid h-6 w-6 place-items-center rounded-full bg-accent-100 text-xs text-accent-700">✓</span>
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-accent-100 text-xs text-accent-800">✓</span>
             בדיקה לפני הפקת מסמך
           </h3>
           <p className="mt-0.5 text-xs text-ink-faint">
@@ -81,10 +81,10 @@ export function AdminLegalPrecheck({ userId, onChange }: { userId: string; onCha
             const s = SEV[it.severity];
             const isOpen = open === it.key;
             return (
-              <li key={it.key} className="relative overflow-hidden rounded-2xl border border-gc/60 bg-glass/60 backdrop-blur">
+              <li key={it.key} className="relative overflow-hidden rounded-2xl border border-hairline bg-glass/60 backdrop-blur">
                 <span className={cn('absolute inset-y-0 right-0 w-1', s.bar)} aria-hidden />
                 <button type="button" onClick={() => setOpen(isOpen ? null : it.key)} aria-expanded={isOpen} className="flex w-full items-start gap-3 px-4 py-3 text-start">
-                  <s.Icon size={18} className={cn('mt-0.5 shrink-0', it.severity === 'critical' ? 'text-coral-600' : it.severity === 'warn' ? 'text-accent-600' : 'text-primary-600')} aria-hidden />
+                  <s.Icon size={18} className={cn('mt-0.5 shrink-0', it.severity === 'critical' ? 'text-coral-800' : it.severity === 'warn' ? 'text-accent-800' : 'text-primary-800')} aria-hidden />
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-bold text-ink">{it.title}</span>
@@ -96,14 +96,14 @@ export function AdminLegalPrecheck({ userId, onChange }: { userId: string; onCha
                   <ChevronDown size={16} className={cn('mt-1 shrink-0 text-ink-faint transition', isOpen && 'rotate-180')} aria-hidden />
                 </button>
                 {isOpen ? (
-                  <div className="border-t border-gc/50 px-4 pb-4 pt-3">
+                  <div className="border-t border-hairline px-4 pb-4 pt-3">
                     <p className="mb-1.5 text-xs font-bold text-ink-soft">מה לעשות</p>
                     <ol className="list-decimal space-y-1 pr-5 text-[13px] leading-relaxed text-ink-soft">
                       {it.steps.map((st) => <li key={st}>{st}</li>)}
                     </ol>
                     {it.fix ? (
                       <button type="button" onClick={() => fix(it)} disabled={!!fixing || loading} data-testid={`precheck-fix-${it.key}`}
-                        className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl bg-gradient-to-l from-primary-600 to-secondary-600 px-4 text-sm font-bold text-on-dark shadow-lg shadow-primary-900/15 disabled:opacity-50">
+                        className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl bg-gradient-to-l from-primary-700 to-secondary-700 px-4 text-sm font-bold text-on-dark shadow-lg shadow-primary-900/15 disabled:opacity-50">
                         {fixing === it.key ? <Loader2 size={16} className="animate-spin" /> : <Wrench size={16} />}{it.fixLabel ?? 'לתקן'}
                       </button>
                     ) : null}

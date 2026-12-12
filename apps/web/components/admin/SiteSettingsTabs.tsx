@@ -29,7 +29,7 @@ export function SiteSettingsTabs() {
   return (
     <div className="space-y-3">
       <div
-        className="flex gap-1.5 overflow-x-auto rounded-2xl border border-gc/55 bg-background-card/35 p-1.5 backdrop-blur-xl"
+        className="flex gap-1 overflow-x-auto border-b border-hairline px-1"
         role="tablist"
       >
         {TABS.map(({ key, label, icon: Icon }) => {
@@ -45,10 +45,10 @@ export function SiteSettingsTabs() {
                 setContentOpen(true);
               }}
               className={cn(
-                'inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-bold transition-all',
+                'relative inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-2 text-sm font-bold transition-colors after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-600',
                 active
-                  ? 'bg-linear-to-l from-secondary-500 to-secondary-600 text-gc shadow-md shadow-secondary-500/25'
-                  : 'text-ink-soft hover:bg-background-card/50 hover:text-ink',
+                  ? 'text-ink after:bg-secondary-600 [&>svg]:text-secondary-700'
+                  : 'text-ink-soft after:bg-transparent hover:text-ink',
               )}
             >
               <Icon className="h-4 w-4" aria-hidden />
@@ -58,11 +58,11 @@ export function SiteSettingsTabs() {
         })}
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-gc/50 bg-background-card/30 backdrop-blur-xl">
-        <div className="flex items-center justify-between gap-3 border-b border-gc/40 px-4 py-3">
+      <div className="overflow-hidden rounded-2xl bg-surface/85 ring-1 ring-hairline/70 shadow-float backdrop-blur-md">
+        <div className="flex items-center justify-between gap-3 border-b border-hairline/70 px-4 py-3 sm:px-6">
           <div className="min-w-0">
             <p className="font-display text-sm font-black text-ink">{activeTab.label}</p>
-            <p className="truncate text-[11px] text-ink-faint">{activeTab.hint}</p>
+            <p className="truncate text-xs text-ink-soft">{activeTab.hint}</p>
           </div>
           <button
             type="button"
@@ -77,7 +77,11 @@ export function SiteSettingsTabs() {
 
         {contentOpen ? (
           <div className="p-1 sm:p-2">
-            {tab === 'general' ? <SiteSettingsForm /> : null}
+            {tab === 'general' ? (
+              <div className="px-3 py-4 sm:px-4">
+                <SiteSettingsForm />
+              </div>
+            ) : null}
             {tab === 'coming-soon' ? (
               <div data-cs-legacy>
                 <AdminComingSoonPanel />

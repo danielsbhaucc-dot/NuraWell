@@ -131,7 +131,7 @@ export function GideonSettingsPanel() {
             <div className="mt-1 flex gap-2">
               <input type="password" autoComplete="new-password" dir="ltr" placeholder="ערך חדש" className="flex-1 rounded-lg border border-ink-300 px-2 py-1 text-sm" value={val} onChange={(e) => { setVal(e.target.value); setState({ kind: 'idle' }); }} />
               {hint ? (
-                <label className="flex items-center gap-1 text-xs text-coral-700"><input type="checkbox" checked={clear[k]} onChange={(e) => setClear({ ...clear, [k]: e.target.checked })} /> מחק</label>
+                <label className="flex items-center gap-1 text-xs text-coral-800"><input type="checkbox" checked={clear[k]} onChange={(e) => setClear({ ...clear, [k]: e.target.checked })} /> מחק</label>
               ) : null}
             </div>
           </div>
@@ -140,11 +140,11 @@ export function GideonSettingsPanel() {
       </section>
 
       <div className="flex items-center gap-3">
-        <button type="button" onClick={save} disabled={state.kind === 'saving'} className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2 text-sm font-bold text-gc hover:bg-primary-700 disabled:opacity-60">
+        <button type="button" onClick={save} disabled={state.kind === 'saving'} className="inline-flex items-center gap-2 rounded-xl bg-primary-700 px-4 py-2 text-sm font-bold text-on-dark hover:bg-primary-800 disabled:opacity-60">
           {state.kind === 'saving' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} שמירה
         </button>
-        {state.kind === 'saved' ? <span className="text-sm text-primary-700">נשמר</span> : null}
-        {state.kind === 'error' ? <span className="text-sm text-coral-600">{state.msg}</span> : null}
+        {state.kind === 'saved' ? <span className="text-sm text-primary-800">נשמר</span> : null}
+        {state.kind === 'error' ? <span className="text-sm text-coral-800">{state.msg}</span> : null}
       </div>
     </div>
   );

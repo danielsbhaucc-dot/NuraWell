@@ -108,7 +108,7 @@ export function GideonPrefsPanel() {
               <div className="text-xs text-ink-600">{p.description} · {p.source === 'gideon' ? 'נשמר דרך גדעון' : 'נוסף כאן'}</div>
               <div className="mt-2 flex gap-2">
                 <button className="rounded-xl border px-2 py-1 text-xs" disabled={busy} onClick={() => post({ action: 'set_active', id: p.id, active: !p.active })}>{p.active ? 'השבת' : 'הפעל'}</button>
-                <button className="rounded-xl border border-coral-200 px-2 py-1 text-xs text-coral-700" disabled={busy} onClick={async () => { if (await confirmDialog({ title: 'למחוק את ההוראה?', danger: true, confirmLabel: 'מחק' })) void post({ action: 'delete', id: p.id }, 'נמחק'); }}>מחק</button>
+                <button className="rounded-xl border border-coral-200 px-2 py-1 text-xs text-coral-800" disabled={busy} onClick={async () => { if (await confirmDialog({ title: 'למחוק את ההוראה?', danger: true, confirmLabel: 'מחק' })) void post({ action: 'delete', id: p.id }, 'נמחק'); }}>מחק</button>
               </div>
             </li>
           )) : <li className="text-ink-500">אין.</li>}

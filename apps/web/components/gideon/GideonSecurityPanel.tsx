@@ -45,7 +45,7 @@ export function GideonSecurityPanel() {
       {note ? <p className="rounded-xl bg-ink-100 px-3 py-2 text-sm">{note}</p> : null}
 
       {reqs.length ? (
-        <section className="rounded-3xl border-2 border-accent-300 bg-accent-50 p-5">
+        <section className="rounded-3xl border-2 border-hairline border-s-4 border-s-accent-600 bg-surface/85 p-5">
           <h2 className="text-lg font-bold">🔔 בקשות רישום Face ID מגדעון</h2>
           {reqs.map((r) => (
             <div key={r.id} className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -85,7 +85,7 @@ export function GideonSecurityPanel() {
           {devices.length ? devices.map((k) => (
             <li key={k.id} className="flex items-center justify-between gap-2">
               <span>📱 {k.label || 'מכשיר'} · נרשם {fmt(k.created_at)} · שימוש אחרון {fmt(k.last_used_at)}</span>
-              <button className="rounded-xl border border-coral-200 px-2 py-1 text-xs text-coral-700" onClick={async () => { if (await confirmDialog({ title: 'להסיר את המכשיר?', message: 'האישור יישלח לטלגרם.', danger: true, confirmLabel: 'הסר' })) void post({ action: 'remove_key', id: k.id }); }}>הסר</button>
+              <button className="rounded-xl border border-coral-200 px-2 py-1 text-xs text-coral-800" onClick={async () => { if (await confirmDialog({ title: 'להסיר את המכשיר?', message: 'האישור יישלח לטלגרם.', danger: true, confirmLabel: 'הסר' })) void post({ action: 'remove_key', id: k.id }); }}>הסר</button>
             </li>
           )) : <li>עוד לא נרשם מכשיר. עד אז פעולות רגישות חסומות.</li>}
         </ul>

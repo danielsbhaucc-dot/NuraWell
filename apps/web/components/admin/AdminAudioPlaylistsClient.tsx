@@ -182,7 +182,7 @@ export function AdminAudioPlaylistsClient() {
             <button
               type="button"
               onClick={() => setShowCreateForm((v) => !v)}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-primary-600 to-secondary-500 px-4 py-2.5 text-sm font-bold text-gc shadow-md shadow-primary-500/20 transition hover:brightness-105"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-primary-700 to-secondary-700 px-4 py-2.5 text-sm font-bold text-on-dark shadow-md shadow-primary-500/20 transition hover:brightness-105"
             >
               <Plus className="h-4 w-4" />
               פלייליסט חדש
@@ -191,7 +191,7 @@ export function AdminAudioPlaylistsClient() {
         />
 
         {showCreateForm ? (
-          <div className="mb-4 grid grid-cols-1 gap-3 rounded-2xl border border-primary-200/60 bg-primary-50/30 p-4 sm:grid-cols-[1fr_1.4fr_auto] sm:items-end">
+          <div className="mb-4 grid grid-cols-1 gap-3 rounded-2xl border border-hairline border-s-4 border-s-primary-600 bg-surface/85 p-4 sm:grid-cols-[1fr_1.4fr_auto] sm:items-end">
             <label className="block">
               <span className="mb-1 block text-xs font-bold text-ink-soft">שם הפלייליסט</span>
               <input
@@ -214,7 +214,7 @@ export function AdminAudioPlaylistsClient() {
               type="button"
               onClick={() => void createPlaylist()}
               disabled={!newTitle.trim() || creating}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-primary-600 to-secondary-500 px-5 py-3 font-bold text-gc shadow-lg shadow-primary-500/20 transition active:scale-[0.99] disabled:opacity-45"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-primary-700 to-secondary-700 px-5 py-3 font-bold text-on-dark shadow-lg shadow-primary-500/20 transition active:scale-[0.99] disabled:opacity-45"
             >
               {creating ? <Loader2 className="h-5 w-5 animate-spin" /> : <Plus className="h-5 w-5" />}
               צור
@@ -227,7 +227,7 @@ export function AdminAudioPlaylistsClient() {
             <Loader2 className="h-5 w-5 animate-spin" /> טוען…
           </div>
         ) : listError ? (
-          <p className="flex items-center gap-2 py-4 text-sm text-coral-700">
+          <p className="flex items-center gap-2 py-4 text-sm text-coral-800">
             <AlertTriangle className="h-4 w-4" /> {listError}
           </p>
         ) : playlists.length === 0 ? (
@@ -243,7 +243,7 @@ export function AdminAudioPlaylistsClient() {
                       'flex flex-col gap-3 rounded-2xl border px-3 py-3 transition-colors sm:flex-row sm:items-center',
                       active
                         ? 'border-primary-400/70 bg-primary-50/80 shadow-[0_10px_28px_rgba(16,185,129,0.12)]'
-                        : 'border-gc/60 bg-background-card/55 hover:bg-background-card/75',
+                        : 'border-hairline bg-background-card/55 hover:bg-background-card/75',
                     ].join(' ')}
                   >
                     <button
@@ -258,7 +258,7 @@ export function AdminAudioPlaylistsClient() {
                       }}
                       className="flex min-w-0 flex-1 items-center gap-3 text-start"
                     >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary-500/20 to-secondary-500/20 text-primary-700">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary-500/20 to-secondary-500/20 text-primary-800">
                         <Music className="h-5 w-5" />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -279,8 +279,8 @@ export function AdminAudioPlaylistsClient() {
                         className={[
                           'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-black transition-colors disabled:opacity-60',
                           pl.is_published
-                            ? 'border-primary-300/70 bg-primary-100/80 text-primary-800 hover:bg-primary-200/80'
-                            : 'border-accent-300/70 bg-accent-50/90 text-accent-800 hover:bg-accent-100',
+                            ? 'border-hairline border-s-4 border-s-primary-600 bg-surface/85 text-primary-800 hover:bg-primary-200/80'
+                            : 'border-hairline border-s-4 border-s-accent-600 bg-surface/85 text-accent-800 hover:bg-accent-100',
                         ].join(' ')}
                       >
                         {publishingId === pl.id ? (
@@ -296,7 +296,7 @@ export function AdminAudioPlaylistsClient() {
                         type="button"
                         onClick={() => setConfirmDelete(pl)}
                         title="מחק פלייליסט"
-                        className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-coral-200/70 bg-coral-50/70 text-coral-600 hover:bg-coral-100"
+                        className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-coral-600/35 bg-surface/85 text-coral-800 hover:bg-coral-100"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -304,15 +304,15 @@ export function AdminAudioPlaylistsClient() {
                   </div>
 
                   {active && (
-                    <div className="mt-2 rounded-2xl border border-gc/60 bg-background-card/40 p-3 backdrop-blur-md sm:p-4">
-                      <div className="mb-3 flex gap-1.5 rounded-xl border border-gc/50 bg-background-card/35 p-1">
+                    <div className="mt-2 rounded-2xl border border-hairline bg-background-card/40 p-3 backdrop-blur-md sm:p-4">
+                      <div className="mb-3 flex gap-1.5 rounded-xl border border-hairline bg-background-card/35 p-1">
                         <button
                           type="button"
                           onClick={() => setPlaylistTab('tracks')}
                           className={[
                             'flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition-all',
                             playlistTab === 'tracks'
-                              ? 'bg-linear-to-l from-iris-500 to-iris-600 text-gc shadow-xs'
+                              ? 'bg-linear-to-l from-iris-800 to-iris-700 text-on-dark shadow-xs'
                               : 'text-ink-soft hover:bg-background-card/55',
                           ].join(' ')}
                         >
@@ -325,7 +325,7 @@ export function AdminAudioPlaylistsClient() {
                           className={[
                             'flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition-all',
                             playlistTab === 'assign'
-                              ? 'bg-linear-to-l from-secondary-500 to-secondary-600 text-gc shadow-xs'
+                              ? 'bg-linear-to-l from-secondary-800 to-secondary-700 text-on-dark shadow-xs'
                               : 'text-ink-soft hover:bg-background-card/55',
                           ].join(' ')}
                         >
@@ -441,7 +441,7 @@ function PlaylistTrackManager({
         <button
           type="button"
           onClick={() => setShowUploader((v) => !v)}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-gc/55 bg-background-card/30 px-3 py-1.5 text-xs font-bold text-ink backdrop-blur-md transition hover:bg-background-card/50"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-hairline bg-background-card/30 px-3 py-1.5 text-xs font-bold text-ink backdrop-blur-md transition hover:bg-background-card/50"
         >
           <Upload className="h-3.5 w-3.5" />
           {showUploader ? 'סגור העלאה' : 'הוסף רצועה'}
@@ -471,7 +471,7 @@ function PlaylistTrackManager({
             {tracks.map((track) => (
               <li
                 key={track.id}
-                className="rounded-xl border border-gc/60 bg-background-card/65 p-3"
+                className="rounded-xl border border-hairline bg-background-card/65 p-3"
               >
                 {editingId === track.id ? (
                   <TrackEditor
@@ -493,7 +493,7 @@ function PlaylistTrackManager({
                         type="button"
                         onClick={() => setEditingId(track.id)}
                         title="ערוך פרטים"
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary-200/70 bg-primary-50/70 text-primary-700 hover:bg-primary-100"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary-600/35 bg-surface/85 text-primary-800 hover:bg-primary-100"
                       >
                         <Pencil className="h-4 w-4" />
                       </button>
@@ -501,14 +501,14 @@ function PlaylistTrackManager({
                         type="button"
                         onClick={() => setConfirmTrack(track)}
                         title="מחק רצועה"
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-coral-200/70 bg-coral-50/70 text-coral-600 hover:bg-coral-100"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-coral-600/35 bg-surface/85 text-coral-800 hover:bg-coral-100"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                     {track.url ? (
                       <details className="mt-2">
-                        <summary className="cursor-pointer text-[11px] font-bold text-primary-700">האזנה</summary>
+                        <summary className="cursor-pointer text-[11px] font-bold text-primary-800">האזנה</summary>
                         <div className="mt-1.5">
                           <GlassAudioPlayer src={track.url} />
                         </div>
@@ -618,7 +618,7 @@ function PlaylistStepAssigner({ playlistId }: { playlistId: string }) {
         <MapPin className="h-4 w-4 text-secondary-600" />
         <h4 className="text-sm font-black text-ink-soft">איפה זה מתנגן?</h4>
         {assignedCount > 0 && (
-          <span className="rounded-full bg-secondary-100 px-2 py-0.5 text-[11px] font-bold text-secondary-700">
+          <span className="rounded-full bg-secondary-100 px-2 py-0.5 text-[11px] font-bold text-secondary-800">
             {assignedCount} צעדים
           </span>
         )}
@@ -632,7 +632,7 @@ function PlaylistStepAssigner({ playlistId }: { playlistId: string }) {
           <Loader2 className="h-4 w-4 animate-spin" /> טוען צעדים…
         </div>
       ) : error ? (
-        <p className="flex items-center gap-2 py-1 text-sm text-coral-700">
+        <p className="flex items-center gap-2 py-1 text-sm text-coral-800">
           <AlertTriangle className="h-4 w-4" /> {error}
         </p>
       ) : steps.length === 0 ? (
@@ -643,7 +643,7 @@ function PlaylistStepAssigner({ playlistId }: { playlistId: string }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="חיפוש צעד לפי שם…"
-            className="mb-2 w-full rounded-lg border border-gc/70 bg-background-card/80 px-3 py-2 text-sm outline-hidden focus:border-secondary-400"
+            className="mb-2 w-full rounded-lg border border-hairline bg-background-card/80 px-3 py-2 text-sm outline-hidden focus:border-secondary-400"
           />
           <ul className="max-h-64 space-y-1.5 overflow-y-auto pe-1">
             {filtered.map((step) => {
@@ -659,13 +659,13 @@ function PlaylistStepAssigner({ playlistId }: { playlistId: string }) {
                       'flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-start transition-colors',
                       assignedHere
                         ? 'border-secondary-400/70 bg-secondary-100/70'
-                        : 'border-gc/70 bg-background-card/55 hover:bg-background-card/80',
+                        : 'border-hairline bg-background-card/55 hover:bg-background-card/80',
                     ].join(' ')}
                   >
                     <span
                       className={[
                         'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors',
-                        assignedHere ? 'border-secondary-500 bg-secondary-500 text-gc' : 'border-ink-300 bg-background-card/70',
+                        assignedHere ? 'border-secondary-500 bg-secondary-700 text-on-dark' : 'border-ink-300 bg-background-card/70',
                       ].join(' ')}
                     >
                       {savingId === step.id ? (
@@ -744,7 +744,7 @@ function applySourcePreset(credit: AudioCredit, type: CreditSourceType): AudioCr
 }
 
 const inputCls =
-  'w-full rounded-lg border border-gc/60 bg-background-card/80 px-3 py-2 text-sm outline-hidden focus:border-primary-400';
+  'w-full rounded-lg border border-hairline bg-background-card/80 px-3 py-2 text-sm outline-hidden focus:border-primary-400';
 
 /** טופס קרדיט משותף להעלאה ולעריכה — כולל בורר מקור (Pixabay / Suno / אחר). */
 function CreditFields({
@@ -781,7 +781,7 @@ function CreditFields({
                     ? s.id === 'suno'
                       ? 'border-iris-400/70 bg-iris-100/80 text-iris-800'
                       : 'border-primary-400/70 bg-primary-100/80 text-primary-800'
-                    : 'border-gc/70 bg-background-card/60 text-ink-soft hover:bg-background-card/90',
+                    : 'border-hairline bg-background-card/60 text-ink-soft hover:bg-background-card/90',
                 ].join(' ')}
               >
                 {s.id === 'suno' && <Sparkles className="h-3.5 w-3.5" />}
@@ -920,7 +920,7 @@ function TrackEditor({
       <CreditFields credit={credit} onChange={setCredit} />
 
       {error && (
-        <p className="flex items-center gap-1.5 text-xs text-coral-700">
+        <p className="flex items-center gap-1.5 text-xs text-coral-800">
           <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> {error}
         </p>
       )}
@@ -930,7 +930,7 @@ function TrackEditor({
           type="button"
           onClick={() => void save()}
           disabled={saving}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-linear-to-l from-primary-600 to-secondary-500 px-4 py-2 text-sm font-bold text-gc disabled:opacity-50"
+          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-linear-to-l from-primary-700 to-secondary-700 px-4 py-2 text-sm font-bold text-on-dark disabled:opacity-50"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           שמור
@@ -939,7 +939,7 @@ function TrackEditor({
           type="button"
           onClick={onCancel}
           disabled={saving}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-gc/70 bg-background-card/60 px-4 py-2 text-sm font-bold text-ink-soft hover:bg-background-card/90 disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-hairline bg-background-card/60 px-4 py-2 text-sm font-bold text-ink-soft hover:bg-background-card/90 disabled:opacity-50"
         >
           <X className="h-4 w-4" />
           ביטול
@@ -1238,7 +1238,7 @@ function TrackUploader({ playlistId, onUploaded }: TrackUploaderProps) {
   };
 
   return (
-    <div className="rounded-2xl border border-gc/60 bg-background-card/55 p-3 sm:p-4" dir="rtl">
+    <div className="rounded-2xl border border-hairline bg-background-card/55 p-3 sm:p-4" dir="rtl">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h4 className="flex items-center gap-2 text-sm font-black text-ink-soft">
           <Upload className="h-4 w-4 text-primary-600" />
@@ -1301,7 +1301,7 @@ function TrackUploader({ playlistId, onUploaded }: TrackUploaderProps) {
         }}
         className={[
           'flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed px-4 py-6 text-center transition-all',
-          dragOver ? 'border-primary-500 bg-primary-50/90' : 'border-primary-200/90 bg-primary-50/40',
+          dragOver ? 'border-primary-500 bg-primary-50/90' : 'border-hairline border-s-4 border-s-primary-600 bg-surface/85',
         ].join(' ')}
       >
         <Music className="h-5 w-5 text-primary-600" />
@@ -1328,7 +1328,7 @@ function TrackUploader({ playlistId, onUploaded }: TrackUploaderProps) {
         type="button"
         onClick={() => void upload()}
         disabled={!file || busy}
-        className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-linear-to-l from-primary-600 to-secondary-500 px-5 py-2.5 font-bold text-gc disabled:opacity-45"
+        className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-linear-to-l from-primary-700 to-secondary-700 px-5 py-2.5 font-bold text-on-dark disabled:opacity-45"
       >
         {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Upload className="h-5 w-5" />}
         {phase === 'transcoding'
@@ -1351,13 +1351,13 @@ function TrackUploader({ playlistId, onUploaded }: TrackUploaderProps) {
           </div>
           <div className="mt-1 flex items-center justify-between text-[11px] font-semibold text-ink-faint">
             <span>{phase === 'transcoding' ? 'דוחס בדפדפן (איכות מרבית, משקל נמוך)' : 'מעלה ישירות ל-CDN'}</span>
-            <span className="tabular-nums text-primary-600">{phase === 'transcoding' ? `${progress}%` : '…'}</span>
+            <span className="tabular-nums text-primary-800">{phase === 'transcoding' ? `${progress}%` : '…'}</span>
           </div>
         </div>
       )}
 
       {result?.error ? (
-        <p className="mt-2 flex items-center gap-2 text-sm text-coral-700">
+        <p className="mt-2 flex items-center gap-2 text-sm text-coral-800">
           <AlertTriangle className="h-4 w-4 shrink-0" /> {result.error}
         </p>
       ) : result?.ok ? (
