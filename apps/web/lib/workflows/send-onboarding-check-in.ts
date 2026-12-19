@@ -119,8 +119,10 @@ async function sendOnboardingCheckInNotificationUnscoped(
         afterAlmogInAppNotification(payload.userId, `${firstName} 🌴`, lifeResult.body, {
           notificationId: typeof lifeResult.inserted.id === 'string' ? lifeResult.inserted.id : null,
         });
+        return { body: lifeResult.body, inserted: lifeResult.inserted };
       }
-      return { body: lifeResult?.body ?? '', inserted: lifeResult?.inserted ?? null };
+      // the life-context touch was blocked (quiet hours, fatigue, dedupe): the user's own check-in time still
+      // gets the regular check-in below instead of being swallowed (the slot claim is already spent)
     }
   }
 
@@ -145,8 +147,9 @@ async function sendOnboardingCheckInNotificationUnscoped(
         afterAlmogInAppNotification(payload.userId, `${firstName} 🌿`, companionResult.body, {
           notificationId: typeof companionResult.inserted.id === 'string' ? companionResult.inserted.id : null,
         });
+        return { body: companionResult.body, inserted: companionResult.inserted };
       }
-      return { body: companionResult?.body ?? '', inserted: companionResult?.inserted ?? null };
+      // blocked companion nudge → fall through to the regular check-in (same reason as above)
     }
   }
 
@@ -556,18 +559,18 @@ async function loadJourneyExecutionContextForUser(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: execRows } = await admin
     .from('journey_task_executions')
-    .select('task_id, slot, status')
+    .select('task_id, slot, outcome')
     .eq('user_id', userId)
     .eq('date_key', todayKey)
     .limit(200);
 
   const doneTaskIds = new Set<string>();
   if (Array.isArray(execRows)) {
-    for (const row of execRows as Array<{ task_id?: string; slot?: string; status?: string }>) {
+    for (const row of execRows as Array<{ task_id?: string; slot?: string; outcome?: string }>) {
       const tid = typeof row.task_id === 'string' ? row.task_id : '';
       if (!tid) continue;
-      /** מסומן כבוצע אם יש לפחות סלוט אחד שהושלם — מודל פשוט לפרסונליסטי. */
-      if (row.status === 'done' || row.slot) doneTaskIds.add(tid);
+      /** בוצע = לפחות ביצוע אחד היום שאינו "ניסיתי ולא הצלחתי" (outcome, 000030; אין עמודת status) */
+      if (row.outcome !== 'attempt_failed') doneTaskIds.add(tid);
     }
   }
 
@@ -623,7 +626,8 @@ async function loadJourneyExecutionContextForUser(
     completedHabitsCount: completedTodayHabits.length,
     completedTasksCount: completedTodayTasks.length,
     pendingHabitsCount: journeyCtx.habits.length,
-    pendingTasksCount: journeyCtx.pendingTasks.length,
+    // completedTodayTasks is a subset of pendingTasks: count only what is still open, or "full" can never happen
+    pendingTasksCount: Math.max(0, journeyCtx.pendingTasks.length - completedTodayTasks.length),
   });
 
   return {

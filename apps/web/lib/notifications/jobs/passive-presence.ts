@@ -138,7 +138,8 @@ async function runPassivePresenceCron(request: Request) {
   }
 
   const summary = {
-    ok: true,
+    // errors with nothing sent → ok:false, so the heartbeat flags it instead of a quiet green run
+    ok: errors.length === 0 || sent > 0,
     mode: isDryRun ? 'dry_run' : 'live',
     churned_candidates: profiles.length,
     sent,

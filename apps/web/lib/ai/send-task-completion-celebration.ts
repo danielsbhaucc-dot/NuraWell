@@ -1,6 +1,6 @@
 import { genderFromInstruction } from '@/lib/module-api/notifications/lib-notifications-notify-hebrew-lint';
 import { withAiUser } from '@/lib/ai/usage-meter';
-import { insertNotification } from '@/lib/module-api/notifications/lib-notifications-deliver';
+import { insertNotification, israelDayKey } from '@/lib/module-api/notifications/lib-notifications-deliver';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { AI_MODELS } from './client';
 import { completeEmpathyNotifyBody } from './empathy-notify-completion';
@@ -310,6 +310,9 @@ export async function sendTaskCompletionCelebration(
       model: AI_MODELS.empathy,
       mentor: 'almog',
     },
+  }, {
+    /** one celebration per task / slot / day / outcome: a double-tap or a retried request sent it twice */
+    idempotencyKey: `celebrate:${taskId}:${slot ?? 'any'}:${outcome}:${israelDayKey()}`,
   });
 
   if (error) throw new Error(error.message);

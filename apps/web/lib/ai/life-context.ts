@@ -5,7 +5,7 @@ import { withAiUser } from '@/lib/ai/usage-meter';
  * הקשר חיים מהצ'אט — זיהוי אירועים (לא רק חופשה/אשפוז), regex בלי LLM.
  */
 
-import { insertNotification } from '@/lib/module-api/notifications/lib-notifications-deliver';
+import { insertNotification, israelDayKey } from '@/lib/module-api/notifications/lib-notifications-deliver';
 import { buildSlotDaypartPromptBlock } from './almog-notify-day-context';
 import { AI_MODELS } from './client';
 import { crisisCooldownUntilIso } from './avoid-push';
@@ -439,7 +439,7 @@ async function sendLifeContextTouchUnscoped(
   const emoji = lc.profile === 'pause' ? '💙' : '🌴';
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: inserted, error } = await insertNotification(admin, {
+  const { data: inserted, error, deduped } = await insertNotification(admin, {
       user_id: userId,
       type: 'ai_message',
       title: `${firstName} ${emoji}`,
@@ -457,8 +457,14 @@ async function sendLifeContextTouchUnscoped(
         model: AI_MODELS.empathy,
         mentor: 'almog',
       },
-    }, { select: 'id, user_id, type, title, archived_at, is_read, is_sent, created_at', single: 'single' });
+    }, {
+      select: 'id, user_id, type, title, archived_at, is_read, is_sent, created_at',
+      single: 'single',
+      /** the LLM text differs per run, so without a key a workflow retry or an overlapping tick sent it twice */
+      idempotencyKey: `life_context:${israelDayKey()}:${checkInTime ?? 'any'}`,
+    });
 
+  if (deduped) return null;
   if (error) throw new Error(error.message);
   return { body, inserted: inserted as Record<string, unknown> | null };
 }
