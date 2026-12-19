@@ -244,7 +244,7 @@ import { fenceUserData } from '../../../../../lib/ai/fence-user-data';
 import { formatNotificationReplyContextBlock } from '@/lib/module-api/notifications/lib-notifications-notification-chat-context';
 import { extractSource } from '@/lib/module-api/notifications/lib-notifications-replyable';
 import {
-  consumeMultiRateLimits,
+  consumeMultiRateLimitsParallel,
   rateLimitResponse,
 } from '../../../../../lib/api/rate-limit';
 import { requireApiSession } from '../../../../../lib/api/route-guards';
@@ -1819,7 +1819,8 @@ async function handleChatPost(request: Request) {
    * Rate limit + body במקביל אחרי auth — בלתי תלויים; חוסך RTT קטן בכל בקשה.
    */
   const [rateResult, rawBody] = await Promise.all([
-    consumeMultiRateLimits(user.id, 'ai_chat', chatRateLimitWindows()),
+    // per-minute and per-hour windows checked together (two round trips → one); same 429 verdict
+    consumeMultiRateLimitsParallel(user.id, 'ai_chat', chatRateLimitWindows()),
     readJsonBody(request, { maxBytes: CHAT_MAX_BODY_BYTES }),
   ]);
   if (!rateResult.ok) {
