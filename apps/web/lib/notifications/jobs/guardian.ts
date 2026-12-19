@@ -1,6 +1,6 @@
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { decryptJson } from '@/lib/crypto/pii';
-import { evaluateNotifyGate } from '@/lib/notifications/notify-recipients';
+import { gateAlmogUserFacingTouch, withTouchBudgetScope } from '@/lib/notifications/almog-touch-send-gate';
 import { insertNotification } from '@/lib/notifications/deliver';
 import { NextResponse } from 'next/server';
 
@@ -168,6 +168,10 @@ async function userRecentlyActive(
 }
 
 export async function handlePost(request: Request) {
+  return withTouchBudgetScope(() => handlePostUnscoped(request));
+}
+
+async function handlePostUnscoped(request: Request) {
   const denied = await authorizeCronRequest(request);
   if (denied) return denied;
 
@@ -222,7 +226,10 @@ export async function handlePost(request: Request) {
     });
   }
 
-  const notifyGate = await evaluateNotifyGate(admin, payload.userId);
+  // the shared user-facing gate: recipient + prefs + fade, and one unit of the "3 touches a day" budget
+  // (given back by the scope below when nothing is inserted). Quiet hours stay off: the pre-lapse touch is
+  // timed to the user's own risk window (owner decision, notify-recipients.ts).
+  const notifyGate = await gateAlmogUserFacingTouch(admin, payload.userId, { now });
   if (!notifyGate.ok) {
     return NextResponse.json({ ok: true, sent: false, blocked: notifyGate.reason, user_id: payload.userId });
   }
@@ -231,6 +238,7 @@ export async function handlePost(request: Request) {
     fullName: profile.full_name,
     window: payload.window,
     leadMin: payload.leadMin,
+    fluidRestriction: isRecord(profile.ai_context) && profile.ai_context.safety_fluid_restriction === true,
   });
 
   const { data: inserted, error: insertError, deduped } = await insertNotification(admin, {

@@ -80,5 +80,12 @@ describe('guardian gates', () => {
     expect(touch.body).toContain('להיות פה איתך');
     expect(touch.body).not.toMatch(/אל תאכל|תתאפק|דיאטה|כישלון/);
     expect(touch.body).toMatch(/\?$/);
+    expect(touch.body).not.toMatch(/אתה|בוא |שם,/);
+  });
+
+  it('guardian touch: no placeholder name, no water under a fluid restriction', () => {
+    const t = buildGuardianTouch({ fullName: '', window: { ...validWindow, trigger: 'physiological' }, leadMin: 30, fluidRestriction: true });
+    expect(t.title).not.toContain('שם');
+    expect(t.body).not.toMatch(/(?:^|\s)מים|לשתות/); // "לפעמים" contains מים
   });
 });
