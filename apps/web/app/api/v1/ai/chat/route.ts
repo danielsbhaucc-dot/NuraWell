@@ -2147,6 +2147,63 @@ async function handleChatPost(request: Request) {
    * הנתב רץ אחרי profile (sticky) אבל במקביל לשאר שליפות ה-DB שכבר התחילו.
    * בתור טריוויאלי/ברכה עם sticky — מדלגים על LLM הנתב (כותב נשאר sticky/פרימיום).
    */
+  /**
+   * perf: journey cap, enrollments and the knowledge-base searches run in parallel with the lane
+   * classifier instead of after it (read-only, same inputs). Used only when the decision needs them;
+   * small talk never starts them.
+   */
+  const buildJourneyCapPromise = () =>
+    Promise.all([journeyProgressRowsPromise, journeyPromise])
+          .then(([rows, activeCtx]) =>
+            fetchJourneyProgressCapForRag(supabase, user.id, {
+              progressRows: rows.map((r) => ({
+                step_id: String(r.step_id ?? ''),
+                is_completed: Boolean(r.is_completed),
+                updated_at: r.updated_at ?? new Date(0).toISOString(),
+              })).filter((r) => r.step_id),
+              activeHint: activeCtx
+                ? {
+                    stepNumber: activeCtx.stepNumber ?? null,
+                    stationTitle: activeCtx.stationTitle ?? null,
+                  }
+                : null,
+            })
+          )
+          .catch((capErr) => {
+            console.warn('[ai/chat]', {
+              debug_id: debugId,
+              stage: 'journey_cap_read_failed',
+              error: capErr instanceof Error ? capErr.message : String(capErr),
+            });
+            return null;
+          });
+  const buildEnrolledPromise = () =>
+    fetchUserEnrolledCourseIds(supabase, user.id).catch((enrErr) => {
+        console.warn('[ai/chat]', {
+          debug_id: debugId,
+          stage: 'enrollments_read_failed',
+          error: enrErr instanceof Error ? enrErr.message : String(enrErr),
+        });
+        return [] as string[];
+      });
+  const speculativeContext = !trivialBypass && !isCasualGreeting(lastUserText) && !looksLikeSpam(lastUserText);
+  const speculativeJourneyCapPromise = speculativeContext ? buildJourneyCapPromise() : null;
+  const speculativeEnrolledPromise = speculativeContext ? buildEnrolledPromise() : null;
+  const speculativeKnowledgePromise: Promise<{ qv: number[]; skHits: Awaited<ReturnType<typeof queryAlmogSystemKnowledgeForUser>> | null; principleHits: Awaited<ReturnType<typeof queryAlmogSystemKnowledgeForUser>> | null } | null> =
+    speculativeContext && !guideContextHint && isSystemKnowledgeVectorConfigured() && speculativeJourneyCapPromise && speculativeEnrolledPromise
+      ? Promise.all([speculativeEmbedPromise, speculativeJourneyCapPromise, speculativeEnrolledPromise])
+          .then(async ([qv, cap, enrolled]) => {
+            if (!qv) return null;
+            const filter = cap ? buildAlmogSystemKnowledgeFilter({ maxStepNumber: cap.maxStepNumber, enrolledCourseIds: enrolled }) : null;
+            const [skHits, principleHits] = await Promise.all([
+              filter ? queryAlmogSystemKnowledgeForUser({ questionEmbedding: qv, filter, topK: 5 }) : Promise.resolve(null),
+              queryAlmogSystemKnowledgeForUser({ questionEmbedding: qv, filter: buildAlmogPrinciplesFilter({ enrolledCourseIds: enrolled }), topK: 4 }),
+            ]);
+            return { qv, skHits, principleHits };
+          })
+          .catch(() => null)
+      : Promise.resolve(null);
+
   const routerBundlePromise = (async () => {
     const profilePeek = await profilePromise;
     const stickyStance = parseChatWriterStance(profilePeek.ai_context.writer_stance);
@@ -2381,45 +2438,15 @@ async function handleChatPost(request: Request) {
 
   const journeyCapPromise =
     contextDecision.needs_journey_knowledge || contextDecision.needs_system_knowledge_rag
-      ? Promise.all([journeyProgressRowsPromise, journeyPromise])
-          .then(([rows, activeCtx]) =>
-            fetchJourneyProgressCapForRag(supabase, user.id, {
-              progressRows: rows.map((r) => ({
-                step_id: String(r.step_id ?? ''),
-                is_completed: Boolean(r.is_completed),
-                updated_at: r.updated_at ?? new Date(0).toISOString(),
-              })).filter((r) => r.step_id),
-              activeHint: activeCtx
-                ? {
-                    stepNumber: activeCtx.stepNumber ?? null,
-                    stationTitle: activeCtx.stationTitle ?? null,
-                  }
-                : null,
-            })
-          )
-          .catch((capErr) => {
-            console.warn('[ai/chat]', {
-              debug_id: debugId,
-              stage: 'journey_cap_read_failed',
-              error: capErr instanceof Error ? capErr.message : String(capErr),
-            });
-            return null;
-          })
+      ? speculativeJourneyCapPromise ?? buildJourneyCapPromise()
       : Promise.resolve(null);
 
   const enrolledPromise =
     contextDecision.needs_journey_knowledge ||
     contextDecision.needs_system_knowledge_rag ||
     contextDecision.needs_principles
-    ? fetchUserEnrolledCourseIds(supabase, user.id).catch((enrErr) => {
-        console.warn('[ai/chat]', {
-          debug_id: debugId,
-          stage: 'enrollments_read_failed',
-          error: enrErr instanceof Error ? enrErr.message : String(enrErr),
-        });
-        return [] as string[];
-      })
-    : Promise.resolve([] as string[]);
+      ? speculativeEnrolledPromise ?? buildEnrolledPromise()
+      : Promise.resolve([] as string[]);
 
   let skipUserPersist = false;
   if (parsed.data.resume_assistant) {
@@ -2677,8 +2704,9 @@ async function handleChatPost(request: Request) {
     if (needUserRag || needSystemRag || needPrinciples || needConversationRag) {
       try {
         const qv = (await speculativeEmbedPromise) ?? (await embedTextForRag(lastUserText));
-        const specMem = await speculativeMemoryRagPromise;
+        const [specMem, specKnow] = await Promise.all([speculativeMemoryRagPromise, speculativeKnowledgePromise]);
         const specUsable = specMem !== null && specMem.qv === qv;
+        const specKnowUsable = specKnow !== null && specKnow.qv === qv && !guideContextHint;
         const [userMemoryBlock, skHits, principleHits, conversationMemoryBlock] = await Promise.all([
           needUserRag && specUsable
             ? Promise.resolve(specMem.userBlock)
@@ -2689,14 +2717,18 @@ async function handleChatPost(request: Request) {
                 queryVector: qv,
               })
             : Promise.resolve(''),
-          needSystemRag && skFilter
+          needSystemRag && skFilter && specKnowUsable && specKnow.skHits
+            ? Promise.resolve(specKnow.skHits)
+            : needSystemRag && skFilter
             ? queryAlmogSystemKnowledgeForUser({
                 questionEmbedding: qv,
                 filter: skFilter,
                 topK: guideRagTopK,
               })
             : Promise.resolve(null),
-          needPrinciples && principlesFilter
+          needPrinciples && principlesFilter && specKnowUsable && specKnow.principleHits
+            ? Promise.resolve(specKnow.principleHits)
+            : needPrinciples && principlesFilter
             ? queryAlmogSystemKnowledgeForUser({ questionEmbedding: qv, filter: principlesFilter, topK: 4 })
             : Promise.resolve(null),
           needConversationRag && specUsable
@@ -4083,9 +4115,8 @@ async function handleChatPost(request: Request) {
     const llmPath = upstream.headers.get('x-nw-relayed') === '1' ? 'relay_iad1' : 'direct';
     upstream = withChatPerfTiming(upstream, ({ firstByteAt, endAt, aborted }) => {
       // persisted (Hobby logs keep ~1h): no user id, no text — numbers only; 30-day retention in DB
-      void createAdminClient()
-        .from('chat_perf_timings')
-        .insert({
+      const perfRow = {
+          lane: turnLane,
           writer: String(mcfg.writer ?? ''),
           model: assistantModelName,
           router_ms: perfRouterDoneAt - startedAt,
@@ -4098,10 +4129,15 @@ async function handleChatPost(request: Request) {
           router_fallback: contextDecision.reason === 'cheap_router_failed_heuristic',
           aborted,
           llm_path: llmPath,
-        })
-        .then(({ error }) => {
-          if (error) console.warn('[ai/chat] perf persist failed', error.message);
-        });
+        };
+      const perfTable = createAdminClient().from('chat_perf_timings');
+      void perfTable.insert(perfRow).then(async ({ error }) => {
+        if (!error) return;
+        // before migration 000280 the lane column does not exist: keep the timing row without it
+        const { lane: _lane, ...withoutLane } = perfRow;
+        const retry = /lane/.test(error.message) ? await createAdminClient().from('chat_perf_timings').insert(withoutLane) : { error };
+        if (retry.error) console.warn('[ai/chat] perf persist failed', retry.error.message);
+      });
       console.info('[ai/chat]', {
         debug_id: debugId,
         stage: 'perf_timings',

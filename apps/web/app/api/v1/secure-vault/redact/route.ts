@@ -31,16 +31,16 @@ export async function POST(request: Request) {
   if (!rl.ok) return rateLimitResponse(rl);
   const raw = await readJsonBody(request);
   if (!raw.ok) return raw.response;
-  const p = schema.safeParse(raw.value);
-  if (!p.success || !vaultValueMatcher(p.data.value)) return NextResponse.json({ error: 'Invalid body' }, { status: 400, headers: noStore });
+  const parsed = schema.safeParse(raw.value);
+  if (!parsed.success || !vaultValueMatcher(parsed.data.value)) return NextResponse.json({ error: 'Invalid body' }, { status: 400, headers: noStore });
   const userId = auth.user.id;
   const admin = createAdminClient();
 
-  const saved = await storeVaultItem(admin, userId, p.data.kind, p.data.value);
+  const saved = await storeVaultItem(admin, userId, parsed.data.kind, parsed.data.value);
   if (!saved.ok) return NextResponse.json({ error: saved.error }, { status: saved.error === 'vault_unavailable' ? 503 : 500, headers: noStore });
 
   try {
-    const res = await scrubVaultValue(admin, userId, p.data.value, p.data.kind);
+    const res = await scrubVaultValue(admin, userId, parsed.data.value, parsed.data.kind);
     if (res.messages === 0) {
       // not in this user's chat: keep nothing we were not asked to keep
       // (an item that was already in the vault before this request is the user's — keep it)
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     }
     if (res.failed.length) console.warn('[secure-vault/redact] partial', { failed: res.failed });
     return NextResponse.json(
-      { ref: saved.ref, kind: p.data.kind, mark: vaultMark(p.data.kind), messages: res.messages, partial: res.failed.length > 0 },
+      { ref: saved.ref, kind: parsed.data.kind, mark: vaultMark(parsed.data.kind), messages: res.messages, partial: res.failed.length > 0 },
       { headers: noStore }
     );
   } catch {

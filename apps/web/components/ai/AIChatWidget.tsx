@@ -1287,24 +1287,24 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
   const [sentVaultBusy, setSentVaultBusy] = useState(false);
   const [sentVaultError, setSentVaultError] = useState<string | null>(null);
   const sentVaultCandidate = useMemo(() => {
-    for (let i = messages.length - 1; i >= 0 && i >= messages.length - 40; i -= 1) {
-      const m = messages[i];
-      if (m?.role !== 'user') continue;
-      const hit = detectVaultCandidate(getMessageText(m as ChatDisplayMessage));
+    for (let idx = messages.length - 1; idx >= 0 && idx >= messages.length - 40; idx -= 1) {
+      const msg = messages[idx];
+      if (msg?.role !== 'user') continue;
+      const hit = detectVaultCandidate(getMessageText(msg as ChatDisplayMessage));
       if (hit && !vaultDismissed.includes(hit.value)) return hit;
     }
     return null;
   }, [messages, vaultDismissed]);
   const moveSentToVault = useCallback(async () => {
-    const c = sentVaultCandidate;
-    if (!c || sentVaultBusy) return;
+    const candidate = sentVaultCandidate;
+    if (!candidate || sentVaultBusy) return;
     setSentVaultBusy(true);
     setSentVaultError(null);
     try {
       const res = await fetch('/api/v1/secure-vault/redact', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ kind: c.kind, value: c.value }),
+        body: JSON.stringify({ kind: candidate.kind, value: candidate.value }),
       });
       const data = (await res.json().catch(() => ({}))) as { mark?: string; error?: string };
       if (!res.ok || !data.mark) {
@@ -1316,11 +1316,11 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
       setMessages((prev) =>
         prev.map((m) => {
           const parts = (m as { parts?: Array<{ type: string; text?: string }> }).parts;
-          if (!parts?.some((pt) => pt.type === 'text' && pt.text?.includes(c.value))) return m;
-          return { ...m, parts: parts.map((pt) => (pt.type === 'text' && pt.text ? { ...pt, text: pt.text.split(c.value).join(mark) } : pt)) } as typeof m;
+          if (!parts?.some((pt) => pt.type === 'text' && pt.text?.includes(candidate.value))) return m;
+          return { ...m, parts: parts.map((pt) => (pt.type === 'text' && pt.text ? { ...pt, text: pt.text.split(candidate.value).join(mark) } : pt)) } as typeof m;
         })
       );
-      setVaultDismissed((d) => [...d, c.value]);
+      setVaultDismissed((d) => [...d, candidate.value]);
     } catch {
       setSentVaultError('לא הצלחנו להעביר. נסה שוב.');
     } finally {
@@ -2250,7 +2250,9 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                     <button
                       type="button"
                       disabled={sentVaultBusy}
-                      onClick={() => void moveSentToVault()}
+                      onClick={() => {
+                        moveSentToVault().catch(() => undefined);
+                      }}
                       className="min-h-[44px] rounded-xl bg-primary-500 px-3 font-semibold text-primary-950 disabled:opacity-60"
                     >
                       {sentVaultBusy ? 'מעביר…' : 'להעביר לכספת ולמחוק'}

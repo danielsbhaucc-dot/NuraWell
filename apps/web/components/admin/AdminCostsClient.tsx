@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { OpsPageHeader } from '@/components/admin/OpsPageHeader';
 import { AdminCostLedger } from '@/components/admin/AdminCostLedger';
+import { AdminChatRoutingPanel } from '@/components/admin/AdminChatRoutingPanel';
 
 type Breakdown = {
   chatUsd: number;
@@ -243,6 +244,8 @@ export function AdminCostsClient() {
       />
 
       <AdminCostLedger />
+
+      <AdminChatRoutingPanel />
 
       {error ? (
         <p role="alert" className="relative overflow-hidden rounded-2xl bg-surface/85 py-3 pe-4 ps-5 text-sm font-semibold text-coral-800 ring-1 ring-hairline/70 shadow-float"><span aria-hidden className="absolute inset-y-2.5 inset-s-0 w-[3px] rounded-full bg-coral-600" />

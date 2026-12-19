@@ -1,4 +1,6 @@
 import { createPiiShield, type PiiShield } from '@/lib/ai/privacy/pii-shield';
+import { learnedNameMatcher, mergeNameKeys, nameKey } from '@/lib/ai/privacy/learned-names';
+import { HE_NAMES_CLEAR, EN_NAMES } from '@/lib/ai/privacy/name-lexicon';
 
 /**
  * Central outbound PII guard. Every LLM/embeddings request leaves through meteredFetch, which calls
@@ -8,7 +10,7 @@ import { createPiiShield, type PiiShield } from '@/lib/ai/privacy/pii-shield';
  *  - replies come back with the real values (JSON and SSE; SSE handles placeholders split across chunks).
  * Callers that already tokenize (chat writer) are unaffected: same deterministic pseudonyms.
  */
-type Seed = { full_name?: string | null; phone?: string | null; email?: string | null };
+type Seed = { full_name?: string | null; phone?: string | null; email?: string | null; name_keys?: string[] };
 const CACHE_TTL_MS = 10 * 60_000;
 const seedCache = new Map<string, { at: number; seed: Seed }>();
 let seedLoader: (userId: string) => Promise<Seed | null> = defaultSeedLoader;
@@ -23,14 +25,52 @@ async function defaultSeedLoader(userId: string): Promise<Seed | null> {
   try {
     const { createAdminClient } = await import('@/lib/supabase/admin');
     const admin = createAdminClient();
-    const [{ data: p }, { data: u }] = await Promise.all([
+    const [{ data: p }, { data: u }, keys] = await Promise.all([
       admin.from('profiles').select('full_name, phone').eq('id', userId).maybeSingle(),
       admin.auth.admin.getUserById(userId),
+      loadNameKeys(userId),
     ]);
-    return { full_name: p?.full_name ?? null, phone: p?.phone ?? null, email: u?.user?.email ?? null };
+    return { full_name: p?.full_name ?? null, phone: p?.phone ?? null, email: u?.user?.email ?? null, name_keys: keys };
   } catch {
     return null;
   }
+}
+
+/** Separate query: before migration 000281 the column is missing and the rest of the seed must still load. */
+async function loadNameKeys(userId: string): Promise<string[]> {
+  try {
+    const { createAdminClient } = await import('@/lib/supabase/admin');
+    const { data, error } = await createAdminClient().from('profiles').select('pii_name_keys').eq('id', userId).maybeSingle();
+    if (error) return [];
+    return Array.isArray(data?.pii_name_keys) ? (data.pii_name_keys as string[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+const LEXICON_NAMES = new Set<string>([...HE_NAMES_CLEAR, ...EN_NAMES].map((n) => n.toLowerCase()));
+let nameKeySaver: (userId: string, keys: string[]) => Promise<void> = async (userId, add) => {
+  const { createAdminClient } = await import('@/lib/supabase/admin');
+  const admin = createAdminClient();
+  const merged = mergeNameKeys(await loadNameKeys(userId), add);
+  if (merged) await admin.from('profiles').update({ pii_name_keys: merged }).eq('id', userId);
+};
+/** tests only */
+export function _setNameKeySaver(fn: (userId: string, keys: string[]) => Promise<void>) {
+  nameKeySaver = fn;
+}
+
+/** Remembers (as digests) person names found in the user's own messages that the lexicon does not cover. */
+function learnNames(userId: string, names: string[]) {
+  const seed = seedCache.get(userId)?.seed;
+  const known = new Set(seed?.name_keys ?? []);
+  const keys = names
+    .filter((n) => !LEXICON_NAMES.has(n.toLowerCase()))
+    .map((n) => nameKey(n))
+    .filter((k): k is string => Boolean(k) && !known.has(k as string));
+  if (!keys.length) return;
+  if (seed) seed.name_keys = [...(seed.name_keys ?? []), ...keys];
+  nameKeySaver(userId, keys).catch(() => undefined);
 }
 
 let directory: { at: number; names: string[] } | null = null;
@@ -84,9 +124,9 @@ async function shieldFor(userId: string | null): Promise<PiiShield> {
   if (!seed.full_name?.trim()) {
     const dir = await directoryShield();
     if (!seed.phone && !seed.email) return dir;
-    return createPiiShield({ ...seed, known_person_names: directory?.names ?? [] });
+    return createPiiShield({ ...seed, known_person_names: directory?.names ?? [], name_matcher: learnedNameMatcher(seed.name_keys ?? []) });
   }
-  return createPiiShield(seed);
+  return createPiiShield({ ...seed, name_matcher: learnedNameMatcher(seed.name_keys ?? []) });
 }
 
 function tokenizeContent(shield: PiiShield, c: unknown): unknown {
@@ -106,11 +146,16 @@ export async function guardOutboundBody(
   userId: string | null
 ): Promise<PiiShield> {
   const shield = await shieldFor(userId);
+  const learned: string[] = [];
   if (Array.isArray(body.messages)) {
     body.messages = body.messages.map((m) => {
       if (!m || typeof m !== 'object') return m;
       const msg = { ...(m as Record<string, unknown>) };
+      shield.drainDetectedPersonNames();
       msg.content = tokenizeContent(shield, msg.content);
+      // learn only from what the user wrote, never from system prompts or replies
+      const found = shield.drainDetectedPersonNames();
+      if (msg.role === 'user') learned.push(...found);
       if (Array.isArray(msg.tool_calls))
         msg.tool_calls = msg.tool_calls.map((tc: { function?: { arguments?: string } }) =>
           tc?.function?.arguments
@@ -123,6 +168,7 @@ export async function guardOutboundBody(
   if (typeof body.prompt === 'string') body.prompt = shield.tokenizeText(body.prompt);
   if (typeof body.input === 'string') body.input = shield.tokenizeText(body.input);
   else if (Array.isArray(body.input)) body.input = body.input.map((s) => (typeof s === 'string' ? shield.tokenizeText(s) : s));
+  if (userId && learned.length) learnNames(userId, learned);
   return shield;
 }
 

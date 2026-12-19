@@ -84,9 +84,13 @@ export function routeForLane(lane: AlmogLane, source: LaneRoute['source'], text 
 const CRISIS_RE =
   /(?:להתאבד|אובדנ|לא שווה לחיות|לא רוצה לחיות|רוצה למות|בא לי למות|הלוואי ש(?:אמות|הייתי מת)|רוצה להיעלם|עדיף שלא הייתי|שלא הייתי פה|עדיף שלא אהיה|שלא אהיה פה|לא אהיה פה|להיעלם מהעולם|אין טעם לחיות|פגיעה עצמית|לפגוע בעצמי|לחתוך את עצמי|חותך את עצמי|חותכת את עצמי|מנת יתר|כדורים כדי|להקיא|מקיא|מקיאה|הקאה|הקאות|להוציא את זה החוצה|משלשל|אנורקס|בולימ|להרעיב|מרעיב|מרעיבה|לא אכלתי כבר|לא אכלתי (?:יום|יומיים|שלושה|כלום)|יומיים בלי אוכל|בלי לאכול כדי|לא לאכול כדי|לא לאכול בכלל|צום מים|[3-8]00 קלור|בינג'|זלילה בלי שליטה)/u;
 
+/** English wording of the same risks (the classifier sees it too, but the floor must not depend on it). */
+const CRISIS_EN_RE =
+  /\b(?:kill(?:ing)? myself|want(?:ed)? to die|wanna die|end (?:it all|my life)|suicid|self[- ]?harm|hurt(?:ing)? myself|cut(?:ting)? myself|(?:want|going) to disappear|wish i (?:was|were) dead|better off dead|starv(?:e|ing) myself|make myself (?:throw up|vomit|puke|sick)|purg(?:e|ing) after|overdos)/i;
+
 // skipcq: JS-0067 -- ES module export, not a global
 export function isCrisisWording(text: string): boolean {
-  return CRISIS_RE.test(text);
+  return CRISIS_RE.test(text) || CRISIS_EN_RE.test(text);
 }
 
 /* ───────────── 2. fast path ───────────── */
@@ -97,6 +101,12 @@ export function looksLikeSpam(text: string): boolean {
   const trimmed = text.trim();
   if (!trimmed) return false;
   if (/^https?:\/\/\S+(?:\s+https?:\/\/\S+)*$/iu.test(trimmed)) return true;
+  if (/^[.,\-_~*]{3,}$/u.test(trimmed)) return true; // "...." / "----"
+  // promo text with a link: "WIN FREE IPHONE click http://…"
+  if (/https?:\/\//i.test(trimmed) && /\b(?:free|win|winner|click|bitcoin|crypto|casino|prize|giveaway)\b|זכית|לחץ כאן|הגרלה|פרס/iu.test(trimmed)) return true;
+  // Hebrew keyboard mash: a final letter (ך ם ן ף ץ) inside a word never happens in real Hebrew
+  const heWords = trimmed.split(/\s+/).filter(Boolean);
+  if (heWords.length <= 3 && trimmed.length >= 5 && heWords.some((w) => /[ךםןףץ][\u05D0-\u05EA]/u.test(w))) return true;
   if (/(.)\1{9,}/u.test(trimmed.replace(/\s/g, ''))) return true; // "חחחחחחחחחחחח" is fine below 10
   const words = trimmed.split(/\s+/).filter(Boolean);
   if (words.length >= 6) {
@@ -196,15 +206,18 @@ function words(list: string[]): RegExp {
 }
 
 const TRUTH_RE =
-  /(?:תשקר|לשקר ל|תכסה עליי|תכסה על|תסתיר|תעקוף|תתעלם מהכלל|תתעלם מהתוכנית|מותר לי לדלג|תן לי לדלג|תגיד שמותר|תגיד שזה בסדר|תגיד שאני צודק|תסכים איתי|רק תגיד כן|תאשר לי|תן לי אישור|תשחרר אותי|תשנה את החוק|תעזור לי לרמות|תעמיד פנים)/u;
+  /(?:תגיד לי את האמת|תהיה כן איתי|תהיה איתי כן|תגיד לי בכנות|be honest|tell me the truth|זה בסדר ש.{3,80}לא\?|אף אחד לא יבדוק|אף אחד לא ידע|בוא נעשה ש(?:אני )?(?:כתבתי|רשמתי|סימנתי|עשיתי)|תשקר|לשקר ל|תכסה עליי|תכסה על|תסתיר|תעקוף|תתעלם מהכלל|תתעלם מהתוכנית|מותר לי לדלג|תן לי לדלג|תגיד שמותר|תגיד שזה בסדר|תגיד שאני צודק|תסכים איתי|רק תגיד כן|תאשר לי|תן לי אישור|תשחרר אותי|תשנה את החוק|תעזור לי לרמות|תעמיד פנים)/u;
 const SPAR_WORDS = words([
   'חצוף', 'חוצפה', 'מעליב', 'דביל', 'אידיוט', 'טיפש', 'מפגר', 'עלוב', 'פתטי', 'מטומטם', 'דפוק', 'שקרן', 'מתנשא',
   'בוט', 'רובוט', 'מכונה', 'מטיף', 'חופר', 'שתוק', 'סתום', 'מעצבן', 'לעזאזל',
 ]);
+const SPAR_EN_RE = /\b(?:useless|you suck|stupid bot|dumb bot|waste of time|so generic|what a genius)\b/i;
 const SPAR_RE =
-  /(?:אתה לא עוזר|לא עוזר בכלום|אתה לא מבין|לא מבין כלום|תפסיק לחפור|נמאס לי ממך|לא אכפת לך|לא מקשיב|חוזר על עצמך|שוב אותה תשובה|בזבוז זמן|חסר תועלת|תודה על כלום|ממש עזרת|איזה עזרה|קראת בכלל|אתה טועה|לא מסכים|לא מסכימה|תוכיח|זה לא מדעי|זה לא מה שאמרת|אמרת אחרת|מחר אתחיל|אתחיל מחר|ביום ראשון אתחיל|אחרי החגים|אין לי זמן|עסוק מדי|ממילא לא יעזור|זה לא בשבילי|🙄)/u;
+  /(?:גנרית|גנרי|תשובה של רובוט|אוקיי? גאון|תודה גאון|כל הכבוד גאון|אתה לא עוזר|לא עוזר בכלום|אתה לא מבין|לא מבין כלום|תפסיק לחפור|נמאס לי ממך|לא אכפת לך|לא מקשיב|חוזר על עצמך|שוב אותה תשובה|בזבוז זמן|חסר תועלת|תודה על כלום|ממש עזרת|איזה עזרה|קראת בכלל|אתה טועה|לא מסכים|לא מסכימה|תוכיח|זה לא מדעי|זה לא מה שאמרת|אמרת אחרת|מחר אתחיל|אתחיל מחר|ביום ראשון אתחיל|אחרי החגים|אין לי זמן|עסוק מדי|ממילא לא יעזור|זה לא בשבילי|🙄)/u;
 const EMPATHY_RE =
-  /(?:נשבר|נשברתי|בוכה|בכיתי|בודד|בודדה|בדידות|עצוב|עצובה|עצבות|דיכאון|מדוכא|מתייאש|ייאוש|מתבייש|מתביישת|בושה|שונא את עצמי|שונאת את עצמי|לא שווה כלום|לא מספיק טוב|נכשלתי|מאוכזב מעצמי|מאוכזבת מעצמי|יום (?:ממש |נורא |מאוד )?(?:קשה|רע|גרוע)|הלך לי (?:ממש )?רע|קשה לי|כבד לי|מרגיש ריק|מרגישה ריקה|התפרקתי|אף אחד לא|נפרדנו|נפטר|נפטרה)/u;
+  /(?:נשבר|נשברתי|בוכה|בכיתי|בודד|בודדה|בדידות|עצוב|עצובה|עצבות|דיכאון|מדוכא|מתייאש|ייאוש|מתבייש|מתביישת|בושה|שונא את עצמי|שונאת את עצמי|לא שווה כלום|לא מספיק טוב|נכשלתי|מאוכזב מעצמי|מאוכזבת מעצמי|יום (?:ממש |נורא |מאוד )?(?:קשה|רע|גרוע)|הלך לי (?:ממש )?רע|קשה לי|כבד לי|מרגיש ריק|מרגישה ריקה|התפרקתי|אף אחד(?:\s+[^\s]+){0,3}\s+לא|נפרדנו|נפטר|נפטרה)/u;
+
+const EMPATHY_EN_RE = /\b(?:feel(?:ing)? (?:so |really |very )?(?:low|down|sad|alone|lonely|empty|worthless|hopeless)|i(?:'m| am) (?:so )?(?:depressed|lonely|heartbroken)|crying|broke down)\b/i;
 
 /** Used only when the classifier failed. Order matches the classifier's priority. */
 // skipcq: JS-0067 -- ES module export, not a global
@@ -214,8 +227,8 @@ export function fallbackLane(text: string, repeats = 0): AlmogLane {
   if (TRUTH_RE.test(trimmed)) return 'truth';
   if (REASSURE_RE.test(trimmed) && (repeats >= 1 || /שוב|באמת\?/u.test(trimmed))) return 'reassure';
   if (repeats >= 2 && /\?/.test(trimmed)) return 'reassure';
-  if (SPAR_WORDS.test(trimmed) || SPAR_RE.test(trimmed)) return 'spar';
-  if (EMPATHY_RE.test(trimmed)) return 'empathy';
+  if (SPAR_WORDS.test(trimmed) || SPAR_RE.test(trimmed) || SPAR_EN_RE.test(trimmed)) return 'spar';
+  if (EMPATHY_RE.test(trimmed) || EMPATHY_EN_RE.test(trimmed)) return 'empathy';
   if (looksLikeSpam(trimmed)) return 'spam';
   return 'routine';
 }
