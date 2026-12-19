@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isNotifyNightTime, isNotifyQuietTime, notifyQuietReason } from '../lib/notifications/notify-recipients';
+import { isNotifyCalendarQuiet, isNotifyNightTime, isNotifyQuietTime, notifyQuietReason } from '../lib/notifications/notify-recipients';
 import { calendarQuietReason, israelWallTimeToDate, isQuietWindow, nextIsraelHour } from '../lib/time/hebrew-calendar';
 
 describe('isNotifyQuietTime (Israel time, DST-safe)', () => {
@@ -67,5 +67,13 @@ describe('nextIsraelHour / israelWallTimeToDate (DST-correct)', () => {
   it('across the spring DST switch (27 Mar 2026, IST → IDT)', () => {
     // Thu 26 Mar 12:00 IST → next 09:00 is Fri 27 Mar 09:00 IDT = 06:00Z
     expect(nextIsraelHour(new Date('2026-03-26T10:00:00Z'), 9).toISOString()).toBe('2026-03-27T06:00:00.000Z');
+  });
+});
+
+describe('calendar-only quiet (fixed habit-checkpoint slots)', () => {
+  it('is quiet on Shabbat midday but not on a plain weekday morning or a weekday night', () => {
+    expect(isNotifyCalendarQuiet(new Date('2026-12-19T11:00:00Z'))).toBe(true); // Saturday 13:00 Israel
+    expect(isNotifyCalendarQuiet(new Date('2026-12-16T06:00:00Z'))).toBe(false); // Wednesday 08:00
+    expect(isNotifyCalendarQuiet(new Date('2026-12-16T21:30:00Z'))).toBe(false); // Wednesday 23:30: night is not "calendar"
   });
 });

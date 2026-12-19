@@ -1,9 +1,11 @@
+import { genderFromInstruction } from '@/lib/module-api/notifications/lib-notifications-notify-hebrew-lint';
+import { withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-touch-budget-scope';
 import { withAiUser } from '@/lib/ai/usage-meter';
 /**
  * הקשר חיים מהצ'אט — זיהוי אירועים (לא רק חופשה/אשפוז), regex בלי LLM.
  */
 
-import { insertNotification } from '@/lib/module-api/notifications/lib-notifications-deliver';
+import { insertNotification, israelDayKey } from '@/lib/module-api/notifications/lib-notifications-deliver';
 import { buildSlotDaypartPromptBlock } from './almog-notify-day-context';
 import { AI_MODELS } from './client';
 import { crisisCooldownUntilIso } from './avoid-push';
@@ -385,7 +387,10 @@ export async function applyLifeContextFromUserMessage(
   return { stored: true, cleared: false };
 }
 
-export async function sendLifeContextTouch(
+/** a touch-budget unit taken by the gate is given back if this send ends without an insert */
+export const sendLifeContextTouch: typeof sendLifeContextTouchUnscoped = (...args) => withTouchBudgetScope(() => sendLifeContextTouchUnscoped(...args));
+
+async function sendLifeContextTouchUnscoped(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   admin: any,
   userId: string,
@@ -413,6 +418,10 @@ export async function sendLifeContextTouch(
   )}`;
 
   const body = await withAiUser(userId, 'notify:life-context', () => completeEmpathyNotifyBody({
+    // name + gender: wrong-name / gender lint, name masking and the QC editor need them
+    recipientFirstName: firstName && firstName !== 'שם' ? firstName : undefined,
+    recipientGender: genderFromInstruction(genderInstruction),
+    userId: userId,
     label: 'almog_life_context',
     temperature: 0.86,
     presencePenalty: 0.5,
@@ -430,7 +439,7 @@ export async function sendLifeContextTouch(
   const emoji = lc.profile === 'pause' ? '💙' : '🌴';
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: inserted, error } = await insertNotification(admin, {
+  const { data: inserted, error, deduped } = await insertNotification(admin, {
       user_id: userId,
       type: 'ai_message',
       title: `${firstName} ${emoji}`,
@@ -448,8 +457,14 @@ export async function sendLifeContextTouch(
         model: AI_MODELS.empathy,
         mentor: 'almog',
       },
-    }, { select: 'id, user_id, type, title, archived_at, is_read, is_sent, created_at', single: 'single' });
+    }, {
+      select: 'id, user_id, type, title, archived_at, is_read, is_sent, created_at',
+      single: 'single',
+      /** the LLM text differs per run, so without a key a workflow retry or an overlapping tick sent it twice */
+      idempotencyKey: `life_context:${israelDayKey()}:${checkInTime ?? 'any'}`,
+    });
 
+  if (deduped) return null;
   if (error) throw new Error(error.message);
   return { body, inserted: inserted as Record<string, unknown> | null };
 }

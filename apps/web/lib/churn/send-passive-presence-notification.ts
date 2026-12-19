@@ -1,3 +1,4 @@
+import { withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-touch-budget-scope';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { withAiUser } from '@/lib/module-api/agent/lib-ai-usage-meter';
 /**
@@ -11,6 +12,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { AI_MODELS } from '@/lib/module-api/agent/lib-ai-client';
 import { completeEmpathyNotifyBody } from '@/lib/module-api/agent/lib-ai-empathy-notify-completion';
 import { fetchNotifyUserProfile } from '@/lib/module-api/agent/lib-ai-notify-user-profile';
+import { genderFromInstruction } from '@/lib/module-api/notifications/lib-notifications-notify-hebrew-lint';
 import { ALMOG_NOTIFY_MAX_OUTPUT_TOKENS } from '@/lib/module-api/agent/lib-ai-prompts';
 import {
   gateAlmogUserFacingTouch,
@@ -19,6 +21,7 @@ import {
 import {
   daysBetween,
   fetchTrueLastActiveByUser,
+  isActivityLookupIncomplete,
 } from '../workflows/habit-checkpoint-batch';
 import {
   goalToHebrew,
@@ -29,6 +32,7 @@ import {
   type PassivePresencePromptInput,
 } from './passive-presence-llm';
 import type { PassiveKind } from './passive-presence-batch';
+import { churnTouchCode, logChurnTouch } from './log-touch';
 import type { PassiveTrigger } from './israeli-holidays';
 
 const WEEKDAY_HE = [
@@ -141,7 +145,10 @@ async function fetchPassiveUserContext(
   };
 }
 
-export async function sendPassivePresenceNotification(
+/** a touch-budget unit taken by the gate is given back if this send ends without an insert */
+export const sendPassivePresenceNotification: typeof sendPassivePresenceNotificationUnscoped = (...args) => withTouchBudgetScope(() => sendPassivePresenceNotificationUnscoped(...args));
+
+async function sendPassivePresenceNotificationUnscoped(
   admin: SupabaseClient,
   params: {
     userId: string;
@@ -165,6 +172,7 @@ export async function sendPassivePresenceNotification(
       fetchRecentPassiveBodies(admin, userId),
     ]);
 
+  if (isActivityLookupIncomplete(lastActiveMap)) return null;
   const daysSinceLastActive = daysBetween(lastActiveMap.get(userId) ?? null, now);
 
   const ilFormatter = new Intl.DateTimeFormat('en-GB', {
@@ -218,6 +226,9 @@ export async function sendPassivePresenceNotification(
     presencePenalty: 0.45,
     frequencyPenalty: 0.5,
     maxTokens: ALMOG_NOTIFY_MAX_OUTPUT_TOKENS,
+    recipientFirstName: firstName,
+    recipientGender: genderFromInstruction(genderInstruction),
+    userId,
     messages: [
       { role: 'system', content: systemPrompt },
       {
@@ -263,6 +274,13 @@ export async function sendPassivePresenceNotification(
     return null;
   }
   if (error) throw new Error(error.message);
+
+  await logChurnTouch(admin, {
+    userId,
+    touch: churnTouchCode('passive', params.kind),
+    daysInactive: promptInput.daysSinceLastActive,
+    notificationId: (inserted as { id?: string } | null)?.id ?? null,
+  });
 
   return { body, inserted: inserted as Record<string, unknown> | null };
 }

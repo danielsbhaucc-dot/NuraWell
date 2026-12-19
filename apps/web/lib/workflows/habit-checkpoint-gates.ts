@@ -46,7 +46,7 @@ export async function gateAlmogHabitCheckpoint(
 
   // תקרת יום + similar-habit — אותו שער כמו כל שולחי אלמוג.
   // check only: the send step (sendAlmogHabitCheckpointNotification) gates again and consumes the budget there
-  const touchGate = await gateAlmogUserFacingTouch(admin, userId, { habitIds, consumeBudget: false });
+  const touchGate = await gateAlmogUserFacingTouch(admin, userId, { habitIds, consumeBudget: false, respectQuietHours: 'calendar' });
   if (!touchGate.ok) return touchGate;
 
   return { ok: true };

@@ -144,9 +144,13 @@ export function buildCronOpsNotification(
   fullName: string | null,
   streakDays: number | null,
   reason?: string,
-  daysSinceActive?: number
+  daysSinceActive?: number,
+  /** safety screening (profiles.ai_context): never suggest drinking more under a fluid restriction */
+  safety: { fluidRestriction?: boolean } = {}
 ): CronOpsNotificationDraft | null {
   const first = extractFirstName(fullName);
+  const noWater = safety.fluidRestriction === true;
+  // gender-neutral wording: these templates go to every user (the LLM path handles gender itself)
 
   switch (action) {
     case 'silent':
@@ -158,7 +162,7 @@ export function buildCronOpsNotification(
         body:
           streak >= 7
             ? `שמתי לב לרצף של ${streak} ימים — זה לא מובן מאליו. רוצה לספר מה עזר לך הכי הרבה בשבוע האחרון?`
-            : `שמתי לב שאתה נשאר במעקב — זה חזק. מה הצעד הקטן הבא שמתאים לך היום?`,
+            : `אני רואה שהמעקב ממשיך — זה חזק. מה הצעד הקטן הבא שמתאים להיום?`,
       };
     }
     case 'crisis_reconnect': {
@@ -166,30 +170,34 @@ export function buildCronOpsNotification(
       const daysHe = days >= 7 ? 'כמה ימים' : `${days} ימים`;
       return {
         title: almogTitle(first),
-        body: `שמתי לב שלא היית פה ${daysHe}. אני מנחש שקצת יצאת מאיזון או שהיה סופ"ש קשוח — וזה הכי נורמלי בעולם. אני לא פה כדי לשפוט. בוא נתחיל מחדש עכשיו, רק בכוס מים אחת. אתה איתי? 💧`,
+        body: noWater
+          ? `עברו ${daysHe} מאז שדיברנו. אולי היה עומס, אולי סופ"ש קשוח — וזה הכי נורמלי בעולם. בלי שיפוט. נתחיל מחדש בצעד אחד קטן עכשיו? 🌿`
+          : `עברו ${daysHe} מאז שדיברנו. אולי היה עומס, אולי סופ"ש קשוח — וזה הכי נורמלי בעולם. בלי שיפוט. נתחיל מחדש עכשיו, רק בכוס מים אחת? 💧`,
       };
     }
     case 'micro_win':
-      if (reason === 'habit_gap_water') {
+      if (reason === 'habit_gap_water' && !noWater) {
         return {
           title: almogTitle(first),
-          body: withName(first, `כמה ימים בלי מים — זה קורה. אני לא פה לשפוט. כוס אחת עכשיו, רק זה. אתה איתי? 💧`),
+          body: withName(first, `כמה ימים בלי הרגל המים — זה קורה, בלי שיפוט. כוס אחת עכשיו, רק זה. מה דעתך? 💧`),
         };
       }
       if (reason === 'ghosting_unanswered') {
         return {
           title: almogTitle(first),
-          body: `שמתי לב שלא ענית כבר כמה ימים — אולי עומס או סתם לא בראש. הכל בסדר. מה הכי קל לך עכשיו — מים, נשימה, או סתם לספר מה קורה?`,
+          body: `עברו כמה ימים בלי שדיברנו — אולי עומס או סתם לא בראש. הכל בסדר. מה הכי קל עכשיו — ${noWater ? 'נשימה, צעד קטן מהמסע' : 'מים, נשימה'} או סתם לכתוב לי מה קורה?`,
         };
       }
       return {
         title: almogTitle(first),
-        body: 'רוצה ניצחון זעיר? כוס מים, נשימה אחת, או משהו קטן מהמסע — מה הכי קל לך עכשיו?',
+        body: noWater
+          ? 'רוצה ניצחון זעיר? נשימה אחת או משהו קטן מהמסע — מה הכי קל עכשיו?'
+          : 'רוצה ניצחון זעיר? כוס מים, נשימה אחת או משהו קטן מהמסע — מה הכי קל עכשיו?',
       };
     case 'check_in':
       return {
         title: `רגע קצר · מאלמוג`,
-        body: withName(first, 'איך הגוף מרגיש השבוע? אם נוח — עדכון משקל בדשבורד, או ספר לי כאן במשפט.'),
+        body: withName(first, 'איך הגוף מרגיש השבוע? אם נוח — עדכון משקל בדשבורד, או משפט אחד כאן.'),
       };
     case 're_engage':
       return {

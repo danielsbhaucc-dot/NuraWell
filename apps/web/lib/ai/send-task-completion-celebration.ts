@@ -1,5 +1,6 @@
+import { genderFromInstruction } from '@/lib/module-api/notifications/lib-notifications-notify-hebrew-lint';
 import { withAiUser } from '@/lib/ai/usage-meter';
-import { insertNotification } from '@/lib/module-api/notifications/lib-notifications-deliver';
+import { insertNotification, israelDayKey } from '@/lib/module-api/notifications/lib-notifications-deliver';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { AI_MODELS } from './client';
 import { completeEmpathyNotifyBody } from './empathy-notify-completion';
@@ -252,6 +253,10 @@ export async function sendTaskCompletionCelebration(
     outcome === 'attempt_failed' ? CELEBRATION_SYSTEM_ATTEMPT_FAILED : CELEBRATION_SYSTEM_COMPLETED;
 
   const body = await withAiUser(userId, 'notify:task-celebration', () => completeEmpathyNotifyBody({
+    // name + gender: wrong-name / gender lint, name masking and the QC editor need them
+    recipientFirstName: firstName && firstName !== 'שם' ? firstName : undefined,
+    recipientGender: genderFromInstruction(genderInstruction),
+    userId: userId,
     label: outcome === 'attempt_failed' ? 'task_attempt_support' : 'task_completion_celebration',
     temperature: 0.75,
     maxTokens: ALMOG_NOTIFY_MAX_OUTPUT_TOKENS,
@@ -305,6 +310,9 @@ export async function sendTaskCompletionCelebration(
       model: AI_MODELS.empathy,
       mentor: 'almog',
     },
+  }, {
+    /** one celebration per task / slot / day / outcome: a double-tap or a retried request sent it twice */
+    idempotencyKey: `celebrate:${taskId}:${slot ?? 'any'}:${outcome}:${israelDayKey()}`,
   });
 
   if (error) throw new Error(error.message);

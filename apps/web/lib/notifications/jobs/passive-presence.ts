@@ -5,7 +5,7 @@ import { maybeReturnCronIdleSkip } from '@/lib/api/cron-idle-guard';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isAvoidPushActive } from '@/lib/module-api/agent/lib-ai-avoid-push';
 import { isPassivePresenceEnabled } from '@/lib/module-api/reminders/lib-churn-feature-flags';
-import { daysBetween, fetchTrueLastActiveByUser } from '@/lib/module-api/reminders/lib-workflows-habit-checkpoint-batch';
+import { daysBetween, fetchTrueLastActiveByUser, isActivityLookupIncomplete } from '@/lib/module-api/reminders/lib-workflows-habit-checkpoint-batch';
 import {
   passivePresenceAllowed,
   passivePresenceGateDays,
@@ -66,6 +66,10 @@ async function runPassivePresenceCron(request: Request) {
     profiles.map((p) => p.id),
     now
   );
+
+  if (isActivityLookupIncomplete(lastActiveMap)) {
+    return NextResponse.json({ ok: false, error: 'activity lookup incomplete: no passive touches this run' }, { status: 503 });
+  }
 
   let sent = 0;
   let skippedGate = 0;
@@ -134,7 +138,8 @@ async function runPassivePresenceCron(request: Request) {
   }
 
   const summary = {
-    ok: true,
+    // errors with nothing sent → ok:false, so the heartbeat flags it instead of a quiet green run
+    ok: errors.length === 0 || sent > 0,
     mode: isDryRun ? 'dry_run' : 'live',
     churned_candidates: profiles.length,
     sent,

@@ -1,3 +1,4 @@
+import { withTouchBudgetScope } from '@/lib/notifications/touch-budget-scope';
 import { sealProfilePatch } from '@/lib/crypto/pii-seal';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { decInteractionResult } from '@/lib/crypto/pii-fields';
@@ -82,7 +83,8 @@ async function resolveCronOpsBody(
       params.fullName,
       params.streakDays,
       params.reason,
-      params.daysSinceActive
+      params.daysSinceActive,
+      { fluidRestriction: params.aiContext.safety_fluid_restriction === true }
     );
     if (!draft) throw new Error('no_template');
     return { title: draft.title, body: draft.body, template: true };
@@ -109,7 +111,8 @@ async function resolveCronOpsBody(
       params.fullName,
       params.streakDays,
       params.reason,
-      params.daysSinceActive
+      params.daysSinceActive,
+      { fluidRestriction: params.aiContext.safety_fluid_restriction === true }
     );
     if (!draft) throw e;
     console.warn('[cron/master] LLM notify fallback to template', {
@@ -1061,5 +1064,6 @@ export async function handlePost(request: Request) {
   const idleSkip = await maybeReturnCronIdleSkip(request, createAdminClient(), 'master');
   if (idleSkip) return idleSkip;
 
-  return runMasterCron();
+  // touch-budget units taken by the celebrate / churn steps are given back for users who got nothing
+  return withTouchBudgetScope(() => runMasterCron());
 }

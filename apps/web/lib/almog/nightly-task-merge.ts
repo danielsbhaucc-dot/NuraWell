@@ -1,3 +1,4 @@
+import { withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-touch-budget-scope';
 import { createHash } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { parseLlmJsonObject } from '@/lib/ai/parse-llm-json';
@@ -175,7 +176,10 @@ async function loadPreviousFingerprints(db: SupabaseClient): Promise<Record<stri
   return fp && typeof fp === 'object' ? (fp as Record<string, string>) : {};
 }
 
-export async function runNightlyTaskMerge(
+/** a touch-budget unit taken by the gate is given back if this send ends without an insert */
+export const runNightlyTaskMerge: typeof runNightlyTaskMergeUnscoped = (...args) => withTouchBudgetScope(() => runNightlyTaskMergeUnscoped(...args));
+
+async function runNightlyTaskMergeUnscoped(
   db: SupabaseClient,
   deps: {
     decide?: (c: Cand[]) => Promise<unknown>;

@@ -73,6 +73,8 @@ const USER_TABLES: TableFetch[] = [
   { key: 'task_assignments', table: 'user_task_assignments' },
   { key: 'task_logs', table: 'task_logs' },
   { key: 'churn_feedback', table: 'churn_feedback' },
+  { key: 'engagement_status_log', table: 'engagement_status_log', limit: 1000 },
+  { key: 'churn_touch_log', table: 'churn_touch_log', limit: 1000 },
   { key: 'billing_events', table: 'billing_events' },
   { key: 'plan_waitlist', table: 'plan_waitlist' },
   { key: 'safety_events', table: 'safety_events' },
