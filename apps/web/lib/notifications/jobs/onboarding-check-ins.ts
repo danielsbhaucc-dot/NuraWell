@@ -321,7 +321,8 @@ async function runOnboardingCheckInsCron(request: Request) {
   console.log('[onboarding-check-ins CRON]', JSON.stringify(summary));
 
   return NextResponse.json({
-    ok: true,
+    // a run where every due check-in failed is not "ok": the heartbeat (runOk) must see it
+    ok: errors.length === 0 || triggered > 0 || alreadyScheduled > 0,
     ...summary,
     almog_reminders: almogReminders,
     assignment_sweep: assignmentSweep,

@@ -47,7 +47,11 @@ export type UpdateEngagementResult = {
   updated: number;
   reactivated: number;
   errors: string[];
+  /** rows written to engagement_status_log (measurement, spec §9) */
+  logged?: number;
 };
+
+const KNOWN_STATUSES = new Set(['active', 'slipping', 'at_risk', 'dormant', 'churned']);
 
 /**
  * מעדכן engagement_status לכל הפרופילים לפי daysSinceLastActive, ומאפס מצב
@@ -72,6 +76,7 @@ export async function updateEngagementStatuses(
   const errors: string[] = [];
 
   const nowIso = now.toISOString();
+  const transitions: Array<Record<string, unknown>> = [];
 
   for (const row of profileRows) {
     if (updated >= maxWrites) break;
@@ -109,10 +114,34 @@ export async function updateEngagementStatuses(
       }
       updated += 1;
       if (shouldReactivate) reactivated += 1;
+      if (status !== prevStatus) {
+        const moves = reCtx.sent_moves ?? [];
+        transitions.push({
+          user_id: row.id,
+          from_status: prevStatus && KNOWN_STATUSES.has(prevStatus) ? prevStatus : null,
+          to_status: status,
+          days_inactive: Number.isFinite(days) ? Math.max(0, Math.floor(days)) : null,
+          last_move: moves.length ? String(moves[moves.length - 1]).slice(0, 40) : null,
+          created_at: nowIso,
+        });
+      }
     } catch (e) {
       errors.push(`${row.id}: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 
-  return { updated, reactivated, errors };
+  // measurement only: a failed log write never blocks the status update itself
+  let logged = 0;
+  for (let i = 0; i < transitions.length; i += 500) {
+    const chunk = transitions.slice(i, i + 500);
+    try {
+      const { error } = await admin.from('engagement_status_log').insert(chunk);
+      if (error) errors.push(`engagement_status_log: ${error.message}`);
+      else logged += chunk.length;
+    } catch (e) {
+      errors.push(`engagement_status_log: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+
+  return { updated, reactivated, errors, logged };
 }

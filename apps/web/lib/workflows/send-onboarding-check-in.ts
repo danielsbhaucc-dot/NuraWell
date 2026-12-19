@@ -1,3 +1,5 @@
+import { genderFromInstruction } from '@/lib/module-api/notifications/lib-notifications-notify-hebrew-lint';
+import { withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-touch-budget-scope';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { withAiUser } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import { insertNotification } from '@/lib/module-api/notifications/lib-notifications-deliver';
@@ -68,7 +70,10 @@ function trimProfilePromptForNotify(prompt: string, maxChars = 260): string {
   if (t.length <= maxChars) return t;
   return `${t.slice(0, maxChars)}…`;
 }
-export async function sendOnboardingCheckInNotification(
+/** a touch-budget unit taken by the gate is given back if this send ends without an insert */
+export const sendOnboardingCheckInNotification: typeof sendOnboardingCheckInNotificationUnscoped = (...args) => withTouchBudgetScope(() => sendOnboardingCheckInNotificationUnscoped(...args));
+
+async function sendOnboardingCheckInNotificationUnscoped(
   admin: SupabaseClient,
   payload: OnboardingCheckInPayload,
   aiSystemPrompt: string
@@ -114,8 +119,10 @@ export async function sendOnboardingCheckInNotification(
         afterAlmogInAppNotification(payload.userId, `${firstName} 🌴`, lifeResult.body, {
           notificationId: typeof lifeResult.inserted.id === 'string' ? lifeResult.inserted.id : null,
         });
+        return { body: lifeResult.body, inserted: lifeResult.inserted };
       }
-      return { body: lifeResult?.body ?? '', inserted: lifeResult?.inserted ?? null };
+      // the life-context touch was blocked (quiet hours, fatigue, dedupe): the user's own check-in time still
+      // gets the regular check-in below instead of being swallowed (the slot claim is already spent)
     }
   }
 
@@ -140,8 +147,9 @@ export async function sendOnboardingCheckInNotification(
         afterAlmogInAppNotification(payload.userId, `${firstName} 🌿`, companionResult.body, {
           notificationId: typeof companionResult.inserted.id === 'string' ? companionResult.inserted.id : null,
         });
+        return { body: companionResult.body, inserted: companionResult.inserted };
       }
-      return { body: companionResult?.body ?? '', inserted: companionResult?.inserted ?? null };
+      // blocked companion nudge → fall through to the regular check-in (same reason as above)
     }
   }
 
@@ -381,6 +389,10 @@ ${dailyBlock ? `${dailyBlock}\n` : ''}${cooldownBlock ? `${cooldownBlock}\n` : '
   }
 
   const body = await withAiUser(payload.userId, 'workflow:onboarding-check-in', () => completeEmpathyNotifyBody({
+    // name + gender: wrong-name / gender lint, name masking and the QC editor need them
+    recipientFirstName: firstName && firstName !== 'שם' ? firstName : undefined,
+    recipientGender: genderFromInstruction(genderInstruction),
+    userId: payload.userId,
     label: 'almog_personalized_check_in',
     temperature: 0.82,
     presencePenalty: 0.45,
@@ -547,18 +559,18 @@ async function loadJourneyExecutionContextForUser(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: execRows } = await admin
     .from('journey_task_executions')
-    .select('task_id, slot, status')
+    .select('task_id, slot, outcome')
     .eq('user_id', userId)
     .eq('date_key', todayKey)
     .limit(200);
 
   const doneTaskIds = new Set<string>();
   if (Array.isArray(execRows)) {
-    for (const row of execRows as Array<{ task_id?: string; slot?: string; status?: string }>) {
+    for (const row of execRows as Array<{ task_id?: string; slot?: string; outcome?: string }>) {
       const tid = typeof row.task_id === 'string' ? row.task_id : '';
       if (!tid) continue;
-      /** מסומן כבוצע אם יש לפחות סלוט אחד שהושלם — מודל פשוט לפרסונליסטי. */
-      if (row.status === 'done' || row.slot) doneTaskIds.add(tid);
+      /** בוצע = לפחות ביצוע אחד היום שאינו "ניסיתי ולא הצלחתי" (outcome, 000030; אין עמודת status) */
+      if (row.outcome !== 'attempt_failed') doneTaskIds.add(tid);
     }
   }
 
@@ -614,7 +626,8 @@ async function loadJourneyExecutionContextForUser(
     completedHabitsCount: completedTodayHabits.length,
     completedTasksCount: completedTodayTasks.length,
     pendingHabitsCount: journeyCtx.habits.length,
-    pendingTasksCount: journeyCtx.pendingTasks.length,
+    // completedTodayTasks is a subset of pendingTasks: count only what is still open, or "full" can never happen
+    pendingTasksCount: Math.max(0, journeyCtx.pendingTasks.length - completedTodayTasks.length),
   });
 
   return {

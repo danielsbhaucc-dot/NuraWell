@@ -1,9 +1,9 @@
 import { FRICTION_META } from '@/lib/module-api/reminders/lib-ai-almog-commitments-friction';
 import type { RiskWindow } from '../risk-window';
 
+/** first name, or '' (never the literal placeholder "שם" in a notification) */
 function firstNameFromFullName(fullName: string | null | undefined): string {
-  const first = fullName?.trim().split(/\s+/)[0]?.trim();
-  return first || 'שם';
+  return fullName?.trim().split(/\s+/)[0]?.trim() ?? '';
 }
 
 function daypartForWindow(window: RiskWindow): string {
@@ -14,23 +14,31 @@ function daypartForWindow(window: RiskWindow): string {
   return 'הבוקר';
 }
 
-function supportiveStep(window: RiskWindow): string {
+/**
+ * Gender-neutral on purpose ("אפשר…" instead of "בוא…", no "אתה"): this fixed template goes to every
+ * user. Under a fluid restriction (safety screening) it never suggests drinking.
+ */
+function supportiveStep(window: RiskWindow, noWater: boolean): string {
   switch (window.trigger) {
     case 'emotional':
-      return 'בוא ניקח רגע נשימה אחת ארוכה ונבחר משהו קטן שמרגיע, בלי החלטות גדולות.';
+      return 'אפשר לקחת נשימה אחת ארוכה ולבחור משהו קטן שמרגיע, בלי החלטות גדולות.';
     case 'physiological':
-      return 'בוא נשתה מים ונבדוק בעדינות מה הגוף באמת מבקש עכשיו.';
+      return noWater
+        ? 'אפשר לעצור לדקה ולבדוק בעדינות מה הגוף באמת מבקש עכשיו.'
+        : 'אפשר לשתות כמה לגימות מים ולבדוק בעדינות מה הגוף באמת מבקש עכשיו.';
     case 'social':
-      return 'בוא נשלח הודעה קצרה למישהו קרוב או פשוט נזוז למקום רגוע יותר לדקה.';
+      return 'אפשר לשלוח הודעה קצרה למישהו קרוב, או פשוט לזוז למקום רגוע יותר לדקה.';
     case 'logistical':
-      return 'בוא נשנה סביבה לדקה אחת, רק כדי לשבור את האוטומט.';
+      return 'אפשר לשנות סביבה לדקה אחת, רק כדי לשבור את האוטומט.';
     case 'motivational':
-      return 'בוא נזכור במשפט אחד למה התחלת, ואז נעשה צעד של 60 שניות.';
+      return 'אפשר להיזכר במשפט אחד למה זה חשוב, ואז לעשות צעד של 60 שניות.';
     case 'knowledge':
-      return 'בוא נבחר צעד אחד ברור לדקה הקרובה, לא תוכנית לכל היום.';
+      return 'אפשר לבחור צעד אחד ברור לדקה הקרובה, לא תוכנית לכל היום.';
     case 'cognitive':
     default:
-      return 'בוא נקטין את זה לדקה אחת פשוטה: נשימה, מים, או צעד קטן מהמקום.';
+      return noWater
+        ? 'אפשר להקטין את זה לדקה אחת פשוטה: נשימה או צעד קטן מהמקום.'
+        : 'אפשר להקטין את זה לדקה אחת פשוטה: נשימה, מים או צעד קטן מהמקום.';
   }
 }
 
@@ -38,18 +46,21 @@ export function buildGuardianTouch(params: {
   fullName?: string | null;
   window: RiskWindow;
   leadMin: number;
+  /** safety screening: profiles.ai_context.safety_fluid_restriction */
+  fluidRestriction?: boolean;
 }): { title: string; body: string; iconEmoji: string } {
   const firstName = firstNameFromFullName(params.fullName);
   const meta = FRICTION_META[params.window.trigger];
   const daypart = daypartForWindow(params.window);
+  const opener = `שמתי לב ש${daypart} לפעמים יכול להיות רגע קצת רגיש.`;
   const body = [
-    `${firstName}, שמתי לב ש${daypart} לפעמים יכול להיות רגע קצת רגיש.`,
-    `לא באתי לשמור עליך, רק להיות פה איתך רגע. ${supportiveStep(params.window)}`,
-    'אתה איתי לדקה?',
+    firstName ? `${firstName}, ${opener}` : opener,
+    `לא באתי לשמור עליך, רק להיות פה איתך רגע. ${supportiveStep(params.window, params.fluidRestriction === true)}`,
+    'דקה אחת ביחד?',
   ].join(' ');
 
   return {
-    title: `${firstName} ${meta.emoji}`,
+    title: firstName ? `${firstName} ${meta.emoji}` : `רגע קטן ${meta.emoji}`,
     body,
     iconEmoji: meta.emoji,
   };

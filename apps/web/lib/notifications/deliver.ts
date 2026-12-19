@@ -1,3 +1,4 @@
+import { markTouchUnitUsed } from './touch-budget-scope';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 /**
@@ -116,6 +117,7 @@ export async function insertNotification<T = Record<string, unknown>>(
   } else {
     res = (await base) as unknown as typeof res;
   }
+  if (!res.error && typeof row.user_id === 'string') markTouchUnitUsed(row.user_id);
   // error is passed through unchanged (callers' existing handling stays identical);
   // `deduped` lets callers treat a unique violation as "already sent" (check it BEFORE error).
   return {

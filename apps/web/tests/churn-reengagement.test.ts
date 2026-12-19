@@ -58,8 +58,12 @@ describe('computeReengagementMove — day-by-day protocol', () => {
     expect(move(7, 'morning')).toBe('identity');
   });
 
-  it('day 8 morning → withdrawing', () => {
-    expect(move(8, 'morning')).toBe('withdrawing');
+  it('day 8 morning → withdrawing (identity already sent on day 7)', () => {
+    expect(move(8, 'morning', ['identity'])).toBe('withdrawing');
+  });
+
+  it('day 8 morning → identity when day 7 was missed (catch-up)', () => {
+    expect(move(8, 'morning')).toBe('identity');
   });
 
   it('days 9–13 midday → quiet_presence, other slots none', () => {

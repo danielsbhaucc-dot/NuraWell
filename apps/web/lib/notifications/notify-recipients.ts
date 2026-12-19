@@ -158,6 +158,15 @@ export function notifyQuietReason(now: Date): 'night' | HebrewMomentKind | null 
   }
 }
 
+/** Shabbat / Yom Tov / memorial days only (no night window); calendar failure → quiet */
+export function isNotifyCalendarQuiet(now: Date): boolean {
+  try {
+    return calendarQuietReason(now) != null;
+  } catch {
+    return true;
+  }
+}
+
 export function isNotifyQuietTime(now: Date): boolean {
   return notifyQuietReason(now) != null;
 }
@@ -180,12 +189,19 @@ function toMs(v: string | null | undefined): number | null {
 export async function evaluateNotifyGate(
   admin: SupabaseClient,
   userId: string,
-  opts: { now?: Date; isAlmogTouch?: (meta: Record<string, unknown> | null) => boolean; respectQuietHours?: boolean } = {}
+  opts: {
+    now?: Date;
+    isAlmogTouch?: (meta: Record<string, unknown> | null) => boolean;
+    /** true = night + calendar; 'calendar' = Shabbat / Yom Tov / memorial days only (fixed morning slot) */
+    respectQuietHours?: boolean | 'calendar';
+  } = {}
 ): Promise<NotifyGateResult> {
   const now = opts.now ?? new Date();
   /** opt-in: only system-initiated nudges. User-scheduled reminders / chosen check-in times and the
    *  guardian's time-critical pre-lapse touch must still go out at night. */
-  if (opts.respectQuietHours && isNotifyQuietTime(now)) return { ok: false, reason: 'quiet_hours' };
+  if (opts.respectQuietHours === 'calendar' ? isNotifyCalendarQuiet(now) : opts.respectQuietHours && isNotifyQuietTime(now)) {
+    return { ok: false, reason: 'quiet_hours' };
+  }
   let row: GateProfileRow | null = null;
   for (const select of [
     'id, role, notify_test_opt_in, notification_prefs, last_active_at, last_responded_at, notify_paused_until',

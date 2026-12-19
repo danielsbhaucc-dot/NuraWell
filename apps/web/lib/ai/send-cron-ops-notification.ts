@@ -1,3 +1,4 @@
+import { genderFromInstruction } from '@/lib/module-api/notifications/lib-notifications-notify-hebrew-lint';
 import { withAiUser } from '@/lib/ai/usage-meter';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -68,6 +69,10 @@ export async function generateCronOpsNotificationBody(
     .join('\n');
 
   return withAiUser(params.userId, 'notify:cron-ops', () => completeEmpathyNotifyBody({
+    // name + gender: wrong-name / gender lint, name masking and the QC editor need them
+    recipientFirstName: firstName && firstName !== 'שם' ? firstName : undefined,
+    recipientGender: genderFromInstruction(genderInstruction),
+    userId: params.userId,
     label: `cron_ops_${params.action}`,
     temperature: 0.8,
     presencePenalty: 0.45,

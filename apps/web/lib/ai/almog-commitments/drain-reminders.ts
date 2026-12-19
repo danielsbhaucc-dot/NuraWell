@@ -10,6 +10,7 @@
  * ב-cron של habit-checkpoints.
  */
 
+import { withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-touch-budget-scope';
 import { insertNotification } from '@/lib/module-api/notifications/lib-notifications-deliver';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -110,7 +111,10 @@ export interface DrainRemindersResult {
   mode?: 'dry_run';
 }
 
-export async function drainAlmogReminders(
+/** a touch-budget unit taken by the gate is given back if this send ends without an insert */
+export const drainAlmogReminders: typeof drainAlmogRemindersUnscoped = (...args) => withTouchBudgetScope(() => drainAlmogRemindersUnscoped(...args));
+
+async function drainAlmogRemindersUnscoped(
   admin: Admin,
   opts?: { dryRun?: boolean; maxBatch?: number; now?: Date; userId?: string }
 ): Promise<DrainRemindersResult> {
