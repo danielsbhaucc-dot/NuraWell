@@ -4,7 +4,8 @@ import { readJsonBody } from '@/lib/api/json-request';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
 import { requireApiSession } from '@/lib/api/route-guards';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { VAULT_KINDS, encryptVault, newVaultRef, vaultChatNotice } from '@/lib/secure-vault/crypto';
+import { VAULT_KINDS, vaultChatNotice } from '@/lib/secure-vault/crypto';
+import { storeVaultItem } from '@/lib/secure-vault/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -25,23 +26,7 @@ export async function POST(request: Request) {
   if (!raw.ok) return raw.response;
   const p = schema.safeParse(raw.value);
   if (!p.success) return NextResponse.json({ error: 'Invalid body' }, { status: 400, headers: noStore });
-  const userId = auth.user.id;
-  let enc;
-  try {
-    enc = encryptVault(p.data.value, userId);
-  } catch {
-    console.error('[secure-vault] encryption unavailable');
-    return NextResponse.json({ error: 'vault_unavailable' }, { status: 503, headers: noStore });
-  }
-  const digits = p.data.value.replace(/\D/g, '');
-  const last4 = ['card', 'bank'].includes(p.data.kind) && digits.length >= 8 ? digits.slice(-4) : null;
-  const ref = newVaultRef();
-  const { error } = await createAdminClient()
-    .from('secure_vault_items')
-    .insert({ user_id: userId, ref, kind: p.data.kind, ...enc, last4 });
-  if (error) {
-    console.error('[secure-vault] insert failed', { code: error.code });
-    return NextResponse.json({ error: 'save_failed' }, { status: 500, headers: noStore });
-  }
-  return NextResponse.json({ ref, kind: p.data.kind, notice: vaultChatNotice(p.data.kind) }, { headers: noStore });
+  const saved = await storeVaultItem(createAdminClient(), auth.user.id, p.data.kind, p.data.value);
+  if (!saved.ok) return NextResponse.json({ error: saved.error }, { status: saved.error === 'vault_unavailable' ? 503 : 500, headers: noStore });
+  return NextResponse.json({ ref: saved.ref, kind: p.data.kind, notice: vaultChatNotice(p.data.kind) }, { headers: noStore });
 }
