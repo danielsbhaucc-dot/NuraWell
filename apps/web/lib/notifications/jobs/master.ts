@@ -1,3 +1,4 @@
+import { selectRotatingWindow } from '@/lib/notifications/rotating-window';
 import { withTouchBudgetScope } from '@/lib/notifications/touch-budget-scope';
 import { sealProfilePatch } from '@/lib/crypto/pii-seal';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
@@ -740,20 +741,36 @@ async function runMasterCron() {
    *      (פספסו את האפליקציה אבל הם רלוונטיים לחלוטין ל-journey companion).
    */
   const sevenDaysAgoIso = new Date(Date.now() - 7 * DAY_MS).toISOString();
+  // rotating windows: an unordered .limit() gave the same ~48 users every run, everyone else never got a turn
+  type JourneyCandidateRow = { id: string; full_name: string | null; ai_context: Record<string, unknown> | null; last_active_at: string | null; created_at: string | null };
   const [journeyActiveRes, journeyNewRes] = await Promise.all([
-    admin
-      .from('profiles')
-      .select('id, full_name, ai_context, last_active_at, created_at')
-      .eq('onboarding_completed', true)
-      .gte('last_active_at', thirtyDaysAgoIso)
-      .limit(maxJourneyCompanion * 4).then(decProfileResult()),
-    admin
-      .from('profiles')
-      .select('id, full_name, ai_context, last_active_at, created_at')
-      .eq('onboarding_completed', true)
-      .is('last_active_at', null)
-      .gte('created_at', sevenDaysAgoIso)
-      .limit(maxJourneyCompanion * 2).then(decProfileResult()),
+    selectRotatingWindow<JourneyCandidateRow>(
+      ({ op, pivot, limit }) =>
+        admin
+          .from('profiles')
+          .select('id, full_name, ai_context, last_active_at, created_at')
+          .eq('onboarding_completed', true)
+          .gte('last_active_at', thirtyDaysAgoIso)
+          [op]('id', pivot)
+          .order('id', { ascending: true })
+          .limit(limit)
+          .then(decProfileResult()),
+      maxJourneyCompanion * 4
+    ),
+    selectRotatingWindow<JourneyCandidateRow>(
+      ({ op, pivot, limit }) =>
+        admin
+          .from('profiles')
+          .select('id, full_name, ai_context, last_active_at, created_at')
+          .eq('onboarding_completed', true)
+          .is('last_active_at', null)
+          .gte('created_at', sevenDaysAgoIso)
+          [op]('id', pivot)
+          .order('id', { ascending: true })
+          .limit(limit)
+          .then(decProfileResult()),
+      maxJourneyCompanion * 2
+    ),
   ]);
 
   const journeyCandidateRowsMap = new Map<

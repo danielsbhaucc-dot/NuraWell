@@ -1,3 +1,4 @@
+import { selectRotatingWindow } from '@/lib/notifications/rotating-window';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { NextResponse } from 'next/server';
 import { authorizeCronRequest } from '@/lib/api/authorize-cron';
@@ -45,11 +46,19 @@ async function runPassivePresenceCron(request: Request) {
 
   /** churned בלבד (14+ ימים). אינדקס idx_profiles_engagement_status תומך בשאילתה. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: rows, error } = await admin
-    .from('profiles')
-    .select('id, ai_context')
-    .eq('engagement_status', 'churned')
-    .limit(2000).then(decProfileResult());
+  // a rotating window, not the same arbitrary 2000 every run (past 2000 churned users the rest never got a touch)
+  const { data: rows, error } = await selectRotatingWindow<{ id: string; ai_context?: Record<string, unknown> | null }>(
+    ({ op, pivot, limit }) =>
+      admin
+        .from('profiles')
+        .select('id, ai_context')
+        .eq('engagement_status', 'churned')
+        [op]('id', pivot)
+        .order('id', { ascending: true })
+        .limit(limit)
+        .then(decProfileResult()),
+    2000
+  );
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });

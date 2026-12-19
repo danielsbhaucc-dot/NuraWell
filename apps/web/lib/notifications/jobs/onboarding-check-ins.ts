@@ -1,3 +1,4 @@
+import { shuffledForCap } from '@/lib/notifications/rotating-window';
 import { selectAllPages } from '@/lib/notifications/paged-select';
 import { filterNotifyEligibleUserIds } from '@/lib/notifications/notify-recipients';
 import { NextResponse } from 'next/server';
@@ -203,7 +204,8 @@ async function runOnboardingCheckInsCron(request: Request) {
           .select('id, ai_check_in_times, ai_context')
           .eq('onboarding_completed', true)
           .not('ai_check_in_times', 'is', null)
-          .not('ai_system_prompt', 'is', null)
+          // no ai_system_prompt filter: the check-in workflow does not use it, and habit-checkpoints already
+          // skips every user with personal times, so a user without a prompt used to get nothing from either job
           .order('id', { ascending: true }) as unknown as import('@/lib/notifications/paged-select').RangeQuery<ProfileRow>,
       { maxRows: 20_000, label: 'profiles check-in scan' }
     ));
@@ -245,7 +247,8 @@ async function runOnboardingCheckInsCron(request: Request) {
     500,
     Math.max(1, Number(process.env.CRON_MAX_ONBOARDING_CHECK_IN_TRIGGERS) || 200)
   );
-  const eligible = planned.slice(0, maxTriggers);
+  // shuffled: the scan is ordered by id, so past the cap the lowest ids always won and the rest waited
+  const eligible = shuffledForCap(planned).slice(0, maxTriggers);
   const workflowBase = workflowPublicBaseUrl();
   const workflowUrl = `${workflowBase}/api/workflows/onboarding-check-in`;
 
