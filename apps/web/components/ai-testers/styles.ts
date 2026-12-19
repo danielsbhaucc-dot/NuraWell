@@ -2,13 +2,47 @@
  * Materials for the AI tester screens. No near-white anywhere: sections sit on deep cream, inner tiles one step
  * deeper, fields on a green tint, and every block is split by a hairline divider.
  */
-export const tSection = 'rounded-3xl bg-cream-200 p-4 ring-1 ring-hairline sm:p-6';
-export const tTile = 'rounded-2xl bg-cream-300/80 p-3 ring-1 ring-hairline/80';
+/** Sage-to-teal canvas behind the glass, so the frost has color to pick up (never flat beige). */
+export const tBackdrop = 'relative isolate overflow-hidden bg-linear-to-br from-primary-200/70 via-canvas to-secondary-200/70';
+export const tBlobA = 'pointer-events-none absolute -top-24 -start-24 -z-10 size-96 rounded-full bg-glow/25 blur-3xl';
+export const tBlobB = 'pointer-events-none absolute -bottom-32 -end-24 -z-10 size-[28rem] rounded-full bg-glow-teal/20 blur-3xl';
+
+/** Glass, as GlassCard: frosted, hairline ring, inner highlight, soft forest shadow. */
+const GLASS_SHADOW = 'shadow-[inset_0_1px_0_rgba(246,242,233,0.55),0_1px_2px_rgba(4,20,14,0.06),0_10px_30px_-10px_rgba(4,20,14,0.22)]';
+export const tSection = `rounded-[28px] bg-glass/80 p-4 ring-1 ring-hairline/70 backdrop-blur-xl backdrop-saturate-150 sm:p-6 ${GLASS_SHADOW}`;
+export const tTile = `rounded-[18px] bg-glass-hi/70 p-3 ring-1 ring-hairline/70 backdrop-blur-xl ${GLASS_SHADOW}`;
 export const tField =
   'w-full min-h-11 rounded-xl bg-primary-50/80 px-3 py-2.5 text-sm text-ink ring-1 ring-primary-500/20 placeholder:text-ink-faint focus:outline-hidden focus:ring-2 focus:ring-primary-600/50 disabled:opacity-60';
 export const tDivider = 'border-t border-hairline';
 export const tH2 = 'text-lg font-extrabold text-primary-900';
 export const tH3 = 'text-sm font-extrabold text-ink';
 export const tMeta = 'text-xs text-ink-faint';
+export const tEyebrow = 'text-xs font-bold text-primary-700';
+/** Stat tile on a cream card: sage, so numbers stand out from the card. */
+export const tStat = `relative overflow-hidden rounded-[18px] bg-glass-hi/70 px-3.5 py-3 ring-1 ring-hairline/70 backdrop-blur-xl before:absolute before:inset-x-3 before:top-0 before:h-[3px] before:rounded-b-full before:bg-linear-to-l before:from-glow before:to-glow-teal ${GLASS_SHADOW}`;
+export const tCard = `rounded-3xl bg-glass/70 p-4 ring-1 ring-hairline/70 backdrop-blur-xl sm:p-5 ${GLASS_SHADOW}`;
+/** Dark hero band (forest), for the one place each screen should pop. */
+export const tHero =
+  'relative overflow-hidden rounded-[28px] bg-linear-to-br from-forest-800 to-forest-700 p-4 text-on-dark ring-1 ring-glow/20 shadow-[inset_0_1px_0_rgba(238,244,234,0.12),0_18px_48px_-12px_rgba(4,20,14,0.5)] before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-linear-to-l before:from-glow before:to-glow-teal sm:p-6';
 export const tBubbleStaff = 'rounded-2xl bg-primary-100/70 p-3 ring-1 ring-primary-500/25';
 export const tBubbleAgent = 'rounded-2xl bg-secondary-50 p-3 ring-1 ring-secondary-500/20';
+/** Tab track: the active tab is a primary Button, the rest ghost. */
+export const tTabs = 'flex flex-wrap gap-1 rounded-2xl bg-glass-hi/60 p-1 ring-1 ring-hairline/70 backdrop-blur-md';
+
+export type TesterTone = 'active' | 'paused' | 'ended';
+/** Colored start strip and avatar per status, so the state reads before any text. */
+export const tToneStrip: Record<TesterTone, string> = {
+  active: 'border-s-4 border-primary-600',
+  paused: 'border-s-4 border-accent-500',
+  ended: 'border-s-4 border-ink-300',
+};
+export const tToneAvatar: Record<TesterTone, string> = {
+  active: 'bg-primary-700 text-on-dark',
+  paused: 'bg-accent-500 text-forest-950',
+  ended: 'bg-ink-300 text-ink',
+};
+export const tToneBar: Record<'ok' | 'warn' | 'over', string> = {
+  ok: 'bg-primary-600',
+  warn: 'bg-accent-500',
+  over: 'bg-energy-600',
+};
