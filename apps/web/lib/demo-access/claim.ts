@@ -48,6 +48,7 @@ export async function loadDemoLinkByRawToken(rawToken: string): Promise<DemoAcce
 
 export function isDemoLinkUsable(link: DemoAccessLinkRow, now = Date.now()): string | null {
   if (link.revoked_at) return 'הקישור בוטל.';
+  if (link.paused_at) return 'הגישה מושהית כרגע.';
   if (new Date(link.expires_at).getTime() <= now) return 'פג תוקף הקישור.';
   if (link.max_claims != null && link.claim_count >= link.max_claims) {
     return 'הקישור הגיע למספר הכניסות המקסימלי.';

@@ -64,11 +64,12 @@ export function Pill({ tone = 'mint', className, ...rest }: HTMLAttributes<HTMLS
   return <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] text-xs font-bold leading-4 ring-1 ring-inset shadow-[inset_0_1px_0_rgba(246,242,233,0.35)]', pillTones[tone], className)} {...rest} />;
 }
 
-export type ChipProps = ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'mint' | 'amber' | 'forest' };
+export type ChipProps = ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'mint' | 'amber' | 'forest' | 'grey' };
 const chipTones = {
   mint: 'bg-primary-500/12 text-primary-800 ring-primary-600/20 hover:bg-primary-500/18',
   amber: 'bg-accent-400/16 text-accent-800 ring-accent-600/25 hover:bg-accent-400/24',
   forest: 'bg-linear-to-br from-forest-700 to-primary-700 text-on-dark ring-glow/25 hover:brightness-110',
+  grey: 'bg-cream-300 text-primary-900 ring-ink-400/70 hover:bg-cream-400',
 };
 /** Tappable chip (≥40px). Frosted, inner highlight, press scale only when motion is allowed. */
 export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip({ tone = 'mint', className, type = 'button', ...rest }, ref) {

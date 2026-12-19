@@ -9,8 +9,16 @@
   "toggleable": true,
   "alwaysOn": [],
   "owns": [
+    "apps/web/app/api/v1/ops/ai-testers/",
     "apps/web/app/api/v1/ops/qc/",
-    "apps/web/components/ops-qc/"
+    "apps/web/app/api/v1/tester/",
+    "apps/web/components/ai-testers/",
+    "apps/web/components/ops-qc/",
+    "apps/web/lib/ai-testers/",
+    "apps/web/lib/module-api/qc/"
   ],
-  "description": "Quality-control checks screen."
+  "description": "Quality-control checks screen and AI tester agents (Ops → סוכני AI).",
+  "api": [
+    "apps/web/lib/module-api/qc/"
+  ]
 }

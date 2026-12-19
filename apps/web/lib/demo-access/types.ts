@@ -16,6 +16,10 @@ export type DemoAccessLinkRow = {
   max_claims: number | null;
   session_epoch: number;
   welcome_image_key: string | null;
+  /** Path the claim redirects to (null = app home). */
+  landing_path?: string | null;
+  /** Set while the link is paused: claims are refused, the URL stays valid for later. */
+  paused_at?: string | null;
 };
 
 export type DemoAccessPublicPreview = {

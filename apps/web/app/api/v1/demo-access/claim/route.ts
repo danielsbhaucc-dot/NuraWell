@@ -33,7 +33,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: claim.error }, { status: claim.status });
   }
 
-  const redirectTo = APP_HOME_PATH;
+  const landing = claim.link.landing_path;
+  const redirectTo = landing && landing.startsWith('/') && !landing.startsWith('//') ? landing : APP_HOME_PATH;
   const response = NextResponse.json({
     ok: true,
     redirect: redirectTo,

@@ -273,6 +273,14 @@ class ai_interactions context_type -
 class ai_interactions metadata -
 class ai_interactions model_name -
 class ai_interactions role -
+class ai_tester_messages body -
+class ai_tester_messages direction -
+class ai_tester_messages kind -
+class ai_tester_messages page_path -
+class ai_testers memory -
+class ai_testers name -
+class ai_testers persona -
+class ai_testers status -
 class ai_usage_events feature -
 class ai_usage_events model -
 class ai_usage_events product_id -
@@ -523,6 +531,7 @@ class delivery_log purpose -
 class delivery_log recipient_hash -
 class delivery_log recipient_mask -
 class demo_access_links guest_name -
+class demo_access_links landing_path -
 class demo_access_links password_hash -
 class demo_access_links reason -
 class demo_access_links token_hash -

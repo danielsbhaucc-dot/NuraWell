@@ -15,6 +15,8 @@ export const ROUTE_RULES: Rule[] = [
   { prefix: '/api/v1/ops/device', read: 'admin.access', write: 'admin.access' },
   { prefix: '/api/v1/ops/security', read: 'security.read', write: 'security.manage' },
   { prefix: '/api/v1/ops/qc', read: 'qc.read', write: 'qc.manage' },
+  // Creates customer sessions (login links) for AI agents: writing is security-grade, like demo-access.
+  { prefix: '/api/v1/ops/ai-testers', read: 'qc.read', write: 'security.manage' },
   { prefix: '/api/v1/ops/legal', read: 'legal.read', write: 'legal.write' },
   { prefix: '/api/v1/ops/legal/logs/export', read: 'data.export', write: 'data.export' },
   { prefix: '/api/v1/ops/legal/media/item/export', read: 'data.export', write: 'data.export' },
