@@ -9,6 +9,13 @@ export type DossierInsight = {
   supersedes?: string | null;
 };
 
+/**
+ * A worry / fearful question the user keeps coming back to. days = the distinct dates it came up
+ * (YYYY-MM-DD), so re-processing the same conversation never inflates the count.
+ * Stored at psychology.recurring_worries.
+ */
+export type RecurringWorry = { topic: string; days: string[] };
+
 export type UserMemoryDossier = {
   user_id: string;
   tags: string[];
@@ -85,6 +92,8 @@ export type DossierExtractionPatch = {
   coaching_profile?: Record<string, unknown>;
   risk_signals?: Record<string, unknown>;
   inferred_insights?: DossierInsight[];
+  /** worries / anxious questions raised in this batch, with the date they were said */
+  recurring_worries?: Array<{ topic: string; said_on?: string }>;
   ai_context_patch?: Record<string, unknown>;
   vector_facts?: Array<{
     category: MemoryFactCategory;
