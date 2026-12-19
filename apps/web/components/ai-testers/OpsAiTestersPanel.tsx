@@ -5,6 +5,7 @@ import {
   Bot,
   Brain,
   CalendarPlus,
+  Camera,
   Check,
   CheckCheck,
   ChevronDown,
@@ -46,6 +47,7 @@ import {
   tToneAvatar,
   tToneBar,
   tToneBand,
+  tRule,
   tBand,
   tBandIcon,
   tToneStrip,
@@ -215,8 +217,9 @@ export function OpsAiTestersPanel() {
             ) : list.length === 0 ? (
               <p className="text-sm text-ink-soft">עוד אין סוכנים. לחצו על &quot;סוכן חדש&quot; כדי לפתוח גישה לסוכן הראשון.</p>
             ) : (
-              <ul className="space-y-4">
-                {list.map((t) => (
+              <ul className="space-y-5">
+                {list.map((t, i) => [
+                  i > 0 ? <li key={`rule-${t.id}`} aria-hidden role="presentation" className={tRule} /> : null,
                   <TesterCard
                     key={t.id}
                     t={t}
@@ -225,8 +228,9 @@ export function OpsAiTestersPanel() {
                     onToggle={() => setOpenId(openId === t.id ? null : t.id)}
                     onAct={act}
                     onChanged={load}
-                  />
-                ))}
+                    onError={(text) => setNotice({ tone: 'danger', text })}
+                  />,
+                ])}
               </ul>
             )}
           </div>
@@ -398,6 +402,7 @@ function TesterCard({
   onToggle,
   onAct,
   onChanged,
+  onError,
 }: {
   t: TesterSummary;
   open: boolean;
@@ -405,6 +410,7 @@ function TesterCard({
   onToggle: () => void;
   onAct: Act;
   onChanged: () => Promise<void>;
+  onError: (e: string) => void;
 }) {
   const tone = toneOf(t);
   const left = daysLeft(t.ends_at);
@@ -413,7 +419,7 @@ function TesterCard({
     <li className={cn(tCard, 'space-y-4 overflow-hidden', tToneStrip[tone])}>
       <div className={cn(tToneBand[tone], '-mx-4 -mt-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:-mx-5 sm:-mt-5 sm:px-5')}>
         <div className="flex min-w-0 items-center gap-3">
-          <TesterAvatar name={t.name} url={t.avatar_url} tone={tone} />
+          <AvatarQuickEdit t={t} tone={tone} onChanged={onChanged} onError={onError} />
           <div className="min-w-0 space-y-0.5">
             <h3 className="truncate text-xl font-extrabold text-ink">{t.name}</h3>
             <p className={tMeta}>
@@ -633,20 +639,56 @@ function TesterDetail({
   );
 }
 
+async function uploadTesterAvatar(id: string, file: File): Promise<string | null> {
+  try {
+    const form = new FormData();
+    form.append('file', new File([await encodeProfileAvatarWebp(file)], 'avatar.webp', { type: 'image/webp' }));
+    const r = await fetch(`/api/v1/ops/ai-testers/${id}/avatar`, { method: 'POST', body: form });
+    if (!r.ok) return ((await r.json().catch(() => ({}))) as { error?: string }).error ?? 'ההעלאה נכשלה.';
+    return null;
+  } catch {
+    return 'לא הצלחנו לעבד את התמונה. נסו קובץ אחר.';
+  }
+}
+
+/** The card's avatar is itself the upload control: tap the camera badge to change the picture. */
+function AvatarQuickEdit({ t, tone, onChanged, onError }: { t: TesterSummary; tone: TesterTone; onChanged: () => Promise<void>; onError: (e: string) => void }) {
+  const [pending, start] = useTransition();
+  return (
+    <label className="relative shrink-0 cursor-pointer" title="החלפת תמונה">
+      <TesterAvatar name={t.name} url={t.avatar_url} tone={tone} className={pending ? 'opacity-60' : undefined} />
+      <span aria-hidden className="absolute -end-1 -bottom-1 grid size-6 place-items-center rounded-full bg-forest-800 text-on-dark ring-2 ring-primary-100">
+        <Camera size={13} />
+      </span>
+      <input
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        aria-label={`החלפת התמונה של ${t.name}`}
+        disabled={pending}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          if (!f) return;
+          start(async () => {
+            const err = await uploadTesterAvatar(t.id, f);
+            if (err) onError(err);
+            else await onChanged();
+          });
+        }}
+      />
+    </label>
+  );
+}
+
 function AvatarEditor({ tester, onChanged, onError }: { tester: TesterSummary; onChanged: () => Promise<void>; onError: (e: string) => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [pending, start] = useTransition();
   const upload = (file: File) =>
     start(async () => {
-      try {
-        const form = new FormData();
-        form.append('file', new File([await encodeProfileAvatarWebp(file)], 'avatar.webp', { type: 'image/webp' }));
-        const r = await fetch(`/api/v1/ops/ai-testers/${tester.id}/avatar`, { method: 'POST', body: form });
-        if (!r.ok) return onError(((await r.json().catch(() => ({}))) as { error?: string }).error ?? 'ההעלאה נכשלה.');
-        await onChanged();
-      } catch {
-        onError('לא הצלחנו לעבד את התמונה. נסו קובץ אחר.');
-      }
+      const err = await uploadTesterAvatar(tester.id, file);
+      if (err) return onError(err);
+      await onChanged();
     });
   const remove = () =>
     start(async () => {
@@ -743,13 +785,12 @@ function ChatPanel({
   const days = shown.map((m) => dayLabel(m.created_at));
   return (
     <section role="tabpanel" className="space-y-3" aria-label="שיחה">
-      <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="סינון">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="סינון">
         {filters.map((f) => (
           <Chip
             key={f.id}
             tone={filter === f.id ? 'forest' : 'mint'}
             aria-pressed={filter === f.id}
-            className="shrink-0"
             onClick={() => {
               setFilter(f.id);
               setLimit(PAGE);
@@ -760,7 +801,7 @@ function ChatPanel({
         ))}
       </div>
 
-      <div ref={wall} className="h-80 space-y-3 overflow-y-auto overscroll-contain rounded-2xl bg-primary-500/8 p-3 ring-1 ring-primary-500/20 sm:h-96">
+      <div ref={wall} className="h-80 space-y-3 overflow-y-auto overscroll-contain rounded-2xl bg-forest-950/8 p-3 ring-1 ring-primary-600/25 sm:h-96">
         {thread === null ? <p className="text-sm text-ink-soft">טוען…</p> : null}
         {thread && shown.length === 0 ? <p className="py-10 text-center text-sm text-ink-soft">אין הודעות בסינון הזה.</p> : null}
         {visible.length > shown.length ? (
@@ -791,7 +832,7 @@ function ChatPanel({
                       'max-w-[85%] space-y-1 px-3 py-2 text-sm shadow-sm',
                       staff
                         ? 'rounded-2xl rounded-ee-md bg-primary-700 text-on-dark'
-                        : 'rounded-2xl rounded-es-md bg-glass-hi/90 text-ink ring-1 ring-hairline',
+                        : 'rounded-2xl rounded-es-md bg-secondary-100 text-ink ring-1 ring-secondary-500/30',
                     )}
                   >
                     {staff ? null : (
@@ -817,7 +858,7 @@ function ChatPanel({
         </ul>
       </div>
 
-      <div className="flex items-end gap-2 rounded-2xl bg-glass-hi/70 p-2 ring-1 ring-hairline/70 backdrop-blur-md">
+      <div className="flex items-end gap-2 rounded-2xl bg-primary-100/70 p-2 ring-1 ring-primary-600/30 backdrop-blur-md">
         <label className="min-w-0 flex-1">
           <span className="sr-only">הודעה לסוכן</span>
           <textarea

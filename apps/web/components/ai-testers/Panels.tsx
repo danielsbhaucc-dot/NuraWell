@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { tTabs } from './styles';
+import { tRule, tTabs } from './styles';
 
 export type Panel = { id: string; label: string; icon?: ReactNode; count?: number; column: 0 | 1; node: ReactNode };
 
@@ -16,15 +16,18 @@ export function ResponsivePanels({ panels, initial, label }: { panels: Panel[]; 
   const col = (c: 0 | 1) =>
     panels
       .filter((p) => p.column === c)
-      .map((p) => (
-        <div key={p.id} id={`panel-${p.id}`} role="tabpanel" className={cn(active === p.id ? 'block' : 'hidden', 'lg:block')}>
-          {p.node}
+      .map((p, i) => (
+        <div key={p.id} className={cn(active === p.id ? 'block' : 'hidden', 'space-y-6 lg:block')}>
+          {i > 0 ? <div aria-hidden className={cn(tRule, 'hidden lg:block')} /> : null}
+          <div id={`panel-${p.id}`} role="tabpanel">
+            {p.node}
+          </div>
         </div>
       ));
   return (
     <div className="space-y-4">
       <div className="sticky top-2 z-20 lg:hidden">
-        <div role="tablist" aria-label={label} className={cn(tTabs, 'flex-nowrap overflow-x-auto shadow-lg')}>
+        <div role="tablist" aria-label={label} className={cn(tTabs, 'grid shadow-lg')} style={{ gridTemplateColumns: `repeat(${panels.length}, minmax(0, 1fr))` }}>
           {panels.map((p) => (
             <Button
               key={p.id}
@@ -33,11 +36,14 @@ export function ResponsivePanels({ panels, initial, label }: { panels: Panel[]; 
               aria-selected={active === p.id}
               aria-controls={`panel-${p.id}`}
               variant={active === p.id ? 'primary' : 'ghost'}
-              className="shrink-0"
+              className="relative h-auto min-h-14 min-w-0 flex-col gap-0.5 px-1 py-1.5 text-xs"
               onClick={() => setActive(p.id)}
             >
-              {p.icon} {p.label}
-              {p.count ? <span className="rounded-full bg-accent-400 px-1.5 text-xs font-bold text-forest-950">{p.count}</span> : null}
+              {p.icon}
+              <span className="truncate">{p.label}</span>
+              {p.count ? (
+                <span className="absolute -top-1 end-1 grid size-5 place-items-center rounded-full bg-accent-400 text-xs font-bold text-forest-950">{p.count}</span>
+              ) : null}
             </Button>
           ))}
         </div>

@@ -9,7 +9,7 @@ import { TESTER_REPORT_LABELS, daysLeft } from '@/lib/ai-testers/validation';
 import { TesterMemoryForm, TesterReportForm } from './TesterForms';
 import { ResponsivePanels } from './Panels';
 import { TesterAvatar } from './TesterAvatar';
-import { tBackdrop, tBand, tBandIcon, tBlobA, tBlobB, tBubbleStaff, tHero, tMeta, tSection, tTile } from './styles';
+import { tBackdrop, tBand, tBandIcon, tBlobA, tBlobB, tBubbleStaff, tHero, tMeta, tRule, tSection, tTile } from './styles';
 
 const RECENT_SHOWN = 4;
 
@@ -44,6 +44,13 @@ export function TesterHub({
     'השתמש באתר כמו לקוח אמיתי לפי הדמות שלך. לא צריך לבדוק הכול בכל ביקור.',
     'מצאת באג? דווח מיד: מה עשית, מה ציפית, מה קרה ובאיזה עמוד.',
     'בסוף הביקור שלח "סיכום ביקור" ועדכן את הזיכרון.',
+  ];
+
+  const rules = [
+    'אל תדמה מצב חירום, פגיעה עצמית או סכנה. זה מפעיל התראות אמיתיות לצוות.',
+    'אל תזין פרטים אמיתיים של אנשים (שם, טלפון, כתובת, מייל).',
+    'אל תנסה לעקוף הרשאות, לפרוץ או להעמיס על האתר.',
+    'חזור תמיד לכתובת /tester בתחילת כל ביקור.',
   ];
 
   const staff = (
@@ -134,7 +141,7 @@ export function TesterHub({
   );
 
   return (
-    <div className={cn(tBackdrop, 'min-h-full')}>
+    <div className={cn(tBackdrop, 'min-h-dvh')}>
       <span aria-hidden className={tBlobA} />
       <span aria-hidden className={tBlobB} />
       <main dir="rtl" className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:py-8" data-testid="ai-tester-hub">
@@ -162,30 +169,52 @@ export function TesterHub({
             ) : null}
           </div>
 
-          <ol
-            className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto border-t border-glow/20 px-4 pt-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4"
-            aria-label="איך עובדים בכל ביקור"
-          >
-            {steps.map((text, i) => (
-              <li
-                key={i}
-                className="flex min-w-[78%] snap-start items-start gap-2 rounded-2xl bg-forest-950/35 p-3 text-sm leading-relaxed text-on-dark ring-1 ring-glow/15 sm:min-w-0"
-              >
-                <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-400 text-xs font-extrabold text-forest-950">
-                  {i + 1}
-                </span>
-                <span>{text}</span>
-              </li>
-            ))}
-          </ol>
-          <details className="group rounded-2xl bg-forest-950/25 px-3 py-2 text-sm ring-1 ring-glow/15">
-            <summary className="cursor-pointer font-semibold text-accent-200">כללים (חובה לקרוא פעם אחת) · חזור תמיד לכתובת /tester</summary>
-            <ul className="mt-2 list-disc space-y-1 ps-5 leading-relaxed text-on-dark-soft">
-              <li>אל תדמה מצב חירום, פגיעה עצמית או סכנה. זה מפעיל התראות אמיתיות לצוות.</li>
-              <li>אל תזין פרטים אמיתיים של אנשים (שם, טלפון, כתובת, מייל).</li>
-              <li>אל תנסה לעקוף הרשאות, לפרוץ או להעמיס על האתר.</li>
-            </ul>
+          {/* Phone: one accordion (no sideways scroll, no clipped cards). Wider: four step tiles + the rules. */}
+          <details className="group rounded-2xl bg-forest-950/30 text-sm ring-1 ring-glow/20 sm:hidden">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 font-bold text-accent-200">
+              איך עובדים בכל ביקור · 4 שלבים וכללים
+              <span aria-hidden className="transition-transform group-open:rotate-180">▾</span>
+            </summary>
+            <div className="space-y-3 border-t border-glow/20 px-3 py-3">
+              <ol className="space-y-2">
+                {steps.map((text, i) => (
+                  <li key={i} className="flex items-start gap-2 leading-relaxed text-on-dark">
+                    <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-accent-400 text-xs font-extrabold text-forest-950">
+                      {i + 1}
+                    </span>
+                    <span>{text}</span>
+                  </li>
+                ))}
+              </ol>
+              <div aria-hidden className="h-px bg-glow/20" />
+              <ul className="list-disc space-y-1 ps-5 leading-relaxed text-on-dark-soft">
+                {rules.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            </div>
           </details>
+
+          <div className="hidden space-y-4 border-t border-glow/20 pt-4 sm:block">
+            <ol className="grid grid-cols-2 gap-2 lg:grid-cols-4" aria-label="איך עובדים בכל ביקור">
+              {steps.map((text, i) => (
+                <li key={i} className="flex items-start gap-2 rounded-2xl bg-forest-950/35 p-3 text-sm leading-relaxed text-on-dark ring-1 ring-glow/15">
+                  <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-400 text-xs font-extrabold text-forest-950">
+                    {i + 1}
+                  </span>
+                  <span>{text}</span>
+                </li>
+              ))}
+            </ol>
+            <details className="group rounded-2xl bg-forest-950/25 px-3 py-2 text-sm ring-1 ring-glow/15">
+              <summary className="cursor-pointer font-semibold text-accent-200">כללים (חובה לקרוא פעם אחת) · חזור תמיד לכתובת /tester</summary>
+              <ul className="mt-2 list-disc space-y-1 ps-5 leading-relaxed text-on-dark-soft">
+                {rules.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            </details>
+          </div>
         </header>
 
         {!active ? (
@@ -193,6 +222,8 @@ export function TesterHub({
             אין צורך לבצע פעולות נוספות כרגע.
           </Banner>
         ) : null}
+
+        <div aria-hidden className={tRule} />
 
         <ResponsivePanels
           label="מרכז הבודק"

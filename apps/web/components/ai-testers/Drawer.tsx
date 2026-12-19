@@ -50,17 +50,17 @@ export function Drawer({
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-hidden rounded-t-[28px] bg-glass/95 p-0 text-ink ring-1 ring-hairline backdrop-blur-xl backdrop:bg-forest-950/60 backdrop:backdrop-blur-sm"
+      className="m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-hidden rounded-t-[28px] bg-primary-100/95 p-0 text-ink ring-1 ring-primary-600/30 backdrop-blur-xl backdrop:bg-forest-950/60 backdrop:backdrop-blur-sm"
     >
       <div className="flex max-h-[90dvh] flex-col">
-        <div className="shrink-0 space-y-2 border-b border-hairline bg-glass-hi/80 px-4 pt-2 pb-3 backdrop-blur-md">
-          <span aria-hidden className="mx-auto block h-1.5 w-12 rounded-full bg-ink-300" />
+        <div className="shrink-0 space-y-2 border-b border-glow/30 bg-linear-to-l from-primary-800 to-primary-600 px-4 pt-2 pb-3 text-on-dark">
+          <span aria-hidden className="mx-auto block h-1.5 w-12 rounded-full bg-on-dark/40" />
           <div className="flex items-center gap-3">
             {leading}
-            <h2 id={titleId} className="min-w-0 flex-1 truncate text-lg font-extrabold text-primary-900">
+            <h2 id={titleId} className="min-w-0 flex-1 truncate text-lg font-extrabold text-on-dark">
               {title}
             </h2>
-            <Button size="sm" variant="ghost" onClick={onClose} aria-label="סגירה">
+            <Button size="sm" variant="dark" onClick={onClose} aria-label="סגירה">
               <X size={18} />
             </Button>
           </div>
