@@ -6,6 +6,7 @@ import { fallbackLiveConversationFile } from '../chat-conversation-file';
 import { summarizeConversationTurn } from './summarize-conversation-turn';
 import { groqCompatFetch } from '../groq-compat';
 import { MODEL_DEFAULTS } from '@/lib/ai/models';
+import { hasPlaceholderCorruption } from '../safety/memory-text-guard';
 
 export async function updateSessionLiveConversationFile(
   supabase: SupabaseClient,
@@ -18,13 +19,15 @@ export async function updateSessionLiveConversationFile(
     turnAt?: string;
   }
 ): Promise<string | null> {
+  const summarized = await withAiUser(params.userId, 'chat_turn_summary', () => summarizeConversationTurn({
+    previousFile: params.previousFile,
+    userMessage: params.userMessage,
+    assistantMessage: params.assistantMessage,
+    turnAt: params.turnAt,
+  }));
+  // a model that writes anonymiser placeholders ("[PERSON_NAME]") would store a file with holes: use the plain fallback
   const updated =
-    (await withAiUser(params.userId, 'chat_turn_summary', () => summarizeConversationTurn({
-      previousFile: params.previousFile,
-      userMessage: params.userMessage,
-      assistantMessage: params.assistantMessage,
-      turnAt: params.turnAt,
-    }))) ??
+    (summarized && !hasPlaceholderCorruption(summarized) ? summarized : null) ??
     fallbackLiveConversationFile({
       previousFile: params.previousFile,
       userMessage: params.userMessage,

@@ -3292,7 +3292,8 @@ async function handleChatPost(request: Request) {
               resolvedEmojiReaction ??
               (await Promise.race([
                 emojiReactionPromise,
-                new Promise<null>((resolve) => setTimeout(() => resolve(null), 2200)),
+                // >= the decision timeout (3.4s): a reaction the user saw live is never lost on reload
+                new Promise<null>((resolve) => setTimeout(() => resolve(null), 3500)),
               ]));
             if (!reaction) return;
             await persistUserEmojiReaction(supabase, {
