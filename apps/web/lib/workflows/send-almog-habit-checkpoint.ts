@@ -1,3 +1,4 @@
+import { withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-touch-budget-scope';
 import { sealProfilePatch } from '@/lib/crypto/pii-seal';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { withAiUser } from '@/lib/module-api/agent/lib-ai-usage-meter';
@@ -349,7 +350,10 @@ async function clearHabitTuneFlag(admin: SupabaseClient, userId: string): Promis
   }
 }
 
-export async function sendAlmogHabitCheckpointNotification(
+/** a touch-budget unit taken by the gate is given back if this send ends without an insert */
+export const sendAlmogHabitCheckpointNotification: typeof sendAlmogHabitCheckpointNotificationUnscoped = (...args) => withTouchBudgetScope(() => sendAlmogHabitCheckpointNotificationUnscoped(...args));
+
+async function sendAlmogHabitCheckpointNotificationUnscoped(
   admin: SupabaseClient,
   payload: AlmogHabitCheckpointPayload
 ): Promise<{ body: string; inserted: Record<string, unknown> | null }> {

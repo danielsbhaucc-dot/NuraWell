@@ -1,3 +1,4 @@
+import { withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-touch-budget-scope';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { withAiUser } from '@/lib/module-api/agent/lib-ai-usage-meter';
 /**
@@ -144,7 +145,10 @@ async function fetchPassiveUserContext(
   };
 }
 
-export async function sendPassivePresenceNotification(
+/** a touch-budget unit taken by the gate is given back if this send ends without an insert */
+export const sendPassivePresenceNotification: typeof sendPassivePresenceNotificationUnscoped = (...args) => withTouchBudgetScope(() => sendPassivePresenceNotificationUnscoped(...args));
+
+async function sendPassivePresenceNotificationUnscoped(
   admin: SupabaseClient,
   params: {
     userId: string;

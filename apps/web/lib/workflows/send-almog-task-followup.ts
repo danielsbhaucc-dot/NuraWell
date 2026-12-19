@@ -1,3 +1,4 @@
+import { withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-touch-budget-scope';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { withAiUser } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import { insertNotification, israelDayKey } from '@/lib/module-api/notifications/lib-notifications-deliver';
@@ -50,7 +51,10 @@ function formatStateForPrompt(state: AlmogFollowupUserState): string {
 /**
  * יוצר טקסט עם OpenRouter ושומר נוטיפיקציה (service role).
  */
-export async function sendAlmogTaskFollowupNotification(
+/** a touch-budget unit taken by the gate is given back if this send ends without an insert */
+export const sendAlmogTaskFollowupNotification: typeof sendAlmogTaskFollowupNotificationUnscoped = (...args) => withTouchBudgetScope(() => sendAlmogTaskFollowupNotificationUnscoped(...args));
+
+async function sendAlmogTaskFollowupNotificationUnscoped(
   admin: SupabaseClient,
   userId: string,
   taskId: string,

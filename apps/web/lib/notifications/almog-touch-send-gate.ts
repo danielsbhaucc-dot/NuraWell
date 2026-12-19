@@ -13,6 +13,8 @@
  */
 
 import { evaluateNotifyGate } from './notify-recipients';
+import { markTouchUnitReleased, trackTouchUnit } from './touch-budget-scope';
+export { withTouchBudgetScope } from './touch-budget-scope';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { MAX_DAILY_ALMOG_TOUCHES, shouldSkipNotifyForTouchFatigue } from '@/lib/module-api/agent/lib-ai-almog-daily-context';
 import { fetchTodayAlmogTouches } from '@/lib/module-api/agent/lib-ai-almog-notify-day-context';
@@ -79,6 +81,11 @@ export async function consumeAlmogTouchBudget(
 
 /** Give a consumed unit back when the touch was not sent after all (deduped / empty model output). */
 export async function releaseAlmogTouchBudget(admin: SupabaseClient, userId: string, now: Date = new Date()): Promise<void> {
+  markTouchUnitReleased(userId);
+  await releaseTouchBudgetRpc(admin, userId, now);
+}
+
+async function releaseTouchBudgetRpc(admin: SupabaseClient, userId: string, now: Date): Promise<void> {
   try {
     await admin.rpc('release_touch_budget', { p_user_id: userId, p_day: israelDay(now) });
   } catch {
@@ -110,9 +117,10 @@ export async function gateAlmogUserFacingTouch(
 
   const consume = async (): Promise<AlmogTouchSendGate> => {
     if (opts.consumeBudget === false) return { ok: true };
-    return (await consumeAlmogTouchBudget(admin, userId, todayTouches.length, now))
-      ? { ok: true }
-      : { ok: false, reason: 'touch_fatigue' };
+    if (!(await consumeAlmogTouchBudget(admin, userId, todayTouches.length, now))) return { ok: false, reason: 'touch_fatigue' };
+    // given back automatically if this send (inside withTouchBudgetScope) ends without an insert
+    trackTouchUnit(userId, () => releaseTouchBudgetRpc(admin, userId, now));
+    return { ok: true };
   };
 
   const habitIds = opts.habitIds?.filter((id) => typeof id === 'string' && id.length > 0) ?? [];

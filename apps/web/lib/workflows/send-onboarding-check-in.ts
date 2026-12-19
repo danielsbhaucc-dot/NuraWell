@@ -1,3 +1,4 @@
+import { withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-touch-budget-scope';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { withAiUser } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import { insertNotification } from '@/lib/module-api/notifications/lib-notifications-deliver';
@@ -68,7 +69,10 @@ function trimProfilePromptForNotify(prompt: string, maxChars = 260): string {
   if (t.length <= maxChars) return t;
   return `${t.slice(0, maxChars)}…`;
 }
-export async function sendOnboardingCheckInNotification(
+/** a touch-budget unit taken by the gate is given back if this send ends without an insert */
+export const sendOnboardingCheckInNotification: typeof sendOnboardingCheckInNotificationUnscoped = (...args) => withTouchBudgetScope(() => sendOnboardingCheckInNotificationUnscoped(...args));
+
+async function sendOnboardingCheckInNotificationUnscoped(
   admin: SupabaseClient,
   payload: OnboardingCheckInPayload,
   aiSystemPrompt: string

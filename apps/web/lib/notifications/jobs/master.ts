@@ -1,3 +1,4 @@
+import { withTouchBudgetScope } from '@/lib/notifications/touch-budget-scope';
 import { sealProfilePatch } from '@/lib/crypto/pii-seal';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { decInteractionResult } from '@/lib/crypto/pii-fields';
@@ -1059,5 +1060,6 @@ export async function handlePost(request: Request) {
   const idleSkip = await maybeReturnCronIdleSkip(request, createAdminClient(), 'master');
   if (idleSkip) return idleSkip;
 
-  return runMasterCron();
+  // touch-budget units taken by the celebrate / churn steps are given back for users who got nothing
+  return withTouchBudgetScope(() => runMasterCron());
 }

@@ -1,3 +1,4 @@
+import { withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-touch-budget-scope';
 import { withAiUser } from '@/lib/ai/usage-meter';
 /**
  * הקשר חיים מהצ'אט — זיהוי אירועים (לא רק חופשה/אשפוז), regex בלי LLM.
@@ -385,7 +386,10 @@ export async function applyLifeContextFromUserMessage(
   return { stored: true, cleared: false };
 }
 
-export async function sendLifeContextTouch(
+/** a touch-budget unit taken by the gate is given back if this send ends without an insert */
+export const sendLifeContextTouch: typeof sendLifeContextTouchUnscoped = (...args) => withTouchBudgetScope(() => sendLifeContextTouchUnscoped(...args));
+
+async function sendLifeContextTouchUnscoped(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   admin: any,
   userId: string,

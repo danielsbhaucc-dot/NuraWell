@@ -1,3 +1,4 @@
+import { withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-touch-budget-scope';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { genderFromInstruction } from '@/lib/module-api/notifications/lib-notifications-notify-hebrew-lint';
 import { withAiUser } from '@/lib/module-api/agent/lib-ai-usage-meter';
@@ -125,7 +126,10 @@ async function fetchJourneyMotivationProfile(
   return { userGoal: extractUserGoal((data ?? null) as MotivationProfileRow | null) };
 }
 
-export async function sendJourneyCompanionNudge(
+/** a touch-budget unit taken by the gate is given back if this send ends without an insert */
+export const sendJourneyCompanionNudge: typeof sendJourneyCompanionNudgeUnscoped = (...args) => withTouchBudgetScope(() => sendJourneyCompanionNudgeUnscoped(...args));
+
+async function sendJourneyCompanionNudgeUnscoped(
   admin: SupabaseClient,
   userId: string,
   companion: JourneyCompanionContext,
