@@ -54,8 +54,12 @@ describe('computeReengagementMove — day gating', () => {
     expect(move(7, 'morning')).toBe('identity');
   });
 
-  it('day 8 morning → withdrawing', () => {
-    expect(move(8, 'morning')).toBe('withdrawing');
+  it('day 8 morning → withdrawing (identity already sent on day 7)', () => {
+    expect(move(8, 'morning', ['identity'])).toBe('withdrawing');
+  });
+
+  it('day 8 morning → identity when day 7 was missed (catch-up)', () => {
+    expect(move(8, 'morning')).toBe('identity');
   });
 
   it('days 9-13 midday → quiet_presence, morning → none', () => {
@@ -77,6 +81,14 @@ describe('computeReengagementMove — day gating', () => {
 describe('computeReengagementMove — dedup via sentMoves', () => {
   it('does not resend open_door if already sent', () => {
     expect(move(3, 'morning', ['open_door'])).toBe('none');
+  });
+
+  it('breakup catches up on the next free morning when day 10 was missed (Shabbat, failed run)', () => {
+    expect(move(11, 'morning')).toBe('breakup');
+    expect(move(13, 'morning')).toBe('breakup');
+    expect(move(11, 'midday')).toBe('quiet_presence');
+    expect(move(11, 'morning', [], '2026-01-01T00:00:00Z')).toBe('none');
+    expect(move(14, 'morning')).toBe('none');
   });
 
   it('does not resend breakup if already sent', () => {

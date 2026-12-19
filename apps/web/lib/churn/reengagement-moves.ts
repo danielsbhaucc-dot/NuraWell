@@ -182,7 +182,9 @@ export function computeReengagementMove(params: {
   if (d >= 14) return 'none';
 
   // יום 10: Breakup נושא בתוכו גם את ה-Exit Survey (metadata.survey + UI).
-  if (d === 10 && slot === 'morning' && !sentMoves.includes('breakup')) {
+  // השלמה: אם בוקר יום 10 פוספס (שבת/חג שקטים, ריצה שנכשלה, דגל כבוי באותו יום) — הבוקר הפנוי הבא
+  // עד יום 13. בלי זה ה-Breakup וה-Exit Survey אבדו לתמיד.
+  if (d >= 10 && slot === 'morning' && !sentMoves.includes('breakup') && !params.breakupSentAt) {
     return 'breakup';
   }
 
@@ -191,8 +193,9 @@ export function computeReengagementMove(params: {
     return slot === 'midday' ? 'quiet_presence' : 'none';
   }
 
+  // Identity (יום 7) עם השלמה ביום 8 אם הבוקר של יום 7 פוספס; אחרת יום 8 = withdrawing.
+  if ((d === 7 || d === 8) && slot === 'morning' && !sentMoves.includes('identity')) return 'identity';
   if (d === 8 && slot === 'morning') return 'withdrawing';
-  if (d === 7 && slot === 'morning' && !sentMoves.includes('identity')) return 'identity';
 
   // יום 6: אין move — ה-cadence (withdrawing) שולח בוקר אמפתי אחד בלבד.
   // אסור לשאול "למה עזבת" לפני מהלך ה-Identity של יום 7 (Self-Perception Theory).

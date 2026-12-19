@@ -29,6 +29,13 @@ export const STYLE_RULES_CAP = 12;
 export const STYLE_RULE_MIN_HITS = 2;
 export const AUTO_FIX_MIN_HITS = 4;
 export const LEARN_FEATURE = 'almog_notify_learn';
+/**
+ * An unreviewed rule whose phrase has not shown up in the 14-day sample for this long since its hit count
+ * last changed (≈ 30 days without the mistake) is retired: it stops taking one of the 12 slots and stops
+ * rewriting text. It comes back by itself if the mistake returns (hits ≥ STYLE_RULE_MIN_HITS).
+ * Rules Daniel reviewed in Ops are never retired automatically.
+ */
+export const RETIRE_AFTER_IDLE_DAYS = 16;
 
 export function anonymizeNotifyText(text: string, firstName?: string | null): string {
   const masked = maskName(text ?? '', firstName);
@@ -187,7 +194,7 @@ export function countHits(avoid: string, befores: string[]): number {
   return n;
 }
 
-export type LearnResult = { samples: number; candidates: number; upserted: number; auto_fix: number; version: number | null; skipped?: string };
+export type LearnResult = { samples: number; candidates: number; upserted: number; auto_fix: number; version: number | null; skipped?: string; retired?: number; revived?: number };
 
 /** Nightly: condense the last 14 days of mistakes into the capped rule list. ~1 cheap call/night. */
 export async function learnStyleRules(admin: SupabaseClient, opts: { fetchImpl?: typeof fetch } = {}): Promise<LearnResult> {
@@ -202,14 +209,16 @@ export async function learnStyleRules(admin: SupabaseClient, opts: { fetchImpl?:
   const events = (ev ?? []) as Array<{ stage: string; category: string; source?: string | null; before_text: string; after_text: string | null }>;
   const befores = events.map((e) => e.before_text);
   const out: LearnResult = { samples: events.length, candidates: 0, upserted: 0, auto_fix: 0, version: null };
-  if (events.length < STYLE_RULE_MIN_HITS) return { ...out, skipped: 'not_enough_events' };
+  // too few samples to learn from: skip the model, but still refresh / retire existing rules
+  const tooFew = events.length < STYLE_RULE_MIN_HITS;
+  if (tooFew) out.skipped = 'not_enough_events';
 
-  const { data: existingRows } = await admin.from('notify_style_rules').select('id, avoid, prefer, hits, active, auto_fix, reviewed, deleted');
-  const existing = (existingRows ?? []) as Array<{ id: number; avoid: string; prefer: string; hits: number; active: boolean; auto_fix: boolean; reviewed: boolean; deleted: boolean }>;
+  const { data: existingRows } = await admin.from('notify_style_rules').select('id, avoid, prefer, hits, active, auto_fix, reviewed, deleted, updated_at');
+  const existing = (existingRows ?? []) as Array<{ id: number; avoid: string; prefer: string; hits: number; active: boolean; auto_fix: boolean; reviewed: boolean; deleted: boolean; updated_at?: string | null }>;
 
   let candidates: LearnCandidate[] = [];
   const key = process.env.OPENROUTER_API_KEY?.trim();
-  if (key) {
+  if (key && !tooFew) {
     const sample = events.slice(0, 60).map((e, i) => `${i + 1}. [${e.source === 'almog_reply' ? 'chat reply · ' : ''}${e.category}] BEFORE: ${e.before_text}${e.after_text ? `\n   AFTER: ${e.after_text}` : ''}`);
     const current = existing.filter((r) => !r.deleted).map((r) => `- avoid "${r.avoid}" → "${r.prefer}"`).join('\n') || '(none)';
     try {
@@ -240,12 +249,28 @@ export async function learnStyleRules(admin: SupabaseClient, opts: { fetchImpl?:
   }
   out.candidates = candidates.length;
 
-  let changed = false;
   const byAvoid = new Map(existing.map((r) => [r.avoid, r]));
+  let changed = false;
   // refresh hit counts of existing rules from the real data
+  const retireBefore = Date.now() - RETIRE_AFTER_IDLE_DAYS * 86_400_000;
   for (const r of existing) {
     if (r.deleted) continue;
     const hits = countHits(r.avoid, befores);
+    const idleSince = r.updated_at ? new Date(r.updated_at).getTime() : NaN;
+    if (!r.reviewed && r.active && hits === 0 && r.hits === 0 && Number.isFinite(idleSince) && idleSince < retireBefore) {
+      await admin.from('notify_style_rules').update({ active: false, auto_fix: false, updated_at: new Date().toISOString() }).eq('id', r.id);
+      r.active = false;
+      out.retired = (out.retired ?? 0) + 1;
+      changed = true;
+      continue;
+    }
+    if (!r.reviewed && !r.active && hits >= STYLE_RULE_MIN_HITS) {
+      await admin.from('notify_style_rules').update({ active: true, hits, updated_at: new Date().toISOString() }).eq('id', r.id);
+      r.active = true;
+      out.revived = (out.revived ?? 0) + 1;
+      changed = true;
+      continue;
+    }
     if (hits !== r.hits) {
       const patch: Record<string, unknown> = { hits, updated_at: new Date().toISOString() };
       if (!r.reviewed && !r.auto_fix && hits >= AUTO_FIX_MIN_HITS && r.prefer.trim() && r.avoid.length >= 3) {
