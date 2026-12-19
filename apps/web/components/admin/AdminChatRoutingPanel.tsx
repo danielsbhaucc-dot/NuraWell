@@ -137,7 +137,7 @@ export function AdminChatRoutingPanel() {
                   <dd className="text-xl font-black tabular-nums"><bdi dir="ltr">{usd(data.avgCostPerTurnUsd)}</bdi></dd>
                 </div>
                 <div className="border-s-2 border-glow ps-3">
-                  <dt className="text-[12px] text-on-dark-soft">מילה ראשונה (המסלול המהיר)</dt>
+                  <dt className="text-[12px] text-on-dark-soft">מילה ראשונה (הכי מהיר)</dt>
                   <dd className="text-xl font-black tabular-nums"><Secs ms={fastestTtft === Number.POSITIVE_INFINITY ? null : fastestTtft} /></dd>
                 </div>
                 <div className="border-s-2 border-glow ps-3">
