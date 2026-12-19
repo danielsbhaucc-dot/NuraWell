@@ -34,7 +34,7 @@ export type GateAlmogUserFacingTouchOpts = {
   habitIds?: string[];
   /** system-initiated nudge (not scheduled by the user) → skip at night (22:00–07:00) and on Shabbat /
    *  Yom Tov / memorial days (notify-recipients.ts notifyQuietReason) */
-  respectQuietHours?: boolean;
+  respectQuietHours?: boolean | 'calendar';
   /**
    * Take one unit of today's touch budget atomically (consume_touch_budget, 000267) when every check passes.
    * Default true. false = check only (pre-checks whose real send gates again, dry runs, self-tests).

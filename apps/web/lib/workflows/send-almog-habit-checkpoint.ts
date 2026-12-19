@@ -360,6 +360,8 @@ async function sendAlmogHabitCheckpointNotificationUnscoped(
   const habitIdsForGate = payload.habits.map((h) => h.id);
   const touchGate = await gateAlmogUserFacingTouch(admin, payload.userId, {
     habitIds: habitIdsForGate,
+    // fixed system slots (08/13/20): no Shabbat, Yom Tov or memorial-day nudges (owner rule, notify-recipients.ts)
+    respectQuietHours: 'calendar',
   });
   if (!touchGate.ok) {
     return { body: '', inserted: null };
