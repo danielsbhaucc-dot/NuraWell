@@ -1,5 +1,6 @@
 'use client';
 
+import { revokeThisDevicePush } from './revoke-device-push';
 import { useCallback, useEffect, useState } from 'react';
 
 export function useWebPushSubscribe() {
@@ -93,10 +94,8 @@ export function useWebPushSubscribe() {
   const unsubscribe = useCallback(async () => {
     setBusy(true);
     try {
-      await fetch('/api/v1/push/subscribe', { method: 'DELETE' });
-      const reg = await navigator.serviceWorker.getRegistration();
-      const sub = await reg?.pushManager.getSubscription();
-      await sub?.unsubscribe();
+      // this device only (DELETE without an endpoint used to switch off every device of the user)
+      await revokeThisDevicePush();
       setSubscribed(false);
     } finally {
       setBusy(false);

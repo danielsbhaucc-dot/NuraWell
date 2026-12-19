@@ -1,4 +1,5 @@
 import { createClient } from '../supabase/client';
+import { revokeThisDevicePush } from '../client/revoke-device-push';
 
 const SESSION_KEYS = ['nurawell_almog_chat_session'] as const;
 
@@ -7,6 +8,9 @@ const SESSION_KEYS = ['nurawell_almog_chat_session'] as const;
  */
 export async function signOutClient(redirectTo = '/'): Promise<{ ok: boolean; error?: string }> {
   try {
+    // stop this device's push before the session ends: on a shared phone the next person must not
+    // see the previous user's notifications on the lock screen
+    await revokeThisDevicePush().catch(() => undefined);
     await fetch('/api/v1/auth/sign-out', { method: 'POST', credentials: 'same-origin', keepalive: true }).catch(() => undefined);
     const supabase = createClient();
     const { error } = await supabase.auth.signOut({ scope: 'global' });
