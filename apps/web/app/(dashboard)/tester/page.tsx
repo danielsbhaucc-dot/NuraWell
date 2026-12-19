@@ -2,6 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { loadAgentView, testerForUser } from '@/lib/ai-testers/service';
+import { avatarsFor } from '@/lib/ai-testers/avatar';
 import { TesterHub } from '@/components/ai-testers/TesterHub';
 
 export const metadata = { title: 'מרכז הבודק', robots: { index: false, follow: false } };
@@ -17,6 +18,6 @@ export default async function TesterPage() {
   const admin = createAdminClient();
   const tester = await testerForUser(admin, user.id);
   if (!tester) notFound();
-  const { thread, newFromStaff } = await loadAgentView(admin, tester);
-  return <TesterHub tester={tester} thread={thread} newFromStaff={newFromStaff} />;
+  const [{ thread, newFromStaff }, avatars] = await Promise.all([loadAgentView(admin, tester), avatarsFor(admin, [tester.user_id])]);
+  return <TesterHub tester={tester} thread={thread} newFromStaff={newFromStaff} avatarUrl={avatars.get(tester.user_id) ?? null} />;
 }

@@ -2,7 +2,7 @@
 # Module inventory
 
 Catalog modules: 21 (core: 8). Packaged modules (module.json): 10.
-App code already modular: 100% (1926/1926 files; the rest is on modules/legacy-app-files.txt and may only shrink).
+App code already modular: 100% (1932/1932 files; the rest is on modules/legacy-app-files.txt and may only shrink).
 
 | id | name | core (cannot disable) | tier | always-on | area manifest | owned app files | packaged |
 |---|---|---|---|---|---|---|---|
@@ -21,7 +21,7 @@ App code already modular: 100% (1926/1926 files; the rest is on modules/legacy-a
 | `costs` | עלויות | no | internal | - | yes | 3 | not yet |
 | `legal` | משפטי | no | shareable | terms-acceptance, legal-evidence | yes | 133 | not yet |
 | `a11y` | נגישות | no | sellable | - | yes | 15 | not yet |
-| `qc` | בקרת איכות | no | shareable | - | yes | 15 | yes |
+| `qc` | בקרת איכות | no | shareable | - | yes | 21 | yes |
 | `agent` | מנוע סוכן | no | internal | - | yes | 403 | not yet |
 | `reminders` | תזכורות | no | internal | - | yes | 96 | not yet |
 | `journey` | מסע, מדריכים ואתגר | no | internal | - | yes | 222 | not yet |

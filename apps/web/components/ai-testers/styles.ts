@@ -27,7 +27,11 @@ export const tHero =
 export const tBubbleStaff = 'rounded-2xl bg-primary-100/70 p-3 ring-1 ring-primary-500/25';
 export const tBubbleAgent = 'rounded-2xl bg-secondary-50 p-3 ring-1 ring-secondary-500/20';
 /** Tab track: the active tab is a primary Button, the rest ghost. */
-export const tTabs = 'flex flex-wrap gap-1 rounded-2xl bg-glass-hi/60 p-1 ring-1 ring-hairline/70 backdrop-blur-md';
+export const tTabs = 'flex flex-nowrap gap-1 overflow-x-auto rounded-2xl bg-glass-hi/60 p-1 ring-1 ring-hairline/70 backdrop-blur-md';
+
+/** Colored header band of a card (title strip, then a divider, then the body). Daniel's preferred card head. */
+export const tBand = 'border-b border-glow/30 bg-linear-to-l from-primary-800 to-primary-600 text-on-dark';
+export const tBandIcon = 'grid size-8 shrink-0 place-items-center rounded-xl bg-on-dark/15 text-on-dark ring-1 ring-on-dark/20';
 
 export type TesterTone = 'active' | 'paused' | 'ended';
 /** Colored start strip and avatar per status, so the state reads before any text. */
@@ -40,6 +44,12 @@ export const tToneAvatar: Record<TesterTone, string> = {
   active: 'bg-primary-700 text-on-dark',
   paused: 'bg-accent-500 text-forest-950',
   ended: 'bg-ink-300 text-ink',
+};
+/** Status-tinted header band for an agent card. */
+export const tToneBand: Record<TesterTone, string> = {
+  active: 'bg-linear-to-l from-primary-500/30 to-primary-500/10 border-b border-primary-500/25',
+  paused: 'bg-linear-to-l from-accent-500/30 to-accent-500/10 border-b border-accent-500/30',
+  ended: 'bg-linear-to-l from-ink-300/40 to-ink-300/15 border-b border-hairline',
 };
 export const tToneBar: Record<'ok' | 'warn' | 'over', string> = {
   ok: 'bg-primary-600',

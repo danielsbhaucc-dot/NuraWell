@@ -1,8 +1,30 @@
 'use client';
 
-import { useCallback, useEffect, useState, useTransition, type ReactNode } from 'react';
-import { Bot, Brain, CalendarPlus, ChevronDown, Copy, Link2, MessageSquare, Pause, Play, Plus, RefreshCw, Send, Settings2, Square } from 'lucide-react';
-import { Badge, Banner, Button } from '@/components/ui';
+import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from 'react';
+import {
+  Bot,
+  Brain,
+  CalendarPlus,
+  Check,
+  CheckCheck,
+  ChevronDown,
+  Copy,
+  ImagePlus,
+  Link2,
+  MessageSquare,
+  Pause,
+  Play,
+  Plus,
+  RefreshCw,
+  Send,
+  Settings2,
+  Square,
+  Trash2,
+} from 'lucide-react';
+import { Badge, Banner, Button, Chip } from '@/components/ui';
+import { encodeProfileAvatarWebp } from '@/lib/client/encodeProfileAvatarWebp';
+import { TesterAvatar } from './TesterAvatar';
+import { Drawer, useWide } from './Drawer';
 import { confirmDialog } from '@/components/shared/dialogs';
 import { cn } from '@/lib/cn';
 import type { TesterMessage, TesterRow, TesterSummary } from '@/lib/ai-testers/service';
@@ -23,6 +45,9 @@ import {
   tTile,
   tToneAvatar,
   tToneBar,
+  tToneBand,
+  tBand,
+  tBandIcon,
   tToneStrip,
   type TesterTone,
   tBackdrop,
@@ -130,23 +155,34 @@ export function OpsAiTestersPanel() {
       {notice ? <Banner tone={notice.tone} title={notice.text} /> : null}
       {issued ? <IssuedLink issued={issued} onClose={() => setIssued(null)} /> : null}
 
-      <section className={cn(tSection, 'space-y-4')} aria-labelledby="ai-testers-list">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-2">
-            <h2 id="ai-testers-list" className={cn(tH2, 'text-xl')}>
-              הסוכנים
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              <Badge tone="soft">{list.length} סוכנים</Badge>
-              <Badge tone="brand">{active} פעילים</Badge>
-              {unread > 0 ? <Badge tone="warm">{unread} דיווחים חדשים</Badge> : <Badge tone="soft">אין דיווחים חדשים</Badge>}
+      <section className={cn(tSection, 'overflow-hidden p-0 sm:p-0')} aria-labelledby="ai-testers-list">
+        <div className={cn(tBand, 'flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6')}>
+          <div className="flex items-center gap-3">
+            <span aria-hidden className={tBandIcon}>
+              <Bot size={18} />
+            </span>
+            <div className="space-y-1.5">
+              <h2 id="ai-testers-list" className="text-xl font-extrabold text-on-dark">
+                הסוכנים
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                <Badge tone="dark">{list.length} סוכנים</Badge>
+                <Badge tone="dark">{active} פעילים</Badge>
+                {unread > 0 ? (
+                  <span className="inline-flex items-center rounded-full bg-accent-400 px-2 py-0.5 text-xs font-bold text-forest-950">
+                    {unread} דיווחים חדשים
+                  </span>
+                ) : (
+                  <Badge tone="dark">אין דיווחים חדשים</Badge>
+                )}
+              </div>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" onClick={() => setCreating((v) => !v)} aria-expanded={creating}>
+            <Button size="sm" variant="amber" onClick={() => setCreating((v) => !v)} aria-expanded={creating}>
               <Plus size={16} /> סוכן חדש
             </Button>
-            <Button size="sm" variant="soft" onClick={() => void load()} aria-label="רענון">
+            <Button size="sm" variant="dark" onClick={() => void load()} aria-label="רענון">
               <RefreshCw size={16} />
             </Button>
             <Button size="sm" variant="danger" onClick={() => void pauseAll()} disabled={pending || active === 0}>
@@ -155,43 +191,45 @@ export function OpsAiTestersPanel() {
           </div>
         </div>
 
-        {creating ? (
-          <div className={cn(tDivider, 'pt-4')}>
-            <CreateTester
-              onCreated={async (t, url, days) => {
-                setIssued({ name: t.name, url, days });
-                setCreating(false);
-                setNotice({
-                  tone: 'success',
-                  text: `הגישה ל-${t.name} נפתחה.`,
-                });
-                await load();
-              }}
-              onError={(text) => setNotice({ tone: 'danger', text })}
-            />
-          </div>
-        ) : null}
+        <div className="space-y-4 p-4 sm:p-6">
+          {creating ? (
+            <div className={cn(tTile, 'p-4')}>
+              <CreateTester
+                onCreated={async (t, url, days) => {
+                  setIssued({ name: t.name, url, days });
+                  setCreating(false);
+                  setNotice({
+                    tone: 'success',
+                    text: `הגישה ל-${t.name} נפתחה.`,
+                  });
+                  await load();
+                }}
+                onError={(text) => setNotice({ tone: 'danger', text })}
+              />
+            </div>
+          ) : null}
 
-        <div className={cn(tDivider, 'pt-4')}>
-          {testers === null ? (
-            <p className="text-sm text-ink-soft">טוען…</p>
-          ) : list.length === 0 ? (
-            <p className="text-sm text-ink-soft">עוד אין סוכנים. לחצו על &quot;סוכן חדש&quot; כדי לפתוח גישה לסוכן הראשון.</p>
-          ) : (
-            <ul className="space-y-4">
-              {list.map((t) => (
-                <TesterCard
-                  key={t.id}
-                  t={t}
-                  open={openId === t.id}
-                  busy={pending}
-                  onToggle={() => setOpenId(openId === t.id ? null : t.id)}
-                  onAct={act}
-                  onChanged={load}
-                />
-              ))}
-            </ul>
-          )}
+          <div>
+            {testers === null ? (
+              <p className="text-sm text-ink-soft">טוען…</p>
+            ) : list.length === 0 ? (
+              <p className="text-sm text-ink-soft">עוד אין סוכנים. לחצו על &quot;סוכן חדש&quot; כדי לפתוח גישה לסוכן הראשון.</p>
+            ) : (
+              <ul className="space-y-4">
+                {list.map((t) => (
+                  <TesterCard
+                    key={t.id}
+                    t={t}
+                    open={openId === t.id}
+                    busy={pending}
+                    onToggle={() => setOpenId(openId === t.id ? null : t.id)}
+                    onAct={act}
+                    onChanged={load}
+                  />
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       </section>
     </div>
@@ -370,13 +408,12 @@ function TesterCard({
 }) {
   const tone = toneOf(t);
   const left = daysLeft(t.ends_at);
+  const wide = useWide();
   return (
-    <li className={cn(tCard, 'space-y-4', tToneStrip[tone])}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <li className={cn(tCard, 'space-y-4 overflow-hidden', tToneStrip[tone])}>
+      <div className={cn(tToneBand[tone], '-mx-4 -mt-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:-mx-5 sm:-mt-5 sm:px-5')}>
         <div className="flex min-w-0 items-center gap-3">
-          <span aria-hidden className={cn('grid size-12 shrink-0 place-items-center rounded-2xl text-xl font-extrabold', tToneAvatar[tone])}>
-            {t.name.trim().charAt(0).toUpperCase() || <Bot size={20} />}
-          </span>
+          <TesterAvatar name={t.name} url={t.avatar_url} tone={tone} />
           <div className="min-w-0 space-y-0.5">
             <h3 className="truncate text-xl font-extrabold text-ink">{t.name}</h3>
             <p className={tMeta}>
@@ -458,24 +495,49 @@ function TesterCard({
         ) : null}
       </div>
 
-      {open ? <TesterDetail tester={t} onChanged={onChanged} onAct={onAct} busy={busy} /> : null}
+      {open && wide ? <TesterDetail tester={t} onChanged={onChanged} onAct={onAct} busy={busy} /> : null}
+      {!wide ? (
+        <Drawer open={open} onClose={onToggle} title={t.name} leading={<TesterAvatar name={t.name} url={t.avatar_url} tone={tone} size="sm" />}>
+          {open ? <TesterDetail tester={t} onChanged={onChanged} onAct={onAct} busy={busy} inDrawer /> : null}
+        </Drawer>
+      ) : null}
     </li>
   );
 }
 
 type Tab = 'chat' | 'memory' | 'settings';
 
-function TesterDetail({ tester, onChanged, onAct, busy }: { tester: TesterSummary; onChanged: () => Promise<void>; onAct: Act; busy: boolean }) {
+/** Heading with a hairline that runs to the end of the row: the divider and the title in one. */
+function SubHead({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-3">
+      <h4 className="shrink-0 text-xs font-extrabold text-primary-800">{children}</h4>
+      <span aria-hidden className="h-px flex-1 bg-hairline" />
+    </div>
+  );
+}
+
+function TesterDetail({
+  tester,
+  onChanged,
+  onAct,
+  busy,
+  inDrawer = false,
+}: {
+  tester: TesterSummary;
+  onChanged: () => Promise<void>;
+  onAct: Act;
+  busy: boolean;
+  inDrawer?: boolean;
+}) {
   const [tab, setTab] = useState<Tab>('chat');
   const [thread, setThread] = useState<TesterMessage[] | null>(null);
   const [memory, setMemory] = useState('');
-  const [draft, setDraft] = useState('');
   const [persona, setPersona] = useState(tester.persona);
   const [cap, setCap] = useState(tester.daily_message_cap);
   const [budget, setBudget] = useState(tester.monthly_budget_usd);
   const [extend, setExtend] = useState(14);
   const [err, setErr] = useState<string | null>(null);
-  const [pending, start] = useTransition();
 
   const load = useCallback(async () => {
     const r = await api<{ tester: TesterRow; thread: TesterMessage[] }>(`/api/v1/ops/ai-testers/${tester.id}`);
@@ -487,41 +549,21 @@ function TesterDetail({ tester, onChanged, onAct, busy }: { tester: TesterSummar
   useEffect(() => {
     void load();
     if (tester.unread_reports > 0) {
-      void api(`/api/v1/ops/ai-testers/${tester.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ action: 'mark_read' }),
-      }).then(() => onChanged());
+      void api(`/api/v1/ops/ai-testers/${tester.id}`, { method: 'PATCH', body: JSON.stringify({ action: 'mark_read' }) }).then(() => onChanged());
     }
     // mark read once per open
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tester.id]);
 
-  const send = () =>
-    start(async () => {
-      if (!draft.trim()) return setErr('כתבו הודעה לפני השליחה.');
-      const r = await api(`/api/v1/ops/ai-testers/${tester.id}`, {
-        method: 'POST',
-        body: JSON.stringify({ body: draft }),
-      });
-      if (!r.ok) return setErr(r.error);
-      setErr(null);
-      setDraft('');
-      await load();
-    });
-
   const tabs: Array<{ id: Tab; label: string; icon: ReactNode }> = [
-    {
-      id: 'chat',
-      label: `שיחה${thread ? ` (${thread.length})` : ''}`,
-      icon: <MessageSquare size={16} />,
-    },
+    { id: 'chat', label: `שיחה${thread ? ` (${thread.length})` : ''}`, icon: <MessageSquare size={16} /> },
     { id: 'memory', label: 'זיכרון', icon: <Brain size={16} /> },
     { id: 'settings', label: 'הגדרות', icon: <Settings2 size={16} /> },
   ];
 
   return (
-    <div className={cn(tDivider, 'space-y-4 pt-4')}>
-      <div role="tablist" aria-label={`פרטי ${tester.name}`} className={tTabs}>
+    <div className={cn(inDrawer ? '' : tDivider, 'space-y-4 pt-4')}>
+      <div role="tablist" aria-label={`פרטי ${tester.name}`} className={cn(tTabs, inDrawer && 'sticky top-0 z-10')}>
         {tabs.map((x) => (
           <Button key={x.id} size="sm" role="tab" aria-selected={tab === x.id} variant={tab === x.id ? 'primary' : 'ghost'} onClick={() => setTab(x.id)}>
             {x.icon} {x.label}
@@ -531,101 +573,269 @@ function TesterDetail({ tester, onChanged, onAct, busy }: { tester: TesterSummar
 
       {err ? <Banner tone="danger" title={err} /> : null}
 
-      {tab === 'chat' ? (
-        <section role="tabpanel" className="space-y-3" aria-label="שיחה">
-          <ul className="max-h-80 space-y-2 overflow-auto">
-            {thread === null ? <li className="text-sm text-ink-soft">טוען…</li> : null}
-            {thread?.length === 0 ? <li className="text-sm text-ink-soft">עוד אין הודעות.</li> : null}
-            {thread?.map((m) => (
-              <li key={m.id} className={cn('space-y-1 text-sm', m.direction === 'to_agent' ? cn(tBubbleStaff, 'ms-10') : cn(tBubbleAgent, 'me-10'))}>
-                <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  {m.direction === 'to_agent' ? (
-                    <span className="text-xs font-bold text-primary-800">אתה</span>
-                  ) : (
-                    <Badge tone={m.kind === 'bug' ? 'warm' : 'soft'}>{TESTER_REPORT_LABELS[m.kind]}</Badge>
-                  )}
-                  <span className={tMeta}>
-                    {when(m.created_at)}
-                    {m.page_path ? ` · ${m.page_path}` : ''}
-                    {m.direction === 'to_agent' ? (m.read_at ? ' · נקרא' : ' · עוד לא נקרא') : ''}
-                  </span>
-                </p>
-                <p className="whitespace-pre-wrap text-ink">{m.body}</p>
-              </li>
-            ))}
-          </ul>
-          <div className={cn(tDivider, 'flex items-end gap-2 pt-3')}>
-            <label className="min-w-0 flex-1">
-              <span className="sr-only">הודעה לסוכן</span>
-              <textarea
-                className={cn(tField, 'min-h-11')}
-                rows={2}
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                maxLength={6000}
-                placeholder="הודעה לסוכן. הוא יראה אותה בביקור הבא."
-              />
-            </label>
-            <Button size="sm" onClick={send} loading={pending}>
-              <Send size={16} /> שלח
-            </Button>
-          </div>
-        </section>
-      ) : null}
+      {tab === 'chat' ? <ChatPanel tester={tester} thread={thread} onSent={load} onError={setErr} /> : null}
 
       {tab === 'memory' ? (
-        <section role="tabpanel" className="space-y-2" aria-label="הזיכרון של הסוכן">
-          <p className={tMeta}>הסוכן כותב אותו בעצמו בסוף כל ביקור. עודכן: {when(tester.memory_updated_at)}.</p>
-          <p className={cn(tTile, 'max-h-72 overflow-auto whitespace-pre-wrap text-sm leading-relaxed text-ink')}>{memory.trim() || 'ריק.'}</p>
+        <section role="tabpanel" className="space-y-3" aria-label="הזיכרון של הסוכן">
+          <SubHead>הסוכן כותב אותו בעצמו בסוף כל ביקור · עודכן {when(tester.memory_updated_at)}</SubHead>
+          <p className={cn(tTile, 'max-h-72 overflow-y-auto overscroll-contain whitespace-pre-wrap text-sm leading-relaxed text-ink')}>
+            {memory.trim() || 'ריק.'}
+          </p>
         </section>
       ) : null}
 
       {tab === 'settings' ? (
-        <section role="tabpanel" className="space-y-4" aria-label="הגדרות הסוכן">
-          <Field label="הדמות">
-            <textarea className={tField} rows={3} value={persona} onChange={(e) => setPersona(e.target.value)} maxLength={4000} />
-          </Field>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="תקרת הודעות לאלמוג ביום">
-              <input className={tField} type="number" min={1} max={500} value={cap} onChange={(e) => setCap(Number(e.target.value))} />
-            </Field>
-            <Field label="תקרת עלות AI לחודש ($)">
-              <input className={tField} type="number" min={0.5} max={200} step={0.5} value={budget} onChange={(e) => setBudget(Number(e.target.value))} />
-            </Field>
+        <section role="tabpanel" className="space-y-5" aria-label="הגדרות הסוכן">
+          <div className="space-y-3">
+            <SubHead>תמונה</SubHead>
+            <AvatarEditor tester={tester} onChanged={onChanged} onError={setErr} />
           </div>
-          <Button
-            size="sm"
-            disabled={busy}
-            onClick={() =>
-              onAct(
-                tester.id,
-                {
-                  action: 'update',
-                  persona,
-                  daily_message_cap: cap,
-                  monthly_budget_usd: budget,
-                },
-                'ההגדרות נשמרו.',
-              )
-            }
-          >
-            שמור הגדרות
-          </Button>
-          <div className={cn(tDivider, 'flex flex-wrap items-end gap-2 pt-4')}>
-            <Field label="הארכת התקופה (ימים)">
-              <input className={cn(tField, 'w-28')} type="number" min={1} max={180} value={extend} onChange={(e) => setExtend(Number(e.target.value))} />
+          <div className="space-y-3">
+            <SubHead>דמות ותקרות</SubHead>
+            <Field label="הדמות">
+              <textarea className={tField} rows={3} value={persona} onChange={(e) => setPersona(e.target.value)} maxLength={4000} />
             </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="הודעות לאלמוג ביום">
+                <input className={tField} type="number" min={1} max={500} value={cap} onChange={(e) => setCap(Number(e.target.value))} />
+              </Field>
+              <Field label="עלות AI לחודש ($)">
+                <input className={tField} type="number" min={0.5} max={200} step={0.5} value={budget} onChange={(e) => setBudget(Number(e.target.value))} />
+              </Field>
+            </div>
             <Button
               size="sm"
-              variant="dark"
-              disabled={busy || tester.status === 'ended'}
-              onClick={() => onAct(tester.id, { action: 'update', extend_days: extend }, 'התקופה הוארכה.')}
+              disabled={busy}
+              onClick={() => onAct(tester.id, { action: 'update', persona, daily_message_cap: cap, monthly_budget_usd: budget }, 'ההגדרות נשמרו.')}
             >
-              <CalendarPlus size={16} /> האריך
+              שמור הגדרות
             </Button>
+          </div>
+          <div className="space-y-3">
+            <SubHead>תקופה</SubHead>
+            <div className="flex flex-wrap items-end gap-2">
+              <Field label="הארכה (ימים)">
+                <input className={cn(tField, 'w-28')} type="number" min={1} max={180} value={extend} onChange={(e) => setExtend(Number(e.target.value))} />
+              </Field>
+              <Button
+                size="sm"
+                variant="dark"
+                disabled={busy || tester.status === 'ended'}
+                onClick={() => onAct(tester.id, { action: 'update', extend_days: extend }, 'התקופה הוארכה.')}
+              >
+                <CalendarPlus size={16} /> האריך
+              </Button>
+            </div>
           </div>
         </section>
       ) : null}
     </div>
+  );
+}
+
+function AvatarEditor({ tester, onChanged, onError }: { tester: TesterSummary; onChanged: () => Promise<void>; onError: (e: string) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [pending, start] = useTransition();
+  const upload = (file: File) =>
+    start(async () => {
+      try {
+        const form = new FormData();
+        form.append('file', new File([await encodeProfileAvatarWebp(file)], 'avatar.webp', { type: 'image/webp' }));
+        const r = await fetch(`/api/v1/ops/ai-testers/${tester.id}/avatar`, { method: 'POST', body: form });
+        if (!r.ok) return onError(((await r.json().catch(() => ({}))) as { error?: string }).error ?? 'ההעלאה נכשלה.');
+        await onChanged();
+      } catch {
+        onError('לא הצלחנו לעבד את התמונה. נסו קובץ אחר.');
+      }
+    });
+  const remove = () =>
+    start(async () => {
+      const r = await api(`/api/v1/ops/ai-testers/${tester.id}/avatar`, { method: 'DELETE' });
+      if (!r.ok) return onError(r.error);
+      await onChanged();
+    });
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <TesterAvatar name={tester.name} url={tester.avatar_url} tone={toneOf(tester)} size="lg" />
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        aria-label={`תמונה ל-${tester.name}`}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          if (f) upload(f);
+        }}
+      />
+      <Button size="sm" loading={pending} onClick={() => input.current?.click()}>
+        <ImagePlus size={16} /> {tester.avatar_url ? 'החלף תמונה' : 'העלאת תמונה'}
+      </Button>
+      {tester.avatar_url ? (
+        <Button size="sm" variant="ghost" disabled={pending} onClick={remove}>
+          <Trash2 size={16} /> הסר
+        </Button>
+      ) : null}
+      <p className={cn(tMeta, 'basis-full')}>התמונה מופיעה כאן, במרכז הבודק ובכל מקום באתר שמציג את תמונת הלקוח.</p>
+    </div>
+  );
+}
+
+type Filter = 'all' | 'mine' | TesterMessage['kind'];
+const PAGE = 20;
+
+function dayLabel(iso: string): string {
+  const fmt = (d: Date) => d.toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem' });
+  const d = fmt(new Date(iso));
+  if (d === fmt(new Date())) return 'היום';
+  if (d === fmt(new Date(Date.now() - 86400000))) return 'אתמול';
+  return d;
+}
+
+/** Chat wall with a fixed height: filters, day separators, latest 20 first, auto-scroll to the newest, composer below. */
+function ChatPanel({
+  tester,
+  thread,
+  onSent,
+  onError,
+}: {
+  tester: TesterSummary;
+  thread: TesterMessage[] | null;
+  onSent: () => Promise<void>;
+  onError: (e: string) => void;
+}) {
+  const [filter, setFilter] = useState<Filter>('all');
+  const [limit, setLimit] = useState(PAGE);
+  const [draft, setDraft] = useState('');
+  const [pending, start] = useTransition();
+  const wall = useRef<HTMLDivElement>(null);
+
+  const all = thread ?? [];
+  const match = (m: TesterMessage) =>
+    filter === 'all' ? true : filter === 'mine' ? m.direction === 'to_agent' : m.direction === 'from_agent' && m.kind === filter;
+  const visible = all.filter(match);
+  const shown = visible.slice(-limit);
+  const count = (f: Filter) =>
+    f === 'all' ? all.length : all.filter((m) => (f === 'mine' ? m.direction === 'to_agent' : m.direction === 'from_agent' && m.kind === f)).length;
+  const filters: Array<{ id: Filter; label: string }> = [
+    { id: 'all' as Filter, label: 'הכול' },
+    ...(['bug', 'ux', 'idea', 'praise', 'daily', 'message'] as const).map((k) => ({ id: k as Filter, label: TESTER_REPORT_LABELS[k] })),
+    { id: 'mine' as Filter, label: 'ההודעות שלי' },
+  ].filter((f) => f.id === 'all' || count(f.id) > 0);
+
+  useEffect(() => {
+    const el = wall.current;
+    if (el && limit === PAGE) el.scrollTop = el.scrollHeight;
+  }, [thread, filter, limit]);
+
+  const send = () =>
+    start(async () => {
+      if (!draft.trim()) return onError('כתבו הודעה לפני השליחה.');
+      const r = await api(`/api/v1/ops/ai-testers/${tester.id}`, { method: 'POST', body: JSON.stringify({ body: draft }) });
+      if (!r.ok) return onError(r.error);
+      setDraft('');
+      setFilter('all');
+      setLimit(PAGE);
+      await onSent();
+    });
+
+  const days = shown.map((m) => dayLabel(m.created_at));
+  return (
+    <section role="tabpanel" className="space-y-3" aria-label="שיחה">
+      <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="סינון">
+        {filters.map((f) => (
+          <Chip
+            key={f.id}
+            tone={filter === f.id ? 'forest' : 'mint'}
+            aria-pressed={filter === f.id}
+            className="shrink-0"
+            onClick={() => {
+              setFilter(f.id);
+              setLimit(PAGE);
+            }}
+          >
+            {f.label} <span className="opacity-70">{count(f.id)}</span>
+          </Chip>
+        ))}
+      </div>
+
+      <div ref={wall} className="h-80 space-y-3 overflow-y-auto overscroll-contain rounded-2xl bg-primary-500/8 p-3 ring-1 ring-primary-500/20 sm:h-96">
+        {thread === null ? <p className="text-sm text-ink-soft">טוען…</p> : null}
+        {thread && shown.length === 0 ? <p className="py-10 text-center text-sm text-ink-soft">אין הודעות בסינון הזה.</p> : null}
+        {visible.length > shown.length ? (
+          <div className="flex justify-center">
+            <Chip tone="mint" onClick={() => setLimit((n) => n + PAGE)}>
+              הצג {Math.min(PAGE, visible.length - shown.length)} הודעות קודמות
+            </Chip>
+          </div>
+        ) : null}
+        <ul className="space-y-3">
+          {shown.map((m, i) => {
+            const day = days[i];
+            const sep = i === 0 || day !== days[i - 1];
+            const staff = m.direction === 'to_agent';
+            return (
+              <li key={m.id} className="space-y-3">
+                {sep ? (
+                  <div className="flex items-center gap-3" role="separator" aria-label={day}>
+                    <span className="h-px flex-1 bg-primary-500/25" />
+                    <span className="rounded-full bg-forest-800 px-2.5 py-0.5 text-xs font-bold text-on-dark">{day}</span>
+                    <span className="h-px flex-1 bg-primary-500/25" />
+                  </div>
+                ) : null}
+                <div className={cn('flex items-end gap-2', staff ? 'flex-row-reverse' : '')}>
+                  {staff ? null : <TesterAvatar name={tester.name} url={tester.avatar_url} tone={toneOf(tester)} size="sm" />}
+                  <div
+                    className={cn(
+                      'max-w-[85%] space-y-1 px-3 py-2 text-sm shadow-sm',
+                      staff
+                        ? 'rounded-2xl rounded-ee-md bg-primary-700 text-on-dark'
+                        : 'rounded-2xl rounded-es-md bg-glass-hi/90 text-ink ring-1 ring-hairline',
+                    )}
+                  >
+                    {staff ? null : (
+                      <p className="flex flex-wrap items-center gap-2">
+                        <Badge tone={m.kind === 'bug' ? 'warm' : 'soft'}>{TESTER_REPORT_LABELS[m.kind]}</Badge>
+                        {m.page_path ? (
+                          <code dir="ltr" className="rounded-md bg-primary-500/10 px-1.5 text-xs text-primary-800">
+                            {m.page_path}
+                          </code>
+                        ) : null}
+                      </p>
+                    )}
+                    <p className="whitespace-pre-wrap leading-relaxed">{m.body}</p>
+                    <p className={cn('flex items-center gap-1 text-xs', staff ? 'justify-end text-on-dark-soft' : 'text-ink-faint')}>
+                      {new Date(m.created_at).toLocaleTimeString('he-IL', { timeZone: 'Asia/Jerusalem', timeStyle: 'short' })}
+                      {staff ? m.read_at ? <CheckCheck size={14} aria-label="נקרא" /> : <Check size={14} aria-label="עוד לא נקרא" /> : null}
+                    </p>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div className="flex items-end gap-2 rounded-2xl bg-glass-hi/70 p-2 ring-1 ring-hairline/70 backdrop-blur-md">
+        <label className="min-w-0 flex-1">
+          <span className="sr-only">הודעה לסוכן</span>
+          <textarea
+            className={cn(tField, 'min-h-11 resize-none bg-transparent ring-0 focus:ring-0')}
+            rows={Math.min(4, Math.max(1, draft.split('\n').length))}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send();
+            }}
+            maxLength={6000}
+            placeholder="הודעה לסוכן. הוא יראה אותה בביקור הבא."
+          />
+        </label>
+        <Button size="sm" onClick={send} loading={pending} aria-label="שלח">
+          <Send size={16} /> שלח
+        </Button>
+      </div>
+    </section>
   );
 }

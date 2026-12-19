@@ -6,6 +6,7 @@
  * Cost: no model is called here. The thread and the memory are plain rows; the only AI spend is the agent's own
  * use of the product (Almog chat), capped per agent in ./chat-gate.ts.
  */
+import { avatarsFor } from './avatar';
 import { randomBytes } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createDemoAccessLink } from '@/lib/demo-access/create';
@@ -50,6 +51,7 @@ export type TesterSummary = TesterRow & {
   total_reports: number;
   messages_today: number;
   spend_month_usd: number | null;
+  avatar_url: string | null;
 };
 
 type Fail = { ok: false; status: number; error: string };
@@ -153,6 +155,7 @@ export async function listTesters(admin: SupabaseClient, now = new Date()): Prom
   const rows = ((data ?? []) as unknown[]).map(asTester);
   const day = israelDay(now);
   const monthStart = israelMonthStart(now).toISOString();
+  const avatars = await avatarsFor(admin, rows.map((t) => t.user_id));
   return Promise.all(
     rows.map(async (t) => {
       const [link, unread, total, usage, spend] = await Promise.all([
@@ -173,6 +176,7 @@ export async function listTesters(admin: SupabaseClient, now = new Date()): Prom
         total_reports: total.count ?? 0,
         messages_today: Number(usage.data?.messages ?? 0),
         spend_month_usd: spend.error || !Number.isFinite(spendRaw) ? null : spendRaw,
+        avatar_url: avatars.get(t.user_id) ?? null,
       };
     }),
   );
