@@ -230,6 +230,27 @@ export async function consumeMultiRateLimits(
 }
 
 /**
+ * Same verdict as consumeMultiRateLimits, with the windows checked at the same time instead of one after the
+ * other (each check is a network round trip). The first failing window, in the given order, decides the 429,
+ * exactly as before. One difference: when a window refuses, the other windows were still counted (the sequential
+ * version stops at the first refusal), which is stricter, never looser. For latency-sensitive routes (chat).
+ */
+// skipcq: JS-0067 -- ES module export
+export async function consumeMultiRateLimitsParallel(
+  key: string,
+  namespace: string,
+  windows: Array<{ limit: number; windowSeconds: number }>
+): Promise<RateLimitResult> {
+  const results = await Promise.all(
+    windows.map((w) => consumeRateLimit({ key, namespace, limit: w.limit, windowSeconds: w.windowSeconds }))
+  );
+  return (
+    results.find((r) => !r.ok) ??
+    results.at(-1) ?? { ok: true, limit: 0, remaining: 0, resetAt: Date.now() }
+  );
+}
+
+/**
  * בונה תגובת 429 סטנדרטית עם כותרות `X-RateLimit-*` ו-`Retry-After` (shared: @core/security-privacy/rate-limit).
  */
 // skipcq: JS-0067 -- ES module export
