@@ -17,7 +17,7 @@ import { stripReasoningArtifacts, validateNotifyText } from '@/lib/module-api/no
 import type { NotifyGender } from '@/lib/module-api/notifications/lib-notifications-notify-hebrew-lint';
 import { qcNotifyText } from '@/lib/module-api/notifications/lib-notifications-notify-qc';
 import {
-  applyAutoFixRules,
+  applyAutoFixRulesSafely,
   categoryFromReason,
   loadActiveStyleRules,
   logNotifyQualityEvents,
@@ -311,7 +311,10 @@ export async function completeEmpathyNotifyBody(
           if (checked.fixes?.length) {
             qualityEvents.push({ stage: 'lint_fix', category: checked.fixes[0]!, source: options.label, before: body, after: checked.text });
           }
-          const learned = applyAutoFixRules(checked.text, styleRules);
+          const learned = applyAutoFixRulesSafely(checked.text, styleRules, {
+            firstName: options.recipientFirstName,
+            gender: options.recipientGender,
+          });
           if (learned.applied.length) {
             qualityEvents.push({ stage: 'lint_fix', category: 'learned_rule', source: options.label, before: checked.text, after: learned.text });
           }

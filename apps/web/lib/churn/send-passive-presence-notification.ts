@@ -11,6 +11,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { AI_MODELS } from '@/lib/module-api/agent/lib-ai-client';
 import { completeEmpathyNotifyBody } from '@/lib/module-api/agent/lib-ai-empathy-notify-completion';
 import { fetchNotifyUserProfile } from '@/lib/module-api/agent/lib-ai-notify-user-profile';
+import { genderFromInstruction } from '@/lib/module-api/notifications/lib-notifications-notify-hebrew-lint';
 import { ALMOG_NOTIFY_MAX_OUTPUT_TOKENS } from '@/lib/module-api/agent/lib-ai-prompts';
 import {
   gateAlmogUserFacingTouch,
@@ -19,6 +20,7 @@ import {
 import {
   daysBetween,
   fetchTrueLastActiveByUser,
+  isActivityLookupIncomplete,
 } from '../workflows/habit-checkpoint-batch';
 import {
   goalToHebrew,
@@ -165,6 +167,7 @@ export async function sendPassivePresenceNotification(
       fetchRecentPassiveBodies(admin, userId),
     ]);
 
+  if (isActivityLookupIncomplete(lastActiveMap)) return null;
   const daysSinceLastActive = daysBetween(lastActiveMap.get(userId) ?? null, now);
 
   const ilFormatter = new Intl.DateTimeFormat('en-GB', {
@@ -218,6 +221,9 @@ export async function sendPassivePresenceNotification(
     presencePenalty: 0.45,
     frequencyPenalty: 0.5,
     maxTokens: ALMOG_NOTIFY_MAX_OUTPUT_TOKENS,
+    recipientFirstName: firstName,
+    recipientGender: genderFromInstruction(genderInstruction),
+    userId,
     messages: [
       { role: 'system', content: systemPrompt },
       {
