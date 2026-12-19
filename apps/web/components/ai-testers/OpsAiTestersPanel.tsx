@@ -346,7 +346,7 @@ function IssuedLink({ issued, onClose }: { issued: NonNullable<Issued>; onClose:
         <Button size="sm" onClick={() => void copy(prompt, 'prompt')}>
           <Copy size={16} /> {copied === 'prompt' ? 'ההנחיה הועתקה' : 'העתק הנחיה'}
         </Button>
-        <Button size="sm" variant="soft" onClick={() => void copy(issued.url, 'url')}>
+        <Button size="sm" variant="dark" onClick={() => void copy(issued.url, 'url')}>
           <Link2 size={16} /> {copied === 'url' ? 'הקישור הועתק' : 'העתק קישור בלבד'}
         </Button>
         <Button size="sm" variant="ghost" onClick={onClose}>
@@ -380,7 +380,7 @@ function Stat({ label, value, sub, used, of }: { label: string; value: string; s
       <p className="text-xl font-extrabold leading-tight text-primary-900">{value}</p>
       {pct != null && bar ? (
         <div
-          className="h-1.5 overflow-hidden rounded-full bg-primary-500/12 ring-1 ring-primary-500/20"
+          className="h-1.5 overflow-hidden rounded-full bg-ink-200 ring-1 ring-ink-300"
           role="meter"
           aria-valuenow={pct}
           aria-valuemin={0}
@@ -463,7 +463,7 @@ function TesterCard({
         ) : null}
         <Button
           size="sm"
-          variant="soft"
+          variant="grey"
           disabled={busy}
           onClick={() =>
             void confirmThen(
@@ -514,11 +514,17 @@ function TesterCard({
 type Tab = 'chat' | 'memory' | 'settings';
 
 /** Heading with a hairline that runs to the end of the row: the divider and the title in one. */
-function SubHead({ children }: { children: ReactNode }) {
+/** Section head inside a tab: optional step number, title, then a rule to the edge. */
+function SubHead({ children, n }: { children: ReactNode; n?: number }) {
   return (
     <div className="flex items-center gap-3">
-      <h4 className="shrink-0 text-xs font-extrabold text-primary-800">{children}</h4>
-      <span aria-hidden className="h-px flex-1 bg-hairline" />
+      {n ? (
+        <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-primary-700 text-xs font-extrabold text-on-dark">
+          {n}
+        </span>
+      ) : null}
+      <h4 className="shrink-0 text-sm font-extrabold text-primary-900">{children}</h4>
+      <span aria-hidden className="h-px flex-1 bg-ink-400/60" />
     </div>
   );
 }
@@ -593,11 +599,11 @@ function TesterDetail({
       {tab === 'settings' ? (
         <section role="tabpanel" className="space-y-5" aria-label="הגדרות הסוכן">
           <div className="space-y-3">
-            <SubHead>תמונה</SubHead>
+            <SubHead n={1}>תמונה</SubHead>
             <AvatarEditor tester={tester} onChanged={onChanged} onError={setErr} />
           </div>
           <div className="space-y-3">
-            <SubHead>דמות ותקרות</SubHead>
+            <SubHead n={2}>דמות ותקרות</SubHead>
             <Field label="הדמות">
               <textarea className={tField} rows={3} value={persona} onChange={(e) => setPersona(e.target.value)} maxLength={4000} />
             </Field>
@@ -618,7 +624,7 @@ function TesterDetail({
             </Button>
           </div>
           <div className="space-y-3">
-            <SubHead>תקופה</SubHead>
+            <SubHead n={3}>תקופה</SubHead>
             <div className="flex flex-wrap items-end gap-2">
               <Field label="הארכה (ימים)">
                 <input className={cn(tField, 'w-28')} type="number" min={1} max={180} value={extend} onChange={(e) => setExtend(Number(e.target.value))} />
@@ -652,12 +658,22 @@ async function uploadTesterAvatar(id: string, file: File): Promise<string | null
 }
 
 /** The card's avatar is itself the upload control: tap the camera badge to change the picture. */
-function AvatarQuickEdit({ t, tone, onChanged, onError }: { t: TesterSummary; tone: TesterTone; onChanged: () => Promise<void>; onError: (e: string) => void }) {
+function AvatarQuickEdit({
+  t,
+  tone,
+  onChanged,
+  onError,
+}: {
+  t: TesterSummary;
+  tone: TesterTone;
+  onChanged: () => Promise<void>;
+  onError: (e: string) => void;
+}) {
   const [pending, start] = useTransition();
   return (
     <label className="relative shrink-0 cursor-pointer" title="החלפת תמונה">
       <TesterAvatar name={t.name} url={t.avatar_url} tone={tone} className={pending ? 'opacity-60' : undefined} />
-      <span aria-hidden className="absolute -end-1 -bottom-1 grid size-6 place-items-center rounded-full bg-forest-800 text-on-dark ring-2 ring-primary-100">
+      <span aria-hidden className="absolute -end-1 -bottom-1 grid size-6 place-items-center rounded-full bg-forest-800 text-on-dark ring-2 ring-cream-300">
         <Camera size={13} />
       </span>
       <input
@@ -789,7 +805,7 @@ function ChatPanel({
         {filters.map((f) => (
           <Chip
             key={f.id}
-            tone={filter === f.id ? 'forest' : 'mint'}
+            tone={filter === f.id ? 'forest' : 'grey'}
             aria-pressed={filter === f.id}
             onClick={() => {
               setFilter(f.id);
@@ -801,12 +817,12 @@ function ChatPanel({
         ))}
       </div>
 
-      <div ref={wall} className="h-80 space-y-3 overflow-y-auto overscroll-contain rounded-2xl bg-forest-950/8 p-3 ring-1 ring-primary-600/25 sm:h-96">
+      <div ref={wall} className="h-80 space-y-3 overflow-y-auto overscroll-contain rounded-2xl bg-ink-200 p-3 ring-1 ring-ink-300 sm:h-96">
         {thread === null ? <p className="text-sm text-ink-soft">טוען…</p> : null}
         {thread && shown.length === 0 ? <p className="py-10 text-center text-sm text-ink-soft">אין הודעות בסינון הזה.</p> : null}
         {visible.length > shown.length ? (
           <div className="flex justify-center">
-            <Chip tone="mint" onClick={() => setLimit((n) => n + PAGE)}>
+            <Chip tone="grey" onClick={() => setLimit((n) => n + PAGE)}>
               הצג {Math.min(PAGE, visible.length - shown.length)} הודעות קודמות
             </Chip>
           </div>
@@ -820,9 +836,9 @@ function ChatPanel({
               <li key={m.id} className="space-y-3">
                 {sep ? (
                   <div className="flex items-center gap-3" role="separator" aria-label={day}>
-                    <span className="h-px flex-1 bg-primary-500/25" />
+                    <span className="h-px flex-1 bg-ink-400/60" />
                     <span className="rounded-full bg-forest-800 px-2.5 py-0.5 text-xs font-bold text-on-dark">{day}</span>
-                    <span className="h-px flex-1 bg-primary-500/25" />
+                    <span className="h-px flex-1 bg-ink-400/60" />
                   </div>
                 ) : null}
                 <div className={cn('flex items-end gap-2', staff ? 'flex-row-reverse' : '')}>
@@ -830,16 +846,14 @@ function ChatPanel({
                   <div
                     className={cn(
                       'max-w-[85%] space-y-1 px-3 py-2 text-sm shadow-sm',
-                      staff
-                        ? 'rounded-2xl rounded-ee-md bg-primary-700 text-on-dark'
-                        : 'rounded-2xl rounded-es-md bg-secondary-100 text-ink ring-1 ring-secondary-500/30',
+                      staff ? 'rounded-2xl rounded-ee-md bg-primary-700 text-on-dark' : 'rounded-2xl rounded-es-md bg-cream-300 text-ink ring-1 ring-ink-300',
                     )}
                   >
                     {staff ? null : (
                       <p className="flex flex-wrap items-center gap-2">
                         <Badge tone={m.kind === 'bug' ? 'warm' : 'soft'}>{TESTER_REPORT_LABELS[m.kind]}</Badge>
                         {m.page_path ? (
-                          <code dir="ltr" className="rounded-md bg-primary-500/10 px-1.5 text-xs text-primary-800">
+                          <code dir="ltr" className="rounded-md bg-ink-200 px-1.5 text-xs text-primary-900">
                             {m.page_path}
                           </code>
                         ) : null}
@@ -858,7 +872,7 @@ function ChatPanel({
         </ul>
       </div>
 
-      <div className="flex items-end gap-2 rounded-2xl bg-primary-100/70 p-2 ring-1 ring-primary-600/30 backdrop-blur-md">
+      <div className="flex items-end gap-2 rounded-2xl bg-cream-300 p-2 ring-1 ring-ink-400/60 backdrop-blur-md">
         <label className="min-w-0 flex-1">
           <span className="sr-only">הודעה לסוכן</span>
           <textarea

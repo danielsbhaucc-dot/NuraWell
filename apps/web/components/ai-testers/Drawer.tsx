@@ -50,7 +50,7 @@ export function Drawer({
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-hidden rounded-t-[28px] bg-primary-100/95 p-0 text-ink ring-1 ring-primary-600/30 backdrop-blur-xl backdrop:bg-forest-950/60 backdrop:backdrop-blur-sm"
+      className="m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-hidden rounded-t-[28px] bg-cream-400 p-0 text-ink ring-1 ring-ink-300 backdrop-blur-xl backdrop:bg-forest-950/60 backdrop:backdrop-blur-sm"
     >
       <div className="flex max-h-[90dvh] flex-col">
         <div className="shrink-0 space-y-2 border-b border-glow/30 bg-linear-to-l from-primary-800 to-primary-600 px-4 pt-2 pb-3 text-on-dark">

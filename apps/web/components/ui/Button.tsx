@@ -1,7 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes } from 'react';
 import { cn } from './cn';
 
-type Variant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger' | 'dark' | 'amber';
+type Variant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger' | 'dark' | 'amber' | 'grey';
 type Size = 'sm' | 'md' | 'lg';
 
 const variants: Record<Variant, string> = {
@@ -11,6 +11,8 @@ const variants: Record<Variant, string> = {
   secondary: 'bg-surface/85 backdrop-blur-md text-primary-800 ring-1 ring-hairline shadow-float hover:bg-surface-elevated focus-visible:ring-brand-accent',
   // Tinted pill used inside cards (ladder actions).
   soft: 'bg-primary-500/10 text-primary-800 ring-1 ring-primary-500/20 hover:bg-primary-500/15 focus-visible:ring-brand-accent',
+  // Warm grey secondary for grey/cream screens (no mint tint).
+  grey: 'bg-cream-300 text-primary-900 ring-1 ring-ink-400/70 hover:bg-cream-400 focus-visible:ring-brand-accent',
   ghost: 'bg-transparent text-primary-800 hover:bg-primary-500/10 focus-visible:ring-brand-accent',
   danger: 'bg-linear-to-br from-energy-800 to-energy-700 text-on-dark shadow-btn hover:brightness-110 focus-visible:ring-energy-700',
   // Warm amber — premium CTA on dark public pages (pricing, landing-style surfaces).

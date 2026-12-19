@@ -173,7 +173,9 @@ export function TesterHub({
           <details className="group rounded-2xl bg-forest-950/30 text-sm ring-1 ring-glow/20 sm:hidden">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 font-bold text-accent-200">
               איך עובדים בכל ביקור · 4 שלבים וכללים
-              <span aria-hidden className="transition-transform group-open:rotate-180">▾</span>
+              <span aria-hidden className="transition-transform group-open:rotate-180">
+                ▾
+              </span>
             </summary>
             <div className="space-y-3 border-t border-glow/20 px-3 py-3">
               <ol className="space-y-2">
@@ -187,11 +189,7 @@ export function TesterHub({
                 ))}
               </ol>
               <div aria-hidden className="h-px bg-glow/20" />
-              <ul className="list-disc space-y-1 ps-5 leading-relaxed text-on-dark-soft">
-                {rules.map((r) => (
-                  <li key={r}>{r}</li>
-                ))}
-              </ul>
+              <RuleList rules={rules} />
             </div>
           </details>
 
@@ -208,11 +206,7 @@ export function TesterHub({
             </ol>
             <details className="group rounded-2xl bg-forest-950/25 px-3 py-2 text-sm ring-1 ring-glow/15">
               <summary className="cursor-pointer font-semibold text-accent-200">כללים (חובה לקרוא פעם אחת) · חזור תמיד לכתובת /tester</summary>
-              <ul className="mt-2 list-disc space-y-1 ps-5 leading-relaxed text-on-dark-soft">
-                {rules.map((r) => (
-                  <li key={r}>{r}</li>
-                ))}
-              </ul>
+              <RuleList rules={rules} className="mt-2" />
             </details>
           </div>
         </header>
@@ -257,4 +251,20 @@ const heroPill = 'inline-flex items-center rounded-full px-2 py-0.5 text-xs font
 
 function formatWhen(iso: string): string {
   return new Date(iso).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' });
+}
+
+/** Designed rule list: a check mark per rule, a faint divider between rules (no plain browser bullets). */
+function RuleList({ rules, className }: { rules: readonly string[]; className?: string }) {
+  return (
+    <ul className={cn('divide-y divide-glow/15', className)}>
+      {rules.map((r) => (
+        <li key={r} className="flex items-start gap-2 py-1.5 leading-relaxed text-on-dark">
+          <span aria-hidden className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-glow/20 text-xs font-extrabold text-accent-200">
+            ✓
+          </span>
+          <span>{r}</span>
+        </li>
+      ))}
+    </ul>
+  );
 }

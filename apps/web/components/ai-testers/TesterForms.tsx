@@ -103,7 +103,7 @@ export function TesterReportForm({ disabled }: { disabled: boolean }) {
           {TESTER_REPORT_KINDS.map((k) => (
             <label
               key={k}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-2xl bg-secondary-100/80 px-3 text-sm font-semibold text-ink ring-1 ring-secondary-500/30 has-checked:bg-primary-700 has-checked:text-on-dark has-checked:ring-primary-800 has-focus-visible:ring-2 has-focus-visible:ring-accent-500"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-2xl bg-cream-300 px-3 text-sm font-semibold text-ink ring-1 ring-ink-300 has-checked:bg-primary-700 has-checked:text-on-dark has-checked:ring-primary-800 has-focus-visible:ring-2 has-focus-visible:ring-accent-500"
             >
               <input className="sr-only" type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} />
               {TESTER_REPORT_LABELS[k]}

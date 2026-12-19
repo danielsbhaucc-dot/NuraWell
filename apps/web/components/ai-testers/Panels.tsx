@@ -27,7 +27,12 @@ export function ResponsivePanels({ panels, initial, label }: { panels: Panel[]; 
   return (
     <div className="space-y-4">
       <div className="sticky top-2 z-20 lg:hidden">
-        <div role="tablist" aria-label={label} className={cn(tTabs, 'grid shadow-lg')} style={{ gridTemplateColumns: `repeat(${panels.length}, minmax(0, 1fr))` }}>
+        <div
+          role="tablist"
+          aria-label={label}
+          className={cn(tTabs, 'grid shadow-lg')}
+          style={{ gridTemplateColumns: `repeat(${panels.length}, minmax(0, 1fr))` }}
+        >
           {panels.map((p) => (
             <Button
               key={p.id}
@@ -42,7 +47,9 @@ export function ResponsivePanels({ panels, initial, label }: { panels: Panel[]; 
               {p.icon}
               <span className="truncate">{p.label}</span>
               {p.count ? (
-                <span className="absolute -top-1 end-1 grid size-5 place-items-center rounded-full bg-accent-400 text-xs font-bold text-forest-950">{p.count}</span>
+                <span className="absolute -top-1 end-1 grid size-5 place-items-center rounded-full bg-accent-400 text-xs font-bold text-forest-950">
+                  {p.count}
+                </span>
               ) : null}
             </Button>
           ))}
