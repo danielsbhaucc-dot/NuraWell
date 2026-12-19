@@ -1,3 +1,4 @@
+import { genderFromInstruction } from '@/lib/module-api/notifications/lib-notifications-notify-hebrew-lint';
 import { withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-touch-budget-scope';
 import { withAiUser } from '@/lib/ai/usage-meter';
 /**
@@ -417,6 +418,10 @@ async function sendLifeContextTouchUnscoped(
   )}`;
 
   const body = await withAiUser(userId, 'notify:life-context', () => completeEmpathyNotifyBody({
+    // name + gender: wrong-name / gender lint, name masking and the QC editor need them
+    recipientFirstName: firstName && firstName !== 'שם' ? firstName : undefined,
+    recipientGender: genderFromInstruction(genderInstruction),
+    userId: userId,
     label: 'almog_life_context',
     temperature: 0.86,
     presencePenalty: 0.5,

@@ -1,3 +1,4 @@
+import { genderFromInstruction } from '@/lib/module-api/notifications/lib-notifications-notify-hebrew-lint';
 import { withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-touch-budget-scope';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { withAiUser } from '@/lib/module-api/agent/lib-ai-usage-meter';
@@ -92,6 +93,10 @@ ${cooldownBlock ?? ''}
 קונטקסט: ${formatStateForPrompt(state)}`;
 
   const body = await withAiUser(userId, 'workflow:task-followup', () => completeEmpathyNotifyBody({
+    // name + gender: wrong-name / gender lint, name masking and the QC editor need them
+    recipientFirstName: firstName && firstName !== 'שם' ? firstName : undefined,
+    recipientGender: genderFromInstruction(genderInstruction),
+    userId: userId,
     label: 'task_followup',
     temperature: 0.78,
     presencePenalty: 0.45,
