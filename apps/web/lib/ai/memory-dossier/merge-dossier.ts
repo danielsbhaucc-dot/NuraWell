@@ -1,4 +1,4 @@
-import type { DossierExtractionPatch, UserMemoryDossier } from './types';
+import type { DossierExtractionPatch, RecurringWorry, UserMemoryDossier } from './types';
 import { EMPTY_DOSSIER } from './types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -85,6 +85,44 @@ function mergeInsights(
     });
 }
 
+const WORRY_KEEP = 12;
+const WORRY_DAYS_KEEP = 30;
+
+// skipcq: JS-0067 -- ES module export, not a global
+function normalizeTopic(t: string): string {
+  return t.normalize('NFC').replace(/[\s"'.,!?]+/g, ' ').trim().toLowerCase();
+}
+
+/** Merge worries by topic; each mention adds its date once, so re-running a batch is idempotent. */
+// skipcq: JS-0067 -- ES module export, not a global
+export function mergeRecurringWorries(
+  current: unknown,
+  incoming: DossierExtractionPatch['recurring_worries'],
+  today: string
+): RecurringWorry[] {
+  const list: RecurringWorry[] = Array.isArray(current)
+    ? (current as Array<Partial<RecurringWorry>>)
+        .filter((w): w is RecurringWorry => typeof w?.topic === 'string' && Array.isArray(w.days))
+        .map((w) => ({ topic: w.topic, days: w.days.filter((d) => typeof d === 'string') }))
+    : [];
+  for (const item of incoming ?? []) {
+    const key = normalizeTopic(item.topic);
+    if (!key) continue;
+    const day = item.said_on ?? today;
+    const hit = list.find((w) => normalizeTopic(w.topic) === key);
+    if (hit) {
+      if (!hit.days.includes(day)) hit.days.push(day);
+    } else {
+      list.push({ topic: item.topic, days: [day] });
+    }
+  }
+  const lastDay = (w: RecurringWorry) => [...w.days].sort().at(-1) ?? '';
+  return list
+    .map((w) => ({ ...w, days: [...new Set(w.days)].sort().slice(-WORRY_DAYS_KEEP) }))
+    .sort((a, b) => lastDay(b).localeCompare(lastDay(a)))
+    .slice(0, WORRY_KEEP);
+}
+
 export function mergeDossierPatch(
   existing: UserMemoryDossier | null,
   userId: string,
@@ -102,7 +140,14 @@ export function mergeDossierPatch(
     schedule_memory: mergeObjectSection(base.schedule_memory, patch.schedule_memory),
     personal_context: mergeObjectSection(base.personal_context, patch.personal_context),
     health_context: mergeObjectSection(base.health_context, patch.health_context),
-    psychology: mergeObjectSection(base.psychology, patch.psychology),
+    psychology: {
+      ...mergeObjectSection(base.psychology, { ...(patch.psychology ?? {}), recurring_worries: undefined }),
+      recurring_worries: mergeRecurringWorries(
+        (base.psychology as { recurring_worries?: unknown }).recurring_worries,
+        patch.recurring_worries,
+        new Date().toISOString().slice(0, 10)
+      ),
+    },
     coaching_profile: mergeObjectSection(base.coaching_profile, patch.coaching_profile),
     risk_signals: mergeObjectSection(base.risk_signals, patch.risk_signals),
     inferred_insights: mergeInsights(base.inferred_insights, patch.inferred_insights),

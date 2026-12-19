@@ -87,6 +87,8 @@ const USER_TABLES: TableFetch[] = [
   { key: 'challenge_success_events', table: 'challenge_success_events' },
   { key: 'ai_interaction_edits', table: 'ai_interaction_edits', limit: 2000 },
   { key: 'consent_history', table: 'consent_history' },
+  // secure vault: metadata only — values stay encrypted (the owner reveals them one at a time in the chat vault)
+  { key: 'secure_vault_items', table: 'secure_vault_items', columns: 'ref, kind, last4, created_at' },
   {
     key: 'consent_evidence',
     table: 'consent_evidence',

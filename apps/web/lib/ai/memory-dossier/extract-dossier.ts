@@ -34,6 +34,13 @@ function parseModelJsonPayload(raw: string): unknown | null {
   return null;
 }
 
+// skipcq: JS-0067 -- ES module export, not a global
+function isoDay(v: unknown): v is string {
+  return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v));
+}
+
+// skipcq: JS-0067 -- ES module export, not a global
+// skipcq: JS-R1005 -- one guard per dossier field of untrusted model JSON
 function normalizePatch(parsed: unknown): DossierExtractionPatch {
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
   const row = parsed as Record<string, unknown>;
@@ -81,11 +88,26 @@ function normalizePatch(parsed: unknown): DossierExtractionPatch {
           category: typeof item.category === 'string' ? item.category : undefined,
           confidence: typeof item.confidence === 'number' ? item.confidence : undefined,
           source: typeof item.source === 'string' ? item.source : 'chat',
+          // when the user said it (from the dated transcript), not when the batch ran
+          created_at: isoDay(item.said_on) ? `${item.said_on}T12:00:00.000Z` : undefined,
           supersedes: typeof item.supersedes === 'string' ? item.supersedes : null,
         };
       })
       .filter(Boolean)
       .slice(0, 5) as DossierExtractionPatch['inferred_insights'];
+  }
+
+  if (Array.isArray(row.recurring_worries)) {
+    patch.recurring_worries = (row.recurring_worries as unknown[])
+      .map((x) => {
+        if (!x || typeof x !== 'object') return null;
+        const item = x as Record<string, unknown>;
+        const topic = typeof item.topic === 'string' ? item.topic.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+        if (topic.length < 3) return null;
+        return { topic, said_on: isoDay(item.said_on) ? (item.said_on as string) : undefined };
+      })
+      .filter((x): x is { topic: string; said_on: string | undefined } => x !== null)
+      .slice(0, 5);
   }
 
   if (Array.isArray(row.vector_facts)) {
@@ -114,7 +136,7 @@ function normalizePatch(parsed: unknown): DossierExtractionPatch {
   return patch;
 }
 
-const EXTRACTION_SYSTEM = `אתה מנוע חילוץ זיכרון מובנה ל-NuraWell (Llama 4 — רקע, לא צ'אט).
+const EXTRACTION_SYSTEM = `אתה מנוע חילוץ זיכרון מובנה ל-NuraWell (רקע, לא צ'אט). אתה מקבל קטע שיחה שלם עם תאריכים.
 מטרה: ללמוד על המשתמש כדי לעזור לו להתקדם בהרגלים ולהגיע ליעד.
 
 החזר JSON יחיד בלבד — בלי markdown, בלי טקסט מחוץ ל-JSON.
@@ -138,7 +160,8 @@ const EXTRACTION_SYSTEM = `אתה מנוע חילוץ זיכרון מובנה ל
   "psychology": { "motivation": "", "resistance": "", "beliefs": [], "fears": [] },
   "coaching_profile": { "tone_works": "", "tone_fails": "", "push_level": "gentle|normal|direct", "user_language": "how the user writes: register, recurring words/phrases they use, emoji/slang, short or long messages" },
   "risk_signals": { "dropout_risk": "low|medium|high", "overwhelm": false, "burnout": false },
-  "inferred_insights": [{ "text": "תובנה בעברית", "category": "insight", "confidence": 0.8 }],
+  "inferred_insights": [{ "text": "תובנה בעברית", "category": "insight", "confidence": 0.8, "said_on": "YYYY-MM-DD" }],
+  "recurring_worries": [{ "topic": "דאגה בניסוח קצר וקבוע", "said_on": "YYYY-MM-DD" }],
   "ai_context_patch": {
     "current_goal": "",
     "current_focus": "",
@@ -159,17 +182,32 @@ ${MEMORY_FACT_CATEGORIES.join(', ')}
 - tags_add: עד 5 תגיות קצרות (עברית או snake_case).
 - inferred_insights: רק תובנות level 2+ (דפוס/תובנה), לא עובדות חד-פעמיות.
 - vector_facts: level 2-4 בלבד; level 1 אסור.
-- ai_context_patch: רק שדות שהמשתמש הזכיר במפורש או דפוס ברור.`;
+- ai_context_patch: רק שדות שהמשתמש הזכיר במפורש או דפוס ברור.
+- said_on: התאריך של ההודעה שממנה זה עלה (מהסוגריים בתחילת השורה). לא תאריך של היום אם נאמר קודם.
+- recurring_worries: דאגה, פחד או שאלה מלחיצה שהמשתמש העלה (למשל "שיעלה במשקל אם יאכל בערב"). אם היא כבר מופיעה ב"דאגות קיימות", החזר בדיוק את אותו ניסוח של topic. שאלה עניינית רגילה היא לא דאגה.
+- אם משהו שהמשתמש אמר סותר משהו ישן בתיק, העדף את החדש (לפי התאריך).`;
 
+// skipcq: JS-0067 -- ES module export, not a global
+// skipcq: JS-R1005 -- parse + validate + merge guards of one model call; each branch is a guard clause
 export async function extractMemoryDossierPatch(params: {
   userMessage: string;
+  /** dated conversation slice ("[YYYY-MM-DD] משתמש: ..."); when set it replaces userMessage/assistantMessage */
+  transcript?: string;
   assistantMessage?: string;
   existingDossier?: UserMemoryDossier | null;
   taskContext?: string;
   habitContext?: string;
 }): Promise<DossierExtractionPatch> {
   const userMsg = params.userMessage.replace(/\s+/g, ' ').trim();
-  if (userMsg.length < 6) return {};
+  const transcript = params.transcript?.trim() ?? '';
+  if (userMsg.length < 6 && transcript.length < 20) return {};
+  const storedWorries = (params.existingDossier?.psychology as { recurring_worries?: unknown } | undefined)?.recurring_worries;
+  const worries = Array.isArray(storedWorries)
+    ? (storedWorries as Array<{ topic?: unknown }>)
+        .map((w) => (typeof w?.topic === 'string' ? w.topic : ''))
+        .filter(Boolean)
+        .slice(0, 12)
+    : [];
 
   const dossierSummary = params.existingDossier
     ? JSON.stringify(
@@ -178,7 +216,7 @@ export async function extractMemoryDossierPatch(params: {
           goals: params.existingDossier.goals,
           task_memory: params.existingDossier.task_memory,
           habit_memory: params.existingDossier.habit_memory,
-          psychology: params.existingDossier.psychology,
+          psychology: { ...params.existingDossier.psychology, recurring_worries: undefined },
         },
         null,
         0
@@ -186,13 +224,14 @@ export async function extractMemoryDossierPatch(params: {
     : '{}';
 
   const userContent = [
-    `הודעת משתמש:\n${userMsg.slice(0, 2000)}`,
-    params.assistantMessage
+    transcript ? `שיחה (עם תאריכים):\n${transcript.slice(-9000)}` : `הודעת משתמש:\n${userMsg.slice(0, 2000)}`,
+    !transcript && params.assistantMessage
       ? `תשובת מנטור:\n${params.assistantMessage.replace(/\s+/g, ' ').trim().slice(0, 1200)}`
       : null,
     params.taskContext ? `הקשר משימות:\n${params.taskContext.slice(0, 800)}` : null,
     params.habitContext ? `הקשר הרגלים:\n${params.habitContext.slice(0, 600)}` : null,
     `תיק קיים (קצר):\n${dossierSummary}`,
+    worries.length ? `דאגות קיימות:\n${worries.map((w) => `- ${w}`).join('\n')}` : null,
   ]
     .filter(Boolean)
     .join('\n\n');
@@ -215,7 +254,8 @@ export async function extractMemoryDossierPatch(params: {
     if (!parsed) return {};
 
     return normalizePatch(parsed);
-  } catch {
+  } catch (err) {
+    console.warn('[memory-dossier] extraction failed', { error: err instanceof Error ? err.message : String(err) });
     return {};
   }
 }

@@ -20,6 +20,7 @@ export const PatternTheme = z.enum([
   'hard_weekday',
   'weekend_dip',
   'hard_daypart',
+  'hard_slot',
   'strong_weekday',
   'evening_sweets',
   'night_eating',
@@ -45,6 +46,10 @@ export const PatternInsight = z.object({
   tip_he: z.string().min(6).max(200),
   /** short plan title Almog can offer as a task card, e.g. "תוכנית קטנה לשבת" (or empty) */
   plan_title_he: z.string().max(60).default(''),
+  /** why, in the user's own words from the evidence dates (or the day before), each with its date: "יום עבודה עד 20:00 (15.12)" */
+  reasons_he: z.array(z.string().min(3).max(120)).max(3).default([]),
+  /** what usually happens right before, if the chat shows it: "מדלג על צהריים ומגיע הביתה רעב" */
+  lead_up_he: z.string().max(200).default(''),
   evidence_dates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).min(2).max(12),
   confidence: z.number().min(0).max(1),
   weekday: z.number().int().min(0).max(6).nullable().default(null),
@@ -64,6 +69,9 @@ const SYSTEM = `אתה מנתח התנהגות ברקע עבור אלמוג, מ�
 - insight_he: לאלמוג, גוף שלישי, עם תאריכים בפורמט D.M ("ב-20.9, 27.9 ו-11.10"). עובדתי, בלי שיפוט.
 - user_line_he: למשתמש, גוף שני, חם וקצר, כמו חבר שם לב ("שמתי לב שהשבתות קצת יותר מאתגרות אותך"). בלי המילה "תובנה", בלי "המערכת זיהתה".
 - tip_he: צעד קטן אחד, כללי ומוכר. לדוגמה לשבת קשה: "להחליט כבר ביום שישי על דבר אחד קטן שעושים בשבת בבוקר". למתוקים בערב: "להכין מראש נשנוש ערב שאתה אוהב ופחות מתוק".
+- reasons_he: עד 3 סיבות, *רק* ממה שהמשתמש כתב בתאריכי הראיה או ביום שלפני (עייפות, יום עבודה ארוך, דילוג על ארוחה, ילדים, ריב, לחץ, שעמום, לבד בבית). כל סיבה קצרה ועם תאריך בסוגריים: "יום עבודה עד מאוחר (15.12)". סיבה שמופיעה בכמה תאריכים קודמת. אין ראיה לסיבה? [] — לא מנחשים.
+- lead_up_he: מה קורה בדרך כלל לפני הנפילה, אם השיחות מראות את זה ("מדלג על צהריים ומגיע הביתה רעב"). אחרת "".
+- מועמד hard_slot = יום וחלק ביום יחד ("ימי שני בערב"). נסח בדיוק כך, עם השעות אם ידועות.
 - plan_title_he: כותרת קצרה למשימת הכנה שאלמוג יכול להציע (למשל "הכנה קטנה לשבת"), או "" אם לא מתאים.
 - אסור placeholders בסוגריים מרובעים. השתמש בשם רק אם ניתן.
 - confidence < 0.6 → אל תחזיר.
@@ -80,7 +88,7 @@ export function acceptPattern(p: PatternInsight, allowedDates: Set<string>): boo
   if (p.confidence < 0.6) return false;
   const real = p.evidence_dates.filter((d) => allowedDates.has(d));
   if (new Set(real).size < 2) return false; // must be grounded in ≥2 real dates
-  for (const t of [p.insight_he, p.user_line_he, p.tip_he, p.plan_title_he]) {
+  for (const t of [p.insight_he, p.user_line_he, p.tip_he, p.plan_title_he, p.lead_up_he, ...(p.reasons_he ?? [])]) {
     if (t && (!isStorableMemoryText(t, 1) || !isNutritionSafe(t))) return false;
   }
   return true;
@@ -108,7 +116,7 @@ export async function phrasePatterns(params: {
     `דפוסים שכבר שמורים (עדכן אם עדיין נכונים, באותו key):\n${
       params.existing.length ? params.existing.map((e) => `- ${e.key}: ${e.insight}`).join('\n') : '(אין)'
     }`,
-    `יומן שיחות מתוארך (28 יום אחרונים, הודעות המשתמש בלבד):\n${params.digest.slice(0, 7000)}`,
+    `יומן שיחות מתוארך (28 יום אחרונים, הודעות המשתמש בלבד, עם היום בשבוע ⚠ = דיווח על נפילה):\n${params.digest.slice(-9000)}`,
   ].join('\n\n');
   try {
     const { object } = await generateObject({

@@ -1,14 +1,170 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes } from 'react';
 import { VAULT_KINDS, VAULT_KIND_LABEL, type VaultKind } from '@/lib/secure-vault/crypto-labels';
 
 /** Generic mode (onboarding profile fields): same UI, caller-owned submit; nothing goes through AI. */
 export type SecureField = { label: string; placeholder?: string; numeric?: boolean; submit: (value: string) => Promise<boolean> };
 type Props = { onSaved?: (notice: string) => void; onClose: () => void; field?: SecureField; initialKind?: VaultKind; initialValue?: string };
 const GLYPHS = '#%&@$*7A9X';
+const REVEAL_MS = 20_000;
+type VaultItem = { ref: string; kind: VaultKind; label: string; last4: string | null; created_at: string };
 
+const fmtDate = (iso: string) => {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' });
+};
+
+const errText = (status: number) =>
+  status === 429 ? 'יותר מדי ניסיונות. אפשר לנסות שוב בעוד כמה דקות.' : status === 404 ? 'הפריט כבר לא נמצא בכספת.' : 'משהו השתבש. אפשר לנסות שוב.';
+
+// design-lint-allow: approved vault design is self-contained (on-dark accents measured >=4.5:1 on #047857)
+const VAULT_ITEMS_CSS = '.nw-vault__items{margin-top:14px;border-top:1px solid #6ee7b740;padding-top:4px}.nw-vault__okitems{text-align:start}.nw-vault__toggle{display:flex;width:100%;min-height:44px;align-items:center;justify-content:space-between;background:none;border:0;color:#f6f2e9;font-size:14px;font-weight:700;cursor:pointer;padding:0 2px}.nw-vault__list{list-style:none;margin:0;padding:0}.nw-vault__row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #6ee7b726}.nw-vault__meta{display:flex;flex-direction:column;min-width:0;gap:2px}.nw-vault__name{font-size:14px;color:#f6f2e9}.nw-vault__name bdi{font-family:ui-monospace,monospace;letter-spacing:1px}.nw-vault__date{font-size:12px;color:#f6f2e9}.nw-vault__value{font:600 15px/1.4 ui-monospace,monospace;color:#f6f2e9;word-break:break-all;text-align:right}.nw-vault__acts{display:flex;gap:6px;flex-shrink:0}.nw-vault__act{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;background:none;border:1px solid #6ee7b799;color:#f6f2e9;font-size:13.5px;font-weight:600;cursor:pointer}.nw-vault__act--danger{border-color:#fbbf24;border-width:2px;color:#f6f2e9}.nw-vault__act:disabled{opacity:.6;cursor:default}.nw-vault__act:focus-visible,.nw-vault__toggle:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}.nw-vault__err{font-size:12.5px;font-weight:700;color:#f6f2e9;margin:6px 0}.nw-vault__msg{font-size:12.5px;color:#f6f2e9;margin:6px 0;line-height:1.6}';
+
+/** Plain button for the bespoke vault CSS (always type=button). */
+// skipcq: JS-0067 -- ES module scope, not a global
+function VaultBtn(props: ButtonHTMLAttributes<HTMLButtonElement>) {
+  // design-lint-allow: approved vault design uses its own scoped CSS, not the light-surface ui primitives
+  return <button type="button" {...props} className={props.className} />;
+}
+
+/** The owner's stored items: label + last 4, reveal for 20s (never copied to chat), two-step delete. Loads lazily. */
+// skipcq: JS-0067 -- ES module scope, not a global
+function VaultItems() {
+  const [open, setOpen] = useState(false);
+  const [items, setItems] = useState<VaultItem[] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [shown, setShown] = useState<{ ref: string; value: string } | null>(null);
+  const [confirm, setConfirm] = useState('');
+  const [busy, setBusy] = useState('');
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const listId = useId();
+
+  const hide = () => {
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    hideTimer.current = null;
+    setShown(null);
+  };
+  useEffect(() => () => { if (hideTimer.current) clearTimeout(hideTimer.current); }, []);
+
+  const load = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await fetch('/api/v1/secure-vault', { cache: 'no-store' });
+      const j = (await res.json().catch(() => ({}))) as { items?: VaultItem[] };
+      if (!res.ok || !Array.isArray(j.items)) throw Object.assign(new Error('list'), { status: res.status });
+      setItems(j.items);
+    } catch (e) {
+      setError(errText((e as { status?: number }).status ?? 0));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const toggle = () => {
+    const next = !open;
+    setOpen(next);
+    if (!next) { hide(); setConfirm(''); }
+    if (next && items === null && !loading) load().catch(() => undefined);
+  };
+
+  const reveal = async (ref: string) => {
+    if (shown?.ref === ref) { hide(); return; }
+    setBusy(ref);
+    setError('');
+    try {
+      const res = await fetch('/api/v1/secure-vault/reveal', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ref }),
+        cache: 'no-store',
+      });
+      const j = (await res.json().catch(() => ({}))) as { value?: string };
+      if (!res.ok || typeof j.value !== 'string') { setError(errText(res.status)); return; }
+      hide();
+      setShown({ ref, value: j.value });
+      hideTimer.current = setTimeout(() => setShown(null), REVEAL_MS);
+    } catch {
+      setError(errText(0));
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const remove = async (ref: string) => {
+    setBusy(ref);
+    setError('');
+    try {
+      const res = await fetch(`/api/v1/secure-vault?ref=${encodeURIComponent(ref)}`, { method: 'DELETE' });
+      if (!res.ok && res.status !== 404) { setError(errText(res.status)); return; }
+      if (shown?.ref === ref) hide();
+      setItems((cur) => (cur ?? []).filter((i) => i.ref !== ref));
+      setConfirm('');
+    } catch {
+      setError(errText(0));
+    } finally {
+      setBusy('');
+    }
+  };
+
+  return (
+    <div className="nw-vault__items">
+      <VaultBtn className="nw-vault__toggle" aria-expanded={open} aria-controls={listId} onClick={toggle}>
+        <span>הפריטים שלי</span>
+        <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+      </VaultBtn>
+      {open ? (
+        <div id={listId}>
+          {loading ? <p className="nw-vault__msg" role="status">טוען…</p> : null}
+          {error ? <p className="nw-vault__err" role="alert">⚠ {error}</p> : null}
+          {items && !items.length && !loading ? <p className="nw-vault__msg">עוד לא שמרת כאן פריטים.</p> : null}
+          {items?.length ? (
+            <ul className="nw-vault__list">
+              {items.map((it) => {
+                const isShown = shown?.ref === it.ref;
+                return (
+                  <li key={it.ref} className="nw-vault__row">
+                    <div className="nw-vault__meta">
+                      <span className="nw-vault__name">{it.label} <bdi dir="ltr">{it.last4 ? `••••${it.last4}` : '••••'}</bdi></span>
+                      <span className="nw-vault__date">{fmtDate(it.created_at)}</span>
+                      {isShown ? (
+                        <span className="nw-vault__value" dir="ltr" aria-live="polite">{shown.value}</span>
+                      ) : null}
+                    </div>
+                    <div className="nw-vault__acts">
+                      {confirm === it.ref ? (
+                        <>
+                          <VaultBtn className="nw-vault__act nw-vault__act--danger" disabled={busy === it.ref} onClick={() => { remove(it.ref).catch(() => undefined); }}>
+                            למחוק לצמיתות?
+                          </VaultBtn>
+                          <VaultBtn className="nw-vault__act" onClick={() => setConfirm('')}>ביטול</VaultBtn>
+                        </>
+                      ) : (
+                        <>
+                          <VaultBtn className="nw-vault__act" disabled={busy === it.ref} aria-pressed={isShown} onClick={() => { reveal(it.ref).catch(() => undefined); }}>
+                            {isShown ? 'הסתר' : 'הצג'}
+                          </VaultBtn>
+                          <VaultBtn className="nw-vault__act" disabled={busy === it.ref} onClick={() => setConfirm(it.ref)}>מחק</VaultBtn>
+                        </>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+          {items?.length ? <p className="nw-vault__msg">הערך מוצג ל-20 שניות ואז מוסתר. הוא לא נשלח לשיחה.</p> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+// skipcq: JS-R1005 -- one form with three modes (input, saved, items) sharing state; split would duplicate the approved markup
 /** Vault-style secure input (approved design). The value goes only to /api/v1/secure-vault — never into chat or AI. */
+// skipcq: JS-0067 -- ES module export, not a global
 export function SecureVaultBox({ onSaved, onClose, field, initialKind, initialValue }: Props) {
   const [kind, setKind] = useState<VaultKind>(initialKind ?? 'id');
   const [value, setValue] = useState(initialValue ?? '');
@@ -61,7 +217,7 @@ export function SecureVaultBox({ onSaved, onClose, field, initialKind, initialVa
 
   return (
     <section className={`nw-vault nw-vault--${vs}`} role="region" aria-label="כספת מידע רגיש" dir="rtl">
-      <style>{VAULT_CSS}</style>
+      <style>{VAULT_CSS + VAULT_ITEMS_CSS}</style>
       <button type="button" className="nw-vault__x" onClick={onClose} aria-label="סגור כספת">×</button>
       <div className="nw-vault__head">
         <div className="nw-vault__lock" aria-hidden="true">
@@ -115,6 +271,7 @@ export function SecureVaultBox({ onSaved, onClose, field, initialKind, initialVa
             {field ? '🔐 שליחה מאובטחת' : '🔐 נעילה בכספת'}
           </button>
           <div className="nw-vault__note" id={`${inputId}-n`}>{field ? 'הערך נשמר בפרופיל שלך בלבד. בשיחה יופיע רק "נשלח בערוץ מאובטח".' : 'רק אתה יכול לראות את הערך. בשיחה הוא יופיע רק כקוד הפניה.'}</div>
+          {field ? null : <VaultItems />}
         </div>
       ) : (
         <div className="nw-vault__ok" role="status">
@@ -123,6 +280,7 @@ export function SecureVaultBox({ onSaved, onClose, field, initialKind, initialVa
           </div>
           <b>נשמר ונעול 🔒</b>
           {ref ? (<><p>מוצפן ב-AES-256. אלמוג רואה רק את ההפניה:</p><span className="nw-vault__chip">{ref}</span></>) : <p>נשמר בפרופיל, בלי לעבור דרך ה-AI.</p>}
+          {field ? null : <div className="nw-vault__okitems"><VaultItems /></div>}
         </div>
       )}
     </section>
@@ -167,3 +325,4 @@ const VAULT_CSS = `
 @keyframes nwv-pop{0%{transform:scale(.3);opacity:0}}
 @media (prefers-reduced-motion:reduce){.nw-vault *,.nw-vault:before{animation:none!important;transition:none!important}}
 `;
+

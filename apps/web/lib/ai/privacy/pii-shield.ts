@@ -206,6 +206,11 @@ export class PiiShield {
       return this.register(match, PII_PLACEHOLDERS.USER_EMAIL);
     });
 
+    // known multi-word values first (full name, address): the name detectors would otherwise split "נועה ברקוביץ"
+    for (const { value, placeholder } of this.replacements) {
+      if (/\s/.test(value) && out.includes(value)) out = replaceWord(out, value, placeholder);
+    }
+
     out = applyPiiDetectors(out, (value, kind) => this.register(value, PII_KIND_PLACEHOLDER[kind]));
 
     for (const { value, placeholder } of this.replacements) {
@@ -303,6 +308,18 @@ export class PiiShield {
     }
   }
 
+  /**
+   * Last line of defence for a serialized payload: masks any registered value that is still raw
+   * (e.g. in a field the walker does not visit). Same whole-word rule as tokenizeText.
+   */
+  maskResidual(payload: string): string {
+    let out = payload;
+    for (const { value, placeholder } of this.replacements) {
+      if (value.length >= 3 && out.includes(value) && !/["\\]/.test(value)) out = replaceWord(out, value, placeholder);
+    }
+    return out;
+  }
+
   get registeredCount(): number {
     return this.replacements.length;
   }
@@ -326,8 +343,3 @@ export function createPiiShield(seed: PiiProfileSeed): PiiShield {
   return new PiiShield(seed);
 }
 
-/** מודלים סיניים/חיצוניים שדורשים צנזור לפני שליחה */
-export function modelRequiresPiiShield(model: string): boolean {
-  const m = model.trim().toLowerCase();
-  return m.startsWith('qwen/') || m.includes('qwen3');
-}

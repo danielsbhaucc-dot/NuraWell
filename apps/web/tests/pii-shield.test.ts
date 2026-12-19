@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createPiiShield, PII_PLACEHOLDERS, modelRequiresPiiShield } from '../lib/ai/privacy/pii-shield';
+import { createPiiShield, PII_PLACEHOLDERS } from '../lib/ai/privacy/pii-shield';
 
 describe('pii-shield', () => {
   it('replaces first/full/last name with unique bracket tokens', () => {
@@ -62,10 +62,6 @@ describe('pii-shield', () => {
     expect(() => shield.assertNoRawPii('שלום נועה')).toThrow(/PII shield/);
   });
 
-  it('modelRequiresPiiShield detects qwen models', () => {
-    expect(modelRequiresPiiShield('qwen/qwen3.7-plus')).toBe(true);
-    expect(modelRequiresPiiShield('meta-llama/llama-4-scout')).toBe(false);
-  });
 });
 
 describe('pii-shield unique placeholders', () => {

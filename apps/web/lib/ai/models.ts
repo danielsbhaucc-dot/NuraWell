@@ -20,7 +20,16 @@ export const MODEL_DEFAULTS = {
   /** everyday / cheap lane, test accounts, trivial turns, soft-cap lane, context condenser */
   chatWriterEveryday: { slug: 'openai/gpt-5.6-luna', env: 'AI_CHAT_WRITER_LLAMA4' },
   chatHaiku: { slug: 'anthropic/claude-haiku-5.5', env: 'AI_CHAT_WRITER_HAIKU' },
-  /** context router + per-turn conversation summary */
+  /** lane classifier for every chat turn (lib/ai/almog-lanes.ts): fast, cheap, good Hebrew (~0.5s, ~25 output tokens) */
+  /**
+   * Llama 3.3 70B pinned to Groq (AI_CHAT_LANE_PROVIDER, default Groq): ~0.3s, good-enough Hebrew for a
+   * 7-way label. On OpenRouter Groq hosts only Llama 3.3 70B / 3.1 8B (checked 2026-12-19; no Llama 4),
+   * and 8B is too weak in Hebrew. Swap to the fallback model by setting AI_CHAT_LANE_MODEL to compare.
+   */
+  chatLaneClassifier: { slug: 'meta-llama/llama-3.3-70b-instruct', env: 'AI_CHAT_LANE_MODEL' },
+  /** second try when Groq errors or is slow: fast, strong Hebrew */
+  chatLaneFallback: { slug: 'google/gemini-3.1-flash-lite', env: 'AI_CHAT_LANE_FALLBACK_MODEL' },
+  /** per-turn conversation summary + session titles (was also the router until 2026-12-19) */
   chatRouter: { slug: 'meta-llama/llama-4-maverick', env: 'AI_CHAT_ROUTER_MODEL' },
   /** short user-facing cards: dashboard brief, adaptive next step, trend insight, lesson feedback */
   cheapCard: { slug: 'openai/gpt-5-mini', env: null },

@@ -15,6 +15,8 @@ import {
 } from './select-fallbacks';
 import { sanitizeChatSessionTitle, titleFromSummaryFallback } from './session-title';
 import { buildCloseDigest } from './close-digest';
+import { ingestChatTurnIntoMemoryDossier } from '../memory-dossier/ingest-chat-turn';
+import { createAdminClient } from '../../supabase/admin';
 import type { ChatSessionRow } from './types';
 import type { ChatCloseReason } from './close-reason';
 
@@ -117,6 +119,31 @@ export async function closeChatSession(
 
   const memoriesExtracted =
     memoryReconcile.inserted + memoryReconcile.refreshed + memoryReconcile.merged;
+
+  // dossier batch over the whole conversation, dated per message (dates = when it was said)
+  try {
+    const transcript = turns
+      .filter((t) => (t.role === 'user' || t.role === 'assistant') && t.content.trim())
+      .slice(-40)
+      .map((t) => `[${String(t.created_at).slice(0, 10)}] ${t.role === 'user' ? 'משתמש' : 'אלמוג'}: ${t.content.replace(/\s+/g, ' ').trim().slice(0, 900)}`)
+      .join('\n');
+    if (turns.some((t) => t.role === 'user' && t.content.replace(/[^\u0590-\u05FFa-zA-Z]/gu, '').length >= 30)) {
+      await withAiUser(params.userId, 'memory_dossier', () =>
+        ingestChatTurnIntoMemoryDossier({
+          adminSupabase: createAdminClient(),
+          userId: params.userId,
+          userMessage: '',
+          transcript,
+          enableVectorWrites: false,
+        })
+      );
+    }
+  } catch (dossierErr) {
+    console.warn('[closeChatSession] dossier batch failed', {
+      sessionId: params.sessionId,
+      error: dossierErr instanceof Error ? dossierErr.message : String(dossierErr),
+    });
+  }
 
   let vectorsIngested = 0;
   try {

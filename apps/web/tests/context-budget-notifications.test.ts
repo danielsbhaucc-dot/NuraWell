@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { budgetContextSectionsV2 } from '@/lib/ai/context-budget-v2';
+import { budgetContextSectionsV2, budgetHistoryV2 } from '@/lib/ai/context-budget-v2';
 import { formatAlmogNotificationsPromptBlock, type AlmogNotificationRecord } from '@/lib/ai/almog-notification-memory';
 
 const rec = (i: number, body: string, extra: Partial<AlmogNotificationRecord> = {}): AlmogNotificationRecord =>
@@ -28,5 +28,19 @@ describe('budget v2', () => {
   it('keeps real protected sections', () => {
     const s = `[מענה להתראה — הקשר] ${'א'.repeat(5000)}`;
     expect(budgetContextSectionsV2([s]).sections[0]).toBe(s);
+  });
+});
+
+describe('budget v2 (2026-12-19 diet)', () => {
+  it('caps a runaway plan section but never drops it', () => {
+    const plan = `[התוכנית של המשתמש — רקע שקט] ${'ב'.repeat(6000)}`;
+    const out = budgetContextSectionsV2([plan]).sections[0] ?? '';
+    expect(out.startsWith('[התוכנית של המשתמש')).toBe(true);
+    expect(out.length).toBeLessThan(2600);
+  });
+  it('sends a shorter raw tail when the session has a rolling summary', () => {
+    const msgs = Array.from({ length: 20 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `m${i}` }));
+    expect(budgetHistoryV2(msgs).length).toBeGreaterThan(budgetHistoryV2(msgs, true).length);
+    expect(budgetHistoryV2(msgs, true).length).toBeLessThanOrEqual(6);
   });
 });

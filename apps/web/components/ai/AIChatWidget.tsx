@@ -1282,6 +1282,52 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
   }, [latestChatUi, isLoading, openVault]);
   const vaultCandidate = useMemo(() => detectVaultCandidate(input), [input]);
 
+  /** a vault-worthy detail the user already SENT: offer to move it to the vault and delete it everywhere */
+  const [vaultDismissed, setVaultDismissed] = useState<string[]>([]);
+  const [sentVaultBusy, setSentVaultBusy] = useState(false);
+  const [sentVaultError, setSentVaultError] = useState<string | null>(null);
+  const sentVaultCandidate = useMemo(() => {
+    for (let i = messages.length - 1; i >= 0 && i >= messages.length - 40; i -= 1) {
+      const m = messages[i];
+      if (m?.role !== 'user') continue;
+      const hit = detectVaultCandidate(getMessageText(m as ChatDisplayMessage));
+      if (hit && !vaultDismissed.includes(hit.value)) return hit;
+    }
+    return null;
+  }, [messages, vaultDismissed]);
+  const moveSentToVault = useCallback(async () => {
+    const c = sentVaultCandidate;
+    if (!c || sentVaultBusy) return;
+    setSentVaultBusy(true);
+    setSentVaultError(null);
+    try {
+      const res = await fetch('/api/v1/secure-vault/redact', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ kind: c.kind, value: c.value }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { mark?: string; error?: string };
+      if (!res.ok || !data.mark) {
+        setSentVaultError(res.status === 503 ? 'הכספת לא זמינה כרגע. נסה שוב מאוחר יותר.' : 'לא הצלחנו להעביר. נסה שוב.');
+        return;
+      }
+      const mark = data.mark;
+      // same replacement on screen as in the database
+      setMessages((prev) =>
+        prev.map((m) => {
+          const parts = (m as { parts?: Array<{ type: string; text?: string }> }).parts;
+          if (!parts?.some((pt) => pt.type === 'text' && pt.text?.includes(c.value))) return m;
+          return { ...m, parts: parts.map((pt) => (pt.type === 'text' && pt.text ? { ...pt, text: pt.text.split(c.value).join(mark) } : pt)) } as typeof m;
+        })
+      );
+      setVaultDismissed((d) => [...d, c.value]);
+    } catch {
+      setSentVaultError('לא הצלחנו להעביר. נסה שוב.');
+    } finally {
+      setSentVaultBusy(false);
+    }
+  }, [sentVaultCandidate, sentVaultBusy, setMessages]);
+
   const sendQuickReply = useCallback(
     (text: string) => {
       if (!text.trim() || isSessionClosed) return;
@@ -2192,6 +2238,33 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                   <Lock className="h-4 w-4 shrink-0" />
                   נראה שזה {VAULT_KIND_LABEL[vaultCandidate.kind]}. כדאי לשמור בכספת המאובטחת במקום לשלוח בצ׳אט — לחץ להעברה
                 </button>
+              ) : null}
+              {sentVaultCandidate && !vaultCandidate && !vaultOpen ? (
+                <div className="mb-2 rounded-2xl border border-primary-300/40 bg-primary-900/40 px-3 py-2 text-[12.5px] text-primary-100">
+                  <div className="flex items-start gap-2 font-semibold">
+                    <Lock className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>שלחת בצ׳אט {VAULT_KIND_LABEL[sentVaultCandidate.kind]}. אפשר להעביר אותו לכספת המאובטחת ולמחוק אותו מכל השיחות והזיכרון.</span>
+                  </div>
+                  {sentVaultError ? <p className="mt-1 text-[12px] text-primary-50" role="alert">{sentVaultError}</p> : null}
+                  <div className="mt-1.5 flex gap-2">
+                    <button
+                      type="button"
+                      disabled={sentVaultBusy}
+                      onClick={() => void moveSentToVault()}
+                      className="min-h-[44px] rounded-xl bg-primary-500 px-3 font-semibold text-primary-950 disabled:opacity-60"
+                    >
+                      {sentVaultBusy ? 'מעביר…' : 'להעביר לכספת ולמחוק'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={sentVaultBusy}
+                      onClick={() => setVaultDismissed((d) => [...d, sentVaultCandidate.value])}
+                      className="min-h-[44px] rounded-xl px-3 text-primary-100 underline-offset-2 hover:underline"
+                    >
+                      לא עכשיו
+                    </button>
+                  </div>
+                </div>
               ) : null}
               {vaultOpen && !isSessionClosed && !isClosing ? (
                 <SecureVaultBox

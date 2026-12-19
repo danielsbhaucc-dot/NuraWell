@@ -102,7 +102,7 @@ export type ReplyQcOutcome =
   | { status: 'disabled' | 'cap' | 'not_found' | 'too_old' | 'already_edited' | 'no_verdict' | 'ok' | 'error' }
   | { status: 'skipped'; reason: string }
   | { status: 'rejected'; reason: string }
-  | { status: 'edited'; interactionId: string };
+  | { status: 'edited'; interactionId: string; fixed: string };
 
 /**
  * Review the latest stored assistant reply of the session; apply at most one small edit.
@@ -183,7 +183,7 @@ export async function runAlmogReplyQualityCheck(
       [{ stage: 'qc_edit', category: 'reply_fix', source: REPLY_QC_LEARN_SOURCE, before: masked.reply, after: vm.fixed }],
       { firstName, admin }
     );
-    return { status: 'edited', interactionId: String(row.id) };
+    return { status: 'edited', interactionId: String(row.id), fixed: v.fixed };
   } catch {
     return { status: 'error' };
   }

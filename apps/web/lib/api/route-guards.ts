@@ -39,6 +39,8 @@ const LICENSE_EXEMPT_PREFIXES = [
   '/api/v1/stepup/',
   '/api/v1/churn-feedback',
   '/api/v1/push/',
+  // privacy rights: a user without a licence can still see, move to the vault and delete their own sensitive details
+  '/api/v1/secure-vault',
 ] as const;
 
 export const licenseExemptPath = (pathname: string): boolean =>

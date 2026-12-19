@@ -24,7 +24,7 @@ import { titlesAreSimilar } from '@/lib/module-api/reminders/lib-ai-almog-commit
 import { hasPlaceholderCorruption } from '../../safety/memory-text-guard';
 import { INSIGHT_STATUS } from '../status';
 import { detectNotableChanges } from './detect-changes';
-import { daysUntilWeekday, detectPatternCandidates, israelParts, type BehaviourEvent } from './detect';
+import { daysUntilWeekday, detectPatternCandidates, HEBREW_WEEKDAYS, isSlipMessage, israelParts, type BehaviourEvent } from './detect';
 import { phrasePatterns, type PatternInsight } from './llm';
 
 const WINDOW_DAYS = 28;
@@ -38,6 +38,10 @@ export type PatternMeta = {
   user_line: string;
   tip: string;
   plan_title: string;
+  /** why it happens, from the user's own words on the evidence dates */
+  reasons?: string[];
+  /** what usually happens right before */
+  lead_up?: string;
   evidence_dates: string[];
   weekday: number | null;
   daypart: string | null;
@@ -73,7 +77,8 @@ async function gatherEvents(admin: SupabaseClient, userId: string, sinceIso: str
   const [tasks, sos, chat, prof] = await Promise.all([
     admin.from('task_events').select('kind, occurred_at, definition_id').eq('user_id', userId).in('kind', ['done', 'missed', 'partial']).gte('occurred_at', sinceIso).limit(500),
     admin.from('guardian_sos_events').select('created_at, trigger').eq('user_id', userId).gte('created_at', sinceIso).limit(200),
-    admin.from('ai_interactions').select('created_at, content').eq('user_id', userId).eq('role', 'user').gte('created_at', sinceIso).order('created_at', { ascending: true }).limit(150).then(decInteractionResult(userId)),
+    // newest 250 (was oldest 150: an active user's recent weeks were cut off); re-sorted below
+    admin.from('ai_interactions').select('created_at, content').eq('user_id', userId).eq('role', 'user').gte('created_at', sinceIso).order('created_at', { ascending: false }).limit(250).then(decInteractionResult(userId)),
     admin.from('profiles').select('full_name').eq('id', userId).maybeSingle(),
   ]);
   const events: BehaviourEvent[] = [
@@ -83,12 +88,23 @@ async function gatherEvents(admin: SupabaseClient, userId: string, sinceIso: str
     })),
     ...((sos.data ?? []) as Array<{ created_at: string; trigger: string | null }>).map((s) => ({ at: s.created_at, kind: 'sos' as const, label: s.trigger })),
   ];
-  const chatRows = (chat.data ?? []) as Array<{ created_at: string; content: string }>;
+  const chatRows = ((chat.data ?? []) as Array<{ created_at: string; content: string }>).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  // slips the user reported in chat count as struggle events (one per day, so a long rant is one event)
+  const slipDays = new Set<string>();
+  for (const r of chatRows) {
+    const text = String(r.content ?? '');
+    if (!isSlipMessage(text)) continue;
+    const key = israelParts(r.created_at).dateKey;
+    if (slipDays.has(key)) continue;
+    slipDays.add(key);
+    events.push({ at: r.created_at, kind: 'slip' });
+  }
   const digest = chatRows
     .map((r) => {
       const p = israelParts(r.created_at);
       const hh = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(r.created_at));
-      return `[${p.dateKey} ${hh}] ${String(r.content ?? '').replace(/\s+/g, ' ').trim().slice(0, 180)}`;
+      const text = String(r.content ?? '').replace(/\s+/g, ' ').trim();
+      return `[${p.dateKey} ${HEBREW_WEEKDAYS[p.weekday]} ${hh}]${isSlipMessage(text) ? ' ⚠' : ''} ${text.slice(0, 220)}`;
     })
     .join('\n');
   const allowedDates = new Set<string>([...events.map((e) => israelParts(e.at).dateKey), ...chatRows.map((r) => israelParts(r.created_at).dateKey)]);
@@ -105,6 +121,8 @@ function metaFor(p: PatternInsight, prev: PatternMeta | null, nowIso: string, no
     user_line: p.user_line_he,
     tip: p.tip_he,
     plan_title: p.plan_title_he ?? '',
+    reasons: p.reasons_he?.length ? p.reasons_he : prev?.reasons ?? [],
+    lead_up: p.lead_up_he || prev?.lead_up || '',
     evidence_dates: [...new Set([...(prev?.evidence_dates ?? []), ...p.evidence_dates])].sort().slice(-12),
     weekday: p.weekday ?? null,
     daypart: p.daypart ?? null,
