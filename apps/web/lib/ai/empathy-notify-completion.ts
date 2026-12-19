@@ -16,6 +16,8 @@ import { ALMOG_NOTIFY_MAX_OUTPUT_TOKENS } from './prompts';
 import { stripReasoningArtifacts, validateNotifyText } from '@/lib/module-api/notifications/lib-notifications-validate-notify-text';
 import type { NotifyGender } from '@/lib/module-api/notifications/lib-notifications-notify-hebrew-lint';
 import { qcNotifyText } from '@/lib/module-api/notifications/lib-notifications-notify-qc';
+import { loadNotifySafety, notifySafetyPromptBlock, notifySafetyViolation } from '@/lib/module-api/notifications/lib-notifications-notify-safety';
+import { currentAiUserId } from '@/lib/ai/usage-meter';
 import {
   applyAutoFixRulesSafely,
   categoryFromReason,
@@ -242,6 +244,10 @@ export async function completeEmpathyNotifyBody(
     admin = null;
   }
   const styleRules = await loadActiveStyleRules(admin);
+  // safety screening (fluid restriction / no weight talk) applies to every proactive notification
+  const safetyUserId = options.userId ?? currentAiUserId();
+  const safety = await loadNotifySafety(admin, safetyUserId);
+  const safetyBlock = notifySafetyPromptBlock(safety);
   const styleBlock = styleRulesPromptBlock(styleRules);
   const qualityEvents: NotifyQualityEvent[] = [];
   const flushEvents = () =>
@@ -295,18 +301,21 @@ export async function completeEmpathyNotifyBody(
             ...options.messages,
             { role: 'system', content: NOTIFY_DIRECT_ADDRESS_RULE },
             ...(styleBlock ? [{ role: 'system' as const, content: styleBlock }] : []),
+            ...(safetyBlock ? [{ role: 'system' as const, content: safetyBlock }] : []),
           ]),
         });
 
         lastFinishReason = out.finishReason;
         const body = postProcessBody(out.text ?? '', options.recipientFirstName);
-        const checked = validateNotifyText(body, {
+        const validated = validateNotifyText(body, {
           finishReason: out.finishReason,
           maxChars: MAX_BODY_CHARS,
           minChars: MIN_NOTIFY_BODY_CHARS,
           firstName: options.recipientFirstName,
           gender: options.recipientGender,
         });
+        const unsafe = validated.ok ? notifySafetyViolation(validated.text, safety) : null;
+        const checked: typeof validated = unsafe ? { ok: false, reason: `safety: ${unsafe}` } : validated;
         if (checked.ok) {
           if (checked.fixes?.length) {
             qualityEvents.push({ stage: 'lint_fix', category: checked.fixes[0]!, source: options.label, before: body, after: checked.text });
@@ -331,9 +340,11 @@ export async function completeEmpathyNotifyBody(
             qualityEvents.push({ stage: 'qc_reject', category: 'llm_fix_rejected', source: options.label, before: learned.text });
           }
           flushEvents();
-          return qc.text;
+          // the editor must not reintroduce what the safety screening forbids
+          return notifySafetyViolation(qc.text, safety) ? learned.text : qc.text;
         }
-        if (body) {
+        // safety rejections are per-user facts, not phrasing mistakes: never fed to the style-rule learner
+        if (body && !unsafe) {
           qualityEvents.push({ stage: 'lint_reject', category: categoryFromReason(checked.reason), source: options.label, before: body });
         }
 

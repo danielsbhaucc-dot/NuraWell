@@ -83,7 +83,8 @@ async function resolveCronOpsBody(
       params.fullName,
       params.streakDays,
       params.reason,
-      params.daysSinceActive
+      params.daysSinceActive,
+      { fluidRestriction: params.aiContext.safety_fluid_restriction === true }
     );
     if (!draft) throw new Error('no_template');
     return { title: draft.title, body: draft.body, template: true };
@@ -110,7 +111,8 @@ async function resolveCronOpsBody(
       params.fullName,
       params.streakDays,
       params.reason,
-      params.daysSinceActive
+      params.daysSinceActive,
+      { fluidRestriction: params.aiContext.safety_fluid_restriction === true }
     );
     if (!draft) throw e;
     console.warn('[cron/master] LLM notify fallback to template', {
