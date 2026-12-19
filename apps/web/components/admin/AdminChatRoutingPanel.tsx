@@ -64,11 +64,13 @@ function GroupRows({ rows, labelOf }: { rows: RoutingGroup[]; labelOf: (key: str
   );
 }
 
-/** Ops: which lane/model Almog's turns took, how fast and at what cost. Collapsed by default (secondary detail). */
+/**
+ * Ops: which lane/model Almog's turns took, how fast and at what cost. Collapsed by default (secondary detail).
+ * The time range comes from the costs page's own selector, so the page has one range control.
+ */
 // skipcq: JS-0067 -- ES module export, not a global
-export function AdminChatRoutingPanel() {
+export function AdminChatRoutingPanel({ days }: { days: number }) {
   const [open, setOpen] = useState(false);
-  const [days, setDays] = useState(7);
   const [data, setData] = useState<ChatRoutingReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -112,20 +114,8 @@ export function AdminChatRoutingPanel() {
           <ChevronDown className={`h-5 w-5 text-on-dark-soft transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
         </button>
         {open ? (
-          <div className="space-y-4 px-4 pb-5 sm:px-5">
-            <div className="flex gap-1" role="group" aria-label="טווח זמן">
-              {[1, 7, 30].map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => setDays(d)}
-                  aria-pressed={days === d}
-                  className={`min-h-[44px] rounded-full px-4 text-[13px] font-semibold ${days === d ? 'bg-glow text-forest-950' : 'text-on-dark-soft hover:text-on-dark'}`}
-                >
-                  {d === 1 ? 'היום' : `${d} ימים`}
-                </button>
-              ))}
-            </div>
+          <div className="space-y-3 px-4 pb-5 sm:px-5">
+            <p className="text-[12px] text-on-dark-soft">ב-{days} הימים האחרונים</p>
             {data && !loading && !error ? (
               <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
                 <div className="border-s-2 border-glow ps-3">
