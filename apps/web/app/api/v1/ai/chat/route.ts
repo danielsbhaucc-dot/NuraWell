@@ -1798,6 +1798,21 @@ async function handleChatPost(request: Request) {
   const { supabase, user } = auth;
   setAiUsageUser(user.id);
   stage = 'auth_ok';
+  const perfAuthAt = Date.now();
+  /**
+   * perf: read-only lookups that do not use the message text start right after auth, so they overlap the
+   * rate limit and the billing gates instead of queueing behind them (the DB is a transatlantic round trip
+   * away). Same queries and the same decisions, taken in the same order below: the gates still run only after
+   * the rate limit (they consume quota), and nothing reads the text before the consent gate.
+   */
+  const healthConsentPromise = healthConsentStatus(user.id);
+  const profilePromise = fetchChatProfileRow(supabase, user.id);
+  // observed by the router bundle below; this guard only keeps an early return from leaving it unhandled
+  profilePromise.catch(() => undefined);
+  const testerGateModulePromise = import('@/lib/module-api/qc/lib-ai-testers-chat-gate');
+  const billingModulePromise = import('@/lib/module-api/billing/lib-billing-entitlements');
+  testerGateModulePromise.catch(() => undefined);
+  billingModulePromise.catch(() => undefined);
   // Parent-license gate: enforced centrally in requireApiSession (403 license_required), like every product API.
 
   /**
@@ -1821,13 +1836,15 @@ async function handleChatPost(request: Request) {
     );
   }
   stage = 'rate_ok';
+  const perfRateAt = Date.now();
   // Plan limits (daily messages, monthly AI spend): 402 plan_limit. No-op unless BILLING_ENFORCE; fails open; crisis text never blocked.
   // AI tester accounts (Ops → סוכני AI) get their own always-on daily/monthly caps in place of the plan check.
-  const testerGate = await (await import('@/lib/module-api/qc/lib-ai-testers-chat-gate')).testerChatGate(createAdminClient, user);
+  const testerGate = await (await testerGateModulePromise).testerChatGate(createAdminClient, user);
   const planLimit = testerGate.handled
     ? testerGate.response
-    : await (await import('@/lib/module-api/billing/lib-billing-entitlements')).chatPlanLimitResponse(createAdminClient, user, rawBody.ok ? rawBody.value : null);
+    : await (await billingModulePromise).chatPlanLimitResponse(createAdminClient, user, rawBody.ok ? rawBody.value : null);
   if (planLimit) return planLimit;
+  const perfGatesAt = Date.now();
 
   if (!rawBody.ok) return rawBody.response;
 
@@ -1900,7 +1917,8 @@ async function handleChatPost(request: Request) {
   if (crisisSignal.redFlag && !parsed.data.resume_assistant) {
     void recordCrisisSignal(createAdminClient(), user.id, 'chat', crisisSignal).catch(() => {});
   }
-  const healthConsentOff = (await healthConsentStatus(user.id)) !== 'granted';
+  const healthConsentOff = (await healthConsentPromise) !== 'granted';
+  const perfConsentAt = Date.now();
   if (healthConsentOff) {
     messages = sanitizeIncomingMessages(messages as never).messages as typeof messages;
     // No resume_assistant exemption: a crafted/replayed resume must not carry health text
@@ -1972,7 +1990,6 @@ async function handleChatPost(request: Request) {
    * במקביל לקריאת ה-LLM שלו (בתור כבד). כך זמן הנתב (~1ש') "מוסתר" מאחורי שליפות
    * ה-DB במקום להצטבר עליהן. trivialBypass כבר ידוע כאן — אין שינוי תוצאה, רק תזמון.
    */
-  const profilePromise = fetchChatProfileRow(supabase, user.id);
   /**
    * perf: role (test-account cost guard) + 24h chat spend (routing-v3 soft cap) used to run one after
    * the other right before the writer. Same queries, same decisions — just started here, in parallel.
@@ -2204,8 +2221,10 @@ async function handleChatPost(request: Request) {
           .catch(() => null)
       : Promise.resolve(null);
 
+  let perfProfileReadyAt = 0;
   const routerBundlePromise = (async () => {
     const profilePeek = await profilePromise;
+    perfProfileReadyAt = Date.now();
     const stickyStance = parseChatWriterStance(profilePeek.ai_context.writer_stance);
     const stickyLine = stickyStance
       ? `${stickyStance.writer} · ${stickyStance.reason} · turns=${stickyStance.turns}`
@@ -4154,6 +4173,14 @@ async function handleChatPost(request: Request) {
         router_skipped: contextDecision.reason === 'trivial_skip_router_sticky',
         router_fallback: contextDecision.reason === 'cheap_router_failed_heuristic',
         aborted,
+        // where router_ms goes (all from request start): auth → rate limit+body → billing gates → consent → profile
+        pre_ms: {
+          auth: perfAuthAt - startedAt,
+          rate: perfRateAt - startedAt,
+          gates: perfGatesAt - startedAt,
+          consent: perfConsentAt - startedAt,
+          profile: perfProfileReadyAt ? perfProfileReadyAt - startedAt : null,
+        },
       });
     });
     const upstreamWriter = upstream.headers.get('x-ai-writer');
