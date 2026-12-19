@@ -31,6 +31,7 @@ import {
   type PassivePresencePromptInput,
 } from './passive-presence-llm';
 import type { PassiveKind } from './passive-presence-batch';
+import { churnTouchCode, logChurnTouch } from './log-touch';
 import type { PassiveTrigger } from './israeli-holidays';
 
 const WEEKDAY_HE = [
@@ -269,6 +270,13 @@ export async function sendPassivePresenceNotification(
     return null;
   }
   if (error) throw new Error(error.message);
+
+  await logChurnTouch(admin, {
+    userId,
+    touch: churnTouchCode('passive', params.kind),
+    daysInactive: promptInput.daysSinceLastActive,
+    notificationId: (inserted as { id?: string } | null)?.id ?? null,
+  });
 
   return { body, inserted: inserted as Record<string, unknown> | null };
 }

@@ -28,6 +28,7 @@ import { ALMOG_NOTIFY_MAX_OUTPUT_TOKENS } from '@/lib/module-api/agent/lib-ai-pr
 import type { AlmogHabitCheckpointPayload, HabitCheckpointSlot } from './almog-habit-checkpoint-payload';
 import { isActiveReengagementMove, churnSurveyOptions, type ReengagementMove } from '../churn/reengagement-moves';
 import { patchReengagementContext } from '../churn/patch-reengagement-context';
+import { churnTouchCode, logChurnTouch } from '../churn/log-touch';
 import { checkpointShouldOpenPlansPage } from '../ai/almog-commitments/plans-page-tracking';
 import { reportError } from '../monitoring/report-error';
 import {
@@ -629,6 +630,12 @@ export async function sendAlmogHabitCheckpointNotification(
    */
   if (isActiveReengagementMove(move)) {
     await patchReengagementContext(admin, payload.userId, move);
+    await logChurnTouch(admin, {
+      userId: payload.userId,
+      touch: churnTouchCode('move', isBreakup ? 'breakup_survey' : move),
+      daysInactive: payload.daysSinceLastActive,
+      notificationId: (inserted as { id?: string } | null)?.id ?? null,
+    });
   }
 
   const { afterAlmogInAppNotification } = await import('@/lib/module-api/notifications/lib-notifications-after-almog-insert');

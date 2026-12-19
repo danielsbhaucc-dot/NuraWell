@@ -336,6 +336,14 @@ export const COLUMN_CLASSIFICATION: Readonly<Record<string, Readonly<Record<stri
     reason: ["sensitive", "registered (system key: audit)"],
     summary: ["sensitive", "registered (system key: audit)"],
   },
+  churn_touch_log: {
+    touch: ["non_sensitive", "code move:<move>|passive:<kind> (CHECK in 000279), no message text"],
+  },
+  engagement_status_log: {
+    from_status: ["non_sensitive", "enum code active|slipping|at_risk|dormant|churned (CHECK in 000279)"],
+    to_status: ["non_sensitive", "enum code active|slipping|at_risk|dormant|churned (CHECK in 000279)"],
+    last_move: ["non_sensitive", "re-engagement move code from a fixed list, no personal content"],
+  },
   churn_feedback: {
     detail: ["sensitive", "registered"],
     engagement_status: ["non_sensitive", "enum/status/routing code, no personal content"],
