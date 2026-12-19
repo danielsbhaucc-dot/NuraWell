@@ -11,6 +11,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { meteredFetch } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import { REPLY_QC_MODEL, parseReplyQcVerdict, validateReplyQcFix } from '@/lib/module-api/agent/lib-ai-reply-quality-core';
 import { lintNotifyHebrew, type NotifyGender } from './notify-hebrew-lint';
+import { validateNotifyText } from './validate-notify-text';
 
 export const NOTIFY_QC_FEATURE = 'almog_notify_qc';
 const NOTIFY_QC_TIMEOUT_MS = 8_000;
@@ -66,6 +67,19 @@ async function overCap(admin: SupabaseClient | null): Promise<boolean> {
   return spent >= cap;
 }
 
+/** true when `next` passes validateNotifyText, or fails it for the same reason `prev` already did */
+export function passesGateNoWorse(
+  prev: string,
+  next: string,
+  opts: { firstName?: string | null; gender?: NotifyGender }
+): boolean {
+  const o = { firstName: opts.firstName, gender: opts.gender, maxChars: 100_000, minChars: 1 };
+  const after = validateNotifyText(next, o);
+  if (after.ok) return true;
+  const before = validateNotifyText(prev, o);
+  return !before.ok && before.reason === after.reason;
+}
+
 export type NotifyQcResult = { text: string; status: 'ok' | 'edited' | 'rejected' | 'no_verdict' | 'disabled' | 'cap' | 'error' };
 
 /**
@@ -110,6 +124,9 @@ export async function qcNotifyText(
     const fixed = unmaskName(v.fixed, opts.firstName);
     const lint = lintNotifyHebrew(fixed, { firstName: opts.firstName, gender: opts.gender });
     if (lint.issues.length) return { text, status: 'rejected' };
+    // the editor must not reintroduce what the deterministic gate blocks (Almog in the feminine,
+    // placeholders, reasoning leakage, Latin): an edit that fails a check the original passed is dropped
+    if (!passesGateNoWorse(text, lint.text, opts)) return { text, status: 'rejected' };
     return { text: lint.text, status: 'edited' };
   } catch {
     return { text, status: 'error' };

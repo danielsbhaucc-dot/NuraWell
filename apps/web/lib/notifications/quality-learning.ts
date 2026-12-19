@@ -12,7 +12,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { applyPiiDetectors } from '@/lib/module-api/agent/lib-ai-privacy-pii-patterns';
 import { meteredFetch } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import { REPLY_QC_MODEL } from '@/lib/module-api/agent/lib-ai-reply-quality-core';
-import { maskName } from './notify-qc';
+import { maskName, passesGateNoWorse } from './notify-qc';
+import type { NotifyGender } from './notify-hebrew-lint';
 
 export type NotifyQualityStage = 'lint_fix' | 'lint_reject' | 'qc_edit' | 'qc_reject' | 'sweep_fix';
 export type NotifyQualityEvent = {
@@ -129,6 +130,29 @@ export function applyAutoFixRules(text: string, rules: StyleRule[]): { text: str
     }
   }
   return { text: t, applied };
+}
+
+/**
+ * applyAutoFixRules, but a learned rule (auto-enabled without review once it has enough hits) never
+ * turns text that passed the deterministic gate into text that fails it: rules that do are skipped.
+ */
+export function applyAutoFixRulesSafely(
+  text: string,
+  rules: StyleRule[],
+  opts: { firstName?: string | null; gender?: NotifyGender } = {}
+): { text: string; applied: StyleRule[]; skipped: StyleRule[] } {
+  let t = text;
+  const applied: StyleRule[] = [];
+  const skipped: StyleRule[] = [];
+  for (const r of rules) {
+    const one = applyAutoFixRules(t, [r]);
+    if (!one.applied.length) continue;
+    if (passesGateNoWorse(t, one.text, opts)) {
+      t = one.text;
+      applied.push(r);
+    } else skipped.push(r);
+  }
+  return { text: t, applied, skipped };
 }
 
 export const LEARN_SYSTEM = `You maintain a short style list for Hebrew push notifications written by a warm, casual male coach.

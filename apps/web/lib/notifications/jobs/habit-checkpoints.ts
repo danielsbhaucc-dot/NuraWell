@@ -10,6 +10,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { habitCheckpointSlotSchema } from '@/lib/module-api/reminders/lib-workflows-almog-habit-checkpoint-payload';
 import {
   fetchTrueLastActiveByUser,
+  isActivityLookupIncomplete,
   planHabitCheckpointTriggersWithChat,
   type ProgressRow,
   type RecentExecutionsByUser,
@@ -543,9 +544,15 @@ async function runHabitCheckpointCron(request: Request) {
    * רץ רק כשיש משתמשים שעבורם churn מופעל — חוסך writes כשהדגל כבוי.
    */
   let engagementUpdate = { updated: 0, reactivated: 0, errors: [] as string[] };
-  if (!isDryRun && reengagementByUser.size > 0) {
+  // detection is not gated by the content flags: passive presence, the idle guard and the guardian
+  // (on by default) all read engagement_status = 'churned', and with the re-engagement flag off nobody
+  // ever became churned. Only changed rows are written, so this stays cheap.
+  if (isActivityLookupIncomplete(lastActiveByUser)) {
+    engagementUpdate.errors.push('activity lookup incomplete: engagement_status not updated this run');
+  } else if (!isDryRun) {
     engagementUpdate = await updateEngagementStatuses(admin, {
-      profileRows: profileRows.filter((r) => reengagementByUser.has(r.id)),
+      // only users whose activity was actually looked up: a missing entry would read as "churned"
+      profileRows: profileRows.filter((r) => lastActiveByUser.has(r.id)),
       lastActiveByUser,
       now,
     });
