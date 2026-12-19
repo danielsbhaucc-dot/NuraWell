@@ -28,6 +28,7 @@ const usd = (n: number | null | undefined, digits = 4) => (n == null ? '—' : `
 /** Seconds with the number isolated LTR, so RTL text never reorders it around the unit. */
 // skipcq: JS-0067 -- ES module scope, not a global
 function Secs({ ms }: { ms: number | null }) {
+  if (ms == null) return <span>—</span>;
   return (
     <span className="whitespace-nowrap">
       <bdi dir="ltr">{num(ms)}</bdi> ש׳
@@ -116,7 +117,7 @@ export function AdminChatRoutingPanel({ days }: { days: number }) {
         {open ? (
           <div className="space-y-3 px-4 pb-5 sm:px-5">
             <p className="text-[12px] text-on-dark-soft">ב-{days} הימים האחרונים</p>
-            {data && !loading && !error ? (
+            {data && data.turns > 0 && !loading && !error ? (
               <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
                 <div className="border-s-2 border-glow ps-3">
                   <dt className="text-[12px] text-on-dark-soft">הודעות</dt>
@@ -146,7 +147,12 @@ export function AdminChatRoutingPanel({ days }: { days: number }) {
             <p className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-forest-700" aria-label="טוען" /></p>
           ) : null}
           {!loading && error ? <p role="alert" className="py-4 text-sm font-semibold text-coral-800">{error}</p> : null}
-          {!loading && !error && data ? (
+          {!loading && !error && data && data.turns === 0 ? (
+            <p className="py-6 text-center text-[14px] text-ink-soft">
+              אין הודעות צ׳אט ב-{days} הימים האחרונים. המסלולים, הזמנים והעלויות יופיעו כאן אחרי השיחה הבאה עם אלמוג.
+            </p>
+          ) : null}
+          {!loading && !error && data && data.turns > 0 ? (
             <>
               <div role="tablist" aria-label="תצוגה" className="flex gap-5 border-b border-ink-300">
                 {TABS.map((t) => (
