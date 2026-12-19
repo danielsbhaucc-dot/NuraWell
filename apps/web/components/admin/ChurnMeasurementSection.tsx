@@ -54,9 +54,9 @@ export function ChurnMeasurementSection({ report }: { report: ChurnReport | null
             <thead>
               <tr className="text-start text-xs text-primary-800">
                 <th scope="col" className="py-2 text-start font-semibold">פנייה</th>
-                <th scope="col" className="py-2 text-start font-semibold">נשלחו</th>
-                <th scope="col" className="py-2 text-start font-semibold">חזרו תוך 3 ימים</th>
-                <th scope="col" className="py-2 text-start font-semibold">חזרו תוך 7 ימים</th>
+                <th scope="col" className="py-2 ps-3 text-start font-semibold">נשלחו</th>
+                <th scope="col" className="py-2 ps-3 text-start font-semibold">חזרו תוך 3 ימים</th>
+                <th scope="col" className="py-2 ps-3 text-start font-semibold">חזרו תוך 7 ימים</th>
               </tr>
             </thead>
             <tbody>
@@ -68,9 +68,9 @@ export function ChurnMeasurementSection({ report }: { report: ChurnReport | null
                 report.by_touch.map((t) => (
                   <tr key={t.touch} className="border-t border-ink-200">
                     <th scope="row" className="py-2 text-start font-semibold text-primary-900">{churnTouchLabel(t.touch)}</th>
-                    <td className="py-2 font-black tabular-nums text-primary-900">{t.sent}</td>
-                    <td className="py-2 tabular-nums text-primary-800">{pct(t.returned_3d, t.matured_3d)}</td>
-                    <td className="py-2 tabular-nums text-primary-800">{pct(t.returned_7d, t.matured_7d)}</td>
+                    <td className="py-2 ps-3 font-black tabular-nums text-primary-900">{t.sent}</td>
+                    <td className="py-2 ps-3 tabular-nums text-primary-800">{pct(t.returned_3d, t.matured_3d)}</td>
+                    <td className="py-2 ps-3 tabular-nums text-primary-800">{pct(t.returned_7d, t.matured_7d)}</td>
                   </tr>
                 ))
               )}
