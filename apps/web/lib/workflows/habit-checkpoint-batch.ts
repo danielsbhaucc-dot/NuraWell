@@ -692,6 +692,15 @@ export function isUserRespondedRecently(
 const TRUE_ACTIVE_WINDOW_DAYS = 14;
 const TRUE_ACTIVE_LONG_WINDOW_DAYS = 45;
 
+/**
+ * Maps whose activity lookup hit a query error. A missing signal there means "unknown", not
+ * "inactive": callers must not mark anyone churned or send dormancy touches from such a map.
+ */
+const INCOMPLETE_ACTIVITY = new WeakSet<Map<string, string | null>>();
+export function isActivityLookupIncomplete(map: Map<string, string | null>): boolean {
+  return INCOMPLETE_ACTIVITY.has(map);
+}
+
 async function mergeTrueActivitySignals(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   admin: any,
@@ -762,15 +771,6 @@ async function mergeTrueActivitySignals(
     }
   }
 
-}
-
-/**
- * Maps whose activity lookup hit a query error. A missing signal there means "unknown", not
- * "inactive": callers must not mark anyone churned or send dormancy touches from such a map.
- */
-const INCOMPLETE_ACTIVITY = new WeakSet<Map<string, string | null>>();
-export function isActivityLookupIncomplete(map: Map<string, string | null>): boolean {
-  return INCOMPLETE_ACTIVITY.has(map);
 }
 
 export async function fetchTrueLastActiveByUser(

@@ -141,18 +141,18 @@ export function applyAutoFixRulesSafely(
   rules: StyleRule[],
   opts: { firstName?: string | null; gender?: NotifyGender } = {}
 ): { text: string; applied: StyleRule[]; skipped: StyleRule[] } {
-  let t = text;
+  let current = text;
   const applied: StyleRule[] = [];
   const skipped: StyleRule[] = [];
-  for (const r of rules) {
-    const one = applyAutoFixRules(t, [r]);
+  for (const rule of rules) {
+    const one = applyAutoFixRules(current, [rule]);
     if (!one.applied.length) continue;
-    if (passesGateNoWorse(t, one.text, opts)) {
-      t = one.text;
-      applied.push(r);
-    } else skipped.push(r);
+    if (passesGateNoWorse(current, one.text, opts)) {
+      current = one.text;
+      applied.push(rule);
+    } else skipped.push(rule);
   }
-  return { text: t, applied, skipped };
+  return { text: current, applied, skipped };
 }
 
 export const LEARN_SYSTEM = `You maintain a short style list for Hebrew push notifications written by a warm, casual male coach.

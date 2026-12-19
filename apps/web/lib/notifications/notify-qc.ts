@@ -73,10 +73,10 @@ export function passesGateNoWorse(
   next: string,
   opts: { firstName?: string | null; gender?: NotifyGender }
 ): boolean {
-  const o = { firstName: opts.firstName, gender: opts.gender, maxChars: 100_000, minChars: 1 };
-  const after = validateNotifyText(next, o);
+  const gateOpts = { firstName: opts.firstName, gender: opts.gender, maxChars: 100_000, minChars: 1 };
+  const after = validateNotifyText(next, gateOpts);
   if (after.ok) return true;
-  const before = validateNotifyText(prev, o);
+  const before = validateNotifyText(prev, gateOpts);
   return !before.ok && before.reason === after.reason;
 }
 
