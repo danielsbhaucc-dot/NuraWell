@@ -11,20 +11,25 @@ const REVEAL_MS = 20_000;
 type VaultItem = { ref: string; kind: VaultKind; label: string; last4: string | null; created_at: string };
 
 const fmtDate = (iso: string) => {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' });
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' });
 };
 
 const errText = (status: number) =>
   status === 429 ? 'יותר מדי ניסיונות. אפשר לנסות שוב בעוד כמה דקות.' : status === 404 ? 'הפריט כבר לא נמצא בכספת.' : 'משהו השתבש. אפשר לנסות שוב.';
 
-/** The owner's stored items: label + last 4, reveal for 20s (never copied to chat), two-step delete. Loads lazily. */
+// design-lint-allow: approved vault design is self-contained (on-dark accents measured >=4.5:1 on #047857)
+const VAULT_ITEMS_CSS = '.nw-vault__items{margin-top:14px;border-top:1px solid #6ee7b740;padding-top:4px}.nw-vault__okitems{text-align:start}.nw-vault__toggle{display:flex;width:100%;min-height:44px;align-items:center;justify-content:space-between;background:none;border:0;color:#f6f2e9;font-size:14px;font-weight:700;cursor:pointer;padding:0 2px}.nw-vault__list{list-style:none;margin:0;padding:0}.nw-vault__row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #6ee7b726}.nw-vault__meta{display:flex;flex-direction:column;min-width:0;gap:2px}.nw-vault__name{font-size:14px;color:#f6f2e9}.nw-vault__name bdi{font-family:ui-monospace,monospace;letter-spacing:1px}.nw-vault__date{font-size:12px;color:#f6f2e9}.nw-vault__value{font:600 15px/1.4 ui-monospace,monospace;color:#f6f2e9;word-break:break-all;text-align:right}.nw-vault__acts{display:flex;gap:6px;flex-shrink:0}.nw-vault__act{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;background:none;border:1px solid #6ee7b799;color:#f6f2e9;font-size:13.5px;font-weight:600;cursor:pointer}.nw-vault__act--danger{border-color:#fbbf24;border-width:2px;color:#f6f2e9}.nw-vault__act:disabled{opacity:.6;cursor:default}.nw-vault__act:focus-visible,.nw-vault__toggle:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}.nw-vault__err{font-size:12.5px;font-weight:700;color:#f6f2e9;margin:6px 0}.nw-vault__msg{font-size:12.5px;color:#f6f2e9;margin:6px 0;line-height:1.6}';
+
 /** Plain button for the bespoke vault CSS (always type=button). */
+// skipcq: JS-0067 -- ES module scope, not a global
 function VaultBtn(props: ButtonHTMLAttributes<HTMLButtonElement>) {
   // design-lint-allow: approved vault design uses its own scoped CSS, not the light-surface ui primitives
   return <button type="button" {...props} className={props.className} />;
 }
 
+/** The owner's stored items: label + last 4, reveal for 20s (never copied to chat), two-step delete. Loads lazily. */
+// skipcq: JS-0067 -- ES module scope, not a global
 function VaultItems() {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<VaultItem[] | null>(null);
@@ -62,7 +67,7 @@ function VaultItems() {
     const next = !open;
     setOpen(next);
     if (!next) { hide(); setConfirm(''); }
-    if (next && items === null && !loading) void load();
+    if (next && items === null && !loading) load().catch(() => undefined);
   };
 
   const reveal = async (ref: string) => {
@@ -115,7 +120,7 @@ function VaultItems() {
           {loading ? <p className="nw-vault__msg" role="status">טוען…</p> : null}
           {error ? <p className="nw-vault__err" role="alert">⚠ {error}</p> : null}
           {items && !items.length && !loading ? <p className="nw-vault__msg">עוד לא שמרת כאן פריטים.</p> : null}
-          {items && items.length ? (
+          {items?.length ? (
             <ul className="nw-vault__list">
               {items.map((it) => {
                 const isShown = shown?.ref === it.ref;
@@ -131,14 +136,14 @@ function VaultItems() {
                     <div className="nw-vault__acts">
                       {confirm === it.ref ? (
                         <>
-                          <VaultBtn className="nw-vault__act nw-vault__act--danger" disabled={busy === it.ref} onClick={() => void remove(it.ref)}>
+                          <VaultBtn className="nw-vault__act nw-vault__act--danger" disabled={busy === it.ref} onClick={() => { remove(it.ref).catch(() => undefined); }}>
                             למחוק לצמיתות?
                           </VaultBtn>
                           <VaultBtn className="nw-vault__act" onClick={() => setConfirm('')}>ביטול</VaultBtn>
                         </>
                       ) : (
                         <>
-                          <VaultBtn className="nw-vault__act" disabled={busy === it.ref} aria-pressed={isShown} onClick={() => void reveal(it.ref)}>
+                          <VaultBtn className="nw-vault__act" disabled={busy === it.ref} aria-pressed={isShown} onClick={() => { reveal(it.ref).catch(() => undefined); }}>
                             {isShown ? 'הסתר' : 'הצג'}
                           </VaultBtn>
                           <VaultBtn className="nw-vault__act" disabled={busy === it.ref} onClick={() => setConfirm(it.ref)}>מחק</VaultBtn>
@@ -150,14 +155,16 @@ function VaultItems() {
               })}
             </ul>
           ) : null}
-          {items && items.length ? <p className="nw-vault__msg">הערך מוצג ל-20 שניות ואז מוסתר. הוא לא נשלח לשיחה.</p> : null}
+          {items?.length ? <p className="nw-vault__msg">הערך מוצג ל-20 שניות ואז מוסתר. הוא לא נשלח לשיחה.</p> : null}
         </div>
       ) : null}
     </div>
   );
 }
 
+// skipcq: JS-R1005 -- one form with three modes (input, saved, items) sharing state; split would duplicate the approved markup
 /** Vault-style secure input (approved design). The value goes only to /api/v1/secure-vault — never into chat or AI. */
+// skipcq: JS-0067 -- ES module export, not a global
 export function SecureVaultBox({ onSaved, onClose, field, initialKind, initialValue }: Props) {
   const [kind, setKind] = useState<VaultKind>(initialKind ?? 'id');
   const [value, setValue] = useState(initialValue ?? '');
@@ -319,5 +326,3 @@ const VAULT_CSS = `
 @media (prefers-reduced-motion:reduce){.nw-vault *,.nw-vault:before{animation:none!important;transition:none!important}}
 `;
 
-// design-lint-allow: approved vault design is self-contained (on-dark accents measured >=4.5:1 on #047857)
-const VAULT_ITEMS_CSS = `.nw-vault__items{margin-top:14px;border-top:1px solid #6ee7b740;padding-top:4px}.nw-vault__okitems{text-align:start}.nw-vault__toggle{display:flex;width:100%;min-height:44px;align-items:center;justify-content:space-between;background:none;border:0;color:#f6f2e9;font-size:14px;font-weight:700;cursor:pointer;padding:0 2px}.nw-vault__list{list-style:none;margin:0;padding:0}.nw-vault__row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #6ee7b726}.nw-vault__meta{display:flex;flex-direction:column;min-width:0;gap:2px}.nw-vault__name{font-size:14px;color:#f6f2e9}.nw-vault__name bdi{font-family:ui-monospace,monospace;letter-spacing:1px}.nw-vault__date{font-size:12px;color:#f6f2e9}.nw-vault__value{font:600 15px/1.4 ui-monospace,monospace;color:#f6f2e9;word-break:break-all;text-align:right}.nw-vault__acts{display:flex;gap:6px;flex-shrink:0}.nw-vault__act{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;background:none;border:1px solid #6ee7b799;color:#f6f2e9;font-size:13.5px;font-weight:600;cursor:pointer}.nw-vault__act--danger{border-color:#fbbf24;border-width:2px;color:#f6f2e9}.nw-vault__act:disabled{opacity:.6;cursor:default}.nw-vault__act:focus-visible,.nw-vault__toggle:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}.nw-vault__err{font-size:12.5px;font-weight:700;color:#f6f2e9;margin:6px 0}.nw-vault__msg{font-size:12.5px;color:#f6f2e9;margin:6px 0;line-height:1.6}`;

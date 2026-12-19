@@ -168,8 +168,8 @@ export const DETECTORS: Det[] = [
     re: new RegExp(`(?:^|[^${H}])(?:ו|ש|ל|ה)?(?:אישתי|האישה\\s+שלי|הבעל\\s+שלי|אחי|אחיי|גיסי|גיסתי|חמי|חמותי|חותני|חותנתי|נכדי|נכדתי|(?:ה)?(?:בוס|מנהל|מנהלת|שכן|שכנה|ילד|ילדה|נכד|נכדה|קולגה|מאמן|מאמנת|מטפל|מטפלת|פסיכולוג|פסיכולוגית|רופא|רופאה|דיאטנית|דיאטן|בן\\s+דוד|בת\\s+דודה|חבר\\s+הכי\\s+טוב|חברה\\s+הכי\\s+טובה)\\s+שלי|עמית(?:ה)?\\s+לעבודה)\\s*,?\\s+([${H}]{2,})(?![${H}])`, 'g'),
     group: 1,
     valid: (_m, g) => {
-      const v = (g[0] ?? '').trim();
-      return v.length >= 2 && !NOT_A_NAME.has(v) && !KIN_NOT_NAME.has(v);
+      const candidate = (g[0] ?? '').trim();
+      return candidate.length >= 2 && !NOT_A_NAME.has(candidate) && !KIN_NOT_NAME.has(candidate);
     },
   },
   // English, any case: "my name is daniel", "call me dan", "my friend sarah"; "i'm / im / this is" only with a known name

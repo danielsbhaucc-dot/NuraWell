@@ -16,6 +16,7 @@ const noStore = { 'cache-control': 'no-store, private', pragma: 'no-cache' };
  * Shows the owner one of their own vault values (decrypted with AAD = their user id).
  * Strictly rate limited, audited as user_reveal (never the value), never cached, never logged.
  */
+// skipcq: JS-0067 -- ES module export, not a global
 export async function POST(request: Request) {
   const auth = await requireApiSession(request);
   if (!auth.ok) return auth.response;
@@ -26,9 +27,9 @@ export async function POST(request: Request) {
   if (!rl.ok) return rateLimitResponse(rl);
   const raw = await readJsonBody(request);
   if (!raw.ok) return raw.response;
-  const p = schema.safeParse(raw.value);
-  if (!p.success) return NextResponse.json({ error: 'Invalid body' }, { status: 400, headers: noStore });
-  const res = await revealVaultItem(createAdminClient(), auth.user.id, p.data.ref);
+  const parsed = schema.safeParse(raw.value);
+  if (!parsed.success) return NextResponse.json({ error: 'Invalid body' }, { status: 400, headers: noStore });
+  const res = await revealVaultItem(createAdminClient(), auth.user.id, parsed.data.ref);
   if (!res.ok) return NextResponse.json({ error: res.reason }, { status: res.reason === 'not_found' ? 404 : 500, headers: noStore });
   return NextResponse.json({ value: res.value }, { headers: noStore });
 }

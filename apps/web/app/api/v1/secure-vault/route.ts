@@ -16,6 +16,7 @@ const noStore = { 'cache-control': 'no-store' };
 const rlFail = () => ({ ok: false as const, limit: 0, remaining: 0, resetAt: Date.now() + 60_000 });
 
 /** Stores an encrypted value; responds with a reference + type-only chat notice. The value is never logged or returned. */
+// skipcq: JS-0067 -- ES module export, not a global
 export async function POST(request: Request) {
   const auth = await requireApiSession(request);
   if (!auth.ok) return auth.response;
@@ -34,6 +35,7 @@ export async function POST(request: Request) {
 }
 
 /** The owner's items: type, label, last 4 digits (cards/bank only) and date. Never ciphertext or value. */
+// skipcq: JS-0067 -- ES module export, not a global
 export async function GET(request: Request) {
   const auth = await requireApiSession(request);
   if (!auth.ok) return auth.response;
@@ -48,6 +50,7 @@ export async function GET(request: Request) {
 }
 
 /** DELETE ?ref=[[VAULT:xxxxxxxx]] — removes one of the owner's items; audited as user_delete. */
+// skipcq: JS-0067 -- ES module export, not a global
 export async function DELETE(request: Request) {
   const auth = await requireApiSession(request);
   if (!auth.ok) return auth.response;

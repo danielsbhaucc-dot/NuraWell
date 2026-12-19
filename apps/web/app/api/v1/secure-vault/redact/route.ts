@@ -20,6 +20,7 @@ const noStore = { 'cache-control': 'no-store' };
  * then removes every copy from chat history, summaries, memories, dossier and vectors.
  * Nothing is deleted unless the value is safely in the vault first.
  */
+// skipcq: JS-0067 -- ES module export, not a global
 export async function POST(request: Request) {
   const auth = await requireApiSession(request);
   if (!auth.ok) return auth.response;

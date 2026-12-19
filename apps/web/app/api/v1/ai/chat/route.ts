@@ -3395,7 +3395,7 @@ async function handleChatPost(request: Request) {
          * file, the dossier batch and the pending memory log wait for it (bounded) so they never keep
          * the pre-edit wording.
          */
-        let settleFinalReply: (text: string | null) => void = () => {};
+        let settleFinalReply: ((text: string | null) => void) | null = null;
         const finalReplyPromise = new Promise<string | null>((resolve) => {
           settleFinalReply = resolve;
         });
@@ -3403,7 +3403,10 @@ async function handleChatPost(request: Request) {
           (await Promise.race([finalReplyPromise, new Promise<null>((r) => setTimeout(() => r(null), 20_000))])) ?? assistantText;
         /** QC reads the stored row → runs after persistence, awaited at the end of this handler. */
         const runReplyQc = async () => {
-          if (interruptedTurn) return settleFinalReply(null);
+          if (interruptedTurn) {
+            settleFinalReply?.(null);
+            return;
+          }
           // Post-send quality check (cheap model, fail-silent, flag + daily cap). Runs only after
           // the reply was delivered and stored, so it never adds latency. Redacted turns never get here.
           try {
@@ -3421,12 +3424,12 @@ async function handleChatPost(request: Request) {
               crisis: crisisSignal.redFlag,
               firstName,
             });
-            settleFinalReply(qc.status === 'edited' ? qc.fixed : null);
+            settleFinalReply?.(qc.status === 'edited' ? qc.fixed : null);
             if (qc.status !== 'disabled') {
               console.info('[ai/chat]', { debug_id: debugId, stage: 'reply_qc', status: qc.status, ...('reason' in qc ? { reason: qc.reason } : {}) });
             }
           } catch {
-            settleFinalReply(null);
+            settleFinalReply?.(null);
           }
         };
 

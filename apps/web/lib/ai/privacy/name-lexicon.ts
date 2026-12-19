@@ -56,14 +56,14 @@ export function editDistance(a: string, b: string, cap = 3): number {
     const cur = [i];
     let rowMin = i;
     for (let j = 1; j <= b.length; j++) {
-      const v = Math.min(prev[j]! + 1, cur[j - 1]! + 1, prev[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
-      cur.push(v);
-      if (v < rowMin) rowMin = v;
+      const cost = Math.min((prev[j] ?? 0) + 1, (cur[j - 1] ?? 0) + 1, (prev[j - 1] ?? 0) + (a[i - 1] === b[j - 1] ? 0 : 1));
+      cur.push(cost);
+      if (cost < rowMin) rowMin = cost;
     }
     if (rowMin > cap) return cap + 1;
     prev = cur;
   }
-  return prev[b.length]!;
+  return prev[b.length] ?? cap + 1;
 }
 
 /** "קוראים" written with a typo / missing or swapped letter: "קואעים", "קורים", "קוראם", "קראים" */
@@ -73,7 +73,7 @@ export function isCallVerbTypo(word: string): boolean {
   return ['קוראים', 'קורים', 'קוראין'].some((t) => editDistance(word, t, 2) <= 2);
 }
 
-const alt = (xs: readonly string[]) => [...new Set(xs)].sort((a, b) => b.length - a.length).map((x) => x.replace(/-/g, '\\-')).join('|');
+const alt = (xs: readonly string[]) => [...new Set(xs)].sort((a, b) => b.length - a.length).map((x) => x.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')).join('|');
 export const HE_CLEAR_ALT = alt(HE_NAMES_CLEAR);
 export const HE_ANY_ALT = alt([...HE_NAMES_CLEAR, ...HE_NAMES_SOFT]);
 export const EN_ALT = alt(EN_NAMES);

@@ -2,9 +2,10 @@ import { NextResponse } from 'next/server';
 import { authorizeCronRequest } from '@/lib/api/authorize-cron';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { autoCloseStaleSessionsBatch } from '@/lib/ai/chat-sessions/auto-close-stale-sessions';
-import { recordCronRun } from '@/lib/notifications/cron-heartbeat';
+import { recordCronRun } from '@/lib/module-api/notifications/lib-notifications-cron-heartbeat';
 
 /** numeric heartbeat counts: one per step result field + errors (no text, no user data) */
+// skipcq: JS-0067 -- ES module export, not a global
 export function memoryPipelineCounts(out: Record<string, unknown>): Record<string, number> {
   const counts: Record<string, number> = { full: out.full ? 1 : 0, step_errors: 0 };
   for (const [step, v] of Object.entries(out)) {
@@ -30,6 +31,7 @@ export const dynamic = 'force-dynamic';
  *  Also kicked once a day by the master cron (QStash publish, ?full=1) so the chain runs even if
  *  the hourly schedule is missing.
  */
+// skipcq: JS-0067 -- ES module export, not a global
 export async function POST(request: Request) {
   const authError = await authorizeCronRequest(request);
   if (authError) return authError;
@@ -69,6 +71,7 @@ export async function POST(request: Request) {
   return NextResponse.json({ ok: true, ...out });
 }
 
+// skipcq: JS-0067 -- ES module export, not a global
 export function GET() {
   return NextResponse.json({ error: 'POST only' }, { status: 405, headers: { Allow: 'POST' } });
 }
