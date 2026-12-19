@@ -13,18 +13,18 @@ describe('patterns: weekday × time of day', () => {
       ev('2026-12-14T19:10:00Z', 'slip'),
       ev('2026-12-10T08:00:00Z', 'missed'),
     ];
-    const c = detectPatternCandidates(events);
-    const slot = c.find((x) => x.kind === 'hard_slot');
+    const candidates = detectPatternCandidates(events);
+    const slot = candidates.find((x) => x.kind === 'hard_slot');
     expect(slot?.key).toBe('hard_slot_1_evening');
     expect(slot?.summaryHe).toContain('שני');
     expect(slot?.summaryHe).toContain('בערב');
     expect(slot?.evidenceDates).toEqual(['2026-12-07', '2026-12-14']);
-    expect(c.some((x) => x.key === 'hard_weekday_1')).toBe(false);
+    expect(candidates.some((x) => x.key === 'hard_weekday_1')).toBe(false);
   });
 
   it('needs two different dates: one bad Monday is not a pattern', () => {
-    const c = detectPatternCandidates([ev('2026-12-07T19:00:00Z', 'slip'), ev('2026-12-07T20:00:00Z', 'missed')]);
-    expect(c.some((x) => x.kind === 'hard_slot')).toBe(false);
+    const candidates = detectPatternCandidates([ev('2026-12-07T19:00:00Z', 'slip'), ev('2026-12-07T20:00:00Z', 'missed')]);
+    expect(candidates.some((x) => x.kind === 'hard_slot')).toBe(false);
   });
 });
 
@@ -50,16 +50,16 @@ describe('patterns: what Almog sees', () => {
     },
   };
   it('on Monday morning: reasons, what happens before, and "the evening is still ahead"', () => {
-    const s = formatBehaviorPatterns([row], new Date('2026-12-21T07:00:00Z')); // Monday 09:00 Israel
-    expect(s).toContain('יום עבודה עד מאוחר (7.12)');
-    expect(s).toContain('מגיע הביתה רעב');
-    expect(s).toContain('הערב עוד לפנינו');
-    expect(s).toContain('בוא נהיה חכמים');
-    expect(s).not.toMatch(/\[[^\]]*\]/);
+    const block = formatBehaviorPatterns([row], new Date('2026-12-21T07:00:00Z')); // Monday 09:00 Israel
+    expect(block).toContain('יום עבודה עד מאוחר (7.12)');
+    expect(block).toContain('מגיע הביתה רעב');
+    expect(block).toContain('הערב עוד לפנינו');
+    expect(block).toContain('בוא נהיה חכמים');
+    expect(block).not.toMatch(/\[[^\]]*\]/);
   });
   it('the day before: offer the small plan', () => {
-    const s = formatBehaviorPatterns([row], new Date('2026-12-20T16:00:00Z')); // Sunday
-    expect(s).toContain('מחר שני');
-    expect(s).toContain('הכנה לערב שני');
+    const block = formatBehaviorPatterns([row], new Date('2026-12-20T16:00:00Z')); // Sunday
+    expect(block).toContain('מחר שני');
+    expect(block).toContain('הכנה לערב שני');
   });
 });

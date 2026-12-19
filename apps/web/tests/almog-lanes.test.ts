@@ -98,9 +98,9 @@ describe('almog lanes: repeats and stance', () => {
   });
 
   it('tells the writer what a worry loop needs, without naming a model', () => {
-    const s = laneStancePrompt('reassure', 2)!;
-    expect(s).toContain('פעם 3');
-    expect(s).toContain('פחד');
+    const stance = laneStancePrompt('reassure', 2) ?? '';
+    expect(stance).toContain('פעם 3');
+    expect(stance).toContain('פחד');
     for (const lane of ['reassure', 'truth', 'spar', 'spam'] as const) {
       expect(laneStancePrompt(lane, 0)).not.toMatch(/claude|grok|gpt|llama|gemini/i);
     }

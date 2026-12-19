@@ -19,6 +19,7 @@ const SEP = '[\\s\\-./]?';
  * match the same digits with or without separators ("123-456 789" == "123456789").
  * Linear: at most one optional separator between consecutive digits.
  */
+// skipcq: JS-0067 -- ES module export, not a global
 export function vaultValueMatcher(value: string): RegExp | null {
   const v = value.trim();
   if (v.length < 4) return null;
@@ -33,12 +34,14 @@ export function vaultValueMatcher(value: string): RegExp | null {
 
 export const vaultMark = (kind: VaultKind) => `🔒[${VAULT_KIND_LABEL[kind]} בכספת]`;
 
+// skipcq: JS-0067 -- ES module export, not a global
 export function redactVaultValue(text: string, re: RegExp, mark: string): string {
   re.lastIndex = 0;
   return text.replace(re, mark);
 }
 
 /** Deep copy with the value replaced in every string. */
+// skipcq: JS-0067 -- ES module export, not a global
 export function redactVaultJson(value: unknown, re: RegExp, mark: string): unknown {
   if (typeof value === 'string') return redactVaultValue(value, re, mark);
   if (Array.isArray(value)) return value.map((v) => redactVaultJson(v, re, mark));
@@ -78,6 +81,7 @@ const QUOTE_TABLES: EncTextTable[] = [
   'almog_assignments',
 ];
 
+// skipcq: JS-0067 -- ES module export, not a global
 export async function scrubVaultValue(
   admin: SupabaseClient,
   userId: string,

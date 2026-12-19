@@ -21,6 +21,10 @@ export const PII_KIND_PLACEHOLDER: Record<PiiKind, string> = {
 };
 
 const H = '\\u05D0-\\u05EA';
+import { EN_ALT, EN_NAMES, HE_ANY_ALT, HE_CLEAR_ALT, HE_SURNAME_ALT, isCallVerbTypo } from './name-lexicon';
+const EN_NAME_SET = new Set<string>(EN_NAMES);
+/** a name, optionally followed by a known surname ("דניאל כהן") */
+const HE_FULL = (names: string) => `(?:${names})(?:\\s+(?:${HE_SURNAME_ALT}))?`;
 const digits = (s: string) => s.replace(/\D/g, '');
 
 export function luhnValid(num: string): boolean {
@@ -58,7 +62,8 @@ export function ibanValid(raw: string): boolean {
   return m === 1;
 }
 
-type Det = { kind: PiiKind; re: RegExp; valid?: (m: string, groups: string[]) => boolean; group?: number };
+/** pick: which capture is the value, when a regex captures more than one thing (trigger word + name) */
+type Det = { kind: PiiKind; re: RegExp; valid?: (m: string, groups: string[]) => boolean; group?: number; pick?: (caps: (string | undefined)[]) => string | undefined };
 
 const NOT_DIGIT_BEFORE = '(?<![\\w.,/]|[0-9a-fA-F]-)';
 const NOT_DIGIT_AFTER = '(?![\\w]|-[0-9a-fA-F])';
@@ -131,6 +136,62 @@ export const DETECTORS: Det[] = [
       return v.length >= 2 && !NOT_A_NAME.has(v.split(/\s+/)[0].toLowerCase());
     },
   },
+  // "שמי דניאל", "השם שלי זה דניאל" (no colon / "הוא" needed)
+  {
+    kind: 'PERSON',
+    re: new RegExp(`(?:^|[^${H}])(?:(?:שמי|שמו|שמה)\\s+(?:זה\\s+|הוא\\s+|היא\\s+)?(${HE_FULL(HE_ANY_ALT)})|השם\\s+(?:שלי|שלו|שלה)\\s+(?:זה\\s+|הוא\\s+|היא\\s+)?([${H}]{2,}(?:\\s+(?:${HE_SURNAME_ALT}))?))(?![${H}])`, 'g'),
+    group: 1,
+    valid: (_m, g) => !NOT_A_NAME.has((g[0] ?? '').split(/\s+/)[0] ?? '') && !KIN_NOT_NAME.has((g[0] ?? '').split(/\s+/)[0] ?? ''),
+  },
+  // typo in the naming verb: "קואעים לי דניאל", "קורים לי", "קוראם לו"
+  {
+    kind: 'PERSON',
+    re: new RegExp(`(?:^|[^${H}])([${H}]{4,8})\\s+(?:לי|לו|לה)\\s*[:\\-]?\\s+([${H}]{2,}(?:\\s+(?:${HE_SURNAME_ALT}))?)(?![${H}])`, 'g'),
+    valid: (_m, g) => isCallVerbTypo(g[0] ?? '') && !NOT_A_NAME.has((g[1] ?? '').split(/\s+/)[0] ?? ''),
+    pick: (c) => c[1],
+  },
+  // the verb dropped altogether: "לי דניאל" / "ולי דניאל" at the start of a message or sentence (known names only)
+  {
+    kind: 'PERSON',
+    re: new RegExp(`(?:^|[.!?,;:\\n]\\s*)ו?לי\\s+(${HE_FULL(HE_ANY_ALT)})(?![${H}])`, 'g'),
+    group: 1,
+  },
+  // clear first names anywhere, also with ו/ל ("ודניאל", "לדניאל"); words that are also names wait for a context above
+  {
+    kind: 'PERSON',
+    re: new RegExp(`(?<![${H}])(?:ו?ל|ו)?(${HE_FULL(HE_CLEAR_ALT)})(?![${H}])`, 'g'),
+    group: 1,
+  },
+  // more relatives and people around the user, incl. common misspellings ("אישתי", "הבוס שלי", "חמותי")
+  {
+    kind: 'PERSON',
+    re: new RegExp(`(?:^|[^${H}])(?:ו|ש|ל|ה)?(?:אישתי|האישה\\s+שלי|הבעל\\s+שלי|אחי|אחיי|גיסי|גיסתי|חמי|חמותי|חותני|חותנתי|נכדי|נכדתי|(?:ה)?(?:בוס|מנהל|מנהלת|שכן|שכנה|ילד|ילדה|נכד|נכדה|קולגה|מאמן|מאמנת|מטפל|מטפלת|פסיכולוג|פסיכולוגית|רופא|רופאה|דיאטנית|דיאטן|בן\\s+דוד|בת\\s+דודה|חבר\\s+הכי\\s+טוב|חברה\\s+הכי\\s+טובה)\\s+שלי|עמית(?:ה)?\\s+לעבודה)\\s*,?\\s+([${H}]{2,})(?![${H}])`, 'g'),
+    group: 1,
+    valid: (_m, g) => {
+      const v = (g[0] ?? '').trim();
+      return v.length >= 2 && !NOT_A_NAME.has(v) && !KIN_NOT_NAME.has(v);
+    },
+  },
+  // English, any case: "my name is daniel", "call me dan", "my friend sarah"; "i'm / im / this is" only with a known name
+  {
+    kind: 'PERSON',
+    re: /\b(?:my\s+name\s+is|my\s+name's|name's|call\s+me|i'?m\s+called|my\s+(?:friend|boss|coworker|colleague|neighbou?r|cousin|grandma|grandpa|aunt|uncle|wife|husband|son|daughter|brother|sister|partner|mom|dad|mother|father|therapist|coach))\s*,?\s+([a-z]{2,})\b/gi,
+    group: 1,
+    valid: (_m, g) => !NOT_A_NAME.has((g[0] ?? '').toLowerCase()) && !/^(?:is|was|said|says|and|but|who|that|very|really|so|too)$/i.test(g[0] ?? ''),
+  },
+  {
+    kind: 'PERSON',
+    re: new RegExp(`\\b(?:i'?m|i\\s+am|this\\s+is|it'?s)\\s+(${EN_ALT})\\b`, 'gi'),
+    group: 1,
+    valid: (_m, g) => EN_NAME_SET.has((g[0] ?? '').toLowerCase()),
+  },
+  // address without the word "רחוב": "גר בהרצל 12", "הכתובת שלי היא ביאליק 4 דירה 3, רמת גן", "i live at 12 Oak St"
+  {
+    kind: 'ADDRESS',
+    re: new RegExp(`(?:^|[^${H}])(?:גר|גרה|גרים|גרות|מתגורר|מתגוררת|מתגוררים|הכתובת\\s+(?:שלי|שלנו|שלו|שלה)(?:\\s+(?:היא|זה))?|כתובת(?:\\s+(?:מגורים|למשלוח))?)\\s*[:\\-]?\\s*(?:ברחוב\\s+|ברח['׳]\\s*)?(?!(?:ב|ל)?(?:עם|פה|כאן|שם|לבד|עוד|כבר|איתם|איתה|איתו|ליד|קרוב|בערך|רק|כמעט|מעל|מתחת)\\s)([${H}"״'׳\\-]{2,}(?:\\s+[${H}"״'׳\\-]{2,}){0,2}\\s+\\d{1,4}(?!\\s*(?:שנים|שנה|חודשים|חודש|ימים|שבועות|שותפים|שותפות|ילדים|אנשים|דקות|שעות|קומות|חדרים))[א-ת]?(?:\\s*(?:\\/|דירה|ד['׳])\\s*\\d{1,4})?(?:\\s*,\\s*[${H}\\-]{2,}(?:\\s+[${H}\\-]{2,})?)?)`, 'g'),
+    group: 1,
+  },
+  { kind: 'ADDRESS', re: /\b(?:i\s+live\s+(?:at|on)|my\s+address\s+is|address:)\s+(\d{1,5}\s+[A-Za-z]+(?:\s+[A-Za-z]+){0,3})/gi, group: 1 },
 ];
 
 /** Applies all detectors; `onMatch` returns the placeholder for a detected value. */
@@ -144,8 +205,8 @@ export function applyPiiDetectors(text: string, onMatch: (value: string, kind: P
       const caps = args.slice(1, 1 + nCaps) as (string | undefined)[];
       if (m.includes('[[')) return m;
       if (d.valid && !d.valid(m, caps.filter((c): c is string => typeof c === 'string'))) return m;
-      if (d.group) {
-        const val = caps.find((c): c is string => typeof c === 'string' && c.trim().length > 0)?.trim();
+      if (d.group || d.pick) {
+        const val = (d.pick ? d.pick(caps) : caps.find((c): c is string => typeof c === 'string' && c.trim().length > 0))?.trim();
         if (!val) return m;
         const idx = m.lastIndexOf(val);
         return m.slice(0, idx) + onMatch(val, d.kind) + m.slice(idx + val.length);

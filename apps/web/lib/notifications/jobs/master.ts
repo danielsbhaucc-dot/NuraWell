@@ -871,9 +871,19 @@ async function runMasterCron() {
     }
   }
 
-  // --- Memory consolidation (05:00 master cron) — pending_chat_logs → user_insights
+  // --- Nightly memory chain (session close → rollups → behaviour patterns) in its own invocation
+  let memoryPipelineKick: { ok: boolean; reason?: string } | null = null;
+  if (process.env.MEMORY_PIPELINE_KICK_FROM_MASTER?.trim() !== '0') {
+    const { kickCronRouteViaQstash } = await import('@/lib/api/kick-cron-route');
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
+    memoryPipelineKick = await kickCronRouteViaQstash('/api/v1/ai/cron/memory-pipeline?full=1', day);
+    console.log('[cron/master] memory_pipeline_kick', JSON.stringify(memoryPipelineKick));
+  }
+
+  // --- Memory consolidation — pending_chat_logs → user_insights. The kicked memory-pipeline run
+  //     (?full=1) consolidates too, so master does it itself only when that kick failed (no double run).
   let memoryConsolidation: Awaited<ReturnType<typeof runMemoryConsolidationBatch>> | null = null;
-  if (process.env.MEMORY_CONSOLIDATION_IN_MASTER?.trim() !== '0' && !pastDeadline('memory_consolidation')) {
+  if (process.env.MEMORY_CONSOLIDATION_IN_MASTER?.trim() !== '0' && !memoryPipelineKick?.ok && !pastDeadline('memory_consolidation')) {
     try {
       memoryConsolidation = await runMemoryConsolidationBatch(admin, { now: new Date() });
       console.log(
@@ -915,15 +925,6 @@ async function runMasterCron() {
     } catch (e) {
       errors.push(`field_v2_backfill: ${e instanceof Error ? e.message : String(e)}`);
     }
-  }
-
-  // --- Nightly memory chain (session close → rollups → behaviour patterns) in its own invocation
-  let memoryPipelineKick: { ok: boolean; reason?: string } | null = null;
-  if (process.env.MEMORY_PIPELINE_KICK_FROM_MASTER?.trim() !== '0') {
-    const { kickCronRouteViaQstash } = await import('@/lib/api/kick-cron-route');
-    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
-    memoryPipelineKick = await kickCronRouteViaQstash('/api/v1/ai/cron/memory-pipeline?full=1', day);
-    console.log('[cron/master] memory_pipeline_kick', JSON.stringify(memoryPipelineKick));
   }
 
   // --- Guide companion — סריקה יומית של מדריכים (Llama 4 / Groq)
@@ -1030,6 +1031,7 @@ async function runMasterCron() {
     },
     memory_consolidation: memoryConsolidation,
     memory_pipeline_kick: memoryPipelineKick,
+    memory_pipeline_kick_ok: memoryPipelineKick ? (memoryPipelineKick.ok ? 1 : 0) : -1,
     guide_companion: guideCompanion,
     notifications_sent:
       celebrated + churnNotificationsSent + journeyCompanionSent + kickoffWatchdogSent,

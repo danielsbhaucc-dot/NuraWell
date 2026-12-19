@@ -135,6 +135,7 @@ function israelWeekday(d: Date): number {
   return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(wd);
 }
 
+// skipcq: JS-0067 -- ES module export, not a global
 function israelHour(d: Date): number {
   return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', hour12: false }).format(d)) % 24;
 }
@@ -143,6 +144,8 @@ const DAYPART_START: Record<string, number> = { morning: 5, midday: 12, evening:
 const DAYPART_HE: Record<string, string> = { morning: 'הבוקר', midday: 'הצהריים', evening: 'הערב', night: 'הלילה' };
 
 /** Dated behaviour patterns from the nightly batch, with a "plan ahead" cue when the hard day is near. */
+// skipcq: JS-0067 -- ES module export, not a global
+// skipcq: JS-R1005 -- flat formatting of optional pattern fields; splitting scatters one prompt block
 export function formatBehaviorPatterns(
   rows: Array<{ insight_text: string; metadata: PatternMetaLite | null }>,
   now: Date

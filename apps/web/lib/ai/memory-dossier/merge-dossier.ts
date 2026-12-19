@@ -88,11 +88,13 @@ function mergeInsights(
 const WORRY_KEEP = 12;
 const WORRY_DAYS_KEEP = 30;
 
+// skipcq: JS-0067 -- ES module export, not a global
 function normalizeTopic(t: string): string {
   return t.normalize('NFC').replace(/[\s"'.,!?]+/g, ' ').trim().toLowerCase();
 }
 
 /** Merge worries by topic; each mention adds its date once, so re-running a batch is idempotent. */
+// skipcq: JS-0067 -- ES module export, not a global
 export function mergeRecurringWorries(
   current: unknown,
   incoming: DossierExtractionPatch['recurring_worries'],

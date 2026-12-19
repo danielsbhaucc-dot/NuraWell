@@ -34,10 +34,13 @@ function parseModelJsonPayload(raw: string): unknown | null {
   return null;
 }
 
+// skipcq: JS-0067 -- ES module export, not a global
 function isoDay(v: unknown): v is string {
   return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v));
 }
 
+// skipcq: JS-0067 -- ES module export, not a global
+// skipcq: JS-R1005 -- one guard per dossier field of untrusted model JSON
 function normalizePatch(parsed: unknown): DossierExtractionPatch {
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
   const row = parsed as Record<string, unknown>;
@@ -184,6 +187,8 @@ ${MEMORY_FACT_CATEGORIES.join(', ')}
 - recurring_worries: דאגה, פחד או שאלה מלחיצה שהמשתמש העלה (למשל "שיעלה במשקל אם יאכל בערב"). אם היא כבר מופיעה ב"דאגות קיימות", החזר בדיוק את אותו ניסוח של topic. שאלה עניינית רגילה היא לא דאגה.
 - אם משהו שהמשתמש אמר סותר משהו ישן בתיק, העדף את החדש (לפי התאריך).`;
 
+// skipcq: JS-0067 -- ES module export, not a global
+// skipcq: JS-R1005 -- parse + validate + merge guards of one model call; each branch is a guard clause
 export async function extractMemoryDossierPatch(params: {
   userMessage: string;
   /** dated conversation slice ("[YYYY-MM-DD] משתמש: ..."); when set it replaces userMessage/assistantMessage */

@@ -42,7 +42,8 @@ export async function POST(request: Request) {
     const res = await scrubVaultValue(admin, userId, p.data.value, p.data.kind);
     if (res.messages === 0) {
       // not in this user's chat: keep nothing we were not asked to keep
-      await admin.from('secure_vault_items').delete().eq('user_id', userId).eq('ref', saved.ref);
+      // (an item that was already in the vault before this request is the user's — keep it)
+      if (!saved.existing) await admin.from('secure_vault_items').delete().eq('user_id', userId).eq('ref', saved.ref);
       return NextResponse.json({ error: 'not_found' }, { status: 404, headers: noStore });
     }
     if (res.failed.length) console.warn('[secure-vault/redact] partial', { failed: res.failed });

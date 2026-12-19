@@ -417,6 +417,7 @@ function withChatPerfTiming(
   return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers });
 }
 
+// skipcq: JS-0067 -- ES module export, not a global
 function chatRouterProviderPrefs(model: string): Record<string, unknown> {
   if (CHAT_ROUTER_PROVIDER && /llama/i.test(model)) {
     return { provider: { only: [CHAT_ROUTER_PROVIDER], allow_fallbacks: false } };
@@ -1035,13 +1036,13 @@ const ROUTER_NEED_CODES = {
 
 function parseCompactRouterDecision(raw: unknown): ChatContextDecision | null {
   if (!raw || typeof raw !== 'object') return null;
-  const o = raw as { l?: unknown; w?: unknown; h?: unknown; n?: unknown };
-  const lane = laneFromClassifierJson(o);
+  const parsed = raw as { l?: unknown; w?: unknown; h?: unknown; n?: unknown };
+  const lane = laneFromClassifierJson(parsed);
   if (!lane) return null;
-  const codes = new Set(Array.isArray(o.n) ? o.n.filter((x): x is string => typeof x === 'string') : []);
+  const codes = new Set(Array.isArray(parsed.n) ? parsed.n.filter((x): x is string => typeof x === 'string') : []);
   const writer = routeForLane(lane, 'classifier').writer;
   const decision: ChatContextDecision = {
-    heavy_context: o.h === true || codes.size > 0,
+    heavy_context: parsed.h === true || codes.size > 0,
     needs_user_memory_rag: false,
     needs_system_knowledge_rag: false,
     needs_full_progress_report: false,
@@ -1060,12 +1061,12 @@ function parseCompactRouterDecision(raw: unknown): ChatContextDecision | null {
 
 /** JSON קטוע (max_tokens) — מחלצים w/h/n מה שנכתב עד החיתוך במקום ליפול להיוריסטיקה. */
 function salvageRouterJson(raw: string): ChatContextDecision | null {
-  const l = salvageLane(raw);
-  if (!l) return null;
+  const lane = salvageLane(raw);
+  if (!lane) return null;
   const h = /"h"\s*:\s*true/.test(raw);
   const nBlock = raw.match(/"n"\s*:\s*\[([^\]]*)/)?.[1] ?? '';
   const n = [...nBlock.matchAll(/"(\w+)"/g)].map((m) => m[1]!);
-  return parseCompactRouterDecision({ l, h, n });
+  return parseCompactRouterDecision({ l: lane, h, n });
 }
 
 /**
@@ -3389,9 +3390,20 @@ async function handleChatPost(request: Request) {
               }),
           }
         );
+        /**
+         * The reply as finally stored: the QC edit when there is one. Summaries, the live conversation
+         * file, the dossier batch and the pending memory log wait for it (bounded) so they never keep
+         * the pre-edit wording.
+         */
+        let settleFinalReply: (text: string | null) => void = () => {};
+        const finalReplyPromise = new Promise<string | null>((resolve) => {
+          settleFinalReply = resolve;
+        });
+        const finalAssistantText = async (): Promise<string> =>
+          (await Promise.race([finalReplyPromise, new Promise<null>((r) => setTimeout(() => r(null), 20_000))])) ?? assistantText;
         /** QC reads the stored row → runs after persistence, awaited at the end of this handler. */
         const runReplyQc = async () => {
-          if (interruptedTurn) return;
+          if (interruptedTurn) return settleFinalReply(null);
           // Post-send quality check (cheap model, fail-silent, flag + daily cap). Runs only after
           // the reply was delivered and stored, so it never adds latency. Redacted turns never get here.
           try {
@@ -3409,11 +3421,12 @@ async function handleChatPost(request: Request) {
               crisis: crisisSignal.redFlag,
               firstName,
             });
+            settleFinalReply(qc.status === 'edited' ? qc.fixed : null);
             if (qc.status !== 'disabled') {
               console.info('[ai/chat]', { debug_id: debugId, stage: 'reply_qc', status: qc.status, ...('reason' in qc ? { reason: qc.reason } : {}) });
             }
           } catch {
-            /* fail-silent */
+            settleFinalReply(null);
           }
         };
 
@@ -3432,12 +3445,13 @@ async function handleChatPost(request: Request) {
         after(async () => {
           try {
             const admin = createAdminClient();
+            const finalReply = await finalAssistantText();
             const updatedSummary = await updateSessionLiveConversationFile(admin, {
               sessionId,
               userId: user.id,
               previousFile: chatSession?.live_conversation_file,
               userMessage: lastUserText,
-              assistantMessage: assistantText,
+              assistantMessage: finalReply,
               turnAt: new Date().toISOString(),
             });
             if (updatedSummary) {
@@ -3452,7 +3466,7 @@ async function handleChatPost(request: Request) {
               userId: user.id,
               existingTitle: chatSession?.title ?? null,
               userMessage: lastUserText,
-              assistantMessage: assistantText,
+              assistantMessage: finalReply,
               liveFile: updatedSummary ?? chatSession?.live_conversation_file,
               messageCount: Number(chatSession?.message_count ?? 0) + 2,
               healthConsentOff,
@@ -3703,7 +3717,7 @@ async function handleChatPost(request: Request) {
                 .filter((m) => (m.role === 'user' || m.role === 'assistant') && m.text)
                 .slice(-MEMORY_BATCH_TURNS * 2)
                 .map((m) => `[${today}] ${m.role === 'user' ? 'משתמש' : 'אלמוג'}: ${m.text.slice(0, 900)}`);
-              slice.push(`[${today}] אלמוג: ${normalizeLine(assistantText).slice(0, 900)}`);
+              slice.push(`[${today}] אלמוג: ${normalizeLine(await finalAssistantText()).slice(0, 900)}`);
               const dossierIng = await ingestChatTurnIntoMemoryDossier({
                 adminSupabase: admin,
                 userId: user.id,
@@ -3745,7 +3759,7 @@ async function handleChatPost(request: Request) {
               const admin = createAdminClient();
               const rawChatText = formatChatTurnForPendingLog({
                 userMessage: lastUserText,
-                assistantMessage: assistantText,
+                assistantMessage: await finalAssistantText(),
               });
               const enqueue = await enqueuePendingChatLog({
                 admin,

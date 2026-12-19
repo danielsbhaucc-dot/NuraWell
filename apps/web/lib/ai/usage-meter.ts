@@ -160,8 +160,15 @@ export function meteredFetch(baseFetch?: typeof fetch, fixedMeta?: { userId?: st
     try {
       shield.assertNoRawPii(JSON.stringify(body));
     } catch {
-      // never prints the value; visible in Vercel logs for auditing
-      console.error('[pii-guard] residual identifier in outbound AI payload', { feature: ctx.feature ?? null, url });
+      // mask it in place instead of sending it raw; never prints the value
+      try {
+        body = JSON.parse(shield.maskResidual(JSON.stringify(body))) as Record<string, unknown>;
+        shield.assertNoRawPii(JSON.stringify(body));
+        console.warn('[pii-guard] residual identifier re-masked', { feature: ctx.feature ?? null, url });
+      } catch {
+        console.error('[pii-guard] blocked: identifier could not be masked', { feature: ctx.feature ?? null, url });
+        return new Response(JSON.stringify({ error: { message: 'pii_guard_blocked' } }), { status: 422, headers: { 'content-type': 'application/json' } });
+      }
     }
     if (!/openrouter\.ai/.test(url)) {
       return restoreAiResponse(await base(input, { ...init, body: JSON.stringify(body) }), shield);

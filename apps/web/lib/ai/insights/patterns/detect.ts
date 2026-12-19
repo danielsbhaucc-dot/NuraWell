@@ -63,15 +63,18 @@ const MIN_SHARE = 0.4; // and the slot holds ≥40% of all struggle events
 const SLIP_RE =
   /(?:נפלתי|זללתי|נשנשתי|התפרקתי|דפקתי את|הרסתי את|יצאתי מהתוכנית|אכלתי (?:את )?כל|אכלתי (?:המון|יותר מדי|בלי הפסקה|בלי שליטה)|פתחתי את המקרר|דילגתי|פספסתי|לא עשיתי|לא הצלחתי|ויתרתי|שברתי את)/u;
 
+// skipcq: JS-0067 -- ES module export, not a global
 export function isSlipMessage(text: string): boolean {
-  const t = text.trim();
-  return t.length >= 4 && SLIP_RE.test(t) && !/^(?:מה|איך|למה|האם)[^.!]*\?$/u.test(t);
+  const trimmed = text.trim();
+  return trimmed.length >= 4 && SLIP_RE.test(trimmed) && !/^(?:מה|איך|למה|האם)[^.!]*\?$/u.test(trimmed);
 }
 
 const MIN_SLOT_EVENTS = 2; // weekday × daypart is narrow: 4 Mondays in 28 days
 const MIN_SLOT_SHARE = 0.25;
 
 /** Struggle = SOS press, missed task or a slip the user reported in chat. Strength = done task. */
+// skipcq: JS-0067 -- ES module export, not a global
+// skipcq: JS-R1005 -- one pass over events building three candidate families; kept together so the thresholds read side by side
 export function detectPatternCandidates(events: BehaviourEvent[]): PatternCandidate[] {
   const struggle = events.filter((e) => e.kind === 'sos' || e.kind === 'missed' || e.kind === 'slip').map((e) => ({ ...e, ...israelParts(e.at) }));
   const done = events.filter((e) => e.kind === 'done').map((e) => ({ ...e, ...israelParts(e.at) }));

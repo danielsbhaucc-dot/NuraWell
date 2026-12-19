@@ -34,7 +34,7 @@ describe('budget v2', () => {
 describe('budget v2 (2026-12-19 diet)', () => {
   it('caps a runaway plan section but never drops it', () => {
     const plan = `[התוכנית של המשתמש — רקע שקט] ${'ב'.repeat(6000)}`;
-    const out = budgetContextSectionsV2([plan]).sections[0]!;
+    const out = budgetContextSectionsV2([plan]).sections[0] ?? '';
     expect(out.startsWith('[התוכנית של המשתמש')).toBe(true);
     expect(out.length).toBeLessThan(2600);
   });

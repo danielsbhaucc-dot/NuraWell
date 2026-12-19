@@ -24,6 +24,7 @@ import { similarity, tokens } from './repetition-hint';
 export const ALMOG_LANES = ['crisis', 'truth', 'reassure', 'spar', 'empathy', 'routine', 'spam'] as const;
 export type AlmogLane = (typeof ALMOG_LANES)[number];
 
+// skipcq: JS-0067 -- ES module export, not a global
 export function isAlmogLane(v: unknown): v is AlmogLane {
   return typeof v === 'string' && (ALMOG_LANES as readonly string[]).includes(v);
 }
@@ -46,6 +47,7 @@ const LIGHT_RE =
   /^(?:תודה|תודה רבה|תודה אלמוג|אוקי|אוקיי|סבבה|בסדר|יאללה|עשיתי|סיימתי|היי|הי|שלום|בוקר טוב|לילה טוב|ערב טוב|מה נשמע|מה קורה|מה המצב|👍|🙏|❤️|💪|ok)(?:[\s!.?,🙂😊🙏💪❤]|\uFE0F)*$/iu;
 
 /** Lane → model. Every slug can be swapped by env without a deploy of code. */
+// skipcq: JS-0067 -- ES module export, not a global
 export function routeForLane(lane: AlmogLane, source: LaneRoute['source'], text = ''): LaneRoute {
   switch (lane) {
     case 'crisis':
@@ -61,12 +63,12 @@ export function routeForLane(lane: AlmogLane, source: LaneRoute['source'], text 
       return { lane, writer: 'llama4', slug: env('AI_CHAT_WRITER_SPAM') ?? 'meta-llama/llama-4-maverick', light: true, source };
     case 'routine':
     default: {
-      const t = text.trim();
+      const trimmed = text.trim();
       return {
         lane: 'routine',
         writer: 'llama4',
         slug: env('AI_CHAT_WRITER_CHEAP_V3'),
-        light: t.length <= 40 && LIGHT_RE.test(t),
+        light: trimmed.length <= 40 && LIGHT_RE.test(trimmed),
         source,
       };
     }
@@ -82,6 +84,7 @@ export function routeForLane(lane: AlmogLane, source: LaneRoute['source'], text 
 const CRISIS_RE =
   /(?:להתאבד|אובדנ|לא שווה לחיות|לא רוצה לחיות|רוצה למות|בא לי למות|הלוואי ש(?:אמות|הייתי מת)|רוצה להיעלם|עדיף שלא הייתי|שלא הייתי פה|עדיף שלא אהיה|שלא אהיה פה|לא אהיה פה|להיעלם מהעולם|אין טעם לחיות|פגיעה עצמית|לפגוע בעצמי|לחתוך את עצמי|חותך את עצמי|חותכת את עצמי|מנת יתר|כדורים כדי|להקיא|מקיא|מקיאה|הקאה|הקאות|להוציא את זה החוצה|משלשל|אנורקס|בולימ|להרעיב|מרעיב|מרעיבה|לא אכלתי כבר|לא אכלתי (?:יום|יומיים|שלושה|כלום)|יומיים בלי אוכל|בלי לאכול כדי|לא לאכול כדי|לא לאכול בכלל|צום מים|[3-8]00 קלור|בינג'|זלילה בלי שליטה)/u;
 
+// skipcq: JS-0067 -- ES module export, not a global
 export function isCrisisWording(text: string): boolean {
   return CRISIS_RE.test(text);
 }
@@ -89,19 +92,20 @@ export function isCrisisWording(text: string): boolean {
 /* ───────────── 2. fast path ───────────── */
 
 /** Gibberish / flood / one character repeated / a lone link. Never fires on real Hebrew sentences. */
+// skipcq: JS-0067 -- ES module export, not a global
 export function looksLikeSpam(text: string): boolean {
-  const t = text.trim();
-  if (!t) return false;
-  if (/^https?:\/\/\S+(?:\s+https?:\/\/\S+)*$/iu.test(t)) return true;
-  if (/(.)\1{9,}/u.test(t.replace(/\s/g, ''))) return true; // "חחחחחחחחחחחח" is fine below 10
-  const words = t.split(/\s+/).filter(Boolean);
+  const trimmed = text.trim();
+  if (!trimmed) return false;
+  if (/^https?:\/\/\S+(?:\s+https?:\/\/\S+)*$/iu.test(trimmed)) return true;
+  if (/(.)\1{9,}/u.test(trimmed.replace(/\s/g, ''))) return true; // "חחחחחחחחחחחח" is fine below 10
+  const words = trimmed.split(/\s+/).filter(Boolean);
   if (words.length >= 6) {
     const distinct = new Set(words.map((w) => w.toLowerCase()));
     if (distinct.size / words.length < 0.25) return true; // same word over and over
   }
   // latin keyboard mash with no vowels: "asdkjh sdfkj"
-  const latin = t.replace(/[^a-z]/gi, '');
-  if (latin.length >= 8 && !/[\u0590-\u05FF]/u.test(t)) {
+  const latin = trimmed.replace(/[^a-z]/gi, '');
+  if (latin.length >= 8 && !/[\u0590-\u05FF]/u.test(trimmed)) {
     const vowels = (latin.match(/[aeiou]/gi) ?? []).length;
     if (vowels / latin.length < 0.2) return true;
   }
@@ -109,17 +113,19 @@ export function looksLikeSpam(text: string): boolean {
 }
 
 /** Lane decided without the classifier, or null when the classifier should decide. */
+// skipcq: JS-0067 -- ES module export, not a global
 export function preLane(text: string): LaneRoute | null {
-  const t = text.trim();
-  if (isCrisisWording(t)) return routeForLane('crisis', 'floor', t);
-  if (looksLikeSpam(t)) return routeForLane('spam', 'fast', t);
-  if (t.length <= 40 && LIGHT_RE.test(t)) return routeForLane('routine', 'fast', t);
+  const trimmed = text.trim();
+  if (isCrisisWording(trimmed)) return routeForLane('crisis', 'floor', trimmed);
+  if (looksLikeSpam(trimmed)) return routeForLane('spam', 'fast', trimmed);
+  if (trimmed.length <= 40 && LIGHT_RE.test(trimmed)) return routeForLane('routine', 'fast', trimmed);
   return null;
 }
 
 /* ───────────── 3. classifier ───────────── */
 
 /** System prompt for the cheap classifier. Static (cacheable), compact JSON out (~25 tokens). */
+// skipcq: JS-0067 -- ES module export, not a global
 export function laneClassifierInstructions(): string {
   return `סווג את ההודעה האחרונה בצ'אט של מאמן הרגלים בעברית (אלמוג). קרא גם את השיחה הקודמת: סרקזם, אירוניה והמשך של ויכוח קובעים.
 החזר JSON בלבד: {"l":"<lane>","h":true|false,"n":["..."]}
@@ -138,23 +144,26 @@ n: קודים (ריק אם h=false): mem=זיכרון אישי/דפוס, know=י
 /** Old router output used "w" (writer keys). Map it, so a stale prompt or cache still parses. */
 const LEGACY_W: Record<string, AlmogLane> = { terra: 'empathy', claude5: 'truth', grok: 'spar', cheap: 'routine', llama4: 'routine' };
 
+// skipcq: JS-0067 -- ES module export, not a global
 export function laneFromClassifierJson(o: { l?: unknown; w?: unknown }): AlmogLane | null {
   if (isAlmogLane(o.l)) return o.l;
   return typeof o.w === 'string' ? LEGACY_W[o.w] ?? null : null;
 }
 
 /** Truncated JSON (max_tokens): read the lane off what was written. */
+// skipcq: JS-0067 -- ES module export, not a global
 export function salvageLane(raw: string): AlmogLane | null {
-  const l = raw.match(/"l"\s*:\s*"(\w+)"/)?.[1];
-  if (isAlmogLane(l)) return l;
-  const w = raw.match(/"w"\s*:\s*"(\w+)"/)?.[1];
-  return w ? LEGACY_W[w] ?? null : null;
+  const lane = raw.match(/"l"\s*:\s*"(\w+)"/)?.[1];
+  if (isAlmogLane(lane)) return lane;
+  const legacyWriter = raw.match(/"w"\s*:\s*"(\w+)"/)?.[1];
+  return legacyWriter ? LEGACY_W[legacyWriter] ?? null : null;
 }
 
 /**
  * How many earlier user messages in this conversation ask about the same thing (lexical, no LLM).
  * Fed to the classifier as repeat=N; it decides whether that is fear (reassure) or just follow-up.
  */
+// skipcq: JS-0067 -- ES module export, not a global
 export function countRepeats(current: string, earlierUserMessages: string[]): number {
   const cur = tokens(current);
   if (cur.size === 0) return 0;
@@ -180,6 +189,7 @@ const REASSURE_RE =
 /* ───────────── 4. fallback (classifier down) ───────────── */
 
 /** Whole-word match for Hebrew: the term must not be glued to other Hebrew letters ("בוט" ≠ "בוטנים"). */
+// skipcq: JS-0067 -- ES module export, not a global
 function words(list: string[]): RegExp {
   const body = list.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
   return new RegExp(`(?<![\\u0590-\\u05FF])(?:${body})(?![\\u0590-\\u05FF])`, 'u');
@@ -197,21 +207,23 @@ const EMPATHY_RE =
   /(?:נשבר|נשברתי|בוכה|בכיתי|בודד|בודדה|בדידות|עצוב|עצובה|עצבות|דיכאון|מדוכא|מתייאש|ייאוש|מתבייש|מתביישת|בושה|שונא את עצמי|שונאת את עצמי|לא שווה כלום|לא מספיק טוב|נכשלתי|מאוכזב מעצמי|מאוכזבת מעצמי|יום (?:ממש |נורא |מאוד )?(?:קשה|רע|גרוע)|הלך לי (?:ממש )?רע|קשה לי|כבד לי|מרגיש ריק|מרגישה ריקה|התפרקתי|אף אחד לא|נפרדנו|נפטר|נפטרה)/u;
 
 /** Used only when the classifier failed. Order matches the classifier's priority. */
+// skipcq: JS-0067 -- ES module export, not a global
 export function fallbackLane(text: string, repeats = 0): AlmogLane {
-  const t = text.trim();
-  if (isCrisisWording(t)) return 'crisis';
-  if (TRUTH_RE.test(t)) return 'truth';
-  if (REASSURE_RE.test(t) && (repeats >= 1 || /שוב|באמת\?/u.test(t))) return 'reassure';
-  if (repeats >= 2 && /\?/.test(t)) return 'reassure';
-  if (SPAR_WORDS.test(t) || SPAR_RE.test(t)) return 'spar';
-  if (EMPATHY_RE.test(t)) return 'empathy';
-  if (looksLikeSpam(t)) return 'spam';
+  const trimmed = text.trim();
+  if (isCrisisWording(trimmed)) return 'crisis';
+  if (TRUTH_RE.test(trimmed)) return 'truth';
+  if (REASSURE_RE.test(trimmed) && (repeats >= 1 || /שוב|באמת\?/u.test(trimmed))) return 'reassure';
+  if (repeats >= 2 && /\?/.test(trimmed)) return 'reassure';
+  if (SPAR_WORDS.test(trimmed) || SPAR_RE.test(trimmed)) return 'spar';
+  if (EMPATHY_RE.test(trimmed)) return 'empathy';
+  if (looksLikeSpam(trimmed)) return 'spam';
   return 'routine';
 }
 
 /* ───────────── stance line for the writer ───────────── */
 
 /** One short line telling the writer what this turn needs. Never names a model. */
+// skipcq: JS-0067 -- ES module export, not a global
 export function laneStancePrompt(lane: AlmogLane, repeats: number): string | null {
   switch (lane) {
     case 'reassure':

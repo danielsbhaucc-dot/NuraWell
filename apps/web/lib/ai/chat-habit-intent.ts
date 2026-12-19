@@ -10,7 +10,7 @@
  *
  *   הגרסה הזו משתמשת ב-`classifyResponseFast` הסינכרוני מ-`response-classifier.ts`
  *   שמחזיר את הקטגוריה המלאה. אם ה-regex לא בטוח, נשאר `null` והקריאה הראשית
- *   יכולה לבחור אם לעלות ל-LLM (`classifyResponse` עם async).
+ *   (המסווג כולו regex: response-classifier-fast).
  */
 
 import type { SupabaseClient } from '@supabase/supabase-js';
