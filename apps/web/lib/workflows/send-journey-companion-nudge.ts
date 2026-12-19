@@ -1,3 +1,4 @@
+import { fenceUserData } from '@/lib/module-api/agent/lib-ai-fence-user-data';
 import { withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-touch-budget-scope';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { genderFromInstruction } from '@/lib/module-api/notifications/lib-notifications-notify-hebrew-lint';
@@ -182,7 +183,7 @@ async function sendJourneyCompanionNudgeUnscoped(
         content: [
           `User Name: ${firstName}.`,
           `Gender Guidance: ${genderInstruction}.`,
-          `User Goal: ${motivation.userGoal}.`,
+          `User Goal:\n${fenceUserData('מטרת המשתמש', motivation.userGoal) ?? '-'}`,
           `Next Step Title: ${companion.stepTitle}.`,
           `Journey Phase: ${companion.phase}.`,
           `Task: Write a short, highly motivational message encouraging the user to move into this next step by connecting it directly to their personal goal.`,

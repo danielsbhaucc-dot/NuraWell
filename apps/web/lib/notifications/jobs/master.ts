@@ -1,3 +1,4 @@
+import { selectRotatingWindow } from '@/lib/notifications/rotating-window';
 import { withTouchBudgetScope } from '@/lib/notifications/touch-budget-scope';
 import { sealProfilePatch } from '@/lib/crypto/pii-seal';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
@@ -374,6 +375,13 @@ async function runMasterCron() {
   const maxCelebrate = Math.min(30, Math.max(1, Number(process.env.CRON_MAX_CELEBRATE_USERS) || 8));
   const threeDaysAgoIso = new Date(Date.now() - 3 * DAY_MS).toISOString();
 
+  /** a throw here used to abort the whole master run (every later step); now the step is skipped and logged */
+  const eligibleOrSkip = (client: typeof admin, ids: string[]) =>
+    filterNotifyEligibleUserIds(client, ids).catch((e: unknown) => {
+      errors.push(`notify_eligibility: ${e instanceof Error ? e.message : String(e)}`);
+      return [] as string[];
+    });
+
   // --- 2a) רצף גבוה + פעילות אחרונה — חגיגה (בלי LLM)
   // candidates (ids only, paged) → least-recently-touched first → full rows for the top maxCelebrate only.
   // Was: limit 8 with no ORDER BY — the same arbitrary 8 users every day.
@@ -393,7 +401,7 @@ async function runMasterCron() {
     errors.push(`profiles celebrate: ${celErr.message}`);
   } else {
     const celebrateEligible = new Set(
-      await filterNotifyEligibleUserIds(
+      await eligibleOrSkip(
         admin,
         ((celebrateRows ?? []) as Array<{ id: string }>).map((r) => r.id)
       )
@@ -510,7 +518,7 @@ async function runMasterCron() {
     errors.push(`profiles churn: ${stErr.message}`);
   } else {
     const churnEligible = new Set(
-      await filterNotifyEligibleUserIds(
+      await eligibleOrSkip(
         admin,
         ((churnRows ?? []) as Array<{ id: string }>).map((r) => r.id)
       )
@@ -740,20 +748,37 @@ async function runMasterCron() {
    *      (פספסו את האפליקציה אבל הם רלוונטיים לחלוטין ל-journey companion).
    */
   const sevenDaysAgoIso = new Date(Date.now() - 7 * DAY_MS).toISOString();
+  // rotating windows: an unordered .limit() gave the same ~48 users every run, everyone else never got a turn
+  type JourneyCandidateRow = { id: string; full_name: string | null; ai_context: Record<string, unknown> | null; last_active_at: string | null; created_at: string | null };
+  const journeyQueryFailed = (e: unknown) => ({ data: null, error: { message: e instanceof Error ? e.message : String(e) } });
   const [journeyActiveRes, journeyNewRes] = await Promise.all([
-    admin
-      .from('profiles')
-      .select('id, full_name, ai_context, last_active_at, created_at')
-      .eq('onboarding_completed', true)
-      .gte('last_active_at', thirtyDaysAgoIso)
-      .limit(maxJourneyCompanion * 4).then(decProfileResult()),
-    admin
-      .from('profiles')
-      .select('id, full_name, ai_context, last_active_at, created_at')
-      .eq('onboarding_completed', true)
-      .is('last_active_at', null)
-      .gte('created_at', sevenDaysAgoIso)
-      .limit(maxJourneyCompanion * 2).then(decProfileResult()),
+    selectRotatingWindow<JourneyCandidateRow>(
+      ({ op, pivot, limit }) =>
+        admin
+          .from('profiles')
+          .select('id, full_name, ai_context, last_active_at, created_at')
+          .eq('onboarding_completed', true)
+          .gte('last_active_at', thirtyDaysAgoIso)
+          [op]('id', pivot)
+          .order('id', { ascending: true })
+          .limit(limit)
+          .then(decProfileResult()),
+      maxJourneyCompanion * 4
+    ).catch(journeyQueryFailed),
+    selectRotatingWindow<JourneyCandidateRow>(
+      ({ op, pivot, limit }) =>
+        admin
+          .from('profiles')
+          .select('id, full_name, ai_context, last_active_at, created_at')
+          .eq('onboarding_completed', true)
+          .is('last_active_at', null)
+          .gte('created_at', sevenDaysAgoIso)
+          [op]('id', pivot)
+          .order('id', { ascending: true })
+          .limit(limit)
+          .then(decProfileResult()),
+      maxJourneyCompanion * 2
+    ).catch(journeyQueryFailed),
   ]);
 
   const journeyCandidateRowsMap = new Map<
@@ -877,9 +902,15 @@ async function runMasterCron() {
   // --- Nightly memory chain (session close → rollups → behaviour patterns) in its own invocation
   let memoryPipelineKick: { ok: boolean; reason?: string } | null = null;
   if (process.env.MEMORY_PIPELINE_KICK_FROM_MASTER?.trim() !== '0') {
-    const { kickCronRouteViaQstash } = await import('@/lib/api/kick-cron-route');
-    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
-    memoryPipelineKick = await kickCronRouteViaQstash('/api/v1/ai/cron/memory-pipeline?full=1', day);
+    try {
+      const { kickCronRouteViaQstash } = await import('@/lib/api/kick-cron-route');
+      const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
+      memoryPipelineKick = await kickCronRouteViaQstash('/api/v1/ai/cron/memory-pipeline?full=1', day);
+    } catch (e) {
+      // ok:false makes the consolidation below run here instead (same as a failed kick)
+      memoryPipelineKick = { ok: false, reason: e instanceof Error ? e.message : String(e) };
+      errors.push(`memory_pipeline_kick: ${memoryPipelineKick.reason}`);
+    }
     console.log('[cron/master] memory_pipeline_kick', JSON.stringify(memoryPipelineKick));
   }
 
@@ -956,6 +987,13 @@ async function runMasterCron() {
     await runAnomalyAlerts(admin);
   } catch (e) {
     errors.push(`anomaly_alerts: ${e instanceof Error ? e.message : String(e)}`);
+  }
+
+  try {
+    const { runCronHealthAlerts } = await import('@/lib/notifications/cron-health-alerts');
+    await runCronHealthAlerts(admin);
+  } catch (e) {
+    errors.push(`cron_health_alerts: ${e instanceof Error ? e.message : String(e)}`);
   }
 
   /** chat_perf_timings retention (no pg_cron on this project): keep 30 days */

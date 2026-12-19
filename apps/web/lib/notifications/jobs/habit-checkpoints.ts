@@ -1,3 +1,4 @@
+import { shuffledForCap } from '@/lib/notifications/rotating-window';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { filterNotifyEligibleUserIds } from '@/lib/notifications/notify-recipients';
 import { selectAllPages, selectForUserChunksPaged, type RangeQuery } from '@/lib/notifications/paged-select';
@@ -319,7 +320,13 @@ async function runHabitCheckpointCron(request: Request) {
      * ל-Identity Reconnection, engagement_status ל-persistence.
      */
     const { data: profiles, error: profErr } = await selectWithFallbacks(
-      (select) => admin.from('profiles').select(select).in('id', progressUserIds.slice(0, 2000)).then(decProfileResult()),
+      // every eligible user, in URL-safe chunks (one .in() with 2000 ids was ~78KB of URL and dropped everyone past 2000)
+      (select) =>
+        selectForUsersChunked<Record<string, unknown>>(
+          progressUserIds,
+          (ids) => admin.from('profiles').select(select).in('id', ids).order('id', { ascending: true }),
+          'habit-checkpoints profiles'
+        ).then((rows) => decProfileResult()({ data: rows, error: null }), (e: unknown) => ({ data: null, error: { message: e instanceof Error ? e.message : String(e) } })),
       PROFILE_SELECTS
     );
 
@@ -374,11 +381,17 @@ async function runHabitCheckpointCron(request: Request) {
   const lastChurnReasonByUser = new Map<string, string>();
   if (enabledReengagementIds.length > 0) {
     try {
-      const { data: churnRows } = await admin
-        .from('churn_feedback')
-        .select('user_id, reason, created_at')
-        .in('user_id', enabledReengagementIds.slice(0, 2000))
-        .order('created_at', { ascending: false });
+      const churnRows = await selectForUsersChunked<{ user_id: string; reason: string | null }>(
+        enabledReengagementIds,
+        (ids) =>
+          admin
+            .from('churn_feedback')
+            .select('user_id, reason, created_at')
+            .in('user_id', ids)
+            .order('created_at', { ascending: false })
+            .order('id', { ascending: true }),
+        'habit-checkpoints churn_feedback'
+      );
       for (const cr of (churnRows ?? []) as Array<{
         user_id: string;
         reason: string | null;
@@ -447,9 +460,9 @@ async function runHabitCheckpointCron(request: Request) {
     );
     const proactiveEnabled = isGuardianProactiveEnabled();
 
-    const guardianCandidates = profileRows
-      .filter((row) => row.onboarding_completed === true && row.engagement_status !== 'churned')
-      .slice(0, guardianLimit);
+    const guardianCandidates = shuffledForCap(
+      profileRows.filter((row) => row.onboarding_completed === true && row.engagement_status !== 'churned')
+    ).slice(0, guardianLimit);
 
     for (const row of guardianCandidates) {
       try {
@@ -595,11 +608,18 @@ async function runHabitCheckpointCron(request: Request) {
    */
   const focusActiveIds = new Set<string>();
   if (userIds.length > 0) {
-    const { data: focusRows } = await admin
-      .from('almog_focus_periods')
-      .select('user_id')
-      .eq('status', 'active')
-      .in('user_id', userIds);
+    const focusRows = await selectForUsersChunked<{ user_id: string }>(
+      userIds,
+      (ids) =>
+        admin
+          .from('almog_focus_periods')
+          .select('user_id')
+          .eq('status', 'active')
+          .in('user_id', ids)
+          .order('user_id', { ascending: true })
+          .order('id', { ascending: true }),
+      'habit-checkpoints focus periods'
+    );
     for (const row of (focusRows ?? []) as { user_id: string }[]) {
       focusActiveIds.add(row.user_id);
     }
@@ -648,14 +668,19 @@ async function runHabitCheckpointCron(request: Request) {
     const maxDays = Math.max(...presenceCooldownById.values());
     const windowStartIso = new Date(now.getTime() - maxDays * 24 * 60 * 60 * 1000).toISOString();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: recentGhostedNotifications } = await admin
-      .from('notifications')
-      .select('user_id, metadata, created_at')
-      .in('user_id', ghostedIds.slice(0, 2000))
-      .eq('type', 'ai_message')
-      .gte('created_at', windowStartIso)
-      .order('created_at', { ascending: false })
-      .limit(4000);
+    const recentGhostedNotifications = await selectForUsersChunked<Record<string, unknown>>(
+      ghostedIds,
+      (ids) =>
+        admin
+          .from('notifications')
+          .select('user_id, metadata, created_at')
+          .in('user_id', ids)
+          .eq('type', 'ai_message')
+          .gte('created_at', windowStartIso)
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: true }),
+      'habit-checkpoints ghosted notifications'
+    );
 
     if (Array.isArray(recentGhostedNotifications)) {
       for (const row of recentGhostedNotifications as Array<{
@@ -681,7 +706,7 @@ async function runHabitCheckpointCron(request: Request) {
     }
   }
 
-  const eligible = plan
+  const eligible = shuffledForCap(plan
     .filter(
       (p) =>
         !personalizedScheduleIds.has(p.userId) &&
@@ -689,7 +714,7 @@ async function runHabitCheckpointCron(request: Request) {
         !focusActiveIds.has(p.userId) &&
         /** plan-track users (active assignments) עוברים את אותו סינון זכאות */
         !planOnlyExcludedIds.has(p.userId)
-    )
+    ))
     .slice(0, maxTriggers);
   const workflowBase = workflowPublicBaseUrl();
   const workflowUrl = `${workflowBase}/api/workflows/almog-habit-checkpoint`;

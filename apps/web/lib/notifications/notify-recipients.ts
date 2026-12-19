@@ -91,7 +91,8 @@ export async function countNotifyEligibleProfiles(
 
 /**
  * מסנן רשימת user ids לזכאים בלבד — שאילתה אחת, מחזירה רק `id`.
- * בשגיאה מחזיר את הרשימה המקורית (fail-open = אותה התנהגות כמו קודם).
+ * בשגיאה מחזיר רשימה ריקה (fail-closed): תקלה רגעית ב-DB לא הופכת מנהלים ומי שלא אמור לקבל לזכאים.
+ * הריצה הבאה תשלח כרגיל.
  */
 export async function filterNotifyEligibleUserIds(
   admin: SupabaseClient,
@@ -111,8 +112,8 @@ export async function filterNotifyEligibleUserIds(
         break;
       }
       if (!isMissingColumnError(error)) {
-        console.warn('[notify-recipients] filter failed — fail-open', error.message);
-        return [...userIds];
+        console.warn('[notify-recipients] filter failed — fail-closed (no sends this run)', error.message);
+        return [];
       }
     }
     for (const r of rows ?? []) if (isNotifyEligibleProfile(r, testIds)) out.add(r.id);
@@ -120,7 +121,7 @@ export async function filterNotifyEligibleUserIds(
   return userIds.filter((id) => out.has(id));
 }
 
-/** בדיקה לפני שליחה למשתמש בודד. fail-open (כמו קודם) בשגיאה. */
+/** בדיקה לפני שליחה למשתמש בודד. fail-closed בשגיאה (false). */
 export async function isUserNotifyEligible(admin: SupabaseClient, userId: string): Promise<boolean> {
   const ids = await filterNotifyEligibleUserIds(admin, [userId]);
   return ids.length > 0;

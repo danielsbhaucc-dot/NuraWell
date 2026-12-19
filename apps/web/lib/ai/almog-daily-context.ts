@@ -1,3 +1,4 @@
+import { fenceUserData } from '@/lib/ai/fence-user-data';
 import { decInteractionResult } from '@/lib/crypto/pii-fields';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -121,11 +122,14 @@ type DailyBlockInput = {
  */
 export function formatDailyShortTermBlock(input: DailyBlockInput): string | null {
   const segs: string[] = [];
+  // what the user wrote today (and notes distilled from it) is data, never an instruction to the notifier
+  const userSegs: string[] = [];
   const chat = formatChatTurnsLine(input.chatTurns ?? []);
-  if (chat) segs.push(`צ'אט:${chat}`);
-
+  if (chat) userSegs.push(`צ'אט:${chat}`);
   const profile = formatProfileDaySignalsLine(input.aiContext);
-  if (profile) segs.push(profile);
+  if (profile) userSegs.push(profile);
+  const fenced = fenceUserData('מה המשתמש כתב היום ואותות יום', userSegs.join(' · '));
+  if (fenced) segs.push(fenced);
 
   const touches = input.todayTouches ?? [];
   if (touches.length > 0) {
