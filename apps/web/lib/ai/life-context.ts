@@ -1,3 +1,4 @@
+import { fenceUserData } from '@/lib/ai/fence-user-data';
 import { genderFromInstruction } from '@/lib/module-api/notifications/lib-notifications-notify-hebrew-lint';
 import { withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-touch-budget-scope';
 import { withAiUser } from '@/lib/ai/usage-meter';
@@ -336,7 +337,7 @@ export function isLifeContextualCheckDue(
 
 export function formatLifeContextNotifyBlock(lc: LifeContext): string {
   const place = lc.place ? ` (${lc.place})` : '';
-  const lines: string[] = [`אירוע/מצב: ${lc.summary}${place}.`];
+  const lines: string[] = [fenceUserData('אירוע/מצב שהמשתמש סיפר', `${lc.summary}${place}`) ?? ''];
 
   if (lc.push_level === 'minimal' || lc.profile === 'pause') {
     lines.push(
@@ -344,7 +345,7 @@ export function formatLifeContextNotifyBlock(lc: LifeContext): string {
     );
   } else {
     lines.push(
-      `מגע חברי קל על "${lc.summary}" — עניין אישי ("איך זה?", "יש קושי?"), לא תזכורות מסע.`
+      'מגע חברי קל על האירוע/המצב שבגדר — עניין אישי ("איך זה?", "יש קושי?"), לא תזכורות מסע.'
     );
   }
   return lines.join(' ');
