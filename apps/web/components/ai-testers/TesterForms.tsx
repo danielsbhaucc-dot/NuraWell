@@ -2,11 +2,12 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Banner, Button, Input } from '@/components/ui';
+import { Banner, Button } from '@/components/ui';
+import { cn } from '@/lib/cn';
+import { tDivider, tField, tMeta } from './styles';
 import { TESTER_BODY_MAX, TESTER_MEMORY_MAX, TESTER_REPORT_KINDS, TESTER_REPORT_LABELS, type TesterReportKind } from '@/lib/ai-testers/validation';
 
-const areaClass =
-  'w-full rounded-2xl bg-surface-sunken/80 p-4 text-base text-ink ring-1 ring-hairline placeholder:text-ink-faint focus:outline-hidden focus:ring-2 focus:ring-primary-500/60';
+const areaClass = cn(tField, 'p-4 text-base');
 
 type Status = { tone: 'success' | 'danger'; text: string } | null;
 
@@ -31,7 +32,7 @@ export function TesterMemoryForm({ initial, updatedAt, disabled }: { initial: st
       setStatus(err ? { tone: 'danger', text: err } : { tone: 'success', text: 'הזיכרון נשמר. הוא יחכה לך בביקור הבא.' });
     });
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <p className="text-sm text-ink-soft">
         כתוב כאן כל מה שתצטרך לזכור בביקור הבא. מה שכתוב כאן מחליף את הגרסה הקודמת.
         {updatedAt ? ` עודכן לאחרונה: ${new Date(updatedAt).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem' })}.` : ''}
@@ -49,7 +50,7 @@ export function TesterMemoryForm({ initial, updatedAt, disabled }: { initial: st
         className={areaClass}
       />
       <div className="flex items-center justify-between gap-3">
-        <span className="text-xs text-ink-faint">{memory.length}/{TESTER_MEMORY_MAX}</span>
+        <span className={tMeta}>{memory.length}/{TESTER_MEMORY_MAX}</span>
         <Button type="button" onClick={save} loading={pending} disabled={disabled}>שמור זיכרון</Button>
       </div>
       {status ? <Banner tone={status.tone} title={status.text} /> : null}
@@ -81,23 +82,23 @@ export function TesterReportForm({ disabled }: { disabled: boolean }) {
       router.refresh();
     });
   return (
-    <div className="space-y-3">
+    <div className="space-y-5">
       <fieldset className="space-y-2" disabled={disabled}>
-        <legend className="text-sm font-semibold text-ink">סוג הדיווח</legend>
+        <legend className="mb-2 text-sm font-semibold text-ink">סוג הדיווח</legend>
         <div className="flex flex-wrap gap-2">
           {TESTER_REPORT_KINDS.map((k) => (
-            <label key={k} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-2xl bg-surface-sunken/70 px-3 text-sm ring-1 ring-hairline has-checked:ring-2 has-checked:ring-primary-600">
+            <label key={k} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-2xl bg-cream-300/80 px-3 text-sm ring-1 ring-hairline has-checked:bg-primary-100/70 has-checked:ring-2 has-checked:ring-primary-600">
               <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} />
               {TESTER_REPORT_LABELS[k]}
             </label>
           ))}
         </div>
       </fieldset>
-      <div className="space-y-1">
+      <div className={cn(tDivider, 'space-y-1.5 pt-4')}>
         <label className="text-sm font-semibold text-ink" htmlFor="tester-page">באיזה עמוד (לא חובה)</label>
-        <Input id="tester-page" name="page_path" dir="ltr" value={pagePath} onChange={(e) => setPagePath(e.target.value)} placeholder="/journey" maxLength={300} disabled={disabled} />
+        <input id="tester-page" name="page_path" dir="ltr" className={tField} value={pagePath} onChange={(e) => setPagePath(e.target.value)} placeholder="/journey" maxLength={300} disabled={disabled} />
       </div>
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         <label className="text-sm font-semibold text-ink" htmlFor="tester-body">תוכן הדיווח</label>
         <textarea
           id="tester-body"
