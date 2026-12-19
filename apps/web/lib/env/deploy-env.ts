@@ -26,8 +26,17 @@ function allowlist(env: NodeJS.ProcessEnv): Set<string> {
   );
 }
 
+/**
+ * Mail domain of AI tester accounts (Ops → סוכני AI). `.invalid` is reserved (RFC 2606) and never resolves;
+ * AI_TESTER_EMAIL_DOMAIN may point it elsewhere. Nothing is ever sent to it, in any deployment.
+ */
+export function aiTesterEmailDomain(env: NodeJS.ProcessEnv = process.env): string {
+  return (env.AI_TESTER_EMAIL_DOMAIN?.trim().toLowerCase() || 'ai-testers.nurawell.invalid').replace(/^@/, '');
+}
+
 /** True when an e-mail / push to `recipient` (e-mail address or user id) may leave this deployment. */
 export function outboundAllowed(recipient: string | null | undefined, env: NodeJS.ProcessEnv = process.env): boolean {
+  if (recipient && recipient.trim().toLowerCase().endsWith(`@${aiTesterEmailDomain(env)}`)) return false;
   const where = deployEnv(env);
   if (where === 'production' || where === 'development') return true;
   if (!recipient) return false;

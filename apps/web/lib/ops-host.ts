@@ -161,6 +161,7 @@ export function isOpsPanelBrowserPath(pathname: string): boolean {
     '/privacy',
     '/challenge',
     '/demo-access',
+    '/ai-testers',
     '/billing',
     '/legal',
     '/qc',

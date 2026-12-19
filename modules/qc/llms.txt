@@ -1,5 +1,5 @@
 # qc
-> Quality-control checks screen.
+> Quality-control checks screen and AI tester agents (Ops → סוכני AI).
 
 kind: area module (owns app code in place; see module.json "owns", longest prefix wins)
 tier: shareable

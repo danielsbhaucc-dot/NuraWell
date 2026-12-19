@@ -65,6 +65,18 @@ export const COLUMN_CLASSIFICATION: Readonly<Record<string, Readonly<Record<stri
     model_name: ["non_sensitive", "enum/status/routing code, no personal content"],
     role: ["non_sensitive", "enum/status/routing code, no personal content"],
   },
+  ai_tester_messages: {
+    body: ["non_sensitive", "synthetic AI tester content (staff-authored or written by an AI agent playing a made-up customer), no real person"],
+    direction: ["non_sensitive", "enum/status/routing code, no personal content"],
+    kind: ["non_sensitive", "enum/status/routing code, no personal content"],
+    page_path: ["non_sensitive", "app route path the agent was on, no personal content"],
+  },
+  ai_testers: {
+    memory: ["non_sensitive", "synthetic AI tester content (staff-authored or written by an AI agent playing a made-up customer), no real person"],
+    name: ["non_sensitive", "staff-chosen agent label (e.g. Grok), not a person"],
+    persona: ["non_sensitive", "synthetic AI tester content (staff-authored or written by an AI agent playing a made-up customer), no real person"],
+    status: ["non_sensitive", "enum/status/routing code, no personal content"],
+  },
   ai_usage_events: {
     feature: ["non_sensitive", "enum/status/routing code, no personal content"],
     model: ["non_sensitive", "enum/status/routing code, no personal content"],
@@ -410,6 +422,7 @@ export const COLUMN_CLASSIFICATION: Readonly<Record<string, Readonly<Record<stri
   },
   demo_access_links: {
     guest_name: ["sensitive", "registered (system key: ops)"],
+    landing_path: ["non_sensitive", "app route path a demo link lands on, no personal content"],
     password_hash: ["non_sensitive", "hash/digest/signature, not reversible to content"],
     reason: ["sensitive", "registered (system key: ops)"],
     token_hash: ["non_sensitive", "hash/digest/signature, not reversible to content"],

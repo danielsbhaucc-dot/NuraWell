@@ -114,6 +114,7 @@ const NAV: NavSection[] = [
     items: [
       { path: '/users', label: 'משתמשים', icon: UserCircle, match: under('/ops/users') },
       { path: '/demo-access', label: 'קישורי דמו', icon: FlaskConical, match: under('/ops/demo-access') },
+      { path: '/ai-testers', label: 'סוכני AI', icon: Bot, title: 'סוכני AI שמשחקים לקוחות ומדווחים', match: under('/ops/ai-testers') },
       {
         path: '/mentors',
         label: 'אלמוג ומנטורים',

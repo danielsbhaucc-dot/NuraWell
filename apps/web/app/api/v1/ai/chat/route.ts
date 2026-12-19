@@ -1833,7 +1833,11 @@ async function handleChatPost(request: Request) {
   }
   stage = 'rate_ok';
   // Plan limits (daily messages, monthly AI spend): 402 plan_limit. No-op unless BILLING_ENFORCE; fails open; crisis text never blocked.
-  const planLimit = await (await import('@/lib/module-api/billing/lib-billing-entitlements')).chatPlanLimitResponse(createAdminClient, user, rawBody.ok ? rawBody.value : null);
+  // AI tester accounts (Ops → סוכני AI) get their own always-on daily/monthly caps in place of the plan check.
+  const testerGate = await (await import('@/lib/module-api/qc/lib-ai-testers-chat-gate')).testerChatGate(createAdminClient, user);
+  const planLimit = testerGate.handled
+    ? testerGate.response
+    : await (await import('@/lib/module-api/billing/lib-billing-entitlements')).chatPlanLimitResponse(createAdminClient, user, rawBody.ok ? rawBody.value : null);
   if (planLimit) return planLimit;
 
   if (!rawBody.ok) return rawBody.response;
