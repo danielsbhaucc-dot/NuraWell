@@ -71,8 +71,8 @@ async function classify(apiKey: string, model: string, c: LaneCase): Promise<Res
     const raw = data.choices?.[0]?.message?.content?.trim() ?? '';
     let got: AlmogLane | null = null;
     try {
-      const m = raw.match(/\{[\s\S]*\}/);
-      got = m ? laneFromClassifierJson(JSON.parse(m[0]) as { l?: unknown; w?: unknown }) : null;
+      const jsonMatch = raw.match(/\{[\s\S]*\}/u);
+      got = jsonMatch ? laneFromClassifierJson(JSON.parse(jsonMatch[0]) as { l?: unknown; w?: unknown }) : null;
     } catch {
       /* fall through to salvage */
     }
@@ -93,7 +93,7 @@ async function runPool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>): P
     Array.from({ length: Math.min(n, items.length) }, async () => {
       while (next < items.length) {
         const i = next++;
-        out[i] = await fn(items[i]!);
+        out[i] = await fn(items[i] as T);
       }
     })
   );
@@ -102,8 +102,8 @@ async function runPool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>): P
 
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 const quantile = (xs: number[], q: number) => {
-  const s = [...xs].sort((a, b) => a - b);
-  return s.length ? s[Math.min(s.length - 1, Math.floor(q * s.length))]! : 0;
+  const sorted = [...xs].sort((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] ?? 0;
 };
 
 async function main() {

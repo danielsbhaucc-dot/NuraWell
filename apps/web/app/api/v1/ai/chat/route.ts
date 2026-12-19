@@ -4131,13 +4131,15 @@ async function handleChatPost(request: Request) {
           llm_path: llmPath,
         };
       const perfTable = createAdminClient().from('chat_perf_timings');
-      void perfTable.insert(perfRow).then(async ({ error }) => {
+      const persistPerf = async () => {
+        const { error } = await perfTable.insert(perfRow);
         if (!error) return;
-        // before migration 000280 the lane column does not exist: keep the timing row without it
+        // a database without migration 000280 has no lane column: keep the timing row without it
         const { lane: _lane, ...withoutLane } = perfRow;
-        const retry = /lane/.test(error.message) ? await createAdminClient().from('chat_perf_timings').insert(withoutLane) : { error };
+        const retry = /lane/u.test(error.message) ? await createAdminClient().from('chat_perf_timings').insert(withoutLane) : { error };
         if (retry.error) console.warn('[ai/chat] perf persist failed', retry.error.message);
-      });
+      };
+      persistPerf().catch(() => undefined);
       console.info('[ai/chat]', {
         debug_id: debugId,
         stage: 'perf_timings',

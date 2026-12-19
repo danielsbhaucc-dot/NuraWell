@@ -16,9 +16,9 @@ describe('learned names (digests only)', () => {
 
   it('matches the bare word and the word with a Hebrew prefix', () => {
     const match = learnedNameMatcher([nameKey('זיואל', SECRET) as string], SECRET);
-    expect(match).not.toBeNull();
-    expect(findLearnedNames('זיואל לא ענה לי, וזיואל גם לא התקשר', match!)).toEqual(['זיואל']);
-    expect(findLearnedNames('דיברתי עם דנה', match!)).toEqual([]);
+    if (!match) throw new Error('matcher expected');
+    expect(findLearnedNames('זיואל לא ענה לי, וזיואל גם לא התקשר', match)).toEqual(['זיואל']);
+    expect(findLearnedNames('דיברתי עם דנה', match)).toEqual([]);
   });
 
   it('merge keeps order, drops duplicates and caps the list', () => {
@@ -52,10 +52,11 @@ describe('outbound guard learns from user messages only', () => {
   it('saves digests of new names from the user turn, not from the system prompt', async () => {
     process.env.PII_NAME_HASH_KEY = SECRET;
     const saved: string[][] = [];
-    _setNameKeySaver(async (_uid, keys) => {
+    _setNameKeySaver((_uid, keys) => {
       saved.push(keys);
+      return Promise.resolve();
     });
-    _setPiiSeedLoader(async () => ({ full_name: 'נועה ברקוביץ', name_keys: [] }));
+    _setPiiSeedLoader(() => Promise.resolve({ full_name: 'נועה ברקוביץ', name_keys: [] }));
     await guardOutboundBody(
       {
         messages: [

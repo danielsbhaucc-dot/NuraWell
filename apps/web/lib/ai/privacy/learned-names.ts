@@ -10,8 +10,8 @@ import { createHmac } from 'node:crypto';
 
 export const MAX_LEARNED_NAME_KEYS = 200;
 /** Hebrew prefixes a name can carry: ו/ל/ב/ש/מ/כ/ה (one or two of them, e.g. "ולזיו"). */
-const PREFIX_RE = /^[ולבשמכה]{1,2}(?=[\u05D0-\u05EA]{2})/;
-const WORD_RE = /[\u05D0-\u05EA][\u05D0-\u05EA'׳"״\-]*[\u05D0-\u05EA]|[A-Za-z][A-Za-z'\-]*[A-Za-z]/g;
+const PREFIX_RE = /^[ולבשמכה]{1,2}(?=[\u05D0-\u05EA]{2})/u;
+export const NAME_WORD_RE = /[\u05D0-\u05EA][\u05D0-\u05EA'׳"״-]*[\u05D0-\u05EA]|[A-Za-z][A-Za-z'-]*[A-Za-z]/gu;
 
 function hashKey(): string | null {
   const k = process.env.PII_NAME_HASH_KEY?.trim() || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
@@ -24,9 +24,9 @@ export function normaliseNameWord(word: string): string {
 }
 
 export function nameKey(word: string, secret: string | null = hashKey()): string | null {
-  const w = normaliseNameWord(word);
-  if (!secret || w.length < 2 || /\s/.test(w)) return null;
-  return createHmac('sha256', secret).update(`pii-name:${w}`).digest('hex').slice(0, 16);
+  const normalised = normaliseNameWord(word);
+  if (!secret || normalised.length < 2 || /\s/u.test(normalised)) return null;
+  return createHmac('sha256', secret).update(`pii-name:${normalised}`).digest('hex').slice(0, 16);
 }
 
 /** Merges new keys into the stored list (newest last), capped. Returns null when nothing changed. */
@@ -51,7 +51,7 @@ export function learnedNameMatcher(keys: readonly string[], secret: string | nul
 /** Words of a text that the matcher accepts (the exact substring to mask). */
 export function findLearnedNames(text: string, match: (word: string) => string | null): string[] {
   const out = new Set<string>();
-  for (const m of text.matchAll(WORD_RE)) {
+  for (const m of text.matchAll(NAME_WORD_RE)) {
     const hit = match(m[0]);
     if (hit) out.add(hit);
   }

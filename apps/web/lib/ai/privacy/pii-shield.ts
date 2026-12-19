@@ -218,7 +218,7 @@ export class PiiShield {
     }
 
     if (this.nameMatcher) {
-      for (const word of out.match(/[\u05D0-\u05EA][\u05D0-\u05EA'׳"״\-]*[\u05D0-\u05EA]|[A-Za-z][A-Za-z'\-]*[A-Za-z]/g) ?? []) {
+      for (const word of out.match(/[\u05D0-\u05EA][\u05D0-\u05EA'׳"״-]*[\u05D0-\u05EA]|[A-Za-z][A-Za-z'-]*[A-Za-z]/gu) ?? []) {
         const hit = this.nameMatcher(word);
         if (hit) this.register(hit, '[[PERSON]]');
       }
