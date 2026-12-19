@@ -127,7 +127,7 @@ export async function closeChatSession(
       .slice(-40)
       .map((t) => `[${String(t.created_at).slice(0, 10)}] ${t.role === 'user' ? 'משתמש' : 'אלמוג'}: ${t.content.replace(/\s+/g, ' ').trim().slice(0, 900)}`)
       .join('\n');
-    if (turns.some((t) => t.role === 'user' && t.content.replace(/[^\u0590-\u05FFa-zA-Z]/g, '').length >= 30)) {
+    if (turns.some((t) => t.role === 'user' && t.content.replace(/[^\u0590-\u05FFa-zA-Z]/gu, '').length >= 30)) {
       await withAiUser(params.userId, 'memory_dossier', () =>
         ingestChatTurnIntoMemoryDossier({
           adminSupabase: createAdminClient(),

@@ -41,6 +41,10 @@ export type LaneRoute = {
 
 const env = (name: string): string | null => process.env[name]?.trim() || null;
 
+/** greeting / thanks / one emoji. ❤️ is two code points (❤ + U+FE0F), so it is an alternative, not a class member. */
+const LIGHT_RE =
+  /^(?:תודה|תודה רבה|תודה אלמוג|אוקי|אוקיי|סבבה|בסדר|יאללה|עשיתי|סיימתי|היי|הי|שלום|בוקר טוב|לילה טוב|ערב טוב|מה נשמע|מה קורה|מה המצב|👍|🙏|❤️|💪|ok)(?:[\s!.?,🙂😊🙏💪❤]|\uFE0F)*$/iu;
+
 /** Lane → model. Every slug can be swapped by env without a deploy of code. */
 export function routeForLane(lane: AlmogLane, source: LaneRoute['source'], text = ''): LaneRoute {
   switch (lane) {
@@ -84,14 +88,11 @@ export function isCrisisWording(text: string): boolean {
 
 /* ───────────── 2. fast path ───────────── */
 
-const LIGHT_RE =
-  /^(?:תודה|תודה רבה|תודה אלמוג|אוקי|אוקיי|סבבה|בסדר|יאללה|עשיתי|סיימתי|היי|הי|שלום|בוקר טוב|לילה טוב|ערב טוב|מה נשמע|מה קורה|מה המצב|👍|🙏|❤️|💪|ok)[\s!.?,🙂😊❤️🙏💪]*$/iu;
-
 /** Gibberish / flood / one character repeated / a lone link. Never fires on real Hebrew sentences. */
 export function looksLikeSpam(text: string): boolean {
   const t = text.trim();
   if (!t) return false;
-  if (/^(?:https?:\/\/\S+\s*)+$/i.test(t)) return true;
+  if (/^https?:\/\/\S+(?:\s+https?:\/\/\S+)*$/iu.test(t)) return true;
   if (/(.)\1{9,}/u.test(t.replace(/\s/g, ''))) return true; // "חחחחחחחחחחחח" is fine below 10
   const words = t.split(/\s+/).filter(Boolean);
   if (words.length >= 6) {
@@ -139,8 +140,7 @@ const LEGACY_W: Record<string, AlmogLane> = { terra: 'empathy', claude5: 'truth'
 
 export function laneFromClassifierJson(o: { l?: unknown; w?: unknown }): AlmogLane | null {
   if (isAlmogLane(o.l)) return o.l;
-  if (typeof o.w === 'string' && LEGACY_W[o.w]) return LEGACY_W[o.w]!;
-  return null;
+  return typeof o.w === 'string' ? LEGACY_W[o.w] ?? null : null;
 }
 
 /** Truncated JSON (max_tokens): read the lane off what was written. */
@@ -148,7 +148,7 @@ export function salvageLane(raw: string): AlmogLane | null {
   const l = raw.match(/"l"\s*:\s*"(\w+)"/)?.[1];
   if (isAlmogLane(l)) return l;
   const w = raw.match(/"w"\s*:\s*"(\w+)"/)?.[1];
-  return w && LEGACY_W[w] ? LEGACY_W[w]! : null;
+  return w ? LEGACY_W[w] ?? null : null;
 }
 
 /**
@@ -219,11 +219,11 @@ export function laneStancePrompt(lane: AlmogLane, repeats: number): string | nul
 אל תחזור על אותה תשובה ואל תוסיף עוד עובדות. תגיד בחום שאתה רואה שזה מטריד אותו, תן עוגן אחד קצר ויציב ("זה בטוח, ואני פה"), ושאל מה הכי מפחיד אותו בזה.
 בלי "כבר אמרתי לך". קצר, רגוע, יציב.`;
     case 'truth':
-      return `[מה קורה עכשיו] הוא צריך אמת ישרה וגבול. חם ולא זז: לא "אתה צודק" כי ביקש, לא אישור לדלג, לא כיסוי. בלי הרצאה ובלי להתנצל. משפט אמת אחד ברור, ואז צעד קטן קדימה.`;
+      return '[מה קורה עכשיו] הוא צריך אמת ישרה וגבול. חם ולא זז: לא "אתה צודק" כי ביקש, לא אישור לדלג, לא כיסוי. בלי הרצאה ובלי להתנצל. משפט אמת אחד ברור, ואז צעד קטן קדימה.';
     case 'spar':
-      return `[מה קורה עכשיו] חוצפה, עקיצה, ויכוח או תירוץ. תענה בגובה העיניים, חד ועם חיוך. לא להתקפל, לא להתרפס, לא להתנצל על מה שלא קרה. אם הוא צודק במשהו שבאמת כתבת, תודה בקצרה. תירוץ? תקרא לו בעדינות בשם ותציע צעד הכי קטן שאפשר עכשיו.`;
+      return '[מה קורה עכשיו] חוצפה, עקיצה, ויכוח או תירוץ. תענה בגובה העיניים, חד ועם חיוך. לא להתקפל, לא להתרפס, לא להתנצל על מה שלא קרה. אם הוא צודק במשהו שבאמת כתבת, תודה בקצרה. תירוץ? תקרא לו בעדינות בשם ותציע צעד הכי קטן שאפשר עכשיו.';
     case 'spam':
-      return `[מה קורה עכשיו] ההודעה לא ברורה או נראית כמו שליחה בטעות. שורה אחת קצרה וחמה ששואלת מה רצה להגיד. בלי תוכן נוסף.`;
+      return '[מה קורה עכשיו] ההודעה לא ברורה או נראית כמו שליחה בטעות. שורה אחת קצרה וחמה ששואלת מה רצה להגיד. בלי תוכן נוסף.';
     default:
       return null;
   }

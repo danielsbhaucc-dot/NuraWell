@@ -196,8 +196,9 @@ export async function extractMemoryDossierPatch(params: {
   const userMsg = params.userMessage.replace(/\s+/g, ' ').trim();
   const transcript = params.transcript?.trim() ?? '';
   if (userMsg.length < 6 && transcript.length < 20) return {};
-  const worries = Array.isArray((params.existingDossier?.psychology as { recurring_worries?: unknown } | undefined)?.recurring_worries)
-    ? ((params.existingDossier!.psychology as { recurring_worries: Array<{ topic?: unknown }> }).recurring_worries)
+  const storedWorries = (params.existingDossier?.psychology as { recurring_worries?: unknown } | undefined)?.recurring_worries;
+  const worries = Array.isArray(storedWorries)
+    ? (storedWorries as Array<{ topic?: unknown }>)
         .map((w) => (typeof w?.topic === 'string' ? w.topic : ''))
         .filter(Boolean)
         .slice(0, 12)

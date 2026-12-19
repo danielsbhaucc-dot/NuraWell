@@ -107,3 +107,15 @@ describe('almog lanes: repeats and stance', () => {
     expect(laneStancePrompt('routine', 0)).toBeNull();
   });
 });
+
+describe('almog lanes: spam regex is linear (CodeQL ReDoS)', () => {
+  it('a long hostile link string finishes fast', () => {
+    const evil = `http://${'!http://'.repeat(20000)}x y`;
+    const t0 = Date.now();
+    looksLikeSpam(evil);
+    expect(Date.now() - t0).toBeLessThan(200);
+    expect(looksLikeSpam('https://a.example/x https://b.example/y')).toBe(true);
+    expect(looksLikeSpam('תראה את זה https://a.example/x')).toBe(false);
+    expect(preLane('תודה ❤️')?.lane).toBe('routine');
+  });
+});

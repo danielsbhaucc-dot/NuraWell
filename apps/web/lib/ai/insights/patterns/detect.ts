@@ -111,7 +111,9 @@ export function detectPatternCandidates(events: BehaviourEvent[]): PatternCandid
         const i = out.findIndex((c) => c.key === `hard_weekday_${wd}`);
         if (i >= 0) out.splice(i, 1);
       }
-      const hours = rows.map((r) => r.hour).sort((a, b) => a - b);
+      const hours = rows.map((r) => r.hour);
+      const fromHour = Math.min(...hours);
+      const toHour = Math.max(...hours) + 1;
       out.push({
         key: `hard_slot_${wd}_${dp}`,
         kind: 'hard_slot',
@@ -119,7 +121,7 @@ export function detectPatternCandidates(events: BehaviourEvent[]): PatternCandid
         daypart: dp,
         evidenceDates: dates,
         share: share + 0.15, // specific beats general when both qualify
-        summaryHe: `ימי ${HEBREW_WEEKDAYS[wd]} ${DAYPART_HE[dp]} (בערך ${hours[0]}:00–${hours[hours.length - 1]! + 1}:00): ${rows.length} רגעים קשים/פספוסים ב-${dates.length} ימי ${HEBREW_WEEKDAYS[wd]} שונים`,
+        summaryHe: `ימי ${HEBREW_WEEKDAYS[wd]} ${DAYPART_HE[dp]} (בערך ${fromHour}:00–${toHour}:00): ${rows.length} רגעים קשים/פספוסים ב-${dates.length} ימי ${HEBREW_WEEKDAYS[wd]} שונים`,
       });
     }
   }
