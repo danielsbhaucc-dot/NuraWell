@@ -297,6 +297,7 @@ export const COLUMN_CLASSIFICATION: Readonly<Record<string, Readonly<Record<stri
     title_he: ["non_sensitive", "staff-authored catalog/config content, not user data"],
   },
   chat_perf_timings: {
+    lane: ["non_sensitive", "enum/status/routing code, no personal content"],
     llm_path: ["non_sensitive", "enum/status/routing code, no personal content"],
     model: ["non_sensitive", "enum/status/routing code, no personal content"],
     writer: ["non_sensitive", "enum/status/routing code, no personal content"],
@@ -961,6 +962,7 @@ export const COLUMN_CLASSIFICATION: Readonly<Record<string, Readonly<Record<stri
     activity_level: ["sensitive", "registered"],
     ai_context: ["sensitive", "registered"],
     ai_system_prompt: ["sensitive", "registered"],
+    pii_name_keys: ["non_sensitive", "keyed HMAC digests (16 hex) of learned names; no name is stored, not reversible without the server key"],
     almog_register: ["non_sensitive", "speech-register enum"],
     avatar_url: ["sensitive", "registered"],
     current_weight_kg: ["sensitive", "registered"],

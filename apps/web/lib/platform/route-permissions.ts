@@ -25,6 +25,7 @@ export const ROUTE_RULES: Rule[] = [
   { prefix: '/api/v1/admin/users', read: 'users.read', write: 'users.write' },
   { prefix: '/api/v1/admin/users/[id]/subscription', read: 'billing.read', write: 'billing.manage' },
   { prefix: '/api/v1/admin/costs', read: 'costs.read', write: 'billing.manage' },
+  { prefix: '/api/v1/admin/chat-routing', read: 'costs.read', write: 'billing.manage' },
   { prefix: '/api/v1/admin/privacy-compliance', read: 'legal.read', write: 'legal.write' },
   { prefix: '/api/v1/admin/key-backup', read: 'owner.actions', write: 'owner.actions' },
   { prefix: '/api/v1/admin/kms-wrap', read: 'owner.actions', write: 'owner.actions' },

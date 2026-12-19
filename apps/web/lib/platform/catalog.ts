@@ -38,7 +38,7 @@ export const MODULES: ModuleManifest[] = [
     pages: ['/billing', '/plans', '/pricing', '/upgrade', '/settings/subscription', '/ops/billing'] },
   { id: 'notifications', name: 'התראות למשתמשים', core: false, dependsOn: [], permissions: ['content.write'], routes: ['/api/v1/admin/notifications', '/api/v1/admin/notify-quality', '/api/v1/admin/notify-self-test'], migrations: [],
     api: ['/api/v1/notifications', '/api/v1/push'], pages: ['/ops/notify-quality'] },
-  { id: 'costs', name: 'עלויות', core: false, dependsOn: [], permissions: ['costs.read'], routes: ['/api/v1/admin/costs'], migrations: ['000178'], pages: ['/ops/costs', '/ops/business'] },
+  { id: 'costs', name: 'עלויות', core: false, dependsOn: [], permissions: ['costs.read'], routes: ['/api/v1/admin/costs', '/api/v1/admin/chat-routing'], migrations: ['000178'], pages: ['/ops/costs', '/ops/business'] },
   { id: 'legal', name: 'משפטי', core: false, essential: true, dependsOn: ['audit-log'], permissions: ['legal.read', 'legal.write'], routes: ['/api/v1/ops/legal'], migrations: ['000180'],
     api: ['/api/v1/legal/receipts', '/api/v1/legal/policy-accept'], crons: ['/api/v1/legal/anchor', '/api/v1/legal/ots-upgrade'], pages: ['/ops/legal'] },
   { id: 'a11y', name: 'נגישות', core: false, essential: true, dependsOn: [], permissions: ['content.write'], routes: ['/api/v1/admin/accessibility'], migrations: [], pages: ['/accessibility', '/ops/accessibility'] },

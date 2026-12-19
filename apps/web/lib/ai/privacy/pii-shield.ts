@@ -18,6 +18,8 @@ export type PiiProfileSeed = {
   email?: string | null;
   address?: string | null;
   known_person_names?: string[];
+  /** learned names (see learned-names.ts): returns the substring to mask for a word, or null */
+  name_matcher?: ((word: string) => string | null) | null;
 };
 
 import { applyPiiDetectors, PII_KIND_PLACEHOLDER } from './pii-patterns';
@@ -105,8 +107,12 @@ export class PiiShield {
   private usedPlaceholders = new Set<string>();
   private nextSuffix = new Map<string, number>();
   private deferSort = false;
+  private nameMatcher: ((word: string) => string | null) | null = null;
+  /** person names found by the context detectors since the last drain (learned per user by the guard) */
+  private detectedPersons = new Set<string>();
 
   constructor(seed: PiiProfileSeed) {
+    this.nameMatcher = seed.name_matcher ?? null;
     this.deferSort = true;
     this.registerFromSeed(seed);
     this.deferSort = false;
@@ -211,7 +217,17 @@ export class PiiShield {
       if (/\s/.test(value) && out.includes(value)) out = replaceWord(out, value, placeholder);
     }
 
-    out = applyPiiDetectors(out, (value, kind) => this.register(value, PII_KIND_PLACEHOLDER[kind]));
+    if (this.nameMatcher) {
+      for (const word of out.match(/[\u05D0-\u05EA][\u05D0-\u05EA'׳"״-]*[\u05D0-\u05EA]|[A-Za-z][A-Za-z'-]*[A-Za-z]/gu) ?? []) {
+        const hit = this.nameMatcher(word);
+        if (hit) this.register(hit, '[[PERSON]]');
+      }
+    }
+
+    out = applyPiiDetectors(out, (value, kind) => {
+      if (kind === 'PERSON' && !/\s/.test(value.trim())) this.detectedPersons.add(value.trim());
+      return this.register(value, PII_KIND_PLACEHOLDER[kind]);
+    });
 
     for (const { value, placeholder } of this.replacements) {
       if (out.includes(value)) out = replaceWord(out, value, placeholder);
@@ -317,6 +333,13 @@ export class PiiShield {
     for (const { value, placeholder } of this.replacements) {
       if (value.length >= 3 && out.includes(value) && !/["\\]/.test(value)) out = replaceWord(out, value, placeholder);
     }
+    return out;
+  }
+
+  /** Single-word person names the context detectors found since the last call; clears the list. */
+  drainDetectedPersonNames(): string[] {
+    const out = [...this.detectedPersons];
+    this.detectedPersons.clear();
     return out;
   }
 

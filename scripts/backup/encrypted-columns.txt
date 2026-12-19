@@ -438,6 +438,7 @@ class challenge_task_definitions icon -
 class challenge_task_definitions schedule_type -
 class challenge_task_definitions task_key -
 class challenge_task_definitions title_he -
+class chat_perf_timings lane -
 class chat_perf_timings llm_path -
 class chat_perf_timings model -
 class chat_perf_timings writer -
@@ -916,6 +917,7 @@ class profiles accepted_policy_version -
 class profiles activity_level -
 class profiles ai_context -
 class profiles ai_system_prompt -
+class profiles pii_name_keys -
 class profiles almog_register -
 class profiles avatar_url -
 class profiles current_weight_kg -
