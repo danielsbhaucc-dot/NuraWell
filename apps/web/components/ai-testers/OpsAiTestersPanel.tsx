@@ -55,6 +55,7 @@ import {
   tBackdrop,
   tBlobA,
   tBlobB,
+  tWell,
 } from './styles';
 
 type Notice = { tone: 'success' | 'danger' | 'warn'; text: string } | null;
@@ -590,7 +591,7 @@ function TesterDetail({
       {tab === 'memory' ? (
         <section role="tabpanel" className="space-y-3" aria-label="הזיכרון של הסוכן">
           <SubHead>הסוכן כותב אותו בעצמו בסוף כל ביקור · עודכן {when(tester.memory_updated_at)}</SubHead>
-          <p className={cn(tTile, 'max-h-72 overflow-y-auto overscroll-contain whitespace-pre-wrap text-sm leading-relaxed text-ink')}>
+          <p className={cn(tWell, 'p-3 max-h-72 overflow-y-auto overscroll-contain whitespace-pre-wrap text-sm leading-relaxed text-ink')}>
             {memory.trim() || 'ריק.'}
           </p>
         </section>
@@ -817,7 +818,7 @@ function ChatPanel({
         ))}
       </div>
 
-      <div ref={wall} className="h-80 space-y-3 overflow-y-auto overscroll-contain rounded-2xl bg-ink-200 p-3 ring-1 ring-ink-300 sm:h-96">
+      <div ref={wall} className={cn(tWell, 'h-80 space-y-3 overflow-y-auto overscroll-contain p-3 sm:h-96')}>
         {thread === null ? <p className="text-sm text-ink-soft">טוען…</p> : null}
         {thread && shown.length === 0 ? <p className="py-10 text-center text-sm text-ink-soft">אין הודעות בסינון הזה.</p> : null}
         {visible.length > shown.length ? (
