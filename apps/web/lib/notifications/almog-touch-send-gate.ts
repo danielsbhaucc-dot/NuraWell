@@ -40,6 +40,11 @@ export type GateAlmogUserFacingTouchOpts = {
    * Default true. false = check only (pre-checks whose real send gates again, dry runs, self-tests).
    */
   consumeBudget?: boolean;
+  /**
+   * A reminder the user asked for ("תזכיר לי מחר ב-8") is theirs, not Almog's initiative: it skips the 3-a-day
+   * cap (and takes no budget). Prefs / opt-out / crisis pause still apply.
+   */
+  userRequested?: boolean;
   now?: Date;
 };
 
@@ -109,6 +114,7 @@ export async function gateAlmogUserFacingTouch(
   const now = opts.now ?? new Date();
   const gate = await evaluateNotifyGate(admin, userId, { respectQuietHours: opts.respectQuietHours, now });
   if (!gate.ok) return { ok: false, reason: gate.reason };
+  if (opts.userRequested) return { ok: true };
   const todayTouches = await fetchTodayAlmogTouches(admin, userId, now);
   // כולל presence — תקרת 3 מגעים ביום חלה על כל מגע משתמש-פונה.
   if (shouldSkipNotifyForTouchFatigue(todayTouches, 'remind')) {

@@ -6,6 +6,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { AssignmentRelation, BlockerProposal } from '@/lib/module-api/reminders/lib-ai-almog-commitments-types';
 import { normalizeFrictionCategory } from '@/lib/module-api/reminders/lib-ai-almog-commitments-friction';
 import { defaultInterventionReminderIso } from '@/lib/module-api/reminders/lib-ai-almog-commitments-intervention-engine';
+import { mirrorAlmogAssignmentToPlan } from '@/lib/module-api/agent/lib-ai-agent-actions';
 import { SOS_EASE_STALE_DAYS } from './sos-ease-shared';
 import type { SosFocusTask } from './sos-memory';
 import type { SosIntervention } from './sos';
@@ -199,6 +200,14 @@ export async function createSosEaseAssignment(params: {
     assignmentId = (inserted as { id: string }).id;
   }
 
+  // the easing step must show in the plan (no INSERT→plan trigger on almog_assignments); never blocks the SOS flow
+  await mirrorAlmogAssignmentToPlan(params.admin, params.userId, {
+    id: assignmentId,
+    title: proposal.micro_step,
+    detail: proposal.label,
+    schedule,
+  }).catch(() => null);
+
   if (parentAssignmentId) {
     const { data: orig } = await params.admin
       .from('almog_assignments')
@@ -262,8 +271,8 @@ export async function createSosEaseAssignment(params: {
       user_id: params.userId,
       fire_at: fireAt,
       kind: 'followup',
-      title: 'אלמוג חושב עליך 🌿',
-      body: `רק בודק איתך — איך הלך עם "${proposal.micro_step}"? גם אם לא יצא, בא נדבר על זה.`,
+      title: 'אלמוג',
+      body: `רק בודק איתך — איך הלך עם "${proposal.micro_step}"? גם אם לא יצא, בוא נדבר על זה.`,
       assignment_id: assignmentId,
       blocker_id: params.blockerId,
       status: 'pending',

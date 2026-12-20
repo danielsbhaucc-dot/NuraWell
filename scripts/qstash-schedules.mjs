@@ -70,6 +70,15 @@ export const SCHEDULES = Object.freeze([
     intervalMinutes: 1440,
     note: 'churned users: at most one passive touch per 7 days (CHURN_PASSIVE_PRESENCE_ENABLED=1)',
   },
+  {
+    scheduleId: 'nurawell-almog-agent',
+    path: '/api/v1/ai/cron/almog-agent',
+    cron: '30 10,15,18 * * *',
+    method: 'POST',
+    heartbeat: 'almog-agent',
+    intervalMinutes: 1440,
+    note: 'Almog agent brain: per-user whole-state decision → autonomous actions (undoable) + proactive message',
+  },
 ]);
 
 /** QStash cron string with the timezone prefix. */

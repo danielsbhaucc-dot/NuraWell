@@ -337,6 +337,14 @@ export const COLUMN_CLASSIFICATION: Readonly<Record<string, Readonly<Record<stri
     reason: ["sensitive", "registered (system key: audit)"],
     summary: ["sensitive", "registered (system key: audit)"],
   },
+  almog_agent_actions: {
+    kind: ["non_sensitive", "enum action code (CHECK in 000282), no personal content"],
+    origin: ["non_sensitive", "enum code chat|agent_cycle|auto_proposal|orchestrator (CHECK in 000282)"],
+    status: ["non_sensitive", "enum code done|undone|failed (CHECK in 000282)"],
+    summary: ["sensitive", "registered"],
+    reason: ["sensitive", "registered"],
+    undo: ["sensitive", "registered"],
+  },
   churn_touch_log: {
     touch: ["non_sensitive", "code move:<move>|passive:<kind> (CHECK in 000279), no message text"],
   },

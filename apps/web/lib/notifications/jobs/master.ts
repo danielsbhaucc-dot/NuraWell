@@ -7,7 +7,8 @@ import { withAiUser } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import { insertNotification, israelDayKey } from '@/lib/notifications/deliver';
 import { makeDeadline, selectAllPages, type RangeQuery } from '@/lib/notifications/paged-select';
 import { fetchLastAiTouch, orderLeastRecentlyTouched } from '@/lib/notifications/least-recently-touched';
-import { evaluateNotifyGate, filterNotifyEligibleUserIds } from '@/lib/notifications/notify-recipients';
+import { filterNotifyEligibleUserIds } from '@/lib/notifications/notify-recipients';
+import { gateAlmogUserFacingTouch } from '@/lib/notifications/almog-touch-send-gate';
 import { NextResponse } from 'next/server';
 import { openrouter } from '@/lib/module-api/agent/lib-ai-client';
 import {
@@ -557,8 +558,11 @@ async function runMasterCron() {
           nudgeSkipped++;
           continue;
         }
-        /** unified gate: recipient + prefs + inactivity fade (once/day → once/week) */
-        const gate = await evaluateNotifyGate(admin, userId, { respectQuietHours: true });
+        /**
+         * unified gate: recipient + prefs + inactivity fade (once/day → once/week) AND Almog's 3-a-day touch cap —
+         * a churn nudge used to skip the cap and could be the 4th message of the day (check only; no budget unit).
+         */
+        const gate = await gateAlmogUserFacingTouch(admin, userId, { respectQuietHours: true, consumeBudget: false });
         if (!gate.ok) {
           actionCounts.silent++;
           nudgeSkipped++;

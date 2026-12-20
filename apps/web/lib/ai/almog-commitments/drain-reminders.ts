@@ -89,7 +89,19 @@ type ReminderRow = {
   assignment_id: string | null;
   blocker_id: string | null;
   metadata: Record<string, unknown> | null;
+  source?: string | null;
 };
+
+/**
+ * Pure: the user asked for this reminder (chat "תזכיר לי…" — extracted, or set by Almog's chat tool on their
+ * request). A reminder the background agent decided on by itself is Almog's initiative, like a follow-up.
+ */
+export function isUserRequestedReminder(r: Pick<ReminderRow, 'kind' | 'source' | 'metadata'>): boolean {
+  if (r.kind !== 'reminder') return false;
+  const origin = r.metadata && typeof r.metadata === 'object' ? (r.metadata as Record<string, unknown>).agent_origin : null;
+  if (r.source === 'almog_agent_reminder' && typeof origin === 'string' && origin !== 'chat') return false;
+  return true;
+}
 
 const ICON_BY_KIND: Record<ReminderRow['kind'], string> = {
   reminder: '⏰',
@@ -183,7 +195,7 @@ async function drainAlmogRemindersUnscoped(
   if (ids.length > 0) {
     const { data: dueRows, error } = await admin
       .from('scheduled_reminders')
-      .select('id, user_id, fire_at, kind, title, body, assignment_id, blocker_id, metadata, attempts')
+      .select('id, user_id, fire_at, kind, title, body, assignment_id, blocker_id, metadata, attempts, source')
       .in('id', ids)
       .eq('status', 'sending');
     if (error) {
@@ -248,7 +260,18 @@ async function drainAlmogRemindersUnscoped(
           deferred += 1;
           continue;
         }
-        const touchGate = await gateAlmogUserFacingTouch(admin, r.user_id, { habitIds });
+        /**
+         * A reminder the user asked for goes out on time and outside the 3-a-day cap. Almog's own follow-ups /
+         * check-ins are his initiative: they respect night + Shabbat / Yom Tov and the cap. (Before: every row
+         * was gated without quiet hours, so a capped reminder was released and fired by the 00:00 drain.)
+         */
+        const userRequested = isUserRequestedReminder(r);
+        const touchGate = await gateAlmogUserFacingTouch(admin, r.user_id, {
+          habitIds,
+          userRequested,
+          respectQuietHours: userRequested ? undefined : true,
+          now,
+        });
         if (!touchGate.ok) {
           await releaseClaims(admin, [r.id]);
           deferred += 1;

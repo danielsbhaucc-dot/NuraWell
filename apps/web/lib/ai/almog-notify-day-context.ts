@@ -94,7 +94,8 @@ export async function fetchTodayAlmogTouches(
     .eq('type', 'ai_message')
     .gte('created_at', dayStartIso)
     .order('created_at', { ascending: true })
-    .limit(MAX_TOUCHES_TODAY);
+    // non-Almog ai_message rows (Dolev, platform) are filtered below — read enough that they can't hide Almog's
+    .limit(MAX_TOUCHES_TODAY * 4);
 
   if (!Array.isArray(notifRows) || notifRows.length === 0) return [];
 
