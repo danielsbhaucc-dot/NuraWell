@@ -59,7 +59,7 @@ export const SCHEDULES = Object.freeze([
     method: 'POST',
     heartbeat: 'onboarding-check-ins',
     intervalMinutes: 30,
-    note: 'personal check-ins + Almog reminders drain + orchestrator + challenge',
+    note: 'personal check-ins + Almog reminders drain + orchestrator + challenge + Almog agent cycle kick (10:30/15:30/18:30)',
   },
   {
     scheduleId: 'nurawell-passive-presence',

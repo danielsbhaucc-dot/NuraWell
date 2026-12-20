@@ -133,13 +133,13 @@ export function mergeMessage(
   const main = kept.mainTitle ?? kept.title;
   if (change && change.toLevel < change.fromLevel) {
     return {
-      title: 'סידרתי לך את המשימות',
+      title: 'אלמוג',
       body: `${hi}, ${names || (merged === 1 ? 'משימה אחת' : `${merged} משימות`)} ${verb} בעצם גרסה קלה יותר של המשימה "${main}", אז איחדתי למשימה אחת וקבעתי אותה לשלב קל יותר: "${kept.title}" (שלב ${kept.stage}). כשזה ירגיש קל, נעלה יחד 💪`,
     };
   }
   const lead = names ? `${names} ${verb} על אותו הרגל כמו "${main}"` : `היו לך ${merged + 1} משימות על אותו הרגל`;
   return {
-    title: 'סידרתי לך את המשימות',
+    title: 'אלמוג',
     body: `${hi}, ${lead}, אז איחדתי הכול למשימה אחת: "${kept.title}" (שלב ${kept.stage}), כדי שיהיה לך פשוט יותר. נמשיך מכאן 💪`,
   };
 }
@@ -251,7 +251,9 @@ async function runNightlyTaskMergeUnscoped(
     if (!merged || !mainKeep) continue;
     summary.mergedTasks += merged;
     summary.usersMerged += 1;
-    const gate = await gateAlmogUserFacingTouch(db, row.user_id);
+    // night run: a silent in-app note (no push fan-out), read in the morning — so it takes none of the day's
+    // 3-touch budget; prefs / opt-out / crisis pause still apply through the gate.
+    const gate = await gateAlmogUserFacingTouch(db, row.user_id, { consumeBudget: false });
     if (!gate.ok) {
       summary.errors.push(`gate: ${gate.reason}`);
       continue;
