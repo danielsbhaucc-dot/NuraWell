@@ -5,7 +5,7 @@ import { registerCacheablePrefix } from '../prompt-cache';
  */
 
 import 'server-only';
-import { createUIMessageStreamResponse, isStepCount, streamText, type LanguageModel, type UIMessageChunk } from 'ai';
+import { createUIMessageStreamResponse, isStepCount, streamText, type LanguageModel, type ToolSet, type UIMessageChunk } from 'ai';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { PiiShield } from '../privacy/pii-shield';
@@ -17,6 +17,7 @@ import {
 import { CHAT_WRITER_TIMEOUT_MS } from '../chat-pipeline/config';
 import { buildRecallPastMemoryTools } from './recall-tool';
 import { buildTaskLevelTools } from '../task-level-tool';
+import { AGENT_CHAT_TOOL_PROMPT, buildAgentChatTools } from '../agent/chat-tools';
 import { createAdminClient } from '../../supabase/admin';
 import { MEMORY_RECALL_TOOL_PROMPT } from './prompt';
 import { createRecallToolTelemetry } from './recall-telemetry';
@@ -57,6 +58,10 @@ export async function createMemoryRecallStreamResponse(params: {
   abortSignal?: AbortSignal;
   onFinish: (payload: MemoryRecallStreamFinishPayload) => Promise<void> | void;
   onEmptyRetry?: (signal: AbortSignal) => Promise<string>;
+  /** Almog as an agent: write tools (add task, reminders, goal) for this turn */
+  agent?: boolean;
+  /** recall_past_memory only when the recall feature decided this turn needs it */
+  includeRecall?: boolean;
 }): Promise<Response> {
   const ac = new AbortController();
   const abortRecall = () => ac.abort();
@@ -69,10 +74,13 @@ export async function createMemoryRecallStreamResponse(params: {
   };
   const signal = ac.signal;
 
+  const includeRecall = params.includeRecall !== false;
+  const agentOn = Boolean(params.agent);
   const staticPart = [
     params.staticSystemPrompt,
-    MEMORY_RECALL_TOOL_PROMPT,
+    ...(includeRecall ? [MEMORY_RECALL_TOOL_PROMPT] : []),
     'כלי adjust_task_level: כשהמשתמש אומר במפורש שמשימה בתוכנית קשה לו מדי ("קשה לי") או קלה מדי — הקל/הקשה ברמה אחת בלבד, ואז ספר לו בחום מה המשימה החדשה. אל תשתמש בו בלי בקשה ברורה.',
+    ...(agentOn ? [AGENT_CHAT_TOOL_PROMPT] : []),
   ].join('\n\n');
   // byte-identical text; the transport splits it here so the static part is prompt-cached (see prompt-cache.ts)
   registerCacheablePrefix(`${staticPart}\n\n`);
@@ -94,9 +102,18 @@ export async function createMemoryRecallStreamResponse(params: {
     userId: params.userId,
     telemetry,
   });
-  const allTools = {
-    ...tools,
-    ...buildTaskLevelTools({ admin: createAdminClient(), userId: params.userId }),
+  const admin = createAdminClient();
+  const allTools: ToolSet = {
+    ...(includeRecall ? tools : {}),
+    ...buildTaskLevelTools({ admin, userId: params.userId }),
+    ...(agentOn
+      ? buildAgentChatTools({
+          admin,
+          userId: params.userId,
+          sessionId: params.sessionId,
+          detok: params.piiShield ? (t) => params.piiShield!.detokenizeText(t) : null,
+        })
+      : {}),
   };
 
   const result = streamText({
@@ -105,7 +122,8 @@ export async function createMemoryRecallStreamResponse(params: {
     messages: tokenizedMessages,
     tools: allTools,
     toolChoice: 'auto',
-    stopWhen: isStepCount(2),
+    // agent turns may act (1 step) then recall/act once more before the final text
+    stopWhen: isStepCount(agentOn ? 3 : 2),
     temperature: params.temperature,
     maxOutputTokens: params.maxOutputTokens,
     providerOptions: params.providerOptions,

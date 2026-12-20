@@ -2,7 +2,7 @@
 # Module inventory
 
 Catalog modules: 21 (core: 8). Packaged modules (module.json): 10.
-App code already modular: 100% (1955/1955 files; the rest is on modules/legacy-app-files.txt and may only shrink).
+App code already modular: 100% (1971/1971 files; the rest is on modules/legacy-app-files.txt and may only shrink).
 
 | id | name | core (cannot disable) | tier | always-on | area manifest | owned app files | packaged |
 |---|---|---|---|---|---|---|---|
@@ -14,16 +14,16 @@ App code already modular: 100% (1955/1955 files; the rest is on modules/legacy-a
 | `field-encryption` | הצפנת שדות | yes | internal | pii-encryption | yes | 8 | not yet |
 | `logs` | יומנים | yes | shareable | error-logs | yes | 16 | not yet |
 | `app-shell` | מעטפת האפליקציה | yes | internal | layout, error-pages | yes | 141 | not yet |
-| `auth-signup` | הרשמה וקליטה | no | shareable | - | yes | 106 | not yet |
+| `auth-signup` | הרשמה וקליטה | no | shareable | - | yes | 107 | not yet |
 | `privacy-retention` | פרטיות ושמירה | no | shareable | consents, data-export, deletion-with-approval | yes | 50 | not yet |
 | `billing` | תשלומים | no | shareable | - | yes | 51 | not yet |
-| `notifications` | התראות למשתמשים | no | shareable | - | yes | 86 | not yet |
+| `notifications` | התראות למשתמשים | no | shareable | - | yes | 87 | not yet |
 | `costs` | עלויות | no | internal | - | yes | 4 | not yet |
 | `legal` | משפטי | no | shareable | terms-acceptance, legal-evidence | yes | 133 | not yet |
 | `a11y` | נגישות | no | sellable | - | yes | 15 | not yet |
 | `qc` | בקרת איכות | no | shareable | - | yes | 21 | yes |
-| `agent` | מנוע סוכן | no | internal | - | yes | 407 | not yet |
-| `reminders` | תזכורות | no | internal | - | yes | 97 | not yet |
+| `agent` | מנוע סוכן | no | internal | - | yes | 420 | not yet |
+| `reminders` | תזכורות | no | internal | - | yes | 98 | not yet |
 | `journey` | מסע, מדריכים ואתגר | no | internal | - | yes | 222 | not yet |
 | `gideon` | גדעון (בוט מנכ"ל) | no | internal | - | yes | 43 | not yet |
 | `site-content` | תוכן האתר ומדיה | no | internal | - | yes | 78 | not yet |

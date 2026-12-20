@@ -8,8 +8,8 @@ const row = (o: Partial<TaskProposalRow>): TaskProposalRow => ({
 });
 
 describe('pickProposalToShow', () => {
-  it('shows the oldest pending proposal', () => {
-    expect(pickProposalToShow([row({ id: 'b', created_at: '2026-10-12T11:00:00Z' }), row({})], [], now)?.id).toBe('a');
+  it('shows the newest pending proposal (closest to the conversation)', () => {
+    expect(pickProposalToShow([row({ id: 'b', created_at: '2026-10-12T11:00:00Z' }), row({})], [], now)?.id).toBe('b');
   });
   it('respects the cooldown after any card', () => {
     expect(pickProposalToShow([row({}), row({ id: 'c', status: 'shown', shown_count: 1, shown_at: '2026-10-12T11:55:00Z' })], [], now)).toBeNull();

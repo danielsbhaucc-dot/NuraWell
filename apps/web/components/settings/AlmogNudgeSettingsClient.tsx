@@ -8,6 +8,7 @@ import { motion } from 'framer-motion';
 import { Bell, ChevronRight, Loader2, MessageCircle, Scale, Send, Shield, Sparkles } from 'lucide-react';
 import type { AlmogCoachingStyle } from '@/lib/module-api/agent/lib-ai-almog-coaching-style';
 import { cn } from '../../lib/cn';
+import { AlmogAgentPanel } from './AlmogAgentPanel';
 
 const COACHING_OPTIONS: { id: AlmogCoachingStyle; label: string; hint: string }[] = [
   { id: 'warm_friend', label: 'חבר קרוב', hint: 'חם, סקרני, בלי אשמה' },
@@ -223,6 +224,8 @@ export function AlmogNudgeSettingsClient({
             או כשחסר עדכון משקל. כאן אפשר להרגיע או לכוון בלי מילים טכניות.
           </p>
         </motion.div>
+
+        <AlmogAgentPanel />
 
         <motion.section
           initial={{ opacity: 0, y: 8 }}

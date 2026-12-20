@@ -29,7 +29,7 @@ function decNumber(v: unknown, userId: string): number | null {
 }
 
 /** ערכי סמן טכניים (לא תוכן משתמש) שהקוד מסנן לפיהם ב-eq — נשארים גלויים. */
-export const PLAIN_SENTINELS: ReadonlySet<string> = new Set(['chat_card_confirm']);
+export const PLAIN_SENTINELS: ReadonlySet<string> = new Set(['chat_card_confirm', 'almog_agent']);
 
 /** האם ערך טקסט צריך הצפנה (לא ריק, לא מוצפן, לא סמן טכני). */
 export function needsTextEncryption(v: unknown): v is string {

@@ -32,6 +32,9 @@ enforce almog_assignments reason text
 enforce almog_assignments source_excerpt text
 enforce almog_assignments history json
 enforce almog_assignments metadata json
+enforce almog_agent_actions summary text
+enforce almog_agent_actions reason text
+enforce almog_agent_actions undo json
 enforce almog_blockers description text
 enforce almog_blockers current_options json
 enforce almog_blockers strategy text
@@ -467,6 +470,12 @@ class chat_transcript_admin_audit_log action -
 class chat_transcript_admin_audit_log payload -
 class chat_transcript_admin_audit_log reason -
 class chat_transcript_admin_audit_log summary -
+class almog_agent_actions kind -
+class almog_agent_actions origin -
+class almog_agent_actions status -
+class almog_agent_actions summary -
+class almog_agent_actions reason -
+class almog_agent_actions undo -
 class churn_touch_log touch -
 class engagement_status_log from_status -
 class engagement_status_log to_status -

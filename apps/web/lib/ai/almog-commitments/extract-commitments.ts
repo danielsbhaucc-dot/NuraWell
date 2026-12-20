@@ -43,6 +43,10 @@ export interface ExtractedTask {
   due_at_iso: string | null;
   related_habit: string | null;
   confidence: number;
+  /** the user said yes to THIS task in this turn (or asked for it) — only then Almog puts it in the plan by himself */
+  user_agreed?: boolean;
+  /** a smaller version for a hard day (the plan's one-step-easier level) */
+  easier?: string | null;
 }
 
 export interface ExtractedFocus {
@@ -197,7 +201,7 @@ task מול reminder (חשוב מאוד — אל תבלבל):
 החזר JSON יחיד בלבד (בלי markdown):
 {
   "reminders": [{ "what": "מה להזכיר, קצר (לשימוש פנימי)", "notify_text": "טקסט התזכורת הטבעי שיישלח למשתמש", "fire_local": "YYYY-MM-DD HH:MM שעון ישראל או null", "confidence": 0.0-1.0 }],
-  "tasks": [{ "title": "המשימה בקצרה", "reason": "למה אלמוג נתן אותה (או null)", "detail": "מידע נוסף או null", "schedule": "one_time|daily|weekly", "due_local": "YYYY-MM-DD HH:MM שעון ישראל או null", "related_habit": "שם הרגל קיים שקשור או null", "confidence": 0.0-1.0 }],
+  "tasks": [{ "title": "המשימה בקצרה", "reason": "למה אלמוג נתן אותה (או null)", "detail": "מידע נוסף או null", "schedule": "one_time|daily|weekly", "due_local": "YYYY-MM-DD HH:MM שעון ישראל או null", "related_habit": "שם הרגל קיים שקשור או null", "user_agreed": true/false, "easier": "גרסה קטנה יותר ליום קשה או null", "confidence": 0.0-1.0 }],
   "focus": { "proposed": true/false, "user_agreed": true/false, "reason": "למה להקפיא משימות אחרות", "ends_local": "YYYY-MM-DD HH:MM שעון ישראל או null", "scope": "reminders|reminders_and_dim", "confidence": 0.0-1.0 } או null,
   "blockers": [{ "description": "החסם שזוהה", "strategy": "מה אלמוג הציע להתגבר (או null)", "category": "logistical|physiological|cognitive|emotional|social|knowledge|motivational", "confidence": 0.0-1.0 }],
   "followups": [{ "what": "על מה לבדוק התקדמות (פנימי)", "notify_text": "טקסט הבדיקה הטבעי שיישלח למשתמש", "fire_local": "YYYY-MM-DD HH:MM שעון ישראל או null", "confidence": 0.0-1.0 }],
@@ -217,6 +221,7 @@ task מול reminder (חשוב מאוד — אל תבלבל):
 - אל תכתוב "תזכורת:" ואל תעתיק מילה-במילה את משפט ההבטחה של אלמוג. נסח מחדש כפנייה ישירה ורכה. אימוג'י אחד מתאים — מותר, לא חובה.
 - דוגמאות *לרוח בלבד* (אסור להעתיק): "היי 🙂 רק רציתי להזכיר לך — בא לך לשתות עוד כוס מים עכשיו?" · "אהלן, איך הלך עם ההליכה שתכננו לערב?".
 - אם אין מספיק מידע לנסח — notify_text=null (אז ייעשה ניסוח ברירת מחדל).
+- task.user_agreed=true רק אם המשתמש אמר כן למשימה הזו בתור הזה (או ביקש אותה בעצמו). הצעה של אלמוג שהמשתמש עוד לא ענה עליה → false.
 - focus.proposed=true רק אם אלמוג הציע לשים בצד/להקפיא משימות אחרות. user_agreed=true רק אם המשתמש כבר אישר בתור הזה.
 - scope='reminders_and_dim' רק אם זו נפילה אמיתית והמשתמש הסכים להתמקד; אחרת 'reminders'.
 
@@ -285,6 +290,8 @@ function normalize(parsed: Record<string, unknown>, now: Date): CommitmentExtrac
           due_at_iso: resolveLocalToValidIso(o.due_local, now) ?? validFutureIso(str(o.due_at_iso, 40), now),
           related_habit: str(o.related_habit, 120),
           confidence: num(o.confidence),
+          user_agreed: o.user_agreed === true,
+          easier: str(o.easier, 120),
         };
       })
       .filter((x): x is ExtractedTask => x !== null && x.confidence >= MIN_TASK_CONFIDENCE)

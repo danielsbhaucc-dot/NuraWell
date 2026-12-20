@@ -11,6 +11,7 @@ import {
   generateBlockerOptions,
   generateBlockerPivot,
 } from '@/lib/module-api/reminders/lib-ai-almog-commitments-intervention-engine';
+import { mirrorAlmogAssignmentToPlan } from '@/lib/module-api/agent/lib-ai-agent-actions';
 import { packCoachContext } from '@/lib/module-api/reminders/lib-ai-almog-commitments-coach-context';
 import {
   evaluateRecoveryGraduation,
@@ -201,6 +202,14 @@ async function createFromProposal(
       assignmentId = (inserted as { id: string }).id;
     }
   }
+
+  // the micro-step must show in the plan (almog_assignments has no INSERT→plan trigger); failure never blocks the coach
+  await mirrorAlmogAssignmentToPlan(admin, userId, {
+    id: assignmentId,
+    title: proposal.micro_step,
+    detail: proposal.label,
+    schedule,
+  }).catch(() => null);
 
   // הקפאה/החלפה של המשימה המקורית
   if (originalId && (relation === 'replaces' || relation === 'eases')) {

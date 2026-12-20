@@ -40,19 +40,24 @@ type AssignmentRow = {
   last_done_at: string | null;
 };
 
-/** ניסוחי נדנוד עדינים — נבחרים דטרמיניסטית לפי מזהה הצעד (בלי LLM). */
+/**
+ * ניסוחי נדנוד עדינים, בקול של אלמוג (גוף ראשון, בלי "סימנו"/שפת אפליקציה). נבחרים לפי מזהה הצעד *וגם היום*
+ * — קודם הבחירה הייתה לפי המזהה בלבד, אז אותה משימה קיבלה תמיד אותו משפט בדיוק.
+ */
 const NUDGE_BODIES: readonly ((title: string) => string)[] = [
-  (t) => `עוד לא סימנו את "${t}". בלי לחץ — רוצה לנסות צעד קטן עכשיו?`,
-  (t) => `חשבתי על "${t}" שסיכמנו. מה שלומו? כל התקדמות קטנה נחשבת.`,
-  (t) => `"${t}" עדיין מחכה לך. אם זה מרגיש גדול — נוכל לפרק אותו ביחד.`,
-  (t) => `רק בודק בעדינות לגבי "${t}". אני כאן אם משהו תקוע.`,
+  (t) => `איך הולך עם ${t}? אם זה נתקע, נקטין את זה ביחד.`,
+  (t) => `חשבתי עליך ועל ${t}. יצא לך לנסות?`,
+  (t) => `${t} — עדיין רלוונטי, או שנשנה משהו?`,
+  (t) => `רק בודק איתך לגבי ${t}. אני פה אם משהו תקוע.`,
+  (t) => `לא שמעתי ממך על ${t}. הכל טוב?`,
 ];
 
-function pickBody(id: string, title: string): string {
+function pickBody(id: string, title: string, dayKey = ''): string {
+  const seed = `${id}|${dayKey}`;
   let hash = 0;
-  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) | 0;
+  for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) | 0;
   const idx = Math.abs(hash) % NUDGE_BODIES.length;
-  return NUDGE_BODIES[idx](title.slice(0, 60));
+  return NUDGE_BODIES[idx](`"${title.slice(0, 60)}"`);
 }
 
 function israelDateKey(now: Date): string {
@@ -157,8 +162,8 @@ export async function sweepStaleAssignments(
         user_id: a.user_id,
         fire_at: nowIso,
         kind: 'followup',
-        title: 'אלמוג חושב עליך 🌿',
-        body: pickBody(a.id, a.title),
+        title: 'אלמוג',
+        body: pickBody(a.id, a.title, israelDateKey(now)),
         assignment_id: a.id,
         status: 'pending',
         dedupe_key: remKey,

@@ -48,7 +48,7 @@ import {
 } from '../../../../../lib/ai/chat-pipeline/persist-turn';
 import { CRISIS_SAFETY_SYSTEM_PROMPT, buildCrisisTurnPrompt } from '../../../../../lib/ai/chat-pipeline/crisis-prompt';
 import { chatTrivialWriterSlug } from '../../../../../lib/ai/chat-writer-fleet';
-import { takeProposalForCard } from '../../../../../lib/ai/chat-ui/task-proposals';
+import { markProposalShown, takeProposalForCard } from '../../../../../lib/ai/chat-ui/task-proposals';
 import {
   applyStickyWriterStance,
   parseChatWriterStance,
@@ -120,6 +120,7 @@ import { formatUserMemoryDossierPromptBlock } from '../../../../../lib/ai/memory
 import { ingestChatTurnIntoMemoryDossier } from '../../../../../lib/ai/memory-dossier/ingest-chat-turn';
 import { createMemoryRecallStreamResponse } from '../../../../../lib/ai/memory-recall/stream-with-tools';
 import { shouldAttemptMemoryRecall } from '../../../../../lib/ai/memory-recall/eligibility';
+import { agentChatToolsEnabled, hasAgentActionIntent, isAnswerToAlmogOffer } from '../../../../../lib/ai/agent/chat-tools';
 import { decideEmojiReaction } from '../../../../../lib/ai/emoji-reaction/decide-emoji-reaction';
 import {
   encodeEmojiReactionMarker,
@@ -1944,8 +1945,14 @@ async function handleChatPost(request: Request) {
 
   stage = 'message_ok';
   const earlySignals = detectChatSignals(lastUserText);
+  /** "כן" to Almog's suggestion is an agreement to act, not a trivial ack → main writer + agent tools */
+  const lastAlmogText = [...messages.slice(0, -1)].reverse().find((m) => uiMessageRole(m) === 'assistant');
+  const answersAlmogOffer = isAnswerToAlmogOffer(lastUserText, lastAlmogText ? uiMessageText(lastAlmogText) : null);
   const trivialBypass =
-    CHAT_TRIVIAL_BYPASS_ENABLED && !crisisSignal.redFlag && isTrivialBypassEligible(lastUserText, earlySignals);
+    CHAT_TRIVIAL_BYPASS_ENABLED &&
+    !crisisSignal.redFlag &&
+    !answersAlmogOffer &&
+    isTrivialBypassEligible(lastUserText, earlySignals);
   const routerHistorySnippet = buildRouterHistorySnippet(messages);
   /** earlier user messages in this conversation that ask the same thing (lexical) → classifier + reassure lane */
   const repeatCount = countRepeats(
@@ -4001,9 +4008,19 @@ async function handleChatPost(request: Request) {
         heavyContext: useHeavyContext,
       });
 
-    /** קריאת הכותב הראשי — עם כלי זיכרון (streamText) או נתיב סטרימינג קלאסי. */
+    /**
+     * Almog as an agent: when the user asks him to DO something (remind, add, set a goal, agree to a plan),
+     * the turn gets the write tools so he acts now instead of only promising. Never on a crisis turn.
+     */
+    const useAgentTools =
+      !trivialBypass &&
+      !crisisTurn &&
+      agentChatToolsEnabled() &&
+      hasAgentActionIntent(lastUserText);
+
+    /** קריאת הכותב הראשי — עם כלי זיכרון/סוכן (streamText) או נתיב סטרימינג קלאסי. */
     const runClaudeWriter = () => {
-      if (useMemoryRecallTools) {
+      if (useMemoryRecallTools || useAgentTools) {
         return createMemoryRecallStreamResponse({
           model: openrouter.chat(effectiveModel),
           staticSystemPrompt: writerStaticPrompt,
@@ -4021,6 +4038,8 @@ async function handleChatPost(request: Request) {
           abortSignal: request.signal,
           onEmptyRetry: emptyRetryHandler,
           onFinish: finishTurn,
+          includeRecall: useMemoryRecallTools,
+          agent: useAgentTools,
         });
       }
 
@@ -4343,6 +4362,7 @@ async function handleChatPost(request: Request) {
                 controller.enqueue(
                   encoder.encode(encodeResolvedChatUi({ proposals: [{ kind: 'habit', title: prop.title, replaces: null, proposalId: prop.id }] }))
                 );
+                await markProposalShown(createAdminClient(), prop.id, prop.shownCount).catch(() => undefined);
               }
             } catch (propErr) {
               console.warn('[ai/chat]', { debug_id: debugId, stage: 'task_proposal_card_failed', error: propErr instanceof Error ? propErr.message : String(propErr) });

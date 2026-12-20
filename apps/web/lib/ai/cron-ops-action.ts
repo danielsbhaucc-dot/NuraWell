@@ -50,8 +50,9 @@ export function extractFirstName(fullName: string | null | undefined): string {
 }
 
 /** "דניאל · מאלמוג" / "מאלמוג 🌿" when the name is unknown */
-export function almogTitle(first: string): string {
-  return first ? `${first} · מאלמוג` : 'מאלמוג 🌿';
+/** the sender, like a message from a person (the name is in the body when known) */
+export function almogTitle(_first: string): string {
+  return 'אלמוג';
 }
 
 /** "דניאל, …" / "…" (capitalised start) when the name is unknown */
@@ -196,13 +197,13 @@ export function buildCronOpsNotification(
       };
     case 'check_in':
       return {
-        title: `רגע קצר · מאלמוג`,
-        body: withName(first, 'איך הגוף מרגיש השבוע? אם נוח — עדכון משקל בדשבורד, או משפט אחד כאן.'),
+        title: almogTitle(first),
+        body: withName(first, 'איך הגוף מרגיש השבוע? משפט אחד מספיק לי.'),
       };
     case 're_engage':
       return {
         title: almogTitle(first),
-        body: 'מה הכי כבד כרגע — עומס, שעמום, משהו אחר? אפשר בקצרה, בלי ביקורת.',
+        body: 'מה הכי כבד לך כרגע — עומס, שעמום, משהו אחר? גם מילה אחת זה מספיק.',
       };
     default:
       return null;

@@ -8,6 +8,10 @@ import { extractAlmogCommitments } from './extract-commitments';
 import { persistCommitmentExtraction } from './persist';
 import { queueTaskProposals } from '@/lib/module-api/agent/lib-ai-chat-ui-task-proposals';
 import { getPlan } from '@/lib/module-api/journey/lib-tasks';
+import { agentAddTask } from '@/lib/module-api/agent/lib-ai-agent-actions';
+
+/** autonomous level: an extracted task this certain is added to the plan without a confirm card */
+const AUTO_ADD_TASK_MIN_CONFIDENCE = 0.85;
 import { decryptTableRow } from '@/lib/crypto/pii-fields';
 
 type JobRow = {
@@ -76,6 +80,18 @@ export async function processPendingAlmogCommitmentJobs(
 
   for (const job of jobs) {
     const nextAttempts = (job.attempts ?? 0) + 1;
+    /**
+     * Claim: compare-and-set on the plain attempts counter. The queue is drained from after(), the 30-minute cron
+     * and sync-reminders, which can overlap — without a claim the same turn was extracted (and acted on) twice.
+     */
+    const { data: claimed } = await admin
+      .from('pending_almog_commitment_jobs')
+      .update({ attempts: nextAttempts })
+      .eq('id', job.id)
+      .eq('processed', false)
+      .eq('attempts', job.attempts ?? 0)
+      .select('id');
+    if (!claimed?.length) continue;
     try {
       const habitTitles = asStringArray(job.habit_titles);
       const habitTitleToId = asTitleIdMap(job.habit_title_to_id);
@@ -105,14 +121,41 @@ export async function processPendingAlmogCommitmentJobs(
         openBlockers,
       });
 
-      /** Daniel 2026-10-12: detected tasks are proposed via the in-chat confirm card, never auto-added. */
+      /**
+       * Detected tasks. Daniel 2026-10-12: proposed via the in-chat confirm card. Since the agent upgrade
+       * (Daniel 2026-12-20: Almog is always a full agent, no levels) up to two certain tasks (≥0.85) are added
+       * straight to the plan when the user agreed to it in that turn — logged in almog_agent_actions and undoable from
+       * settings; the rest stay proposals.
+       */
       const planTitles = await getPlan(admin, job.user_id)
         .then((pl) => pl.filter((t) => t.status === 'accepted').map((t) => t.level.title))
         .catch(() => [] as string[]);
+      let proposalTasks = [...(extraction.tasks ?? [])];
+      // only a task the user said yes to goes straight in — Almog's own unanswered idea stays a suggestion
+      const agreed = proposalTasks.filter((t) => t.user_agreed && (t.confidence ?? 0) >= AUTO_ADD_TASK_MIN_CONFIDENCE);
+      for (const best of [...agreed].sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0)).slice(0, 2)) {
+        {
+          const added = await agentAddTask(admin, {
+            userId: job.user_id,
+            title: best.title,
+            reason: best.reason ?? 'סיכמנו על זה בשיחה',
+            origin: 'chat',
+            sessionId: job.session_id,
+            schedule: best.schedule,
+            detail: best.detail,
+            dueAtIso: best.due_at_iso,
+            easier: best.easier ?? null,
+          }).catch(() => null);
+          if (added?.ok) {
+            proposalTasks = proposalTasks.filter((t) => t !== best);
+            planTitles.push(best.title);
+          }
+        }
+      }
       await queueTaskProposals(admin, {
         userId: job.user_id,
         sessionId: job.session_id,
-        tasks: extraction.tasks ?? [],
+        tasks: proposalTasks,
         planTitles,
       }).catch(() => 0);
       const persistResult = await persistCommitmentExtraction({
