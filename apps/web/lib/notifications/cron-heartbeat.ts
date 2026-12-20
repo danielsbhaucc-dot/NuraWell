@@ -15,7 +15,6 @@ export const CRON_HEARTBEAT_JOBS: Readonly<Record<string, number>> = {
   'habit-checkpoints:evening': 1440,
   'onboarding-check-ins': 30,
   'passive-presence': 1440,
-  'almog-agent': 1440,
 };
 
 /** job key of a run: the job + its schedule qualifier (?slot= for habit checkpoints, ?phase= when split). */

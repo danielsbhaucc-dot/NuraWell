@@ -65,6 +65,18 @@ async function runOnboardingCheckInsCron(request: Request) {
    * חלק ה-onboarding (שתלוי ב-QStash Workflows) נכשל/לא מוגדר.
    * ניתן לפצל עם ?phase=reminders|orchestrator|challenge|checkins.
    */
+  /** 🧠 the Almog agent cycle rides this tick at 10:30 / 15:30 / 18:30 Israel (own QStash-signed invocation) */
+  let almogAgentKick: { kicked: boolean; key: string | null; reason?: string } | null = null;
+  if (phase === 'all' && !isDryRun) {
+    try {
+      const { kickAlmogAgentIfDue } = await import('@/lib/notifications/almog-agent-kick');
+      almogAgentKick = await kickAlmogAgentIfDue(new Date());
+      if (almogAgentKick.key) console.log('[onboarding-check-ins] almog-agent kick', JSON.stringify(almogAgentKick));
+    } catch (e) {
+      almogAgentKick = { kicked: false, key: null, reason: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
   let assignmentSweep: SweepAssignmentsResult | { error: string } | null = null;
   let commitmentJobs: ProcessCommitmentJobsResult | { error: string } | null = null;
   let almogReminders: DrainRemindersResult | { error: string } | null = null;
@@ -173,6 +185,7 @@ async function runOnboardingCheckInsCron(request: Request) {
       assignment_sweep: assignmentSweep,
       commitment_jobs: commitmentJobs,
       orchestrator,
+      almog_agent_kick: almogAgentKick,
       recovery_orchestration: recoveryOrchestration,
       challenge_hourly: challengeHourly,
     });
@@ -271,6 +284,7 @@ async function runOnboardingCheckInsCron(request: Request) {
       assignment_sweep: assignmentSweep,
       commitment_jobs: commitmentJobs,
       orchestrator,
+      almog_agent_kick: almogAgentKick,
       recovery_orchestration: recoveryOrchestration,
       hint_he:
         'אלמוג — זמנים אישיים מההרשמה + תזכורות אלמוג מאוחדות. הגדר ב-Upstash: POST כל 30 דקות (0,30 * * * *).',
@@ -331,6 +345,7 @@ async function runOnboardingCheckInsCron(request: Request) {
     assignment_sweep: assignmentSweep,
     commitment_jobs: commitmentJobs,
     orchestrator,
+    almog_agent_kick: almogAgentKick,
     recovery_orchestration: recoveryOrchestration,
     challenge_hourly: challengeHourly,
     errors: errors.length ? errors : undefined,

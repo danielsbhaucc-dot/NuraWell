@@ -4,7 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { runAgentCycleBatch } from '@/lib/module-api/agent/lib-ai-agent-brain';
 
 /**
- * 🧠 Almog agent cycle (10:30 / 15:30 / 18:30 Israel). Each tick visits the users whose cycle is oldest; per user
+ * 🧠 Almog agent cycle (10:30 / 15:30 / 18:30 Israel, kicked by the onboarding-check-ins tick — lib/notifications/almog-agent-kick.ts). Each tick visits the users whose cycle is oldest; per user
  * the brain decides whether to act (ease a task, schedule a follow-up, add an agreed habit) and whether to reach
  * out first. All touches go through the shared send gate. ?dryRun=1 decides without writing or sending.
  */

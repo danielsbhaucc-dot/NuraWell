@@ -59,7 +59,7 @@ export const SCHEDULES = Object.freeze([
     method: 'POST',
     heartbeat: 'onboarding-check-ins',
     intervalMinutes: 30,
-    note: 'personal check-ins + Almog reminders drain + orchestrator + challenge',
+    note: 'personal check-ins + Almog reminders drain + orchestrator + challenge + Almog agent cycle kick (10:30/15:30/18:30)',
   },
   {
     scheduleId: 'nurawell-passive-presence',
@@ -69,15 +69,6 @@ export const SCHEDULES = Object.freeze([
     heartbeat: 'passive-presence',
     intervalMinutes: 1440,
     note: 'churned users: at most one passive touch per 7 days (CHURN_PASSIVE_PRESENCE_ENABLED=1)',
-  },
-  {
-    scheduleId: 'nurawell-almog-agent',
-    path: '/api/v1/ai/cron/almog-agent',
-    cron: '30 10,15,18 * * *',
-    method: 'POST',
-    heartbeat: 'almog-agent',
-    intervalMinutes: 1440,
-    note: 'Almog agent brain: per-user whole-state decision → autonomous actions (undoable) + proactive message',
   },
 ]);
 
