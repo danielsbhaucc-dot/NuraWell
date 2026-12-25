@@ -223,12 +223,8 @@
   "rawButton": 3
  },
  "components/ai/SosButton.tsx": {
-  "rawHex": 6,
+  "rawHex": 3,
   "rawButton": 1
- },
- "components/ai/SosDialog.tsx": {
-  "rawHex": 14,
-  "rawButton": 8
  },
  "components/audio/GlassAudioPlayer.tsx": {
   "rawButton": 1
@@ -337,22 +333,22 @@
   "rawButton": 3
  },
  "components/home/DashboardBriefCard.tsx": {
-  "rawHex": 10,
+  "rawHex": 9,
   "rawButton": 1
  },
  "components/home/DolevHeroHeader.tsx": {
-  "rawHex": 24,
+  "rawHex": 19,
   "rawButton": 1
  },
  "components/home/HomeClient.tsx": {
-  "rawHex": 26
+  "rawHex": 21
  },
  "components/home/ProgramOrchestratorGate.tsx": {
   "rawHex": 8,
   "arbitraryColor": 1
  },
  "components/home/QuickAccessGrid.tsx": {
-  "rawHex": 17,
+  "rawHex": 16,
   "rawButton": 1
  },
  "components/home/TodayTasksPopup.tsx": {
@@ -624,8 +620,7 @@
   "arbitraryColor": 1
  },
  "lib/ai/sos-dialog-surfaces.ts": {
-  "rawHex": 12,
-  "arbitraryColor": 1
+  "rawHex": 12
  },
  "lib/client/chat-inbox-colors.ts": {
   "rawHex": 8

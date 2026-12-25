@@ -35,30 +35,30 @@ export function HomeSectionDivider({
     <div dir="rtl" className="py-1.5" role="separator" aria-label={title}>
       <div className="flex items-center gap-3">
         <div
-          className="h-px flex-1"
+          className="h-0.5 flex-1"
           style={{
             background:
-              'linear-gradient(90deg, transparent, rgba(6,78,59,0.16) 50%, rgba(6,78,59,0.1))',
+              'linear-gradient(90deg, transparent, rgba(10,106,112,0.6))',
           }}
         />
         <div className="shrink-0 px-1 text-center">
           <p
-            className="text-xs font-black tracking-wide text-primary-900/80"
+            className="text-base font-black text-primary-950"
             style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
           >
             {title}
           </p>
           {subtitle ? (
-            <p className="mt-0.5 text-xs font-semibold leading-relaxed text-primary-800/50">
+            <p className="mt-0.5 text-sm font-semibold leading-snug text-ink-soft">
               {subtitle}
             </p>
           ) : null}
         </div>
         <div
-          className="h-px flex-1"
+          className="h-0.5 flex-1"
           style={{
             background:
-              'linear-gradient(270deg, transparent, rgba(6,78,59,0.16) 50%, rgba(6,78,59,0.1))',
+              'linear-gradient(270deg, transparent, rgba(10,106,112,0.6))',
           }}
         />
       </div>

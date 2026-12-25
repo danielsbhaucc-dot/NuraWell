@@ -12,6 +12,7 @@ import {
 import { undoPivotOnDrop } from '../../../../lib/ai/orchestrator/pivot-lifecycle';
 import { persistRecoveryInsight } from '@/lib/module-api/reminders/lib-ai-almog-commitments-persist-recovery-insight';
 import { decTableResult } from '@/lib/crypto/pii-fields';
+import { recordMirroredDone } from '@/lib/module-api/journey/lib-tasks';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -519,6 +520,10 @@ export async function POST(request: Request) {
       },
       nowIso,
     });
+
+    await recordMirroredDone(admin, user.id, [row.id, ...siblingIds]).catch((e) =>
+      console.warn('[almog-assignments] plan mirror failed', e instanceof Error ? e.message : 'unknown')
+    );
 
     const needsRating = row.relation === 'eases' || row.parent_assignment_id !== null;
 

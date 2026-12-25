@@ -64,6 +64,8 @@ export type AgentSnapshot = {
   currentFocus: string | null;
   mainBlocker: string | null;
   mood: string | null;
+  /** answers to "צעד קטן להיום" on home (today + last week), one line */
+  dailyStep?: string | null;
   coachingStyle: string | null;
   plan: SnapshotTask[];
   pendingReminders: Array<{ whenLocal: string; text: string }>;
@@ -241,6 +243,7 @@ export function formatAgentSnapshot(s: AgentSnapshot): string {
   if (s.currentFocus) lines.push(`פוקוס נוכחי: ${s.currentFocus}`);
   if (s.mainBlocker) lines.push(`חסם עיקרי: ${s.mainBlocker}`);
   if (s.mood) lines.push(`מצב רוח אחרון: ${s.mood}`);
+  if (s.dailyStep) lines.push(`הצעד הקטן שבבית: ${s.dailyStep}`);
   if (s.hasOpenProposal) lines.push('יש הצעה פתוחה בבית שממתינה למשתמש.');
   lines.push('');
   lines.push(`התוכנית (${s.plan.length} משימות):`);

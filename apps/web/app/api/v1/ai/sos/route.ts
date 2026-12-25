@@ -18,8 +18,10 @@ import {
   normalizeSosTrigger,
   SOS_DAILY_SOFT_LIMIT,
   SOS_TIMEZONE,
+  sosCategoryFromNote,
   type SosIntervention,
 } from '../../../../../lib/ai/guardian/sos';
+import { aiRouteGuard } from '../../../../../lib/ai/ai-route-guard';
 import { readJsonBody } from '../../../../../lib/api/json-request';
 import { requireApiSession } from '../../../../../lib/api/route-guards';
 import { detectCrisisSignals } from '../../../../../lib/safety/crisis-detector';
@@ -51,6 +53,8 @@ type SosResponse = {
   care_focus_active: boolean;
   pivot_attempt: number;
 };
+
+const UUID_RE = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value)
@@ -182,8 +186,8 @@ export async function PATCH(request: Request) {
     const guardianOutcome = body.guardian_outcome === 'passed' ? 'passed' : 'fell';
     const helped = body.helped === true;
 
-    if (!eventId) {
-      return NextResponse.json({ ok: false, error: 'Missing event_id' }, { status: 400 });
+    if (!UUID_RE.test(eventId) || (interventionId && !UUID_RE.test(interventionId))) {
+      return NextResponse.json({ ok: false, error: 'Invalid id' }, { status: 400 });
     }
 
     const admin = createAdminClient();
@@ -218,18 +222,23 @@ export async function POST(request: Request) {
     const body = asRecord(raw.value);
     const action = cleanText(body.action, 20) || 'intervene';
     const note = cleanText(body.note);
-    const trigger = normalizeSosTrigger(body.trigger);
+    // text without a chip: the words themselves decide what kind of moment this is
+    const trigger = body.trigger ? normalizeSosTrigger(body.trigger) : sosCategoryFromNote(note);
     const focusTask = parseFocusTask(body.focus_task);
     const category = normalizeFrictionCategory(trigger);
     const admin = createAdminClient();
-    const countToday = await countSosToday(admin, auth.user.id);
     const crisis = detectCrisisSignals(note);
-    if (crisis.redFlag) void recordCrisisSignal(admin, auth.user.id, 'sos', crisis).catch(() => {});
+    // exempt from the spend cap, not from rate limiting; a crisis answer is never withheld
+    const limited = await aiRouteGuard(auth.user, 'sos', { windows: [{ limit: 8, windowSeconds: 60 }, { limit: 60, windowSeconds: 86_400 }], spendCap: false });
+    if (limited && !crisis.redFlag) return limited;
+    const countToday = await countSosToday(admin, auth.user.id);
+    if (crisis.redFlag && !limited) void recordCrisisSignal(admin, auth.user.id, 'sos', crisis).catch(() => {});
     const nowIso = new Date().toISOString();
     const contextPayload = buildContextPayload(focusTask);
-    const pivotAttempt = typeof body.pivot_attempt === 'number' ? body.pivot_attempt : 0;
+    const pivotAttempt = typeof body.pivot_attempt === 'number' ? Math.min(9, Math.max(0, Math.trunc(body.pivot_attempt))) : 0;
 
-    if (action === 'pivot') {
+    // crisis words win over everything, including a retry
+    if (action === 'pivot' && !crisis.redFlag && countToday < SOS_DAILY_SOFT_LIMIT) {
       const prevInterventionId = cleanText(body.intervention_id, 80) || null;
       const pivotFromLabel = cleanText(body.pivot_from_label, 120) || null;
       const failedTypes = parseFailedStrategyTypes(body.failed_strategy_types).map(normalizeStrategyType);
@@ -258,6 +267,9 @@ export async function POST(request: Request) {
           source: 'almog_sos',
           pivot: true,
           pivot_attempt: pivotAttempt + 1,
+          note: note || null,
+          micro_step: flow.intervention.micro_step,
+          used_fallback: flow.usedFallback,
           intervention_id: flow.interventionId,
           blocker_id: flow.blockerId,
           ...contextPayload,
@@ -299,7 +311,7 @@ export async function POST(request: Request) {
         micro_step: crisis.escalationMessage ?? intervention.micro_step,
         used_fallback: true,
       };
-      const eventId = await insertSosEvent(admin, {
+      const eventId = limited ? null : await insertSosEvent(admin, {
         userId: auth.user.id,
         trigger,
         intervention: escalation,
@@ -391,6 +403,7 @@ export async function POST(request: Request) {
         source: 'almog_sos',
         note_present: Boolean(note),
         note: note || null,
+        micro_step: flow.intervention.micro_step,
         used_fallback: flow.usedFallback,
         intervention_id: flow.interventionId,
         blocker_id: flow.blockerId,

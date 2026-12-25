@@ -1,3 +1,4 @@
+import { normalizeHebrewDashes } from '../../text/hebrew-dashes';
 import { sanitizeWriterOutput } from '../sanitize-writer-output';
 import {
   FRICTION_META,
@@ -8,7 +9,8 @@ import {
 } from '@/lib/module-api/reminders/lib-ai-almog-commitments-friction';
 import type { GeneratedPivotResult } from '@/lib/module-api/reminders/lib-ai-almog-commitments-intervention-engine';
 
-export const SOS_LLM_TIMEOUT_MS = 2000;
+/** 2s cut off most real answers and everyone got the same template; the dialog shows a breathing pause meanwhile */
+export const SOS_LLM_TIMEOUT_MS = 4500;
 export const SOS_DAILY_SOFT_LIMIT = 6;
 export const SOS_TIMEZONE = 'Asia/Jerusalem';
 
@@ -90,8 +92,37 @@ export function normalizeSosTrigger(trigger: unknown): SosTrigger {
   return normalizeFrictionCategory(trigger);
 }
 
+/** Words → friction category, for a moment described only in free text. Order = priority. */
+const NOTE_CATEGORY: Array<[FrictionCategory, RegExp]> = [
+  // "no desire to" is motivation, not a craving, so it goes before the words it contains
+  ['motivational', /אין (?:לי )?(?:שום )?חשק|לא בא לי/],
+  ['social', /משפחה|חברים|ילדים|בעלי|אשתי|אמא|אורחים|אירוע|מסעדה|לחצו עליי|(?<![א-ת])לבד(?![א-ת])/],
+  ['knowledge', /לא יודע|לא יודעת|איך עושים|לא ברור|לא הבנתי|מבולבל/],
+  ['physiological', /רעב|רעבה|חשק|מתחשק|בא לי|מתוק|עייפ|כואב|כאב|בחילה|לא ישנתי|מקרר/],
+  ['logistical', /אין זמן|שכחתי|אין לי בבית|בדרך(?! כלל)|בעבודה|נסיעה|לא הספקתי/],
+  ['cognitive', /יותר מדי|מסובך|גדול עליי|מוצף|מוצפת|לא מרוכז|בלאגן/],
+  ['motivational', /אין כוח|אין לי כוח|אין חשק|משעמם|נמאס|מוותר|דוחה|עצלנ/],
+  ['emotional', /לחוץ|לחוצה|לחץ|עצוב|כועס|חרד|עצבני|בוכה|קשה לי|נפגע/],
+];
+
+export function sosCategoryFromNote(note: string): FrictionCategory {
+  return NOTE_CATEGORY.find(([, re]) => re.test(note))?.[0] ?? 'emotional';
+}
+
 export function buildDeterministicSosFallback(trigger: unknown): SosIntervention {
   return FALLBACKS[normalizeSosTrigger(trigger)];
+}
+
+/** Template for this kind of moment, skipping whatever this person already said did not help. */
+export function pickSosFallback(
+  category: FrictionCategory,
+  avoid: { types: ReadonlySet<string>; steps: ReadonlySet<string> },
+  personalize: (i: SosIntervention) => SosIntervention = (i) => i
+): SosIntervention {
+  const own = FALLBACKS[category];
+  const all = [own, ...Object.values(FALLBACKS).filter((f) => f !== own)].map(personalize);
+  const pick = all.find((f) => !avoid.types.has(f.strategy_type) && !avoid.steps.has(f.micro_step)) ?? all[0];
+  return { ...pick, category };
 }
 
 export function buildSosInterventionFromPivot(
@@ -100,13 +131,13 @@ export function buildSosInterventionFromPivot(
 ): SosIntervention {
   const category = normalizeFrictionCategory(pivot.category);
   const fallback = FALLBACKS[category];
-  const clean = (t: string | null | undefined) => sanitizeWriterOutput(t?.trim() ?? '', { firstName });
+  const clean = (t: string | null | undefined) => normalizeHebrewDashes(sanitizeWriterOutput(t?.trim() ?? '', { firstName }));
   const empathy = clean(pivot.empathy) || fallback.message;
   const microStep = clean(pivot.proposal.micro_step) || fallback.micro_step;
 
   return {
     category,
-    used_fallback: false,
+    used_fallback: pivot.usedFallback === true,
     strategy_type: normalizeStrategyType(pivot.proposal.strategy_type),
     label: clean(pivot.proposal.label) || FRICTION_META[category].labelHe,
     // הצעד מוצג בכרטיס "הצעד שלך עכשיו" — לא משכפלים אותו בבועת ההודעה.

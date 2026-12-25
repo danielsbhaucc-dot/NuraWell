@@ -138,8 +138,8 @@
   --color-hero-card: #e2ddd5;         /* mid neutral card on dark green (not white) */
   --color-hero-card-line: #c8c3bb;
   --color-nav: #f2eee5;               /* bottom tab bar */
-  --color-header-from: #0b3326;
-  --color-header-to: #145240;
+  --color-header-from: #0b4a5c;       /* petrol, not green (owner) */
+  --color-header-to: #0d6072;
   --color-panel-dark: #143f31;
   --color-panel-dark-line: #2f6352;
   --color-panel-dark-input: #082a1f;
@@ -7711,6 +7711,55 @@ html:has(main.lr-page), html:has(main.lr-page) body { background-color: #071210;
 @layer base {
   :root { accent-color: var(--color-brand-accent); }
   :focus-visible { outline-color: var(--color-brand-accent); }
+}
+
+/* ── Home sheet + its dialogs: same light page, but tinted, so the glass cards on it are visible (owner: no cream on cream) ── */
+@media screen {
+  .home-sheet {
+    background:
+      radial-gradient(22rem 18rem at 104% 6rem, rgba(45, 178, 170, 0.34), transparent 70%),
+      radial-gradient(22rem 20rem at -8% 26rem, rgba(247, 178, 92, 0.3), transparent 70%),
+      radial-gradient(22rem 20rem at 108% 46rem, rgba(150, 124, 230, 0.28), transparent 70%),
+      radial-gradient(22rem 20rem at -8% 68rem, rgba(72, 160, 214, 0.36), transparent 70%),
+      #cfdcde;
+  }
+  /* no backdrop-filter on in-flow cards (scroll flicker on phones): the page shows through the fill itself */
+  .home-sheet :is(.glass-surface, .glass-surface-home) {
+    /* cool clear glass: the owner rejected both near-white and yellowish cream here (2026-12-25) */
+    background: linear-gradient(165deg, rgba(226, 238, 240, 0.72) 0%, rgba(214, 230, 234, 0.42) 100%);
+    border: 1px solid rgba(232, 241, 243, 0.85);
+    box-shadow:
+      inset 0 1px 0 rgba(232, 241, 243, 0.95),
+      0 0 0 1px rgba(11, 74, 92, 0.1),
+      0 14px 28px -14px rgba(8, 52, 66, 0.38),
+      0 2px 5px rgba(8, 52, 66, 0.07);
+  }
+  /* Separator between two cards: a sprig (two leaves, amber seed) between fading lines. An empty part draws nothing. */
+  .home-divider, .home-part:not(:empty) ~ .home-part:not(:empty)::before {
+    content: '';
+    display: block;
+    height: 20px;
+    margin: 4px 0 16px;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 20'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop stop-color='%230a6a70'/%3E%3Cstop offset='1' stop-color='%2310a583'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M24 10C18 2 9 3 3 10c6 7 15 8 21 0z' fill='url(%23g)'/%3E%3Cpath d='M36 10c6-8 15-7 21 0-6 7-15 8-21 0z' fill='url(%23g)'/%3E%3Ccircle cx='30' cy='10' r='3.2' fill='%23f59e0b'/%3E%3C/svg%3E") center / 48px 16px no-repeat,
+      linear-gradient(90deg, transparent, rgba(10, 106, 112, 0.6)) left center / calc(50% - 36px) 2px no-repeat,
+      linear-gradient(270deg, transparent, rgba(10, 106, 112, 0.6)) right center / calc(50% - 36px) 2px no-repeat;
+  }
+  .home-divider { margin: 0; }
+  /* bubbles on the hero: real frosted glass */
+  .hero-glass {
+    background: linear-gradient(160deg, rgba(4, 50, 60, 0.66) 0%, rgba(4, 50, 60, 0.54) 100%);
+    border: 1px solid rgba(240, 246, 244, 0.32);
+    box-shadow: inset 0 1px 0 rgba(240, 246, 244, 0.38), 0 14px 30px -14px rgba(2, 30, 38, 0.6);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+  }
+  @keyframes sos-breathe { 0%, 100% { transform: scale(0.72); } 50% { transform: scale(1); } }
+  .sos-breathe { animation: sos-breathe 8s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .sos-breathe { animation: none; } }
+  @media (max-width: 767px) {
+    .min-h-screen.bg-dashboard:has(.home-sheet) { background-color: #cfdcde; --color-nav: #dde7e8; }
+  }
 }
 
 /* Same cross-fade as the landing page when a full page load moves between it and the app. */

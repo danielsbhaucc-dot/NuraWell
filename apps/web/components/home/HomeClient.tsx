@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
   ChevronLeft,
@@ -12,6 +13,7 @@ import { AlmogHeroHeader } from './DolevHeroHeader';
 import { DashboardBriefCard } from './DashboardBriefCard';
 import { ProgramOrchestratorGate } from './ProgramOrchestratorGate';
 import { QuickAccessGrid } from './QuickAccessGrid';
+import { DailyStepCard } from './DailyStepCard';
 import { HomeSectionDivider } from './HomeSectionDivider';
 import { TodayTasksPopup } from './TodayTasksPopup';
 import { SosButton } from '@/lib/module-api/agent/components-ai-SosButton';
@@ -28,14 +30,14 @@ import {
   pickNextTaskForNow,
   type UserScheduleProfile,
 } from '@/lib/module-api/journey/lib-journey-pick-next-task-for-now';
-import { fetchUserTaskSnapshot } from '../../lib/client/user-task-snapshot';
+import type { DailyStepView } from '@/lib/module-api/agent/lib-ai-daily-step-core';
+import { fetchUserTaskSnapshot, invalidateUserTaskSnapshotCache } from '../../lib/client/user-task-snapshot';
 import {
   hasAnyTakenTasks,
   type AlmogTodayRow,
   type UserTaskSnapshotCounts,
 } from '@/lib/module-api/journey/lib-tasks-user-task-ssot';
 
-import type { OnboardingGender } from '@/lib/module-api/auth-signup/lib-onboarding-types';
 import { hebrewActiveGuidesLabel } from '../../lib/text/hebrew-plural';
 
 export type HomeStats = {
@@ -46,11 +48,14 @@ export type HomeStats = {
 
 interface HomeClientProps {
   firstName: string;
-  gender?: OnboardingGender | '';
   stats: HomeStats;
   simplifiedDashboard?: boolean;
-  /** RSC — DynamicMentorWidget מוזרק מ-home/page (שליפה יחידה). */
-  mentorWidget?: React.ReactNode;
+  /** 0 = Sunday, Israel time */
+  weekday: number;
+  /** "צעד קטן להיום", chosen on the server from the live plan */
+  dailyStep?: DailyStepView | null;
+  /** RSC: "אלמוג שם לב" */
+  insights?: React.ReactNode;
   /** RSC — SOS memory fetched server-side with the page (no client round-trip). */
   sosInitial?: SosContextPayload | null;
 }
@@ -66,12 +71,14 @@ const item = {
 
 export function HomeClient({
   firstName,
-  gender = '',
   stats,
   simplifiedDashboard = false,
-  mentorWidget,
+  weekday,
+  dailyStep = null,
+  insights,
   sosInitial = null,
 }: HomeClientProps) {
+  const router = useRouter();
   const progressReport = useProgressReport();
   const actionHub = useActionHub();
   const [taskLoading, setTaskLoading] = useState(true);
@@ -122,6 +129,26 @@ export function HomeClient({
     void refreshTasks();
   }, [refreshTasks]);
 
+  /** after any completion: fresh counts (not the 4s cache) and a fresh daily step from the server */
+  const refreshAll = useCallback(() => {
+    invalidateUserTaskSnapshotCache();
+    void refreshTasks();
+    router.refresh();
+  }, [refreshTasks, router]);
+
+  const focusTasks = useMemo(
+    () =>
+      todayTasks
+        .filter((t) => !t.done)
+        .map((t) => ({ id: t.id, title: t.title, emoji: t.emoji, stepTitle: t.stepTitle, stepId: t.stepId, pendingSlots: t.pendingSlots })),
+    [todayTasks]
+  );
+  const stepTarget = dailyStep?.target;
+  const stepSlot =
+    stepTarget?.type === 'journey'
+      ? focusTasks.find((t) => t.id === stepTarget.taskId && t.stepId === stepTarget.stepId)?.pendingSlots[0]
+      : undefined;
+
   const nextTask = useMemo(
     () => pickNextTaskForNow(todayTasks, userSchedule ?? {}),
     [todayTasks, userSchedule]
@@ -147,10 +174,12 @@ export function HomeClient({
         ]
       : [
           ...todayTasks.filter((t) => !t.done).map((t) => ({ title: t.title, emoji: t.emoji })),
-          ...almogOpen.map((t) => ({ title: t.title, emoji: '✨' })),
+          ...almogOpen.map((t) => ({ title: t.title, emoji: '🌿' })),
         ];
 
     return buildAlmogGreeting({
+      // the step card already tells the streak when it is about one
+      topStreak: dailyStep?.kind === 'streak' ? 0 : dailyStep?.topStreak,
       firstName,
       taskState,
       pendingCount: taskCounts.pending,
@@ -158,7 +187,7 @@ export function HomeClient({
       dueToday: taskCounts.dueToday,
       pendingTasks,
     });
-  }, [taskCounts, taskLoading, firstName, todayTasks, nextTask, almogOpen, snapshotCounts]);
+  }, [taskCounts, taskLoading, firstName, todayTasks, nextTask, almogOpen, snapshotCounts, dailyStep]);
 
   const bubbleContent = useMemo(() => {
     return (
@@ -235,7 +264,7 @@ export function HomeClient({
         className="-mt-16 relative overflow-hidden pt-16"
         style={{
           background:
-            'linear-gradient(155deg, #034d3a 0%, #059669 35%, #0d9488 65%, #10b981 85%, #34d399 100%)',
+            'linear-gradient(155deg, #0b4a5c 0%, #0a7177 32%, #0d9488 64%, #10a583 86%, #2fc492 100%)',
           boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.2)',
           isolation: 'isolate',
         }}
@@ -282,25 +311,22 @@ export function HomeClient({
       </div>
 
       <div
-        className="relative z-3 -mt-7 min-h-[55vh] rounded-t-[28px] border-t border-on-dark/50 px-4 pb-6 pt-6"
-        style={{
-          background: 'linear-gradient(180deg, #f6f2e9 0%, #f6f2e9 45%, #ece8e0 100%)',
-          boxShadow: '0 -16px 48px rgba(6,78,59,0.12)',
-        }}
+        className="home-sheet relative z-3 -mt-7 min-h-[55vh] rounded-t-[28px] border-t border-on-dark/50 px-4 pb-6 pt-6"
       >
         <motion.div variants={container} initial="hidden" animate="show" className="mx-auto max-w-lg space-y-3">
-          <ProgramOrchestratorGate onAccepted={() => void refreshTasks()} />
+          <ProgramOrchestratorGate onAccepted={refreshAll} />
 
+          <div className="space-y-3">
           <HomeSectionDivider title="היום שלך" subtitle="משימות ומה שמחכה לך היום" />
 
-          {mentorWidget ? (
-            <motion.div variants={item}>
-              {mentorWidget}
+          {dailyStep ? (
+            <motion.div variants={item} className="home-part">
+              <DailyStepCard step={dailyStep} weekday={weekday} pendingSlot={stepSlot} onChanged={refreshAll} />
             </motion.div>
           ) : null}
 
           {/* משימות */}
-          <motion.div variants={item}>
+          <motion.div variants={item} className="home-part">
             <button
               type="button"
               onClick={() => setTasksPopupOpen(true)}
@@ -324,7 +350,7 @@ export function HomeClient({
                   <span style={{ fontSize: '22px', fontWeight: 900, color: '#f6f2e9', lineHeight: 1 }}>
                     {taskLoading ? '…' : taskCounts.done}
                   </span>
-                  <span style={{ fontSize: '9px', color: 'rgba(246,242,233,0.75)', fontWeight: 600 }}>
+                  <span style={{ fontSize: '12px', color: 'var(--color-on-dark)', fontWeight: 600 }}>
                     מתוך{' '}
                     {taskLoading
                       ? '…'
@@ -346,20 +372,20 @@ export function HomeClient({
                   >
                     המשימות שלי
                   </p>
-                  <p style={{ fontSize: '12px', color: '#065f46', margin: '2px 0 8px', opacity: 0.85 }}>
+                  <p style={{ fontSize: '14px', color: 'var(--color-ink-soft)', margin: '2px 0 8px' }}>
                     {taskLoading
                       ? 'רגע, טוען…'
                       : taskLoadError
-                        ? 'לא הצלחנו לטעון משימות — נסו שוב בעוד רגע'
+                        ? 'לא הצלחנו לטעון משימות, נסו שוב בעוד רגע'
                         : !(snapshotCounts && hasAnyTakenTasks(snapshotCounts))
-                          ? 'עוד לא לקחנו משימות — בואו נתחיל ביחד'
+                          ? 'עוד לא לקחנו משימות, בואו נתחיל ביחד'
                           : taskCounts.dueToday === 0
-                            ? 'אין משימה פתוחה להיום — מחר נמשיך 🌱'
+                            ? 'אין משימה פתוחה להיום, מחר נמשיך 🌱'
                             : taskCounts.pending === 1
                               ? 'משימה אחת מחכה לך היום'
                               : taskCounts.pending > 0
                               ? `${taskCounts.pending} משימות מחכות לך היום`
-                              : 'סיימת את כל מה שלהיום! גאה בך ✦'}
+                              : 'סיימת את כל מה שלהיום! גאה בך'}
                   </p>
                   {(taskCounts.dueToday > 0 || taskCounts.accepted > 0) && (
                     <div className="flex gap-1">
@@ -387,47 +413,42 @@ export function HomeClient({
             </button>
           </motion.div>
 
+          {insights ? <motion.div variants={item} className="home-part">{insights}</motion.div> : null}
+
           {!simplifiedDashboard && (
-            <motion.div variants={item}>
+            <motion.div variants={item} className="home-part">
               <DashboardBriefCard onOpenTasks={() => actionHub.open()} firstName={firstName} />
             </motion.div>
           )}
 
-          <motion.div variants={item}>
-            <HomeSectionDivider title="רגע קשה?" subtitle="אלמוג כאן — בלי שיפוט" />
+          </div>
+
+          <div className="space-y-3">
+          <HomeSectionDivider title="רגע קשה?" subtitle="אלמוג כאן, בלי שיפוט" />
+          <motion.div variants={item} className="home-part">
             <SosButton
               firstName={firstName}
-              gender={gender}
-              focusTasks={todayTasks
-                .filter((t) => !t.done)
-                .map((t) => ({
-                  id: t.id,
-                  title: t.title,
-                  emoji: t.emoji,
-                  stepTitle: t.stepTitle,
-                  stepId: t.stepId,
-                  pendingSlots: t.pendingSlots,
-                }))}
+              focusTasks={focusTasks}
+              onChanged={refreshAll}
             />
           </motion.div>
 
-          <motion.div variants={item}>
+          <motion.div variants={item} className="home-part">
             <SosMemoryCard initial={sosInitial} />
           </motion.div>
+          </div>
 
+          <div className="space-y-3">
           <HomeSectionDivider title="עוד בשבילך" subtitle="מדריכים וקיצורי דרך" />
 
           {/* מדריכים — מוסתר במצב רגשי רגיש (מטריקות מורכבות) */}
           {!simplifiedDashboard && stats.activeCoursesCount > 0 && (
-            <motion.div variants={item}>
+            <motion.div variants={item} className="home-part">
               <Link href="/guides" prefetch className="block">
                 <div
                   className="glass-surface flex gap-3.5 items-center p-4"
                   style={{
-                    borderRadius: '20px',
-                    border: '1px solid rgba(245,166,35,0.35)',
-                    boxShadow:
-                      '0 8px 24px rgba(245,166,35,0.14), inset 0 1px 0 rgba(248,251,246,0.55), inset 0 -1px 0 rgba(246,242,233,0.10)',
+                    borderRadius: '22px',
                   }}
                 >
                   <div
@@ -455,8 +476,8 @@ export function HomeClient({
                     >
                       {hebrewActiveGuidesLabel(stats.activeCoursesCount)}
                     </p>
-                    <p style={{ fontSize: '12px', color: '#B45309', marginTop: '2px' }}>
-                      כבר סיימת {stats.totalLessonsCompleted} פרקים — בוא נמשיך
+                    <p style={{ fontSize: '14px', color: 'var(--color-accent-800)', marginTop: '2px' }}>
+                      כבר סיימת {stats.totalLessonsCompleted} פרקים, ממשיכים?
                     </p>
                   </div>
                   <ChevronLeft className="w-5 h-5 text-accent-800/35 shrink-0 ms-auto" aria-hidden />
@@ -465,12 +486,13 @@ export function HomeClient({
             </motion.div>
           )}
 
-          <motion.div variants={item}>
+          <motion.div variants={item} className="home-part">
             <QuickAccessGrid
               simplifiedDashboard={simplifiedDashboard}
               onOpenTasks={() => setTasksPopupOpen(true)}
             />
           </motion.div>
+          </div>
 
           {stats.activeCoursesCount === 0 && (
             <motion.div variants={item} className="text-center py-10">
@@ -522,9 +544,7 @@ export function HomeClient({
             setTasksPopupOpen(false);
             progressReport.open('task_execution');
           }}
-          onAlmogMarked={() => {
-            void refreshTasks();
-          }}
+          onAlmogMarked={refreshAll}
           onOpenChat={(prefill, hint) => {
             if (hint) dispatchOpenAlmogChatWithTaskReport(prefill, hint);
             else dispatchOpenAlmogChatWithPrefill(prefill);

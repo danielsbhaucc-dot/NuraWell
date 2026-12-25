@@ -129,11 +129,9 @@ export function QuickAccessGrid({ simplifiedDashboard = false, onOpenTasks }: Qu
     <div>
       <p
         style={{
-          fontSize: '10px',
+          fontSize: '14px',
           fontWeight: 700,
-          color: '#6b8f82',
-          letterSpacing: '1.2px',
-          textTransform: 'uppercase',
+          color: 'var(--color-ink-soft)',
           margin: '8px 0 10px 2px',
         }}
       >
