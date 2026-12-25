@@ -154,12 +154,12 @@
    "subject": "feat(ai): Almog mentor, lesson feedback, streaming chat, and docs"
   },
   "last_commit": {
-   "sha": "c7b053e7208b7be537e22416202fe7a298644d37",
-   "date": "2026-12-11T15:05:12+02:00",
+   "sha": "1adbcd90825e79437f7d6c12740ecb681474d605",
+   "date": "2026-12-19T21:34:08+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Cross-module imports go through each module's public API (module-api re-exports)"
+   "subject": "אלמוג: הקשר במקביל למסווג, לוח ניתוב ב-Ops, לימוד שמות וסטי בדיקה (#541)"
   },
-  "commits": 125
+  "commits": 127
  },
  {
   "asset_key": "inline:apps/web/components/ai/DeletedMessageBubble.tsx#0",
@@ -209,12 +209,12 @@
    "subject": "Secure vault: AES-256-GCM (SECURE_VAULT_KEY, owner-bound AAD), owner-only RLS (000126), /api/v1/secure-vault returns [[VAULT:x]] + type-only chat notice; approved vault UI in Almog chat (lock button) and unified with onboarding secure channel"
   },
   "last_commit": {
-   "sha": "d44144aea3ad4df69b467ac5d9a3abd975074543",
-   "date": "2026-12-11T14:08:39+02:00",
+   "sha": "2979b4a822677d35548009f5c63e4d4182c2b646",
+   "date": "2026-12-19T20:46:43+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
+   "subject": "Almog chat: lane router on a cheap classifier, batched dated memory, leaner prompt (#538)"
   },
-  "commits": 5
+  "commits": 6
  },
  {
   "asset_key": "inline:apps/web/components/ai/SecureVaultBox.tsx#1",
@@ -237,12 +237,29 @@
    "subject": "Secure vault: AES-256-GCM (SECURE_VAULT_KEY, owner-bound AAD), owner-only RLS (000126), /api/v1/secure-vault returns [[VAULT:x]] + type-only chat notice; approved vault UI in Almog chat (lock button) and unified with onboarding secure channel"
   },
   "last_commit": {
-   "sha": "d44144aea3ad4df69b467ac5d9a3abd975074543",
-   "date": "2026-12-11T14:08:39+02:00",
+   "sha": "2979b4a822677d35548009f5c63e4d4182c2b646",
+   "date": "2026-12-19T20:46:43+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
+   "subject": "Almog chat: lane router on a cheap classifier, batched dated memory, leaner prompt (#538)"
   },
-  "commits": 5
+  "commits": 6
+ },
+ {
+  "asset_key": "inline:apps/web/components/home/HomeGreeting.tsx#0",
+  "origin": "inline",
+  "kind": "icon",
+  "path": "apps/web/components/home/HomeGreeting.tsx",
+  "title": "HomeGreeting · SVG 1",
+  "mime": "image/svg+xml",
+  "sha256": "14cd98f252529ffe25475fc05f77b974cbe0daa6e0fe818b2d2cef018d58d3e7",
+  "content_b64": "PHN2ZyB2aWV3Qm94PSIwIDAgNTYgNTYiIGNsYXNzTmFtZT0ic2l6ZS1mdWxsIC1yb3RhdGUtOTAiIGFyaWEtaGlkZGVuPgogICAgICAgIDxjaXJjbGUgY3g9IjI4IiBjeT0iMjgiIHI9IjI0IiBmaWxsPSJub25lIiBzdHJva2U9InZhcigtLWNvbG9yLWluay0yMDApIiBzdHJva2VXaWR0aD0iNC41IiAvPgogICAgICAgIDxtb3Rpb24uY2lyY2xlCiAgICAgICAgICBjeD0iMjgiIGN5PSIyOCIgcj0iMjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0idmFyKC0taHMtYW1iZXIpIiBzdHJva2VXaWR0aD0iNC41IiBzdHJva2VMaW5lY2FwPSJyb3VuZCIgc3Ryb2tlRGFzaGFycmF5PXtSSU5HfQogICAgICAgICAgaW5pdGlhbD17eyBzdHJva2VEYXNob2Zmc2V0OiBSSU5HIH19IGFuaW1hdGU9e3sgc3Ryb2tlRGFzaG9mZnNldDogUklORyAqICgxIC0gcGFydCkgfX0gdHJhbnNpdGlvbj17eyBkdXJhdGlvbjogMC45LCBlYXNlOiBbMC4yMiwgMSwgMC4zNiwgMV0sIGRlbGF5OiAwLjE1IH19CiAgICAgICAgICBvcGFjaXR5PXtwYXJ0ID4gMCA/IDEgOiAwfQogICAgICAgIC8+CiAgICAgIDwvc3ZnPg==",
+  "usages": [
+   "components/home/HomeGreeting.tsx",
+   "components/home/HomeClient.tsx"
+  ],
+  "first_commit": null,
+  "last_commit": null,
+  "commits": 0
  },
  {
   "asset_key": "inline:apps/web/components/journey/JourneyPage.tsx#0",
@@ -264,12 +281,12 @@
    "subject": "Force sync local code to GitHub"
   },
   "last_commit": {
-   "sha": "d44144aea3ad4df69b467ac5d9a3abd975074543",
-   "date": "2026-12-11T14:08:39+02:00",
+   "sha": "c8ee416ffb708f6e3b082bb9a043d0c45bddad35",
+   "date": "2026-12-12T21:06:10+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
+   "subject": "Member app: AA contrast pass, flat summary tiles, billing shell restored"
   },
-  "commits": 44
+  "commits": 45
  },
  {
   "asset_key": "inline:apps/web/components/journey/SummarySection.tsx#0",
@@ -291,12 +308,12 @@
    "subject": "Force sync local code to GitHub"
   },
   "last_commit": {
-   "sha": "d44144aea3ad4df69b467ac5d9a3abd975074543",
-   "date": "2026-12-11T14:08:39+02:00",
+   "sha": "c8ee416ffb708f6e3b082bb9a043d0c45bddad35",
+   "date": "2026-12-12T21:06:10+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
+   "subject": "Member app: AA contrast pass, flat summary tiles, billing shell restored"
   },
-  "commits": 31
+  "commits": 32
  },
  {
   "asset_key": "inline:apps/web/components/legal/cookies/CookieNotice.tsx#0",
@@ -401,12 +418,12 @@
    "subject": "התוכנית שלך: עיצוב מחדש (v3) — hero, פוקוס יומי, אקורדיונים (#116)"
   },
   "last_commit": {
-   "sha": "f717be245ff82a8d28290a36fa634338212e294a",
-   "date": "2026-10-12T13:31:48+03:00",
+   "sha": "c8ee416ffb708f6e3b082bb9a043d0c45bddad35",
+   "date": "2026-12-12T21:06:10+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "התוכנית שלך: עיצוב מחדש (v3) — hero, פוקוס יומי, אקורדיונים (#116)"
+   "subject": "Member app: AA contrast pass, flat summary tiles, billing shell restored"
   },
-  "commits": 1
+  "commits": 2
  },
  {
   "asset_key": "inline:apps/web/components/plans/PlanHabitCard.tsx#0",
@@ -428,12 +445,12 @@
    "subject": "התוכנית שלי כתוכנית כתובה וחיה של אלמוג (#104)"
   },
   "last_commit": {
-   "sha": "d44144aea3ad4df69b467ac5d9a3abd975074543",
-   "date": "2026-12-11T14:08:39+02:00",
+   "sha": "c8ee416ffb708f6e3b082bb9a043d0c45bddad35",
+   "date": "2026-12-12T21:06:10+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
+   "subject": "Member app: AA contrast pass, flat summary tiles, billing shell restored"
   },
-  "commits": 10
+  "commits": 11
  },
  {
   "asset_key": "inline:apps/web/components/plans/PlanMap.tsx#0",
@@ -536,9 +553,9 @@
    "/contact",
    "/cookies",
    "/ops/accessibility",
+   "/ops/ai-testers",
    "/ops/audio",
-   "/ops/billing",
-   "/ops/ceo"
+   "/ops/billing"
   ],
   "library": {
    "name": "lucide-react",
@@ -1073,7 +1090,9 @@
   "mime": "image/svg+xml",
   "sha256": "9cb1660d7da0e68be8f603b2165c6a2acb8ae1e95c2650c50132323d512c60c7",
   "content_b64": null,
-  "usages": [],
+  "usages": [
+   "components/admin/AdminShell.tsx"
+  ],
   "first_commit": {
    "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",

@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Heart, RefreshCw, Sparkles, TrendingUp } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
+import { Button, Pressable } from '@/components/ui';
+import { normalizeHebrewDashes } from '../../lib/text/hebrew-dashes';
 import {
   dispatchOpenAlmogChat,
   dispatchOpenAlmogChatWithPrefill,
@@ -23,22 +25,11 @@ type DashboardBrief = {
   mood: Mood;
 };
 
-const MOOD_STYLE: Record<
-  Mood,
-  { from: string; to: string; chip: string; icon: React.ElementType }
-> = {
-  celebrate: { from: '#047857', to: '#10b981', chip: 'rgba(16,185,129,0.16)', icon: TrendingUp },
-  encourage: { from: '#0d9488', to: '#14b8a6', chip: 'rgba(20,184,166,0.16)', icon: Sparkles },
-  gentle: { from: '#7c3aed', to: '#a855f7', chip: 'rgba(168,85,247,0.16)', icon: Heart },
-  neutral: { from: '#0f766e', to: '#10b981', chip: 'rgba(16,185,129,0.14)', icon: Sparkles },
-};
-
 interface DashboardBriefCardProps {
   onOpenTasks: () => void;
-  firstName?: string;
 }
 
-export function DashboardBriefCard({ onOpenTasks, firstName }: DashboardBriefCardProps) {
+export function DashboardBriefCard({ onOpenTasks }: DashboardBriefCardProps) {
   const router = useRouter();
   const [brief, setBrief] = useState<DashboardBrief | null>(null);
   const [loading, setLoading] = useState(true);
@@ -91,110 +82,19 @@ export function DashboardBriefCard({ onOpenTasks, firstName }: DashboardBriefCar
     }
   }, [brief, onOpenTasks, router]);
 
-  if (loading) {
-    return (
-      <div
-        dir="rtl"
-        className="glass-surface-home rounded-[22px] p-4"
-      >
-        <div className="flex items-center gap-2 mb-3">
-          <div className="w-7 h-7 rounded-full bg-primary-200/60 animate-pulse" />
-          <div className="h-3 w-28 rounded-full bg-primary-200/60 animate-pulse" />
-        </div>
-        <div className="h-3 w-full rounded-full bg-primary-100/70 animate-pulse mb-2" />
-        <div className="h-3 w-4/5 rounded-full bg-primary-100/70 animate-pulse mb-4" />
-        <div className="h-9 w-40 rounded-xl bg-primary-200/60 animate-pulse" />
-      </div>
-    );
-  }
-
-  if (!brief) return null;
-
-  const style = MOOD_STYLE[brief.mood] ?? MOOD_STYLE.neutral;
-  const MoodIcon = style.icon;
+  // an optional extra: no skeleton that may resolve to nothing
+  if (loading || !brief) return null;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: 'easeOut' as const }}
-      dir="rtl"
-      className="glass-surface-home relative rounded-[22px] p-4"
-      style={{ borderRadius: '22px' }}
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-4 top-px h-px"
-        style={{
-          background: 'linear-gradient(90deg, transparent, rgba(246,242,233,0.75), transparent)',
-        }}
-      />
-
-      {firstName && firstName !== 'משתמש' ? (
-        <p className="mb-2 text-xs font-semibold text-primary-800/55">
-          היי {firstName} — קצר ואישי מהבית
-        </p>
-      ) : null}
-
-      <div className="flex items-center justify-between mb-2.5">
-        <div className="flex items-center gap-2">
-          <div
-            className="flex items-center justify-center"
-            style={{
-              width: '30px',
-              height: '30px',
-              borderRadius: '11px',
-              background: `linear-gradient(145deg, ${style.from}, ${style.to})`,
-              boxShadow: `0 4px 12px ${style.chip}`,
-            }}
-          >
-            <MoodIcon className="w-4 h-4 text-on-dark" strokeWidth={2.4} />
-          </div>
-          <span
-            style={{
-              fontSize: '13px',
-              fontWeight: 800,
-              color: '#022c22',
-              fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
-            }}
-          >
-            {brief.headline}
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={() => void load(true)}
-          disabled={refreshing}
-          aria-label="רענן תקציר"
-          className="text-primary-800/50 hover:text-primary-700 transition"
-        >
-          <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden />
-        </button>
+    <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: 'easeOut' as const }} dir="rtl" aria-label="התקציר של היום" className="hs-card p-5">
+      <div className="flex items-start justify-between gap-2">
+        <h2 className="font-display text-lg font-extrabold leading-snug">{normalizeHebrewDashes(brief.headline)}</h2>
+        <Pressable onClick={() => void load(true)} disabled={refreshing} aria-label="רענון התקציר" className="-me-2 -mt-2 grid size-11 shrink-0 place-items-center text-ink-faint">
+          <RefreshCw className={`size-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden />
+        </Pressable>
       </div>
-
-      <p
-        style={{
-          fontSize: '13.5px',
-          lineHeight: 1.6,
-          color: '#065f46',
-          margin: '0 0 14px',
-        }}
-      >
-        {brief.body}
-      </p>
-
-      <button
-        type="button"
-        onClick={handleCta}
-        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-on-dark active:scale-[0.98] transition"
-        style={{
-          background: `linear-gradient(145deg, ${style.from}, ${style.to})`,
-          boxShadow: `0 6px 16px ${style.chip}`,
-        }}
-      >
-        {brief.cta_label}
-        <ArrowLeft className="w-4 h-4" aria-hidden />
-      </button>
-    </motion.div>
+      <p className="mt-1 text-base leading-relaxed text-ink-soft">{normalizeHebrewDashes(brief.body)}</p>
+      <Button variant="secondary" className="mt-4" onClick={handleCta}>{brief.cta_label}</Button>
+    </motion.section>
   );
 }

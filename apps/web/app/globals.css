@@ -138,8 +138,8 @@
   --color-hero-card: #e2ddd5;         /* mid neutral card on dark green (not white) */
   --color-hero-card-line: #c8c3bb;
   --color-nav: #f2eee5;               /* bottom tab bar */
-  --color-header-from: #0b3326;
-  --color-header-to: #145240;
+  --color-header-from: #123a4b;       /* petrol, not green (owner) */
+  --color-header-to: #17485a;
   --color-panel-dark: #143f31;
   --color-panel-dark-line: #2f6352;
   --color-panel-dark-input: #082a1f;
@@ -7876,3 +7876,75 @@ html:has(main.lr-page), html:has(main.lr-page) body { background-color: #071210;
   :root { accent-color: var(--color-brand-accent); }
   :focus-visible { outline-color: var(--color-brand-accent); }
 }
+
+/* ── Home scene + dark glass (home, its dialogs, the main menu) ────────────────────────────
+   Owner: no light card on a light page, no green header, real glass. A petrol evening-sky wallpaper with
+   coloured light; cards are clear glass with a visible rim. The scope flips the ink/surface tokens, so shared
+   components inside it adapt without their own dark variant. Screen only. */
+@media screen {
+  .home-scene, .nura-glass {
+    --color-ink: #f3ede2; --color-ink-soft: #d5dcda; --color-ink-faint: #bfd0d2;
+    --color-ink-950: #f3ede2; --color-ink-900: #f3ede2; --color-ink-800: #e6e3da; --color-ink-700: #d5dcda; --color-ink-600: #bfcfd0; --color-ink-500: #b4c6c8;
+    --color-ink-400: #8fa9ad; --color-ink-300: rgba(205, 228, 232, 0.34); --color-ink-200: rgba(205, 228, 232, 0.22); --color-ink-100: rgba(205, 228, 232, 0.13); --color-ink-50: rgba(205, 228, 232, 0.08);
+    --color-primary-950: #f3ede2; --color-primary-900: #e6e3da; --color-primary-800: #d8e2df; --color-primary-700: #7fe3d2;
+    --color-accent-950: #f3ede2; --color-accent-900: #f3ddb4; --color-accent-800: #f7cf8c; --color-accent-700: #f7c06a;
+    --color-coral-800: #ffc4ae; --color-coral-700: #ffb097;
+    --color-surface: #1d4a58; --color-surface-elevated: #235464; --color-surface-sunken: #0f2f3b;
+    --color-background-card: #1d4a58; --color-hairline: rgba(205, 228, 232, 0.2);
+    --color-glass: rgba(205, 228, 232, 0.12); --color-glass-hi: rgba(205, 228, 232, 0.18);
+    --hs-amber: #f9c878; --hs-coral: #ffb59d; --hs-teal: #8de8d8; --hs-iris: #d5c9fa; --hs-sky: #9ed4f2;
+    color: var(--color-ink);
+    color-scheme: dark;
+  }
+  .home-scene {
+    --hs-g1: rgba(247, 176, 104, 0.24); --hs-g2: rgba(60, 166, 178, 0.24); --hs-g3: rgba(255, 143, 112, 0.14);
+    background:
+      radial-gradient(34rem 22rem at 100% -4rem, var(--hs-g1), transparent 70%),
+      radial-gradient(30rem 26rem at -10% 15rem, var(--hs-g2), transparent 70%),
+      radial-gradient(32rem 30rem at 110% 46rem, var(--hs-g3), transparent 70%),
+      radial-gradient(34rem 30rem at -10% 80rem, var(--hs-g2), transparent 70%),
+      linear-gradient(180deg, #103345 0%, #0e2c3a 40%, #0b222d 100%);
+  }
+  .home-scene[data-daypart='noon'] { --hs-g1: rgba(96, 180, 214, 0.24); --hs-g2: rgba(56, 166, 164, 0.24); --hs-g3: rgba(247, 192, 106, 0.13); }
+  .home-scene[data-daypart='evening'] { --hs-g1: rgba(255, 143, 112, 0.28); --hs-g2: rgba(139, 118, 222, 0.28); --hs-g3: rgba(247, 176, 104, 0.13); }
+  .home-scene[data-daypart='night'] { --hs-g1: rgba(139, 118, 222, 0.32); --hs-g2: rgba(62, 132, 190, 0.26); --hs-g3: rgba(60, 166, 178, 0.15); }
+
+  /* No backdrop-filter on in-flow cards (scroll flicker on phones); the wallpaper shows through the fill itself. */
+  .home-scene :is(.hs-card, .glass-surface, .glass-surface-home) {
+    border-radius: var(--hs-r, 24px);
+    background: linear-gradient(165deg, rgba(205, 228, 232, 0.14) 0%, rgba(205, 228, 232, 0.075) 100%);
+    border: 1px solid rgba(205, 228, 232, 0.26);
+    box-shadow: inset 0 1px 0 rgba(230, 242, 244, 0.3), 0 16px 34px -20px rgba(3, 14, 20, 0.85);
+  }
+  .home-scene .hs-press { transition: transform 200ms var(--ease-spring), background-color 200ms; }
+  .home-scene .hs-press:active { transform: scale(0.985); }
+
+  /* Dialog / menu panel over the scene or over any light page: denser glass, blurred. */
+  .nura-glass.nura-glass-panel {
+    background:
+      radial-gradient(22rem 14rem at 100% 0, rgba(74, 190, 190, 0.24), transparent 70%),
+      radial-gradient(20rem 16rem at 0 100%, rgba(139, 118, 222, 0.2), transparent 70%),
+      rgba(16, 47, 60, 0.9);
+    border: 1px solid rgba(205, 228, 232, 0.26);
+    box-shadow: inset 0 1px 0 rgba(230, 242, 244, 0.28), 0 32px 80px -16px rgba(3, 14, 20, 0.7);
+    -webkit-backdrop-filter: blur(28px) saturate(1.5);
+    backdrop-filter: blur(28px) saturate(1.5);
+  }
+
+  /* The bar and the page edge belong to the same scene (no cream strip on overscroll). */
+  .min-h-screen.bg-dashboard:has(.home-scene) { background-color: #0b222d; }
+  .bg-dashboard:has(.home-scene) > nav {
+    --color-nav: rgba(14, 42, 54, 0.94); --color-hairline: rgba(205, 228, 232, 0.2); --color-canvas: rgba(205, 228, 232, 0.14);
+    --color-brand-accent: #7fe3d2; --color-primary-800: #f3ede2; --color-ink-500: #b4c6c8; --color-ink-900: #f3ede2; --color-ink-faint: #bfd0d2;
+  }
+  @media (max-width: 767px) {
+    html:has(.home-scene), html:has(.home-scene) body.bg-background { background-color: #0b222d; }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .home-scene .hs-press { transition: none; } .home-scene .hs-press:active { transform: none; } }
+
+/* Breathing circle (SOS): 4s in, 6s out. Colour and size only; the text beside it carries the meaning. */
+@keyframes hs-breathe { 0%, 100% { transform: scale(0.62); } 40% { transform: scale(1); } }
+.hs-breathe { animation: hs-breathe 10s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .hs-breathe { animation: none; } }
+html[data-a11y-reduce-motion] .hs-breathe { animation: none; }

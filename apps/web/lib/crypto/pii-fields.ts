@@ -215,6 +215,7 @@ export const AI_CONTEXT_ENC_KEYS = [
   'pending_focus',
   'active_pivot',
   'dashboard_brief',
+  'daily_step',
 ] as const;
 
 export function encryptAiContext<T>(ctx: T, userId: string): T {

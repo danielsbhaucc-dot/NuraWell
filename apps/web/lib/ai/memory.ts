@@ -1,6 +1,7 @@
 import { sealProfilePatch } from '@/lib/crypto/pii-seal';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { pruneExpiredAvoidPushUntil } from './avoid-push';
+import { dailyStepForAlmog, type DailyStepMemory } from './daily-step/core';
 import type { JourneyFollowUp } from './journey-follow-up-promise';
 import type { LifeContext } from './life-context';
 
@@ -64,6 +65,8 @@ export interface AiUserContext {
    * `date` ב-YYYY-MM-DD בלוח ירושלים. אם `date` לא היום — הדגל מתעלם.
    */
   daily_availability?: { date: string; level: 'low' | 'normal' };
+  /** תשובות ל"צעד קטן להיום" (בוצע / הוקל / נדחה), ראו lib/ai/daily-step */
+  daily_step?: DailyStepMemory;
   /** המשתמש ביקש להפחית דחיפה / התראות AI */
   avoid_push?: boolean;
   /** השהיית התראות עד תאריך ISO (למשל אחרי משבר) — לא מחליף avoid_push קבוע */
@@ -226,6 +229,10 @@ export function formatAiWorkingMemoryPromptBlock(
 
   if (ctx.notes) lines.push(`תובנת רקע: ${ctx.notes}`);
   if (ctx.tone_notes) lines.push(`טון שעובד איתו: ${ctx.tone_notes}`);
+  const dailyStep = dailyStepForAlmog(ctx.daily_step, israelDateKeyForAiContext(now));
+  if (dailyStep) {
+    lines.push(`הצעד הקטן שבבית: ${dailyStep}. בוצע: לפרגן על הדבר עצמו. נדחה שוב ושוב: להציע להקטין או להחליף, בלי לנזוף.`);
+  }
   if (isDailyAvailabilityLowToday(ctx.daily_availability, now)) {
     lines.push('היום זמינות נמוכה: האט קצב, בלי לחפור ובלי לדחוף משימות.');
   }
@@ -424,6 +431,7 @@ export async function updateAiContext(
     'active_pivot',
     'struggles',
     'daily_availability',
+    'daily_step',
     'guide_companion',
     'writer_stance',
   ];

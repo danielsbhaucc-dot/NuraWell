@@ -24,6 +24,13 @@ const SENSITIVE_KEYWORDS = [
   'depress',
 ];
 
+/** A mood read from weeks ago must not keep simplifying today's screen. */
+export const SENSITIVE_STATE_MAX_AGE_DAYS = 14;
+
+export function isStrategyRecent(updatedAt: string, now = Date.now()): boolean {
+  return now - Date.parse(updatedAt) <= SENSITIVE_STATE_MAX_AGE_DAYS * 86_400_000;
+}
+
 export function isSensitiveMentalState(strategy: MentorshipStrategy): boolean {
   if (strategy.active_blockers.length > 0) return true;
 

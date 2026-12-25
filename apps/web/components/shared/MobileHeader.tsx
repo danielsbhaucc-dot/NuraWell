@@ -17,11 +17,11 @@ interface MobileHeaderProps {
 }
 
 const menuItems = [
-  { href: APP_HOME_PATH, label: 'בית',           icon: Home,        color: '#047857' },
-  { href: '/plans',      label: 'התוכנית שלי',   icon: ListChecks,  color: '#059669' },
-  { href: '/guides',    label: 'המדריכים שלי',  icon: BookOpen,    color: '#10b981' },
-  { href: '/progress',   label: 'התקדמות שלי', icon: TrendingUp,  color: '#14b8a6' },
-  { href: '/profile',    label: 'הפרופיל שלי',  icon: UserCircle, color: '#f59e0b' },
+  { href: APP_HOME_PATH, label: 'בית', icon: Home, color: 'var(--hs-teal)' },
+  { href: '/plans', label: 'התוכנית שלי', icon: ListChecks, color: 'var(--hs-teal)' },
+  { href: '/guides', label: 'המדריכים שלי', icon: BookOpen, color: 'var(--hs-amber)' },
+  { href: '/progress', label: 'ההתקדמות שלי', icon: TrendingUp, color: 'var(--hs-iris)' },
+  { href: '/profile', label: 'הפרופיל שלי', icon: UserCircle, color: 'var(--hs-coral)' },
 ];
 
 export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
@@ -79,7 +79,7 @@ export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
           <Link
             href={APP_HOME_PATH}
             prefetch
-            aria-label="NuraWell — מעבר למסך הבית"
+            aria-label="NuraWell, מעבר למסך הבית"
             className="absolute left-1/2 -translate-x-1/2 no-tap-highlight"
             onClick={() => setIsMenuOpen(false)}
           >
@@ -108,7 +108,7 @@ export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
               transition={{ duration: 0.2, ease: 'easeOut' as const }}
               className="container-mobile pb-4 pt-2"
             >
-              <motion.div className="rounded-2xl overflow-hidden bg-background-card" style={{ border: '1px solid rgba(0,0,0,0.06)', boxShadow: '0 8px 32px rgba(0,0,0,0.1)' }}>
+              <motion.div className="nura-glass nura-glass-panel overflow-hidden rounded-[24px]">
                 {menuItems.map((item, idx) => (
                   <Link
                     key={item.href}
@@ -117,12 +117,8 @@ export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
                     onClick={() => setIsMenuOpen(false)}
                     className={`flex items-center gap-3.5 px-5 py-4 transition-all hover:bg-ink-50 active:bg-ink-100 no-tap-highlight ${idx < menuItems.length - 1 ? 'border-b border-ink-100' : ''}`}
                   >
-                    <motion.div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
-                      style={{ background: `${item.color}12`, border: `1px solid ${item.color}25` }}>
-                      <item.icon style={{ color: item.color }} />
-                    </motion.div>
+                    <item.icon className="size-6 shrink-0" style={{ color: item.color }} aria-hidden />
                     <span className="font-bold text-ink-800 flex-1">{item.label}</span>
-                    <item.icon className="w-3.5 h-3.5 text-ink-500" />
                   </Link>
                 ))}
                 <a
@@ -130,9 +126,7 @@ export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
                   onClick={() => setIsMenuOpen(false)}
                   className="flex items-center gap-3.5 border-t border-ink-100 px-5 py-4 transition-all hover:bg-ink-50 active:bg-ink-100 no-tap-highlight"
                 >
-                  <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 bg-primary-50 border border-primary-100">
-                    <ShoppingBag className="text-primary-800" />
-                  </div>
+                  <ShoppingBag className="size-6 shrink-0 text-(--hs-sky)" aria-hidden />
                   <span className="font-bold text-ink-800 flex-1">{PARENT_PURCHASES_LABEL}</span>
                   <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 text-ink-500" />
                 </a>
@@ -140,18 +134,15 @@ export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
                   type="button"
                   disabled={isSigningOut}
                   onClick={() => void handleSignOut()}
-                  className="flex w-full items-center gap-3.5 border-t border-ink-100 px-5 py-4 text-start transition hover:bg-coral-50 active:bg-coral-100 disabled:opacity-60"
+                  className="flex w-full items-center gap-3.5 border-t border-ink-100 px-5 py-4 text-start transition hover:bg-ink-50 active:bg-ink-100 disabled:opacity-60"
                 >
-                  <motion.div
-                    className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl"
-                    style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.25)' }}
-                  >
+                  <span className="grid size-6 shrink-0 place-items-center">
                     {isSigningOut ? (
                       <span className="h-4 w-4 animate-spin rounded-full border-2 border-coral-400/40 border-t-coral-600" />
                     ) : (
-                      <LogOut className=" text-coral-600" />
+                      <LogOut className="size-6 text-coral-700" aria-hidden />
                     )}
-                  </motion.div>
+                  </span>
                   <span className="flex-1 font-bold text-coral-700">התנתקות</span>
                 </button>
                 <motion.div className="flex items-center gap-2.5 border-t border-ink-100 px-5 py-3">

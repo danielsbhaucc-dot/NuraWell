@@ -1,12 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import {
-  fetchInterventionMemory,
   generateBlockerPivot,
   type ActiveTaskRef,
   type InterventionMemoryRow,
 } from '@/lib/module-api/reminders/lib-ai-almog-commitments-intervention-engine';
 import { normalizeFrictionCategory, normalizeStrategyType, type FrictionCategory, type StrategyType } from '@/lib/module-api/reminders/lib-ai-almog-commitments-friction';
+import { decProfileResult } from '@/lib/crypto/pii-fields';
 import type { SosIntervention } from './sos';
 import { buildDeterministicSosFallback, buildSosInterventionFromPivot, withTimeout } from './sos';
 
@@ -34,6 +34,8 @@ export type RecentSosForChat = {
   trigger: string | null;
   task_title: string | null;
   strategy_type: string | null;
+  /** the concrete step that was offered */
+  step?: string | null;
   note: string | null;
 };
 
@@ -51,6 +53,7 @@ export type SosRecentEvent = {
   trigger: string | null;
   strategy_offered: string | null;
   task_title: string | null;
+  intervention_id: string | null;
   created_at: string;
 };
 
@@ -119,7 +122,8 @@ export async function fetchSosContext(
     if (!key || seenMemory.has(key)) continue;
     seenMemory.add(key);
     memory.push({
-      strategy: row.strategy,
+      // the concrete step is what the user remembers; the label alone ("צעד של דקה") says nothing
+      strategy: typeof meta.micro_step === 'string' && meta.micro_step ? meta.micro_step : row.strategy,
       strategy_type: row.strategy_type,
       barrier_type: row.barrier_type,
       outcome,
@@ -143,6 +147,7 @@ export async function fetchSosContext(
       trigger: row.trigger,
       strategy_offered: row.strategy_offered,
       task_title: typeof meta.focus_task_title === 'string' ? meta.focus_task_title : null,
+      intervention_id: typeof meta.intervention_id === 'string' ? meta.intervention_id : null,
       created_at: row.created_at,
     };
   });
@@ -161,14 +166,14 @@ export function pickMemoryHint(
       m.strategy_type === strategyType &&
       (m.outcome === 'helped' || m.outcome === 'resolved')
   );
-  if (helped) return `פעם קודמת "${helped.strategy}" עזר לך ברגע דומה.`;
+  if (helped) return `"${helped.strategy}" כבר עזר לך ברגע דומה.`;
   const failed = memory.find(
     (m) =>
       normalizeFrictionCategory(m.barrier_type) === category &&
       m.strategy_type === strategyType &&
       m.outcome === 'not_helped'
   );
-  if (failed) return `ננסה גישה אחרת — "${failed.strategy}" פחות התאים לך.`;
+  if (failed) return `"${failed.strategy}" פחות התאים לך, אז הפעם משהו אחר.`;
   return null;
 }
 
@@ -209,7 +214,8 @@ export function buildActiveTaskRefs(
 
   return {
     activeTasks,
-    originalTaskTitle: focusTask?.title ?? merged[0]?.title ?? null,
+    // without a chosen task the moment is about something else; naming a random open task made the advice miss
+    originalTaskTitle: focusTask?.title ?? null,
   };
 }
 
@@ -224,7 +230,7 @@ export async function ensureSosBlocker(params: {
   const dedupe = dedupeKey(`sos|${taskKey}`);
   const description = params.focusTask?.title
     ? `רגע קשה עם "${params.focusTask.title}"`
-    : 'רגע קשה — SOS מהבית';
+    : 'רגע קשה מהבית';
 
   const { data: existing } = await params.admin
     .from('almog_blockers')
@@ -266,7 +272,7 @@ export async function ensureSosBlocker(params: {
         focus_task_id: params.focusTask?.id ?? null,
         focus_task_title: params.focusTask?.title ?? null,
       },
-      history: [{ at: params.nowIso, status: 'open', note: 'SOS — רגע קשה' }],
+      history: [{ at: params.nowIso, status: 'open', note: 'רגע קשה' }],
     })
     .select('id')
     .maybeSingle();
@@ -328,14 +334,17 @@ export async function recordSosOutcome(params: {
   const nowIso = new Date().toISOString();
   const interventionOutcome = params.helped ? 'helped' : 'not_helped';
 
-  const { error: eventError } = await params.admin
+  // scoped to the owner; the returned row also proves the event exists and is theirs
+  const { data: eventRow, error: eventError } = await params.admin
     .from('guardian_sos_events')
     .update({ outcome: params.guardianOutcome })
     .eq('id', params.eventId)
-    .eq('user_id', params.userId);
+    .eq('user_id', params.userId)
+    .select('metadata')
+    .maybeSingle();
 
-  if (eventError) {
-    console.error('[sos] event outcome update failed', eventError);
+  if (eventError || !eventRow) {
+    if (eventError) console.error('[sos] event outcome update failed', eventError);
     return false;
   }
 
@@ -353,13 +362,6 @@ export async function recordSosOutcome(params: {
       console.error('[sos] intervention outcome update failed', intError);
     }
   }
-
-  const { data: eventRow } = await params.admin
-    .from('guardian_sos_events')
-    .select('metadata')
-    .eq('id', params.eventId)
-    .eq('user_id', params.userId)
-    .maybeSingle();
 
   const meta = ((eventRow as { metadata?: Record<string, unknown> } | null)?.metadata ?? {}) as Record<
     string,
@@ -397,35 +399,86 @@ export async function recordSosOutcome(params: {
 
 function buildSosDescription(params: {
   focusTask: SosFocusTask | null;
-  note: string;
   category: FrictionCategory;
-  pivotNote?: string;
 }): string {
   const parts = [
     params.focusTask?.title
       ? `SOS בזמן אמת: קשה לי עם "${params.focusTask.title}"${params.focusTask.stepTitle ? ` (${params.focusTask.stepTitle})` : ''}.`
       : 'SOS בזמן אמת: המשתמש סימן שקשה לו עכשיו.',
-    params.note ? `פרטים: ${params.note}` : null,
-    params.pivotNote ?? null,
     `טון פנימי: ${params.category}.`,
     'צריך התערבות קצרה, לא טיפולית, בלי אשמה ובלי עידוד הגבלה.',
   ].filter(Boolean);
   return parts.join(' ');
 }
 
-function personalizeFallback(
-  intervention: SosIntervention,
-  focusTask: SosFocusTask | null
-): SosIntervention {
-  if (!focusTask?.title) return intervention;
+/** Template answer that still speaks about this task / these words. */
+function personalizeFallback(intervention: SosIntervention, focusTask: SosFocusTask | null, note: string): SosIntervention {
+  const heard = note ? 'קראתי מה שכתבת. ' : '';
+  if (!focusTask?.title) return heard ? { ...intervention, message: `${heard}${intervention.message}` } : intervention;
+  const startsTask = intervention.category === 'cognitive' || intervention.category === 'motivational' || intervention.category === 'logistical';
   return {
     ...intervention,
-    message: `יופי שעצרת. "${focusTask.title}" יכולה להרגיש כבדה עכשיו — וזה בסדר.`,
-    micro_step: `בוא ננסה רק חלק קטן מ"${focusTask.title}" — 60 שניות, בלי לחץ.`,
+    message: `${heard}זה בסדר ש"${focusTask.title}" כבד עכשיו. לא צריך את כולו.`,
+    micro_step: startsTask ? `רק ההתחלה של "${focusTask.title}", 60 שניות. אחר כך מחליטים אם ממשיכים.` : intervention.micro_step,
   };
 }
 
-/** יוצר התערבות SOS + שומר תמיד blocker/intervention — גם ב-fallback. */
+type SosInterventionRow = InterventionMemoryRow & { metadata: Record<string, unknown> | null; created_at: string };
+
+const REUSE_DAYS = 60;
+
+/**
+ * A step that already helped this person in the same kind of moment (same task when one was chosen).
+ * Reusing it is more personal than a new generated tip, instant, and costs no LLM call.
+ * Not reused when it is what they got last time and never told us how it went.
+ */
+export function pickProvenStep(
+  rows: SosInterventionRow[],
+  p: { category: FrictionCategory; focusTaskId: string | null; now?: Date }
+): SosIntervention | null {
+  const now = (p.now ?? new Date()).getTime();
+  const step = (r: SosInterventionRow) => (typeof r.metadata?.micro_step === 'string' ? r.metadata.micro_step : '');
+  const taskOf = (r: SosInterventionRow) => (typeof r.metadata?.focus_task_id === 'string' ? r.metadata.focus_task_id : null);
+  const failed = new Set(rows.filter((r) => r.outcome === 'not_helped').map(step));
+  const hit = rows.find(
+    (r) =>
+      (r.outcome === 'helped' || r.outcome === 'resolved') &&
+      step(r) &&
+      !failed.has(step(r)) &&
+      normalizeFrictionCategory(r.barrier_type) === p.category &&
+      taskOf(r) === p.focusTaskId &&
+      now - Date.parse(r.created_at) < REUSE_DAYS * 86_400_000
+  );
+  if (!hit || (rows[0] && rows[0].outcome === 'pending' && step(rows[0]) === step(hit))) return null;
+  return {
+    category: p.category,
+    strategy_type: normalizeStrategyType(hit.strategy_type),
+    label: hit.strategy,
+    message: 'כבר היית ברגע כזה, ויש משהו אחד שעזר לך לצאת ממנו.',
+    micro_step: step(hit),
+    used_fallback: false,
+  };
+}
+
+function liveContext(p: { firstName: string | null; now: Date; rows: SosInterventionRow[] }): string {
+  const hour = new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', weekday: 'long', hour: '2-digit', minute: '2-digit' }).format(p.now);
+  const steps = (ok: boolean) =>
+    p.rows
+      .filter((r) => (ok ? r.outcome === 'helped' || r.outcome === 'resolved' : r.outcome === 'not_helped'))
+      .map((r) => (typeof r.metadata?.micro_step === 'string' ? r.metadata.micro_step.slice(0, 90) : ''))
+      .filter(Boolean)
+      .slice(0, 2);
+  const good = steps(true);
+  const bad = steps(false);
+  return [
+    `עכשיו ${hour}`,
+    p.firstName ? `שם: ${p.firstName}` : null,
+    good.length ? `עזר בעבר: ${good.join(' | ')}` : null,
+    bad.length ? `לא עזר, לא להציע שוב: ${bad.join(' | ')}` : null,
+  ].filter(Boolean).join('. ');
+}
+
+/** יוצר התערבות SOS + שומר תמיד blocker/intervention, גם ב-fallback. */
 export async function executeSosFlow(params: {
   admin: SupabaseClient;
   userId: string;
@@ -438,62 +491,59 @@ export async function executeSosFlow(params: {
   pivotFromLabel?: string | null;
 }): Promise<SosFlowResult> {
   const category = normalizeFrictionCategory(params.trigger);
-  const linkable = await getLinkableActiveTasks(params.admin, params.userId);
-  const { activeTasks, originalTaskTitle } = buildActiveTaskRefs(params.focusTask, linkable);
-  const [memory, genderRow] = await Promise.all([
-    fetchInterventionMemory(params.admin, params.userId, 6),
-    params.admin.from('profiles').select('gender, full_name').eq('id', params.userId).maybeSingle(),
-  ]);
-  const g = (genderRow.data as { gender?: string | null } | null)?.gender;
-  const userGender = g === 'male' || g === 'female' ? g : null;
-  const fullName = (genderRow.data as { full_name?: string | null } | null)?.full_name?.trim();
-  const firstName = fullName ? fullName.split(/\s+/)[0] : null;
   const failedTypes = (params.failedStrategyTypes ?? []).map(normalizeStrategyType);
-  const pivotNote = params.pivotFromLabel
-    ? `PIVOT: "${params.pivotFromLabel}" לא עזר — צריך גישה אחרת.`
-    : undefined;
-  const description = buildSosDescription({
-    focusTask: params.focusTask,
-    note: params.note,
-    category,
-    pivotNote,
-  });
+  const isPivot = failedTypes.length > 0 || Boolean(params.pivotFromLabel);
 
-  let intervention = personalizeFallback(buildDeterministicSosFallback(params.trigger), params.focusTask);
-  let usedFallback = true;
+  // everything independent of the answer runs together; the blocker row does not need the model's text
+  const [linkable, memoryRes, profileRes, blockerId] = await Promise.all([
+    getLinkableActiveTasks(params.admin, params.userId),
+    params.admin
+      .from('almog_interventions')
+      .select('barrier_type, strategy, strategy_type, outcome, metadata, created_at')
+      .eq('user_id', params.userId)
+      .order('created_at', { ascending: false })
+      .limit(12),
+    params.admin.from('profiles').select('gender, full_name').eq('id', params.userId).maybeSingle().then(decProfileResult(params.userId)),
+    ensureSosBlocker({ admin: params.admin, userId: params.userId, focusTask: params.focusTask, trigger: category, nowIso: params.nowIso }),
+  ]);
+  const { activeTasks, originalTaskTitle } = buildActiveTaskRefs(params.focusTask, linkable);
+  const rows = (memoryRes.data ?? []) as SosInterventionRow[];
+  const profile = profileRes.data as { gender?: string | null; full_name?: string | null } | null;
+  const userGender = profile?.gender === 'male' || profile?.gender === 'female' ? profile.gender : null;
+  const firstName = profile?.full_name?.trim().split(/\s+/)[0] || null;
+
+  let intervention = personalizeFallback(buildDeterministicSosFallback(params.trigger), params.focusTask, params.note);
   let memoryHint: string | null = null;
 
-  try {
-    const pivot = await withTimeout(
-      generateBlockerPivot({
-        description,
-        category: params.trigger,
-        currentStrategy: params.pivotFromLabel ?? null,
-        attemptCount: params.attemptCount ?? failedTypes.length,
-        memory,
-        activeTasks,
-        originalTaskTitle,
-        failedStrategyTypes: failedTypes,
-        pivotFromStrategy: params.pivotFromLabel ?? null,
-        userGender,
-      })
-    );
-    intervention = buildSosInterventionFromPivot(pivot, firstName);
-    usedFallback = false;
-    memoryHint = pickMemoryHint(memory, category, intervention.strategy_type);
-  } catch (error) {
-    if ((error as Error)?.message !== 'SOS_LLM_TIMEOUT') {
-      console.error('[sos] intervention fallback used', error);
+  const proven = params.note || isPivot ? null : pickProvenStep(rows, { category, focusTaskId: params.focusTask?.id ?? null });
+  if (proven) {
+    intervention = proven;
+  } else {
+    try {
+      const pivot = await withTimeout(
+        generateBlockerPivot({
+          description: buildSosDescription({ focusTask: params.focusTask, category }),
+          category: params.trigger,
+          currentStrategy: params.pivotFromLabel ?? null,
+          attemptCount: params.attemptCount ?? failedTypes.length,
+          memory: rows.slice(0, 6),
+          activeTasks: params.focusTask ? activeTasks : [],
+          originalTaskTitle,
+          failedStrategyTypes: failedTypes,
+          pivotFromStrategy: params.pivotFromLabel ?? null,
+          userGender,
+          userWords: params.note || null,
+          liveContext: liveContext({ firstName, now: new Date(params.nowIso), rows }),
+        })
+      );
+      // a template from inside the generator knows less than ours (task, the user's words): keep ours,
+      // except on a retry, where its different strategy type is the point
+      if (!pivot.usedFallback || isPivot) intervention = buildSosInterventionFromPivot(pivot, firstName);
+    } catch (error) {
+      if ((error as Error)?.message !== 'SOS_LLM_TIMEOUT') console.error('[sos] intervention fallback used', error);
     }
+    memoryHint = pickMemoryHint(rows, category, intervention.strategy_type);
   }
-
-  const blockerId = await ensureSosBlocker({
-    admin: params.admin,
-    userId: params.userId,
-    focusTask: params.focusTask,
-    trigger: category,
-    nowIso: params.nowIso,
-  });
 
   const interventionId = await recordSosIntervention({
     admin: params.admin,
@@ -505,11 +555,7 @@ export async function executeSosFlow(params: {
     note: params.note,
   });
 
-  if (!memoryHint) {
-    memoryHint = pickMemoryHint(memory, category, intervention.strategy_type);
-  }
-
-  return { intervention, memoryHint, interventionId, blockerId, usedFallback };
+  return { intervention, memoryHint, interventionId, blockerId, usedFallback: intervention.used_fallback };
 }
 
 /** @deprecated — השתמש ב-scheduleSosFollowUpChain מ-sos-care-loop */
@@ -625,6 +671,7 @@ export async function fetchRecentSosForChat(
       trigger: row.trigger,
       task_title: typeof meta.focus_task_title === 'string' ? meta.focus_task_title : null,
       strategy_type: row.strategy_offered,
+      step: typeof meta.micro_step === 'string' ? meta.micro_step : null,
       note: typeof meta.note === 'string' ? meta.note : null,
     };
   });
@@ -649,9 +696,11 @@ export function formatRecentSosForChat(events: RecentSosForChat[]): string | nul
           : ev.outcome === 'escalated'
             ? 'הופנה לעזרה'
             : 'במעקב';
-    return `- ${when}${task}: ${outcome}${ev.strategy_type ? ` (הוצע: ${ev.strategy_type})` : ''}`;
+    const said = ev.note ? ` · כתב: "${ev.note.replace(/[\r\n"<>[\]{}]+/g, ' ').slice(0, 160)}"` : '';
+    const offered = ev.step ?? ev.strategy_type;
+    return `- ${when}${task}: ${outcome}${said}${offered ? ` · הוצע: ${offered.slice(0, 120)}` : ''}`;
   });
-  return `[רגעים קשים אחרונים — SOS]\n${lines.join('\n')}\nאם המשתמש מדבר על "קשה לי" / "לפני רגע" — התייחס לזה. אל תשפוט.`;
+  return `[רגעים קשים אחרונים, SOS]\n${lines.join('\n')}\nאם המשתמש מדבר על "קשה לי" / "לפני רגע" התייחס לזה במילים שנכתבו, בלי לשפוט. "במעקב" = עוד לא סופר איך נגמר, אפשר לשאול פעם אחת.`;
 }
 
 export async function markInterventionNotHelped(
