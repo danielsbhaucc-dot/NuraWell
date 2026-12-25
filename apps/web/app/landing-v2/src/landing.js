@@ -129,7 +129,7 @@ document.querySelectorAll('.tl-l').forEach(l=>{if(l.firstElementChild&&l.childre
 // mobile: connect the "broke it" -> "what now" cards with an Almog nudge
 (()=>{const vs=document.querySelector('.ident .vs');if(!vs)return;const o=vs.querySelector('.old');if(!o)return;const l=document.createElement('div');l.className='vs-link';l.innerHTML='<span class="orb"><b></b></span><p>עשר דקות. זה כל מה שזה היה.</p>';o.after(l);const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){l.classList.add('in');vs.classList.add('linked');io.disconnect()}},{threshold:.6});io.observe(l)})();
 // mobile: keep the header orb clear of the CTA button
-(()=>{if(!matchMedia('(max-width:820px)').matches)return;const al=document.getElementById('al'),b=document.querySelector('header.top .btn');if(!al||!b)return;const pos=()=>{const r=b.getBoundingClientRect();al.style.left=Math.round(r.right+14)+'px'};pos();addEventListener('resize',pos);setTimeout(pos,800)})();
+(()=>{const al=document.getElementById('al'),b=document.querySelector('header.top .btn');if(!al||!b)return;new ResizeObserver(()=>al.style.setProperty('--ax',b.offsetLeft+b.offsetWidth+'px')).observe(b)})();
 // owned code-drawn illustrations in desktop dead zones (decorative)
 (()=>{if(!matchMedia('(min-width:1100px)').matches)return;
 const S={sprig:'<path d="M60 230 C64 170 58 110 70 40" stroke="url(#ig)" stroke-width="3"/><path d="M66 150c-22-4-36-20-38-38 20 2 34 16 38 38zM68 110c22-6 34-22 34-40-20 4-32 18-34 40zM64 190c-20 0-34-12-38-30 18 0 32 10 38 30zM70 60c-14-10-18-26-14-40 14 8 18 24 14 40z" fill="rgba(127,240,222,.16)" stroke="rgba(230,255,250,.55)" stroke-width="1.2"/>',

@@ -761,12 +761,14 @@ html.rmg{.wk,.d60{height:auto}
 }
 /* mobile Almog: docked in the header bar (never over content); text only in a tap sheet */
 @media(max-width:820px){
-#al{top:12px;bottom:auto;left:calc(12px + 132px);right:auto;flex-direction:column;align-items:flex-start;max-width:calc(100vw - 24px)}
-#al .orb{--o:38px}
+#al{--ring:5px;--dock:calc(var(--ax,119px) + 14px);top:10px;bottom:auto;left:var(--dock);right:auto;flex-direction:column;align-items:flex-start;max-width:calc(100vw - 24px)}
+#al .orb{--o:44px}
 #al.talk{left:12px;right:12px}
-#al.talk .orb{margin-left:132px}
+#al.talk .orb{margin-left:calc(var(--dock) - 12px)}
 #al .msg{border-radius:6px 22px 22px 22px;transform-origin:left top;width:calc(100vw - 24px);box-sizing:border-box}
 #al.ping .orb::after{top:-3px;right:-3px}
+}
+@media(max-width:359px){#al{--dock:calc(var(--ax,119px) + 8px)}
 }
 /* ===== seed scene: planted seed sprouts into a glass sapling ===== */
 .sd{position:relative;height:460vh}
@@ -939,7 +941,7 @@ html{scroll-behavior:auto}
 #al .orb{position:relative}
 #al.ping .orb,#al.nudge .orb{animation:alRing 1.8s ease-out infinite!important}
 @keyframes alRing{0%{box-shadow:0 0 0 0 rgba(243,190,120,.85),0 0 30px rgba(255,140,100,.5)}
-100%{box-shadow:0 0 0 14px rgba(243,190,120,0),0 0 30px rgba(255,140,100,.5)}
+100%{box-shadow:0 0 0 var(--ring,14px) rgba(243,190,120,0),0 0 30px rgba(255,140,100,.5)}
 }
 @media (min-width:821px){#al.nudge .orb::after{content:"1";position:absolute;top:-4px;right:-4px;width:20px;height:20px;border-radius:50%;background:var(--coral);color:#f6f2e9;font:800 12px/20px Rubik;text-align:center;box-shadow:0 0 0 2px #06231e;left:auto;animation:none}
 }
