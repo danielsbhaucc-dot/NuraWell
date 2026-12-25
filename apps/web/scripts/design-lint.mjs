@@ -27,7 +27,7 @@ const ALLOW = [
   /^lib\/legal\/media\//, // rendered evidence images (print)
   /^lib\/legal\/security-docs\.generated\.ts$/, // generated from docs/security markdown (PR/issue numbers are not UI colors)
   /^lib\/email\//, /email-templates?/i, // email HTML must inline colors
-  /^app\/landing-v2\/landing-html\.ts$/, // frozen canonical landing
+  /^app\/landing-v2\/(landing-html\.ts$|src\/)/, // canonical landing and the sources it is packed from
   /opengraph-image|icon\.tsx|apple-icon|manifest/, // OG/icon renderers need literals
 ];
 const RULES = {

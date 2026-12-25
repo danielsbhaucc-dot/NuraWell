@@ -21,3 +21,6 @@
 *.mp4 binary
 *.webm binary
 *.zip binary
+# text sources must keep LF: landing-v2-pack --check compares bytes
+apps/web/app/landing-v2/** text eol=lf
+apps/web/public/landing-v2/landing.css text eol=lf

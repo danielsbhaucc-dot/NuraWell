@@ -7876,3 +7876,13 @@ html:has(main.lr-page), html:has(main.lr-page) body { background-color: #071210;
   :root { accent-color: var(--color-brand-accent); }
   :focus-visible { outline-color: var(--color-brand-accent); }
 }
+
+/* Same cross-fade as the landing page when a full page load moves between it and the app. */
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}

@@ -4,7 +4,11 @@ import { join } from 'node:path';
 
 // Static guards for /landing-v2. The geometric twin (bounding boxes at 8 widths x 2 motion modes)
 // lives in scripts/landing-v2-layout-check.mjs and needs a real browser.
-const src = readFileSync(join(__dirname, '../app/landing-v2/landing-html.ts'), 'utf8');
+// The page is packed from app/landing-v2/src; its styles ship as a cached file, so the guards read both.
+const src =
+  readFileSync(join(__dirname, '../app/landing-v2/landing-html.ts'), 'utf8') +
+  '\n' +
+  readFileSync(join(__dirname, '../app/landing-v2/src/landing.css'), 'utf8');
 const lines = JSON.parse(readFileSync(join(__dirname, '../public/landing-v2/real/almog-lines.json'), 'utf8')) as { buckets: Record<string, string[]> };
 const pool = Object.values(lines.buckets).flat();
 
