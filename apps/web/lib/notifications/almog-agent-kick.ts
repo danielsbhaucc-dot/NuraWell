@@ -1,4 +1,6 @@
-import { kickCronRouteViaQstash } from '@/lib/api/kick-cron-route';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { after } from 'next/server';
+import { recordCronRun } from './cron-heartbeat';
 
 /** Israel wall-clock hours of the Almog agent cycle (the :30 half-hour tick of each). */
 export const ALMOG_AGENT_HOURS = [10, 15, 18] as const;
@@ -29,10 +31,43 @@ export function almogAgentTickKey(now: Date): string | null {
   return `${ymd}-${hour}`;
 }
 
-/** Ask QStash (signed, own invocation and time budget) to run the agent cycle if this tick owns one. */
-export async function kickAlmogAgentIfDue(now: Date): Promise<{ kicked: boolean; key: string | null; reason?: string }> {
+/**
+ * Run the agent cycle inside this tick if it owns a slot. In-process via next/server `after()` (the tick's own
+ * 300 s budget; the tick itself takes ~5 s), so it needs no QStash publish — the 2026-12-21..25 QStash kick never
+ * reached the route. Each run is recorded in cron_runs as `almog-agent`; a run already recorded in the last
+ * 25 minutes (a QStash retry of the same tick) is not repeated.
+ */
+export async function runAlmogAgentIfDue(
+  admin: SupabaseClient,
+  now: Date
+): Promise<{ started: boolean; key: string | null; reason?: string }> {
   const key = almogAgentTickKey(now);
-  if (!key) return { kicked: false, key: null };
-  const r = await kickCronRouteViaQstash('/api/v1/ai/cron/almog-agent', key);
-  return { kicked: r.ok, key, reason: r.reason };
+  if (!key) return { started: false, key: null };
+  const since = new Date(now.getTime() - 25 * 60_000).toISOString();
+  const { data: recent, error } = await admin.from('cron_runs').select('job').eq('job', 'almog-agent').gte('started_at', since).limit(1);
+  if (error) return { started: false, key, reason: `dedupe_check_failed:${error.message.slice(0, 80)}` };
+  if (recent?.length) return { started: false, key, reason: 'already_ran' };
+  const run = async () => {
+    const startedAt = new Date();
+    let status = 200;
+    let body: Record<string, unknown> = {};
+    try {
+      const { runAgentCycleBatch } = await import('@/lib/module-api/agent/lib-ai-agent-brain');
+      const r = await runAgentCycleBatch(admin, { now: startedAt });
+      status = r.ok ? 200 : 500;
+      body = { ...r, sample: undefined, errors_count: r.errors.length };
+      console.log('[almog-agent tick]', JSON.stringify({ key, ...body, errors: r.errors.slice(0, 5) }));
+    } catch (e) {
+      status = 500;
+      body = { error: e instanceof Error ? e.message : String(e) };
+      console.error('[almog-agent tick] failed', body.error);
+    }
+    await recordCronRun(admin, { job: 'almog-agent', startedAt, status, body });
+  };
+  try {
+    after(run);
+  } catch {
+    await run();
+  }
+  return { started: true, key };
 }

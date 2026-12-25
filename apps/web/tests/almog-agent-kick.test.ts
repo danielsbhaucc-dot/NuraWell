@@ -17,3 +17,22 @@ describe('almog agent cycle kick (rides the 30-min onboarding-check-ins tick)', 
     expect(almogAgentTickKey(new Date('2026-07-01T08:30:00Z'))).toBeNull();
   });
 });
+
+describe('runAlmogAgentIfDue (in-process run inside the tick)', () => {
+  const adminWith = (rows: unknown[]) =>
+    ({
+      from: () => ({
+        select: () => ({ eq: () => ({ gte: () => ({ limit: async () => ({ data: rows, error: null }) }) }) }),
+      }),
+    }) as never;
+
+  it('does nothing outside the slots', async () => {
+    const { runAlmogAgentIfDue } = await import('@/lib/notifications/almog-agent-kick');
+    expect(await runAlmogAgentIfDue(adminWith([]), new Date('2026-12-20T08:00:05Z'))).toEqual({ started: false, key: null });
+  });
+  it('does not repeat a slot that already ran (QStash retry of the same tick)', async () => {
+    const { runAlmogAgentIfDue } = await import('@/lib/notifications/almog-agent-kick');
+    const r = await runAlmogAgentIfDue(adminWith([{ job: 'almog-agent' }]), new Date('2026-12-20T08:30:05Z'));
+    expect(r).toEqual({ started: false, key: '2026-12-20-10', reason: 'already_ran' });
+  });
+});
