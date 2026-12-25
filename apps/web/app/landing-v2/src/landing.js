@@ -4,7 +4,7 @@ window.NW_TIMING={perWord:425,min:4200,trans:1200,hold:3000,type:46};
 // three motion levels; the visitor's choice here wins over the system setting:
 // full; calm (the system asks for less motion): the story still plays in place, nothing pans, spins or follows the pointer; off (RM, html.rmg)
 let MO=null;try{MO=localStorage.getItem('nw-motion');}catch{/* storage blocked: follow the system setting */}
-const SYS=matchMedia('(prefers-reduced-motion: reduce)').matches,RMQ=MO==='off',RM=RMQ,CALM=SYS&&!MO,STILL=RM||CALM;document.documentElement.classList.toggle('rmg',RM);document.documentElement.classList.toggle('mcalm',CALM);let INTRO=false;try{INTRO=sessionStorage.getItem('nw-intro')===null;sessionStorage.setItem('nw-intro','1');}catch{/* storage blocked: skip the intro */}if(/[?&]intro=1/.test(location.search))INTRO=true;if(RM)INTRO=false;if(INTRO)document.documentElement.classList.add('op');
+const SYS=matchMedia('(prefers-reduced-motion: reduce)').matches,RM=MO==='off',CALM=SYS&&!MO,STILL=RM||CALM;document.documentElement.classList.toggle('rmg',RM);document.documentElement.classList.toggle('mcalm',CALM);let INTRO=false;try{INTRO=sessionStorage.getItem('nw-intro')===null;sessionStorage.setItem('nw-intro','1');}catch{/* storage blocked: skip the intro */}if(/[?&]intro=1/.test(location.search))INTRO=true;if(RM)INTRO=false;if(INTRO)document.documentElement.classList.add('op');
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const motionLabel=on=>{if(RM)return 'להפעיל אנימציות';return on?'להפעיל את כל האנימציות':'לכבות אנימציות';};
@@ -16,8 +16,8 @@ function onScroll(){if(ticking)return;ticking=true;requestAnimationFrame(()=>{ti
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
 // section progress helper: 0 when top hits viewport top, 1 when bottom hits viewport bottom
 function secP(el){const r=el.getBoundingClientRect();return clamp(-r.top/(r.height-innerHeight))}
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.18,rootMargin:'0px 0px -8% 0px'});
-$$('.rv,.drow,.nol li,.mani li').forEach(el=>io.observe(el));
+const revealIo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revealIo.unobserve(e.target)}}),{threshold:.18,rootMargin:'0px 0px -8% 0px'});
+$$('.rv,.drow,.nol li,.mani li').forEach(el=>revealIo.observe(el));
 // voice toggle (view transitions when available)
 const vt=$('#vt');if(vt){vt.addEventListener('click',()=>{const box=$('.voices');const go=()=>{const v=box.dataset.v==='1'?'0':'1';box.dataset.v=v;$$('.vo',box).forEach(o=>{const p=$('p',o);p.textContent=v==='1'?p.dataset.b:p.dataset.a;const w=$('.who',o);w.className='who '+(v==='1'?'orb':'bad');w.innerHTML=v==='1'?'<b></b>':'';w.style.setProperty('--o','54px')});vt.textContent=v==='1'?'בחזרה לקול הישן ⇄':'החליפו קול ⇄'};if(document.startViewTransition&&!RM)document.startViewTransition(go);else go()})}
 // magnetic buttons
@@ -161,10 +161,10 @@ d.innerHTML=`<i></i><svg viewBox="0 0 1600 200" preserveAspectRatio="xMidYMax sl
 // dictionary: Almog micro-reaction per card
 
 // inner voice: Almog answers each whisper, one by one, when the section is in view
-(()=>{const box=document.querySelector('#voice .voices'),vt=document.getElementById('vt');if(!box)return;let done=false;
+(()=>{const box=document.querySelector('#voice .voices'),toggle=document.getElementById('vt');if(!box)return;let done=false;
 
 const answer=o=>{const p=o.querySelector('p'),w=o.querySelector('.who');o.classList.add('dis');setTimeout(()=>{p.textContent=p.dataset.b;w.className='who orb';w.innerHTML='<b></b>';w.style.setProperty('--o','46px');o.classList.remove('dis')},550)};
-const io=new IntersectionObserver(es=>{if(done||!es[0].isIntersecting)return;done=true;io.disconnect();const vs=[...box.querySelectorAll('.vo')];vs.forEach((o,i)=>setTimeout(()=>{if(box.dataset.v==='1')return;answer(o);if(i===vs.length-1){box.dataset.v='1';if(vt)vt.textContent='בחזרה לקול הישן ⇄'}},(()=>{const T=window.NW_TIMING;let t=1600;for(let j=0;j<i;j++){const w=(vs[j].textContent||'').trim().split(/\s+/).length;t+=Math.max(T.min,w*T.perWord)+T.trans}return t})()))},{threshold:.45});io.observe(box)})();
+const io=new IntersectionObserver(es=>{if(done||!es[0].isIntersecting)return;done=true;io.disconnect();const vs=[...box.querySelectorAll('.vo')];vs.forEach((o,i)=>setTimeout(()=>{if(box.dataset.v==='1')return;answer(o);if(i===vs.length-1){box.dataset.v='1';if(toggle)toggle.textContent='בחזרה לקול הישן ⇄'}},(()=>{const T=window.NW_TIMING;let t=1600;for(let j=0;j<i;j++){const w=(vs[j].textContent||'').trim().split(/\s+/).length;t+=Math.max(T.min,w*T.perWord)+T.trans}return t})()))},{threshold:.45});io.observe(box)})();
 
 // hero opening: seed drops and sprouts into Almog's orb
 (()=>{if(!document.documentElement.classList.contains('op'))return;{const hb=document.createElement('div');hb.className='hi-bloom';hb.setAttribute('aria-hidden','true');const he=document.querySelector('.hero');if(he)he.prepend(hb)}const h=document.querySelector('.hero .pro-card .pro-h');const o=h&&h.querySelector('.orb');if(!o)return;const x=o.offsetLeft+o.offsetWidth/2,y=o.offsetTop+o.offsetHeight/2;const s=document.createElement('i');s.className='hi-seed';s.style.left=(x-4)+'px';s.style.top=(y-4)+'px';const t=document.createElement('i');t.className='hi-stem';t.style.left=(x-1.5)+'px';t.style.top=(y-4)+'px';t.style.height='0px';t.style.top=(y-26)+'px';t.style.height='30px';h.append(s,t);setTimeout(()=>{s.remove();t.remove();document.documentElement.classList.remove('intro')},9000)})();
@@ -252,7 +252,7 @@ const hz=L.filter(o=>o.st.closest('.hz'));hz.forEach(o=>o.st.addEventListener('t
 // r8 mobile seed stage: crop the empty sky so the plant fills the stage
 ;(()=>{const v=document.querySelector('.sd-svg');if(!v)return;const mq=matchMedia('(max-width:820px)');const f=()=>v.setAttribute('viewBox',mq.matches?'50 150 300 650':'0 0 400 820');f();mq.addEventListener&&mq.addEventListener('change',f)})();
 // r8 mini-game your-plant: plant a seed, make 3 small choices about yourself, get your own tree. localStorage only, nothing is sent anywhere.
-;(()=>{const K='nw-plant-v1',RM=RMQ;
+;(()=>{const K='nw-plant-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
 const H={sweet:['מתוק בערב','#ff9a76','גם הערב הזה יעבור. ומותר שיהיה בו משהו מתוק.'],screen:['נשנוש מול מסך','#7fc8f0','סוף סוף רגע לעצמכם, והיד כבר בשקית. מוכר.'],skip:['דילוג על ארוחות','#e8c66a','דאגתם לכולם ושכחתם לאכול. ואז בא הרעב.']};
