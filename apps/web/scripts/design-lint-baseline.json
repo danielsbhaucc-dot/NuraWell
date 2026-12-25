@@ -1,7 +1,4 @@
 {
- "app/globals.css": {
-  "nearWhite": 1
- },
  "app/(auth)/login/page.tsx": {
   "rawHex": 4,
   "rawButton": 2

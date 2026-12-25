@@ -1154,7 +1154,6 @@
   "sha256": "a2b1ba14061537d3c4a2cf5582a2f6a26b5d3f10d75e7b8094de5a5343824f96",
   "content_b64": null,
   "usages": [
-   "app/landing-v2/landing-html.ts",
    "components/legal/cookies/cookie-notice.css",
    "components/legal/cookies/CookieNotice.tsx"
   ],
@@ -1344,6 +1343,25 @@
   "font_family": null
  },
  {
+  "asset_key": "repo:apps/web/public/landing-v2/fonts/assistant-200-800.woff2",
+  "origin": "repo",
+  "kind": "font",
+  "path": "apps/web/public/landing-v2/fonts/assistant-200-800.woff2",
+  "public_url": "/landing-v2/fonts/assistant-200-800.woff2",
+  "title": "assistant-200-800.woff2",
+  "mime": "font/woff2",
+  "sha256": "be8d935bf7e06dfb51f2dcca960d46f717fde1d5d6e6b7cbd1c248e3d46239ce",
+  "content_b64": null,
+  "usages": [
+   "app/landing-v2/src/landing.css",
+   "public/landing-v2/landing.css"
+  ],
+  "first_commit": null,
+  "last_commit": null,
+  "commits": 0,
+  "font_family": "assistant"
+ },
+ {
   "asset_key": "repo:apps/web/public/landing-v2/fonts/frank-he.woff2",
   "origin": "repo",
   "kind": "font",
@@ -1354,7 +1372,10 @@
   "sha256": "acdf9ed0a3fc287df8401d796892c1f72118f291e510e38328396f48e200b08c",
   "content_b64": null,
   "usages": [
-   "app/landing-v2/landing-html.ts"
+   "app/landing-v2/landing-html.ts",
+   "app/landing-v2/src/landing.css",
+   "app/landing-v2/src/page.html",
+   "public/landing-v2/landing.css"
   ],
   "first_commit": {
    "sha": "b08d11eba8b83d01e083639944b6c25f3ad18b76",
@@ -1382,7 +1403,8 @@
   "sha256": "b8081e5e9acd530df59ef062f9274e201569b94c9bfa6881950f3eb259d7b375",
   "content_b64": null,
   "usages": [
-   "app/landing-v2/landing-html.ts"
+   "app/landing-v2/src/landing.css",
+   "public/landing-v2/landing.css"
   ],
   "first_commit": {
    "sha": "b08d11eba8b83d01e083639944b6c25f3ad18b76",
@@ -1400,6 +1422,25 @@
   "font_family": "frank"
  },
  {
+  "asset_key": "repo:apps/web/public/landing-v2/fonts/rubik-300-900.woff2",
+  "origin": "repo",
+  "kind": "font",
+  "path": "apps/web/public/landing-v2/fonts/rubik-300-900.woff2",
+  "public_url": "/landing-v2/fonts/rubik-300-900.woff2",
+  "title": "rubik-300-900.woff2",
+  "mime": "font/woff2",
+  "sha256": "e8b4b1d4c323ad1e349447ba052c3c430428a986fba8374d64b51c84294286fa",
+  "content_b64": null,
+  "usages": [
+   "app/landing-v2/src/landing.css",
+   "public/landing-v2/landing.css"
+  ],
+  "first_commit": null,
+  "last_commit": null,
+  "commits": 0,
+  "font_family": "rubik"
+ },
+ {
   "asset_key": "repo:apps/web/public/landing-v2/fonts/secular-he.woff2",
   "origin": "repo",
   "kind": "font",
@@ -1410,7 +1451,10 @@
   "sha256": "c1e45f5b9740b8fd19702768bd60f6649dbeec8a06035c2264f607273369b7ba",
   "content_b64": null,
   "usages": [
-   "app/landing-v2/landing-html.ts"
+   "app/landing-v2/landing-html.ts",
+   "app/landing-v2/src/landing.css",
+   "app/landing-v2/src/page.html",
+   "public/landing-v2/landing.css"
   ],
   "first_commit": {
    "sha": "b94f1d9bbcaf5c5083ffa90736e32296747f3864",
@@ -1438,7 +1482,10 @@
   "sha256": "3fbb660178c8127fc5b26ad4ca504a05136a0bf169b9a5e7c27134feb6994fca",
   "content_b64": null,
   "usages": [
-   "app/landing-v2/landing-html.ts"
+   "app/landing-v2/landing-html.ts",
+   "app/landing-v2/src/landing.css",
+   "app/landing-v2/src/page.html",
+   "public/landing-v2/landing.css"
   ],
   "first_commit": {
    "sha": "b94f1d9bbcaf5c5083ffa90736e32296747f3864",
@@ -1700,7 +1747,8 @@
   "sha256": "5ba018c5c652ae3cfefdc8b9b5584b59d29f963366cf6f6f8ff427196805be91",
   "content_b64": null,
   "usages": [
-   "app/landing-v2/landing-html.ts"
+   "app/landing-v2/landing-html.ts",
+   "app/landing-v2/src/page.html"
   ],
   "first_commit": {
    "sha": "e859c177a364a3b964048bd8cd83b69ebe1d4f12",
@@ -1728,7 +1776,8 @@
   "sha256": "f140bf72960f7da3fae26fa6f6d9d5d00f80fbbaaa9aad2d2979180c83bbead8",
   "content_b64": null,
   "usages": [
-   "app/landing-v2/landing-html.ts"
+   "app/landing-v2/landing-html.ts",
+   "app/landing-v2/src/page.html"
   ],
   "first_commit": {
    "sha": "e859c177a364a3b964048bd8cd83b69ebe1d4f12",
@@ -1756,7 +1805,8 @@
   "sha256": "5ce60b5cf7e86ea830b69721dcc0d58a516618a19ea7328dd50df0d54df0405a",
   "content_b64": null,
   "usages": [
-   "app/landing-v2/landing-html.ts"
+   "app/landing-v2/landing-html.ts",
+   "app/landing-v2/src/page.html"
   ],
   "first_commit": {
    "sha": "e859c177a364a3b964048bd8cd83b69ebe1d4f12",
@@ -1784,7 +1834,8 @@
   "sha256": "edb9e03ba62d5662e2a3aea39238e1ceb452dd29c13d6e2f2a42221a38362406",
   "content_b64": null,
   "usages": [
-   "app/landing-v2/landing-html.ts"
+   "app/landing-v2/landing-html.ts",
+   "app/landing-v2/src/page.html"
   ],
   "first_commit": {
    "sha": "e859c177a364a3b964048bd8cd83b69ebe1d4f12",

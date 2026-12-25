@@ -7889,11 +7889,11 @@ html:has(main.lr-page), html:has(main.lr-page) body { background-color: #071210;
   }
   /* no backdrop-filter on in-flow cards (scroll flicker on phones): the page shows through the fill itself */
   .home-sheet :is(.glass-surface, .glass-surface-home) {
-    /* real cream, chosen by the owner: anything whiter reads to him as #FFF */
-    background: linear-gradient(165deg, rgba(245, 234, 211, 0.97) 0%, rgba(238, 225, 199, 0.88) 100%);
-    border: 1px solid rgba(250, 240, 218, 0.9);
+    /* cool clear glass: the owner rejected both near-white and yellowish cream here (2026-12-25) */
+    background: linear-gradient(165deg, rgba(226, 238, 240, 0.72) 0%, rgba(214, 230, 234, 0.42) 100%);
+    border: 1px solid rgba(232, 241, 243, 0.85);
     box-shadow:
-      inset 0 1px 0 rgba(247, 238, 217, 0.95),
+      inset 0 1px 0 rgba(232, 241, 243, 0.95),
       0 0 0 1px rgba(11, 74, 92, 0.1),
       0 14px 28px -14px rgba(8, 52, 66, 0.38),
       0 2px 5px rgba(8, 52, 66, 0.07);
@@ -7923,5 +7923,15 @@ html:has(main.lr-page), html:has(main.lr-page) body { background-color: #071210;
   @media (prefers-reduced-motion: reduce) { .sos-breathe { animation: none; } }
   @media (max-width: 767px) {
     .min-h-screen.bg-dashboard:has(.home-sheet) { background-color: #cfdcde; --color-nav: #dde7e8; }
+  }
+}
+
+/* Same cross-fade as the landing page when a full page load moves between it and the app. */
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
   }
 }

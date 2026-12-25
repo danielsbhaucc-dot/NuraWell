@@ -66,7 +66,7 @@ Before shipping, compare each new or changed screen with **the landing page** an
 - [ ] New creative ideas beyond the canonical style ship as a **sketch for approval first**, not as code.
 
 ## Home language (approved by the owner 2026-12-25; use it for new screens)
-Reference: `/home` and "רגע, קשה לי". Coloured hero (petrol to teal) with `hero-glass` bubbles; a tinted light page (`home-sheet`) with cream glass cards (`glass-surface-home`), never a card that reads as white; titled section dividers, and a `home-divider` / `home-part` separator between cards, never card under card with nothing between. Dark screens keep the same glass. Improve inside the existing structure: do not redesign a screen when asked to fix notes on it.
+Reference: `/home` and "רגע, קשה לי". Coloured hero (petrol to teal) with `hero-glass` bubbles; a tinted light page (`home-sheet`) with cool clear-glass cards (`glass-surface-home`), never a card that reads as white or as yellowish cream; titled section dividers, and a `home-divider` / `home-part` separator between cards, never card under card with nothing between. Dark screens keep the same glass. Improve inside the existing structure: do not redesign a screen when asked to fix notes on it.
 
 ## Palette reset (root cause of the "white debt")
 `app/globals.css` starts `@theme` with `--color-*: initial;`. Tailwind's generic palette (`white`, `black`, `gray`, `slate`, `zinc`, `neutral`, `stone`, `red`, `emerald`, `teal`, `amber`, `violet`, …) **no longer exists** — `bg-white`, `text-slate-600`, `bg-emerald-50` will not generate CSS. Only NuraWell tokens exist:

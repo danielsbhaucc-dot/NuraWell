@@ -66,14 +66,14 @@ async function runOnboardingCheckInsCron(request: Request) {
    * ניתן לפצל עם ?phase=reminders|orchestrator|challenge|checkins.
    */
   /** 🧠 the Almog agent cycle rides this tick at 10:30 / 15:30 / 18:30 Israel (own QStash-signed invocation) */
-  let almogAgentKick: { kicked: boolean; key: string | null; reason?: string } | null = null;
+  let almogAgentKick: { started: boolean; key: string | null; reason?: string } | null = null;
   if (phase === 'all' && !isDryRun) {
     try {
-      const { kickAlmogAgentIfDue } = await import('@/lib/notifications/almog-agent-kick');
-      almogAgentKick = await kickAlmogAgentIfDue(new Date());
-      if (almogAgentKick.key) console.log('[onboarding-check-ins] almog-agent kick', JSON.stringify(almogAgentKick));
+      const { runAlmogAgentIfDue } = await import('@/lib/notifications/almog-agent-kick');
+      almogAgentKick = await runAlmogAgentIfDue(createAdminClient(), new Date());
+      if (almogAgentKick.key) console.log('[onboarding-check-ins] almog-agent', JSON.stringify(almogAgentKick));
     } catch (e) {
-      almogAgentKick = { kicked: false, key: null, reason: e instanceof Error ? e.message : String(e) };
+      almogAgentKick = { started: false, key: null, reason: e instanceof Error ? e.message : String(e) };
     }
   }
 
