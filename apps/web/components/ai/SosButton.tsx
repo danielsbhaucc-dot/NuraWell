@@ -4,8 +4,6 @@ import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { HandHeart } from 'lucide-react';
 
-import type { OnboardingGender } from '@/lib/module-api/auth-signup/lib-onboarding-types';
-
 const SosDialog = dynamic(() => import('./SosDialog').then((m) => m.SosDialog), {
   ssr: false,
 });
@@ -22,17 +20,15 @@ type SosFocusTask = {
 type SosButtonProps = {
   focusTasks?: SosFocusTask[];
   firstName?: string;
-  gender?: OnboardingGender | '';
+  onChanged?: () => void;
 };
 
-export function SosButton({ focusTasks = [], firstName = '', gender = '' }: SosButtonProps) {
+export function SosButton({ focusTasks = [], firstName = '', onChanged }: SosButtonProps) {
   const [open, setOpen] = useState(false);
   const [sessionKey, setSessionKey] = useState(0);
-  const [gateOnOpen, setGateOnOpen] = useState(false);
   const pendingCount = focusTasks.length;
 
   function openDialog() {
-    setGateOnOpen(pendingCount > 0);
     setSessionKey((k) => k + 1);
     setOpen(true);
   }
@@ -43,13 +39,9 @@ export function SosButton({ focusTasks = [], firstName = '', gender = '' }: SosB
         type="button"
         onClick={openDialog}
         dir="rtl"
-        className="touch-manipulation relative flex w-full items-center gap-3.5 p-4 text-start transition active:scale-[0.99] outline-hidden focus-visible:ring-2 focus-visible:ring-iris-400/35"
+        className="glass-surface-home touch-manipulation relative flex w-full items-center gap-3.5 p-4 text-start transition active:scale-[0.99] outline-hidden focus-visible:ring-2 focus-visible:ring-iris-400/35"
         style={{
           borderRadius: '22px',
-          background: 'linear-gradient(165deg, #f6f2e9 0%, #f6f2e9 55%, #f6f2e9 100%)',
-          border: '1px solid rgba(148, 130, 180, 0.18)',
-          boxShadow:
-            'inset 0 1px 0 rgba(246,242,233,0.95), 0 8px 28px rgba(55, 45, 75, 0.07)',
         }}
       >
         <span
@@ -63,9 +55,9 @@ export function SosButton({ focusTasks = [], firstName = '', gender = '' }: SosB
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] font-black text-ink-800">רגע, קשה לי עכשיו</span>
-          <span className="mt-1 block text-xs font-semibold leading-5 text-ink-600">
+          <span className="mt-0.5 block text-sm font-semibold leading-snug text-ink-soft">
             {pendingCount > 0
-              ? `אלמוג כאן — ${pendingCount} משימות פתוחות על הראש`
+              ? pendingCount === 1 ? 'אלמוג כאן. יש משימה אחת פתוחה על הראש' : `אלמוג כאן. ${pendingCount} משימות פתוחות על הראש`
               : 'אלמוג כאן לרגע קצר, לפני שהרגע בורח.'}
           </span>
         </span>
@@ -74,13 +66,10 @@ export function SosButton({ focusTasks = [], firstName = '', gender = '' }: SosB
       {open ? (
         <SosDialog
           key={sessionKey}
-          open={open}
           onClose={() => setOpen(false)}
           focusTasks={focusTasks}
-          pendingTaskCount={pendingCount}
-          gateOnOpen={gateOnOpen}
+          onChanged={onChanged}
           firstName={firstName}
-          gender={gender}
         />
       ) : null}
     </>

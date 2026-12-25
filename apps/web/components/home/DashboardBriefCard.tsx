@@ -131,8 +131,8 @@ export function DashboardBriefCard({ onOpenTasks, firstName }: DashboardBriefCar
       />
 
       {firstName && firstName !== 'משתמש' ? (
-        <p className="mb-2 text-xs font-semibold text-primary-800/55">
-          היי {firstName} — קצר ואישי מהבית
+        <p className="mb-2 text-sm font-semibold text-ink-soft">
+          קצר ואישי בשבילך, {firstName}
         </p>
       ) : null}
 
@@ -152,7 +152,7 @@ export function DashboardBriefCard({ onOpenTasks, firstName }: DashboardBriefCar
           </div>
           <span
             style={{
-              fontSize: '13px',
+              fontSize: '15px',
               fontWeight: 800,
               color: '#022c22',
               fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
@@ -166,7 +166,7 @@ export function DashboardBriefCard({ onOpenTasks, firstName }: DashboardBriefCar
           onClick={() => void load(true)}
           disabled={refreshing}
           aria-label="רענן תקציר"
-          className="text-primary-800/50 hover:text-primary-700 transition"
+          className="-m-3 grid size-11 place-items-center text-ink-faint transition hover:text-primary-700"
         >
           <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden />
         </button>
@@ -174,9 +174,9 @@ export function DashboardBriefCard({ onOpenTasks, firstName }: DashboardBriefCar
 
       <p
         style={{
-          fontSize: '13.5px',
+          fontSize: '15px',
           lineHeight: 1.6,
-          color: '#065f46',
+          color: 'var(--color-ink)',
           margin: '0 0 14px',
         }}
       >
@@ -186,7 +186,7 @@ export function DashboardBriefCard({ onOpenTasks, firstName }: DashboardBriefCar
       <button
         type="button"
         onClick={handleCta}
-        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-on-dark active:scale-[0.98] transition"
+        className="inline-flex min-h-11 items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-on-dark active:scale-[0.98] transition"
         style={{
           background: `linear-gradient(145deg, ${style.from}, ${style.to})`,
           boxShadow: `0 6px 16px ${style.chip}`,

@@ -41,6 +41,8 @@ export type PlanTask = TaskAssignment & {
   successDaysAtLevel: number;
   canStepDown: boolean;
   canStepUp: boolean;
+  /** done/partial date keys of the last 7 days (newest first) */
+  recentDoneDays?: string[];
   history: { kind: string; date_key: string | null; from_level: number | null; to_level: number | null; reason: string | null; occurred_at: string; source?: string | null }[];
 };
 
@@ -94,6 +96,7 @@ export async function getPlan(admin: SupabaseClient, userId: string, now = new D
   if (!assignments.length) return [];
   const today = israelDateKey(now);
   const since = israelDateKey(new Date(now.getTime() - 60 * 86_400_000));
+  const weekAgo = israelDateKey(new Date(now.getTime() - 7 * 86_400_000));
   const { data: events } = await admin
     .from('task_events')
     .select('assignment_id, kind, date_key, from_level, to_level, reason, occurred_at, source')
@@ -125,6 +128,7 @@ export async function getPlan(admin: SupabaseClient, userId: string, now = new D
       ),
       canStepDown: stepDown(a.definition, a.current_level).ok,
       canStepUp: stepUp(a.definition, a.current_level).ok,
+      recentDoneDays: [...new Set(ev.filter((e) => e.kind === 'done' || e.kind === 'partial').map((e) => e.date_key as string))].filter((d) => d >= weekAgo),
       history: ev
         .filter((e) => e.kind === 'level_change' || e.kind === 'accepted' || e.kind === 'merged')
         .map((e) => ({ kind: e.kind as string, date_key: e.date_key as string | null, from_level: e.from_level as number | null, to_level: e.to_level as number | null, reason: e.reason as string | null, occurred_at: e.occurred_at as string, source: (e as { source?: string | null }).source ?? null })),
@@ -272,6 +276,28 @@ export async function runLadderMonitor(admin: SupabaseClient, userId: string, no
     if (r.ok) changed.push({ assignmentId: t.id, from: r.from, to: r.to, direction });
   }
   return changed;
+}
+
+/**
+ * A task completed through its almog_assignments row counts in the unified plan too (streak, "missed" signals,
+ * the daily step). Before this the two tables disagreed and Almog treated finished tasks as slipping.
+ */
+export async function recordMirroredDone(admin: SupabaseClient, userId: string, almogAssignmentIds: string[]): Promise<void> {
+  const { data } = await admin
+    .from('user_task_assignments')
+    .select('id')
+    .eq('user_id', userId)
+    .in('legacy_ref', almogAssignmentIds);
+  for (const row of (data ?? []) as Array<{ id: string }>) {
+    const { data: existing } = await admin
+      .from('task_events')
+      .select('id')
+      .eq('assignment_id', row.id)
+      .eq('date_key', israelDateKey())
+      .eq('kind', 'done')
+      .limit(1);
+    if (!existing?.length) await recordTaskEvent(admin, { userId, assignmentId: row.id, kind: 'done', source: 'almog' });
+  }
 }
 
 /** Compact Hebrew summary for AI prompts (Almog sees the same plan the user sees). */

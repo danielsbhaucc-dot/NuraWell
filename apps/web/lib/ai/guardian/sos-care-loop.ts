@@ -43,12 +43,27 @@ function taskLabel(focusTask: SosFocusTask | null): string {
   return focusTask?.title ? `"${focusTask.title.slice(0, 48)}"` : '';
 }
 
-function phaseDelayMs(phase: FollowUpPhase, urgency: SosCareUrgency, now: Date): number {
-  if (phase === 1) return urgency === 'still_hard' ? 2 * 60 * 60_000 : 60 * 60_000;
-  if (phase === 2) return urgency === 'still_hard' ? 6 * 60 * 60_000 : 8 * 60 * 60_000;
-  const nextMorning = israelDayOffsetToUtcIso(now, 1, 10, 0);
-  const ms = new Date(nextMorning).getTime() - now.getTime();
-  return Math.max(12 * 60 * 60_000, ms);
+const HOUR = 3_600_000;
+const israelHour = (d: Date) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', hourCycle: 'h23' }).format(d));
+
+/**
+ * When to check in. Nobody is woken up: a time between 22:00 and 08:00 moves to 09:00, and a phase that would then
+ * land within 4 hours of the previous one is dropped instead of sending two in one morning.
+ */
+export function sosFollowUpTimes(now: Date, urgency: SosCareUrgency = 'normal'): Array<{ phase: FollowUpPhase; at: Date }> {
+  const still = urgency === 'still_hard';
+  const nextMorning = Date.parse(israelDayOffsetToUtcIso(now, 1, 10, 0));
+  const raw = [now.getTime() + (still ? 2 : 1) * HOUR, now.getTime() + (still ? 6 : 8) * HOUR, Math.max(now.getTime() + 12 * HOUR, nextMorning)];
+  const out: Array<{ phase: FollowUpPhase; at: Date }> = [];
+  raw.forEach((ms, i) => {
+    let at = new Date(ms);
+    const hour = israelHour(at);
+    if (hour >= 22) at = new Date(israelDayOffsetToUtcIso(at, 1, 9, 0));
+    else if (hour < 8) at = new Date(israelDayOffsetToUtcIso(at, 0, 9, 0));
+    const prev = out.at(-1);
+    if (!prev || at.getTime() - prev.at.getTime() >= 4 * HOUR) out.push({ phase: (i + 1) as FollowUpPhase, at });
+  });
+  return out;
 }
 
 export async function getSosEventOutcome(
@@ -115,11 +130,18 @@ async function insertSosFollowUpReminder(params: {
   const remKey = `sos-followup|${params.eventId}|p${params.phase}`;
   const { data: existing } = await params.admin
     .from('scheduled_reminders')
-    .select('id')
+    .select('id, status')
     .eq('user_id', params.userId)
     .eq('dedupe_key', remKey)
     .maybeSingle();
-  if (existing) return false;
+  if (existing) {
+    // "still hard" cancels the first chain and starts a slower one for the same moment: the key is taken, so re-arm it
+    const row = existing as { id: string; status: string };
+    if (row.status !== 'cancelled') return false;
+    const { error } = await params.admin.from('scheduled_reminders').update({ status: 'pending', fire_at: params.fireAtIso }).eq('id', row.id);
+    if (error) console.error('[sos-care] follow-up re-arm failed', { phase: params.phase, error });
+    return !error;
+  }
 
   const label = taskLabel(params.focusTask);
   const copy = PHASE_COPY[params.phase];
@@ -168,8 +190,7 @@ export async function scheduleSosFollowUpChain(params: {
   await cancelPendingSosFollowUps(params.admin, params.userId, params.eventId, { allEvents: true });
 
   let phases = 0;
-  for (const phase of [1, 2, 3] as FollowUpPhase[]) {
-    const fireAt = new Date(now.getTime() + phaseDelayMs(phase, urgency, now)).toISOString();
+  for (const { phase, at } of sosFollowUpTimes(now, urgency)) {
     const ok = await insertSosFollowUpReminder({
       admin: params.admin,
       userId: params.userId,
@@ -177,7 +198,7 @@ export async function scheduleSosFollowUpChain(params: {
       eventId: params.eventId,
       blockerId: params.blockerId,
       phase,
-      fireAtIso: fireAt,
+      fireAtIso: at.toISOString(),
     });
     if (ok) phases += 1;
   }

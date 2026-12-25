@@ -108,14 +108,14 @@ export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
               transition={{ duration: 0.2, ease: 'easeOut' as const }}
               className="container-mobile pb-4 pt-2"
             >
-              <motion.div className="rounded-2xl overflow-hidden bg-background-card" style={{ border: '1px solid rgba(0,0,0,0.06)', boxShadow: '0 8px 32px rgba(0,0,0,0.1)' }}>
+              <motion.div className="home-sheet overflow-hidden rounded-[22px] shadow-lift">
                 {menuItems.map((item, idx) => (
                   <Link
                     key={item.href}
                     href={item.href}
                     prefetch
                     onClick={() => setIsMenuOpen(false)}
-                    className={`flex items-center gap-3.5 px-5 py-4 transition-all hover:bg-ink-50 active:bg-ink-100 no-tap-highlight ${idx < menuItems.length - 1 ? 'border-b border-ink-100' : ''}`}
+                    className={`flex items-center gap-3.5 px-5 py-4 transition-all hover:bg-ink-50 active:bg-ink-100 no-tap-highlight ${idx < menuItems.length - 1 ? 'border-b border-primary-950/10' : ''}`}
                   >
                     <motion.div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
                       style={{ background: `${item.color}12`, border: `1px solid ${item.color}25` }}>
@@ -128,7 +128,7 @@ export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
                 <a
                   href={PARENT_PURCHASES_HREF}
                   onClick={() => setIsMenuOpen(false)}
-                  className="flex items-center gap-3.5 border-t border-ink-100 px-5 py-4 transition-all hover:bg-ink-50 active:bg-ink-100 no-tap-highlight"
+                  className="flex items-center gap-3.5 border-t border-primary-950/10 px-5 py-4 transition-all hover:bg-ink-50 active:bg-ink-100 no-tap-highlight"
                 >
                   <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 bg-primary-50 border border-primary-100">
                     <ShoppingBag className="text-primary-800" />
@@ -140,7 +140,7 @@ export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
                   type="button"
                   disabled={isSigningOut}
                   onClick={() => void handleSignOut()}
-                  className="flex w-full items-center gap-3.5 border-t border-ink-100 px-5 py-4 text-start transition hover:bg-coral-50 active:bg-coral-100 disabled:opacity-60"
+                  className="flex w-full items-center gap-3.5 border-t border-primary-950/10 px-5 py-4 text-start transition hover:bg-coral-50 active:bg-coral-100 disabled:opacity-60"
                 >
                   <motion.div
                     className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl"
@@ -154,7 +154,7 @@ export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
                   </motion.div>
                   <span className="flex-1 font-bold text-coral-700">התנתקות</span>
                 </button>
-                <motion.div className="flex items-center gap-2.5 border-t border-ink-100 px-5 py-3">
+                <motion.div className="flex items-center gap-2.5 border-t border-primary-950/10 px-5 py-3">
                   <UserCircle className="h-4 w-4 text-ink-500" />
                   <p className="text-xs font-medium text-ink-500">{firstName ? `שלום ${firstName}` : 'שלום'} 👋</p>
                 </motion.div>

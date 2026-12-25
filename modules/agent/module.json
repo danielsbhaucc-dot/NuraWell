@@ -23,7 +23,6 @@
     "apps/web/components/ai/",
     "apps/web/components/audio/",
     "apps/web/components/insights/",
-    "apps/web/components/mentorship/",
     "apps/web/components/safety/",
     "apps/web/components/summaries/",
     "apps/web/lib/ai/",

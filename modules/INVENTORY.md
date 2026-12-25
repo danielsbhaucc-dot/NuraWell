@@ -2,7 +2,7 @@
 # Module inventory
 
 Catalog modules: 21 (core: 8). Packaged modules (module.json): 10.
-App code already modular: 100% (1973/1973 files; the rest is on modules/legacy-app-files.txt and may only shrink).
+App code already modular: 100% (1985/1985 files; the rest is on modules/legacy-app-files.txt and may only shrink).
 
 | id | name | core (cannot disable) | tier | always-on | area manifest | owned app files | packaged |
 |---|---|---|---|---|---|---|---|
@@ -13,7 +13,7 @@ App code already modular: 100% (1973/1973 files; the rest is on modules/legacy-a
 | `alerts` | התראות אבטחה | yes | internal | security-alerts | yes | 2 | not yet |
 | `field-encryption` | הצפנת שדות | yes | internal | pii-encryption | yes | 8 | not yet |
 | `logs` | יומנים | yes | shareable | error-logs | yes | 16 | not yet |
-| `app-shell` | מעטפת האפליקציה | yes | internal | layout, error-pages | yes | 141 | not yet |
+| `app-shell` | מעטפת האפליקציה | yes | internal | layout, error-pages | yes | 145 | not yet |
 | `auth-signup` | הרשמה וקליטה | no | shareable | - | yes | 107 | not yet |
 | `privacy-retention` | פרטיות ושמירה | no | shareable | consents, data-export, deletion-with-approval | yes | 50 | not yet |
 | `billing` | תשלומים | no | shareable | - | yes | 51 | not yet |
@@ -22,7 +22,7 @@ App code already modular: 100% (1973/1973 files; the rest is on modules/legacy-a
 | `legal` | משפטי | no | shareable | terms-acceptance, legal-evidence | yes | 133 | not yet |
 | `a11y` | נגישות | no | sellable | - | yes | 15 | not yet |
 | `qc` | בקרת איכות | no | shareable | - | yes | 21 | yes |
-| `agent` | מנוע סוכן | no | internal | - | yes | 420 | not yet |
+| `agent` | מנוע סוכן | no | internal | - | yes | 428 | not yet |
 | `reminders` | תזכורות | no | internal | - | yes | 98 | not yet |
 | `journey` | מסע, מדריכים ואתגר | no | internal | - | yes | 222 | not yet |
 | `gideon` | גדעון (בוט מנכ"ל) | no | internal | - | yes | 43 | not yet |

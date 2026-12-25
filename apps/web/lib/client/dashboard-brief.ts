@@ -1,5 +1,5 @@
 /**
- * SSOT ל-dashboard-brief — dedupe בין DashboardBriefCard ל-DynamicMentorWidgetClient.
+ * One cached request for the daily brief, shared by every reader.
  */
 
 export type DashboardBrief = {

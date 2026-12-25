@@ -26,6 +26,7 @@ import { parseLlmJsonObject } from '../parse-llm-json';
 import { isAvoidPushActive } from '../avoid-push';
 import { getAlmogPushTier } from '../life-context';
 import { coachingStyleFromContext } from '../almog-coaching-style';
+import { dailyStepForAlmog } from '../daily-step/core';
 import { fetchTodayAlmogTouches } from '../almog-notify-day-context';
 import { decInteractionResult } from '@/lib/crypto/pii-fields';
 import { calendarQuietReason } from '@/lib/time/hebrew-calendar';
@@ -186,7 +187,8 @@ async function buildSnapshot(
     mainGoal: asText(profile.main_goal),
     currentFocus: asText(ctx.current_focus),
     mainBlocker: asText(ctx.main_blocker),
-    mood: asText(ctx.mood, 60),
+    mood: ctx.current_mood_signal === 'unknown' ? null : asText(ctx.current_mood_signal, 60),
+    dailyStep: dailyStepForAlmog(ctx.daily_step, todayKey),
     coachingStyle: STYLE_HE[coachingStyleFromContext(ctx)] ?? null,
     plan: tasks,
     pendingReminders: ((reminders.data ?? []) as Array<{ fire_at: string; body: string | null }>).map((r) => ({

@@ -138,8 +138,8 @@
   --color-hero-card: #e2ddd5;         /* mid neutral card on dark green (not white) */
   --color-hero-card-line: #c8c3bb;
   --color-nav: #f2eee5;               /* bottom tab bar */
-  --color-header-from: #0b3326;
-  --color-header-to: #145240;
+  --color-header-from: #0b4a5c;       /* petrol, not green (owner) */
+  --color-header-to: #0d6072;
   --color-panel-dark: #143f31;
   --color-panel-dark-line: #2f6352;
   --color-panel-dark-input: #082a1f;
@@ -2093,170 +2093,6 @@
   .landing-mentors {
   /* Mentors */
   @apply grid gap-5 sm:grid-cols-2 sm:gap-6;
-}
-}
-
-@layer components {
-  .landing-stats-strip {
-  /* ---- Stats Strip (social proof) ---- */
-  @apply relative py-10 sm:py-14 overflow-hidden;
-  background:
-    radial-gradient(
-      ellipse 60% 80% at 50% 0%,
-      rgba(110, 231, 183, 0.18),
-      transparent 60%
-    ),
-    radial-gradient(
-      ellipse 40% 60% at 90% 100%,
-      rgba(34, 211, 238, 0.12),
-      transparent 65%
-    ),
-    radial-gradient(
-      ellipse 40% 60% at 10% 100%,
-      rgba(45, 212, 191, 0.18),
-      transparent 65%
-    ),
-    linear-gradient(180deg, #047857 0%, #059669 50%, #0d9488 100%);
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: -1px;
-    left: 0;
-    right: 0;
-    height: 80px;
-    background: linear-gradient(
-      180deg,
-      rgba(4, 78, 59, 0.55) 0%,
-      transparent 100%
-    );
-    pointer-events: none;
-  }
-}
-}
-
-@layer components {
-  .landing-stats-grid {
-  @apply relative z-10 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 list-none p-0 m-0;
-}
-}
-
-@layer components {
-  .landing-stat {
-  @apply relative flex flex-col items-center text-center gap-2.5 p-3.5 sm:flex-row sm:text-right sm:gap-3 sm:p-5 rounded-2xl overflow-hidden;
-  background:
-    radial-gradient(
-      ellipse at top right,
-      rgba(246, 242, 233, 0.22),
-      transparent 70%
-    ),
-    linear-gradient(
-      135deg,
-      rgba(6, 78, 59, 0.32) 0%,
-      rgba(13, 148, 136, 0.28) 100%
-    );
-  border: 1px solid rgba(207,208,214,0.38);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow:
-    0 14px 40px -10px rgba(0, 0, 0, 0.28),
-    inset 0 1px 0 rgba(246, 242, 233, 0.14);
-  transition:
-    transform 0.25s ease,
-    background 0.25s ease,
-    border-color 0.25s ease;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
-    height: 3px;
-    background: linear-gradient(
-      90deg,
-      var(--stat-from, #6ee7b7),
-      var(--stat-to, #22d3ee)
-    );
-  }
-
-  &:hover {
-    transform: translateY(-3px);
-    background: rgba(246, 242, 233, 0.18);
-    border-color: rgba(246, 242, 233, 0.35);
-  }
-}
-}
-
-@layer components {
-  .landing-stat-icon {
-  @apply flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-2xl shrink-0;
-  background: linear-gradient(
-    135deg,
-    var(--stat-from, #10b981),
-    var(--stat-to, #34d399)
-  );
-  color: #f6f2e9;
-  box-shadow: 0 6px 18px -4px var(--stat-shadow, rgba(0, 0, 0, 0.25));
-
-  & svg {
-    @apply w-5 h-5 sm:w-6 sm:h-6;
-    stroke-width: 2.4;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.18));
-  }
-}
-}
-
-@layer components {
-  .landing-stat-text {
-  @apply flex flex-col leading-tight min-w-0;
-}
-}
-
-@layer components {
-  .landing-stat-value {
-  font-family: var(--font-heebo), var(--font-rubik), sans-serif;
-  @apply text-lg sm:text-2xl font-black text-on-dark;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-}
-
-@layer components {
-  .landing-stat-label {
-  @apply text-[11px] sm:text-[13px] font-semibold mt-0.5 leading-snug;
-  color: rgba(246,242,233,0.96);
-}
-}
-
-@layer components {
-  .landing-stat-emerald {
-  --stat-from: #059669;
-  --stat-to: #34d399;
-  --stat-shadow: rgba(16, 185, 129, 0.4);
-}
-}
-
-@layer components {
-  .landing-stat-mint {
-  --stat-from: #0d9488;
-  --stat-to: #5eead4;
-  --stat-shadow: rgba(20, 184, 166, 0.35);
-}
-}
-
-@layer components {
-  .landing-stat-sky {
-  --stat-from: #0891b2;
-  --stat-to: #22d3ee;
-  --stat-shadow: rgba(8, 145, 178, 0.35);
-}
-}
-
-@layer components {
-  .landing-stat-rose {
-  --stat-from: #e11d48;
-  --stat-to: #fb7185;
-  --stat-shadow: rgba(244, 63, 94, 0.35);
 }
 }
 
@@ -7875,6 +7711,55 @@ html:has(main.lr-page), html:has(main.lr-page) body { background-color: #071210;
 @layer base {
   :root { accent-color: var(--color-brand-accent); }
   :focus-visible { outline-color: var(--color-brand-accent); }
+}
+
+/* ── Home sheet + its dialogs: same light page, but tinted, so the glass cards on it are visible (owner: no cream on cream) ── */
+@media screen {
+  .home-sheet {
+    background:
+      radial-gradient(22rem 18rem at 104% 6rem, rgba(45, 178, 170, 0.34), transparent 70%),
+      radial-gradient(22rem 20rem at -8% 26rem, rgba(247, 178, 92, 0.3), transparent 70%),
+      radial-gradient(22rem 20rem at 108% 46rem, rgba(150, 124, 230, 0.28), transparent 70%),
+      radial-gradient(22rem 20rem at -8% 68rem, rgba(72, 160, 214, 0.36), transparent 70%),
+      #cfdcde;
+  }
+  /* no backdrop-filter on in-flow cards (scroll flicker on phones): the page shows through the fill itself */
+  .home-sheet :is(.glass-surface, .glass-surface-home) {
+    /* cool clear glass: the owner rejected both near-white and yellowish cream here (2026-12-25) */
+    background: linear-gradient(165deg, rgba(226, 238, 240, 0.72) 0%, rgba(214, 230, 234, 0.42) 100%);
+    border: 1px solid rgba(232, 241, 243, 0.85);
+    box-shadow:
+      inset 0 1px 0 rgba(232, 241, 243, 0.95),
+      0 0 0 1px rgba(11, 74, 92, 0.1),
+      0 14px 28px -14px rgba(8, 52, 66, 0.38),
+      0 2px 5px rgba(8, 52, 66, 0.07);
+  }
+  /* Separator between two cards: a sprig (two leaves, amber seed) between fading lines. An empty part draws nothing. */
+  .home-divider, .home-part:not(:empty) ~ .home-part:not(:empty)::before {
+    content: '';
+    display: block;
+    height: 20px;
+    margin: 4px 0 16px;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 20'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop stop-color='%230a6a70'/%3E%3Cstop offset='1' stop-color='%2310a583'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M24 10C18 2 9 3 3 10c6 7 15 8 21 0z' fill='url(%23g)'/%3E%3Cpath d='M36 10c6-8 15-7 21 0-6 7-15 8-21 0z' fill='url(%23g)'/%3E%3Ccircle cx='30' cy='10' r='3.2' fill='%23f59e0b'/%3E%3C/svg%3E") center / 48px 16px no-repeat,
+      linear-gradient(90deg, transparent, rgba(10, 106, 112, 0.6)) left center / calc(50% - 36px) 2px no-repeat,
+      linear-gradient(270deg, transparent, rgba(10, 106, 112, 0.6)) right center / calc(50% - 36px) 2px no-repeat;
+  }
+  .home-divider { margin: 0; }
+  /* bubbles on the hero: real frosted glass */
+  .hero-glass {
+    background: linear-gradient(160deg, rgba(4, 50, 60, 0.66) 0%, rgba(4, 50, 60, 0.54) 100%);
+    border: 1px solid rgba(240, 246, 244, 0.32);
+    box-shadow: inset 0 1px 0 rgba(240, 246, 244, 0.38), 0 14px 30px -14px rgba(2, 30, 38, 0.6);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+  }
+  @keyframes sos-breathe { 0%, 100% { transform: scale(0.72); } 50% { transform: scale(1); } }
+  .sos-breathe { animation: sos-breathe 8s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .sos-breathe { animation: none; } }
+  @media (max-width: 767px) {
+    .min-h-screen.bg-dashboard:has(.home-sheet) { background-color: #cfdcde; --color-nav: #dde7e8; }
+  }
 }
 
 /* Same cross-fade as the landing page when a full page load moves between it and the app. */
