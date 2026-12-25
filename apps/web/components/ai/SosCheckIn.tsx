@@ -20,7 +20,7 @@ export function openSosMoment(events: SosRecentEvent[], now = Date.now()): SosRe
 const ANSWERS = [
   { label: 'הצעד עזר', passed: true, helped: true, thanks: 'מעולה. שמרתי, ואחזור לזה ברגע דומה.' },
   { label: 'עבר מעצמו', passed: true, helped: false, thanks: 'טוב שעבר. בפעם הבאה אציע משהו אחר.' },
-  { label: 'עדיין קשה', passed: false, helped: false, thanks: 'תודה שסיפרת. אבדוק איתך שוב בהמשך, ואפשר לדבר עכשיו.' },
+  { label: 'עדיין קשה', passed: false, helped: false, thanks: 'תודה שסיפרת. אפשר לכתוב לי עכשיו בצ׳אט, בלי לחכות.' },
 ];
 
 /**

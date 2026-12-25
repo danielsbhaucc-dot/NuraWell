@@ -8,7 +8,7 @@ import {
 import { normalizeFrictionCategory, normalizeStrategyType, type FrictionCategory, type StrategyType } from '@/lib/module-api/reminders/lib-ai-almog-commitments-friction';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import type { SosIntervention } from './sos';
-import { buildDeterministicSosFallback, buildSosInterventionFromPivot, withTimeout } from './sos';
+import { buildSosInterventionFromPivot, pickSosFallback, withTimeout } from './sos';
 
 export type SosFocusTask = {
   id: string;
@@ -426,6 +426,8 @@ function personalizeFallback(intervention: SosIntervention, focusTask: SosFocusT
 type SosInterventionRow = InterventionMemoryRow & { metadata: Record<string, unknown> | null; created_at: string };
 
 const REUSE_DAYS = 60;
+/** every retry adds a row, so a short window forgot what helped after a few hard days */
+const MEMORY_ROWS = 40;
 
 /**
  * A step that already helped this person in the same kind of moment (same task when one was chosen).
@@ -502,7 +504,7 @@ export async function executeSosFlow(params: {
       .select('barrier_type, strategy, strategy_type, outcome, metadata, created_at')
       .eq('user_id', params.userId)
       .order('created_at', { ascending: false })
-      .limit(12),
+      .limit(MEMORY_ROWS),
     params.admin.from('profiles').select('gender, full_name').eq('id', params.userId).maybeSingle().then(decProfileResult(params.userId)),
     ensureSosBlocker({ admin: params.admin, userId: params.userId, focusTask: params.focusTask, trigger: category, nowIso: params.nowIso }),
   ]);
@@ -512,13 +514,17 @@ export async function executeSosFlow(params: {
   const userGender = profile?.gender === 'male' || profile?.gender === 'female' ? profile.gender : null;
   const firstName = profile?.full_name?.trim().split(/\s+/)[0] || null;
 
-  let intervention = personalizeFallback(buildDeterministicSosFallback(params.trigger), params.focusTask, params.note);
+  const failedSteps = new Set(
+    rows.filter((r) => r.outcome === 'not_helped').map((r) => r.metadata?.micro_step).filter((s): s is string => typeof s === 'string')
+  );
+  const proven = isPivot ? null : pickProvenStep(rows, { category, focusTaskId: params.focusTask?.id ?? null });
+  // no model answer: what already helped, otherwise a template that has not failed for this person
+  let intervention =
+    proven ?? pickSosFallback(category, { types: new Set(failedTypes), steps: failedSteps }, (i) => personalizeFallback(i, params.focusTask, params.note));
   let memoryHint: string | null = null;
 
-  const proven = params.note || isPivot ? null : pickProvenStep(rows, { category, focusTaskId: params.focusTask?.id ?? null });
-  if (proven) {
-    intervention = proven;
-  } else {
+  // fresh words deserve a fresh answer; without them a proven step is better than a new guess
+  if (!proven || params.note) {
     try {
       const pivot = await withTimeout(
         generateBlockerPivot({
@@ -536,9 +542,12 @@ export async function executeSosFlow(params: {
           liveContext: liveContext({ firstName, now: new Date(params.nowIso), rows }),
         })
       );
-      // a template from inside the generator knows less than ours (task, the user's words): keep ours,
-      // except on a retry, where its different strategy type is the point
-      if (!pivot.usedFallback || isPivot) intervention = buildSosInterventionFromPivot(pivot, firstName);
+      // a template from inside the generator knows less than ours (task, words, what failed), and a step
+      // that already failed is never offered again, even when the model repeats it
+      if (!pivot.usedFallback) {
+        const fresh = buildSosInterventionFromPivot(pivot, firstName);
+        if (!failedSteps.has(fresh.micro_step)) intervention = fresh;
+      }
     } catch (error) {
       if ((error as Error)?.message !== 'SOS_LLM_TIMEOUT') console.error('[sos] intervention fallback used', error);
     }

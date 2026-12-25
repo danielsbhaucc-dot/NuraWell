@@ -94,10 +94,12 @@ export function normalizeSosTrigger(trigger: unknown): SosTrigger {
 
 /** Words → friction category, for a moment described only in free text. Order = priority. */
 const NOTE_CATEGORY: Array<[FrictionCategory, RegExp]> = [
-  ['social', /משפחה|חברים|ילדים|בעלי|אשתי|אמא|אורחים|אירוע|מסעדה|לחצו עליי|לבד/],
+  // "no desire to" is motivation, not a craving, so it goes before the words it contains
+  ['motivational', /אין (?:לי )?(?:שום )?חשק|לא בא לי/],
+  ['social', /משפחה|חברים|ילדים|בעלי|אשתי|אמא|אורחים|אירוע|מסעדה|לחצו עליי|(?<![א-ת])לבד(?![א-ת])/],
   ['knowledge', /לא יודע|לא יודעת|איך עושים|לא ברור|לא הבנתי|מבולבל/],
   ['physiological', /רעב|רעבה|חשק|מתחשק|בא לי|מתוק|עייפ|כואב|כאב|בחילה|לא ישנתי|מקרר/],
-  ['logistical', /אין זמן|שכחתי|אין לי בבית|בדרך|בעבודה|נסיעה|לא הספקתי/],
+  ['logistical', /אין זמן|שכחתי|אין לי בבית|בדרך(?! כלל)|בעבודה|נסיעה|לא הספקתי/],
   ['cognitive', /יותר מדי|מסובך|גדול עליי|מוצף|מוצפת|לא מרוכז|בלאגן/],
   ['motivational', /אין כוח|אין לי כוח|אין חשק|משעמם|נמאס|מוותר|דוחה|עצלנ/],
   ['emotional', /לחוץ|לחוצה|לחץ|עצוב|כועס|חרד|עצבני|בוכה|קשה לי|נפגע/],
@@ -109,6 +111,18 @@ export function sosCategoryFromNote(note: string): FrictionCategory {
 
 export function buildDeterministicSosFallback(trigger: unknown): SosIntervention {
   return FALLBACKS[normalizeSosTrigger(trigger)];
+}
+
+/** Template for this kind of moment, skipping whatever this person already said did not help. */
+export function pickSosFallback(
+  category: FrictionCategory,
+  avoid: { types: ReadonlySet<string>; steps: ReadonlySet<string> },
+  personalize: (i: SosIntervention) => SosIntervention = (i) => i
+): SosIntervention {
+  const own = FALLBACKS[category];
+  const all = [own, ...Object.values(FALLBACKS).filter((f) => f !== own)].map(personalize);
+  const pick = all.find((f) => !avoid.types.has(f.strategy_type) && !avoid.steps.has(f.micro_step)) ?? all[0];
+  return { ...pick, category };
 }
 
 export function buildSosInterventionFromPivot(

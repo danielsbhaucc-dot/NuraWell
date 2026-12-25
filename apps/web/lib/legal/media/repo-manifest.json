@@ -1356,9 +1356,19 @@
    "app/landing-v2/src/landing.css",
    "public/landing-v2/landing.css"
   ],
-  "first_commit": null,
-  "last_commit": null,
-  "commits": 0,
+  "first_commit": {
+   "sha": "753a556f1964c0c7f6732054132a015d896560dc",
+   "date": "2026-12-25T08:37:32+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "Landing: hill dividers, month calculation, concrete copy, cached CSS (#554)"
+  },
+  "last_commit": {
+   "sha": "753a556f1964c0c7f6732054132a015d896560dc",
+   "date": "2026-12-25T08:37:32+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "Landing: hill dividers, month calculation, concrete copy, cached CSS (#554)"
+  },
+  "commits": 1,
   "font_family": "assistant"
  },
  {
@@ -1435,9 +1445,19 @@
    "app/landing-v2/src/landing.css",
    "public/landing-v2/landing.css"
   ],
-  "first_commit": null,
-  "last_commit": null,
-  "commits": 0,
+  "first_commit": {
+   "sha": "753a556f1964c0c7f6732054132a015d896560dc",
+   "date": "2026-12-25T08:37:32+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "Landing: hill dividers, month calculation, concrete copy, cached CSS (#554)"
+  },
+  "last_commit": {
+   "sha": "753a556f1964c0c7f6732054132a015d896560dc",
+   "date": "2026-12-25T08:37:32+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "Landing: hill dividers, month calculation, concrete copy, cached CSS (#554)"
+  },
+  "commits": 1,
   "font_family": "rubik"
  },
  {

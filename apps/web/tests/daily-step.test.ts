@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { dailyStepForAlmog, parseDailyStepMemory, pickDailyStep, rememberAnswer, weekOfAnswers, type DailyStepLogEntry, type DailyStepSignals, type DailyStepTask } from '../lib/ai/daily-step/core';
+import { buildDailyStep } from '../lib/ai/daily-step/load';
+import { bestPartFromTitle, dailyStepForAlmog, parseDailyStepMemory, pickDailyStep, rememberAnswer, weekOfAnswers, type DailyStepLogEntry, type DailyStepSignals, type DailyStepTask } from '../lib/ai/daily-step/core';
 
 const NOW = new Date('2026-12-25T09:00:00Z'); // 11:00 in Israel
 const TODAY = '2026-12-25';
@@ -27,6 +28,22 @@ describe('daily step: choosing', () => {
     expect(pickDailyStep(signals({ tasks, memory: { log: [entry('task:a', 'later')] } })).key).toBe('task:b');
     const twice = [entry('task:a', 'later', '2026-12-23'), entry('task:a', 'later', '2026-12-24')];
     expect(pickDailyStep(signals({ tasks, memory: { log: twice } })).key).toBe('task:b');
+  });
+
+  it('does not push an evening task in the morning when something else fits now', () => {
+    const tasks = [task('dinner', { streakDays: 9, isMain: true, bestPart: bestPartFromTitle('הליכה אחרי ארוחת הערב') }), task('water')];
+    expect(pickDailyStep(signals({ tasks })).key).toBe('task:water');
+    expect(pickDailyStep(signals({ tasks, now: new Date('2026-12-25T18:00:00Z') })).key).toBe('task:dinner');
+    expect(pickDailyStep(signals({ tasks: [tasks[0]] })).why).toContain('לערב');
+  });
+
+  it('a weekly or one-time task is never called missed, and is gone once done this week', () => {
+    const plan = (over: object) => [{ id: 'w', status: 'accepted', is_main: false, level: { title: 'לקבוע תור' }, definition: { schedule: 'one_time', stable_key: 'x' }, doneToday: 0, targetToday: 1, streakDays: 0, canStepDown: false, accepted_at: '2026-12-01T08:00:00Z', recentDoneDays: [], ...over }];
+    const build = (over: object) => buildDailyStep({ plan: plan(over) as never, aiContext: null, weakestTime: null, sosMemory: [], strategy: { next_best_action: '' } as never, now: NOW });
+    expect(build({})).toMatchObject({ key: 'task:w', kind: 'task' });
+    const after = build({ recentDoneDays: ['2026-12-23'] });
+    expect(after.key).not.toBe('task:w');
+    expect(after.week[4]).toBe('done');
   });
 
   it('never invents a chore once the day is done', () => {

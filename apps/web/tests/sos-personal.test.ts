@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { openSosMoment } from '../components/ai/SosCheckIn';
-import { sosCategoryFromNote } from '../lib/ai/guardian/sos';
+import { pickSosFallback, sosCategoryFromNote } from '../lib/ai/guardian/sos';
+import { scheduleSosFollowUpChain, sosFollowUpTimes } from '../lib/ai/guardian/sos-care-loop';
 import { formatRecentSosForChat, pickProvenStep, type SosRecentEvent } from '../lib/ai/guardian/sos-memory';
 
 const NOW = new Date('2026-12-25T18:00:00Z');
@@ -15,6 +16,12 @@ describe('SOS from words only', () => {
     ['אין לי כוח לכלום', 'motivational'],
     ['לא הספקתי, הייתי בנסיעה', 'logistical'],
     ['משהו שלא מוכר', 'emotional'],
+    ['אין לי חשק לעשות כלום', 'motivational'],
+    ['לא בא לי להתאמן', 'motivational'],
+    ['בא לי שוקולד', 'physiological'],
+    ['בדרך כלל אני מצליח והיום עצוב לי', 'emotional'],
+    ['אכלתי בלבד סלט ואני רעב', 'physiological'],
+    ['אני לבד בבית', 'social'],
   ])('%s → %s', (note, category) => expect(sosCategoryFromNote(note)).toBe(category));
 });
 
@@ -27,6 +34,56 @@ describe('SOS reuses what worked', () => {
     expect(pick([row('כוס מים', 'helped', '2026-09-01T18:00:00Z')])).toBeNull();
     expect(pick([row('כוס מים', 'helped')], 'other-task')).toBeNull();
     expect(pick([row('כוס מים', 'pending', '2026-12-25T17:00:00Z'), row('כוס מים', 'helped')])).toBeNull();
+  });
+});
+
+describe('SOS without a model answer', () => {
+  const none = { types: new Set<string>(), steps: new Set<string>() };
+  it('never repeats a step or a kind of step that did not help', () => {
+    const first = pickSosFallback('physiological', none);
+    expect(first.category).toBe('physiological');
+    expect(pickSosFallback('physiological', { ...none, steps: new Set([first.micro_step]) }).micro_step).not.toBe(first.micro_step);
+    expect(pickSosFallback('physiological', { ...none, types: new Set([first.strategy_type]) }).strategy_type).not.toBe(first.strategy_type);
+  });
+});
+
+describe('SOS check-in times', () => {
+  const hours = (iso: string, urgency?: 'still_hard') =>
+    sosFollowUpTimes(new Date(iso), urgency).map((t) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', hourCycle: 'h23' }).format(t.at)));
+  it('never wakes anyone up, whatever the hour of the hard moment', () => {
+    for (let h = 0; h < 24; h += 1)
+      for (const u of [undefined, 'still_hard'] as const) {
+        const got = hours(new Date(Date.UTC(2026, 11, 25, h, 30)).toISOString(), u);
+        expect(got.length).toBeGreaterThan(0);
+        for (const x of got) expect(x >= 8 && x < 22, `${h}:30Z -> ${x}`).toBe(true);
+      }
+  });
+  it('a late night gets one message in the morning, not three', () => {
+    expect(hours('2026-12-25T21:30:00Z')).toEqual([9]);
+  });
+  it('still hard after the last try: the cancelled check-ins are set again', async () => {
+    const rows: Array<Record<string, unknown>> = [];
+    const from = () => {
+      const f: Record<string, unknown> = {};
+      let upd: Record<string, unknown> | null = null;
+      const q: Record<string, unknown> = {};
+      const run = () => { if (upd && f.id) rows.filter((r) => r.id === f.id).forEach((r) => Object.assign(r, upd)); };
+      Object.assign(q, {
+        select: () => q, limit: () => q,
+        eq: (k: string, v: unknown) => { f[k] = v; return q; },
+        in: (_: string, ids: unknown[]) => { rows.filter((r) => ids.includes(r.id)).forEach((r) => Object.assign(r, upd)); return q; },
+        update: (u: Record<string, unknown>) => { upd = u; return q; },
+        insert: async (r: Record<string, unknown>) => { rows.push({ id: String(rows.length + 1), ...r }); return { error: null }; },
+        maybeSingle: async () => ({ data: rows.find((r) => r.dedupe_key === f.dedupe_key) ?? null }),
+        then: (res: (v: unknown) => unknown) => { run(); return res({ data: rows.filter((r) => r.status === 'pending'), error: null }); },
+      });
+      return q;
+    };
+    const p = { admin: { from } as never, userId: 'u', focusTask: null, eventId: 'e', blockerId: null, now: new Date('2026-12-25T08:00:00Z') };
+    expect((await scheduleSosFollowUpChain(p)).phases).toBe(3);
+    const again = await scheduleSosFollowUpChain({ ...p, urgency: 'still_hard' });
+    expect(again.scheduled).toBe(true);
+    expect(rows.filter((r) => r.status === 'pending')).toHaveLength(again.phases);
   });
 });
 

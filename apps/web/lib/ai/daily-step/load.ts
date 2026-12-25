@@ -11,7 +11,7 @@ import { DEFAULT_MENTORSHIP_STRATEGY } from '../mentorship/schema';
 import type { MentorshipStrategyRow } from '../mentorship/persist-strategy';
 import { hasPlaceholderCorruption } from '../safety/memory-text-guard';
 import { normalizeHebrewDashes } from '../../text/hebrew-dashes';
-import { parseDailyStepMemory, pickDailyStep, weekOfAnswers, type DailyStepTarget, type DailyStepView } from './core';
+import { bestPartFromTitle, parseDailyStepMemory, pickDailyStep, weekOfAnswers, type DailyStepTarget, type DailyStepView } from './core';
 
 /** stable_key: "step:<stepId>:<taskId>" / "almog:<assignmentId>"; anything else completes on the plan row itself. */
 export function targetFromStableKey(stableKey: string, assignmentId: string): DailyStepTarget {
@@ -28,6 +28,13 @@ export async function loadDailyStepInputs(admin: SupabaseClient, userId: string)
     admin.from('profiles').select('ai_context').eq('id', userId).maybeSingle().then(decProfileResult(userId)),
   ]);
   return { plan, aiContext: (data as { ai_context: AiUserContext | null } | null)?.ai_context ?? null };
+}
+
+const isOccasional = (t: PlanTask) => t.definition.schedule === 'weekly' || t.definition.schedule === 'one_time';
+
+/** A weekly or one-time task already done on an earlier day this week is not today's step. Done today still counts as closed. */
+function finishedForNow(t: PlanTask, todayKey: string): boolean {
+  return isOccasional(t) && t.doneToday === 0 && (t.recentDoneDays ?? []).some((d) => d < todayKey && Date.parse(todayKey) - Date.parse(d) < 7 * 86_400_000);
 }
 
 export function buildDailyStep(p: {
@@ -47,7 +54,7 @@ export function buildDailyStep(p: {
     todayKey,
     now,
     tasks: p.plan
-      .filter((t) => t.status === 'accepted' && usable(t.level.title))
+      .filter((t) => t.status === 'accepted' && usable(t.level.title) && !finishedForNow(t, todayKey))
       .map((t) => ({
         assignmentId: t.id,
         title: t.level.title,
@@ -55,8 +62,10 @@ export function buildDailyStep(p: {
         doneToday: t.doneToday,
         targetToday: t.targetToday,
         streakDays: t.streakDays,
-        missedRecentDays: taskSignalsFromEvents(t.recentDoneDays ?? [], todayKey, t.accepted_at ? israelDateKey(new Date(t.accepted_at)) : null).missedRecentDays,
+        // only a daily habit can "miss" days
+        missedRecentDays: isOccasional(t) ? 0 : taskSignalsFromEvents(t.recentDoneDays ?? [], todayKey, t.accepted_at ? israelDateKey(new Date(t.accepted_at)) : null).missedRecentDays,
         canStepDown: t.canStepDown,
+        bestPart: bestPartFromTitle(t.level.title),
         target: targetFromStableKey(t.definition.stable_key, t.id),
       })),
     memory,
@@ -70,7 +79,7 @@ export function buildDailyStep(p: {
   return {
     ...step,
     title: normalizeHebrewDashes(step.title),
-    week: weekOfAnswers(memory, todayKey),
+    week: weekOfAnswers(memory, todayKey, new Set(p.plan.flatMap((t) => t.recentDoneDays ?? []))),
     topStreak: Math.max(0, ...p.plan.map((t) => t.streakDays)),
   };
 }

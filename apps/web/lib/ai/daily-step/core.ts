@@ -54,6 +54,8 @@ export type DailyStepTask = {
   missedRecentDays: number;
   canStepDown: boolean;
   target: DailyStepTarget;
+  /** the part of the day this task belongs to, when its name says so */
+  bestPart?: 'morning' | 'evening' | null;
 };
 
 export type DailyStepSignals = {
@@ -98,6 +100,13 @@ const HARD_HOUR: Record<string, { label: string; before: PartOfDay[] }> = {
   evening_night: { label: 'בערב', before: ['morning', 'noon'] },
 };
 
+/** "after dinner" is not a step for 8 in the morning. Only clear words count; anything else fits any hour. */
+export function bestPartFromTitle(title: string): 'morning' | 'evening' | null {
+  if (/ארוחת הערב|ארוחת ערב|בערב|לפני השינה|לפני שינה|בלילה/.test(title)) return 'evening';
+  if (/ארוחת הבוקר|ארוחת בוקר|בבוקר|כשקמים/.test(title)) return 'morning';
+  return null;
+}
+
 function daysHe(n: number): string {
   return n === 1 ? 'יום אחד' : n === 2 ? 'יומיים' : `${n} ימים`;
 }
@@ -108,6 +117,8 @@ function scoreTask(t: DailyStepTask, s: DailyStepSignals, part: PartOfDay): numb
   if (t.missedRecentDays >= 2) score += 14 + t.missedRecentDays;
   if (t.streakDays >= 2) score += Math.min(t.streakDays, 10) + (part === 'evening' || part === 'night' ? 8 : 2);
   if (t.targetToday > 1 && t.doneToday > 0) score += 4;
+  // not yet time for it, or its time passed: anything that fits now comes first
+  if ((t.bestPart === 'evening' && (part === 'morning' || part === 'noon')) || (t.bestPart === 'morning' && (part === 'evening' || part === 'night'))) score -= 30;
   // overloaded day: protect what already works, do not reopen what keeps failing
   if (s.lowDay) score += t.streakDays >= 2 ? 8 : t.canStepDown ? 0 : -6;
   for (const e of s.memory?.log ?? []) {
@@ -122,6 +133,7 @@ function scoreTask(t: DailyStepTask, s: DailyStepSignals, part: PartOfDay): numb
 
 function whyTask(t: DailyStepTask, s: DailyStepSignals, part: PartOfDay): { kind: DailyStepKind; why: string } {
   const hard = s.weakestTime ? HARD_HOUR[s.weakestTime] : undefined;
+  if (t.bestPart === 'evening' && (part === 'morning' || part === 'noon')) return { kind: 'task', why: 'זה מחכה לך לערב. עד אז אין מה למהר.' };
   if (s.lowDay) return { kind: 'task', why: 'היום עמוס, אז רק הדבר האחד הזה. השאר יכול לחכות.' };
   if (t.missedRecentDays >= 2) {
     const base = `לא יצא ב־${t.missedRecentDays} מתוך 5 הימים האחרונים.`;
@@ -182,11 +194,15 @@ export function pickDailyStep(s: DailyStepSignals): DailyStep {
   return { key: 'start', kind: 'start', target: none, streakDays: 0, easeAssignmentId: null, title: 'לבחור צעד ראשון עם אלמוג', why: 'עוד אין לך משימות. שיחה קצרה, ויוצאים עם דבר אחד שמתאים לך.' };
 }
 
-/** Answers of the last 7 days, oldest first, for the small follow-up strip. A day counts as done if any step was done. */
-export function weekOfAnswers(memory: DailyStepMemory, todayKey: string): Array<DailyStepAnswer | null> {
+/**
+ * The last 7 days, oldest first, for the small follow-up strip. A day counts as done if any step was done here, or
+ * any task of the plan was finished anywhere else (tasks list, chat).
+ */
+export function weekOfAnswers(memory: DailyStepMemory, todayKey: string, doneDays: ReadonlySet<string> = new Set()): Array<DailyStepAnswer | null> {
   return Array.from({ length: 7 }, (_, i) => {
     const answers = memory.log.filter((e) => dayDiff(todayKey, e.date) === 6 - i).map((e) => e.answer);
-    return answers.includes('done') ? 'done' : answers.includes('easier') ? 'easier' : answers.includes('later') ? 'later' : null;
+    const doneElsewhere = [...doneDays].some((d) => dayDiff(todayKey, d) === 6 - i);
+    return answers.includes('done') || doneElsewhere ? 'done' : answers.includes('easier') ? 'easier' : answers.includes('later') ? 'later' : null;
   });
 }
 
