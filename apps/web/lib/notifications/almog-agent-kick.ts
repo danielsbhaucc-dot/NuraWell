@@ -55,7 +55,9 @@ export async function runAlmogAgentIfDue(
       const { runAgentCycleBatch } = await import('@/lib/module-api/agent/lib-ai-agent-brain');
       const r = await runAgentCycleBatch(admin, { now: startedAt });
       status = r.ok ? 200 : 500;
-      body = { ...r, sample: undefined, errors_count: r.errors.length };
+      // cron_runs keeps top-level numbers only: flatten the skip reasons so a quiet run says why
+      const skippedCounts = Object.fromEntries(Object.entries(r.skipped).map(([k, v]) => [`skipped_${k}`, v]));
+      body = { ...r, sample: undefined, skipped: undefined, ...skippedCounts, errors_count: r.errors.length };
       console.log('[almog-agent tick]', JSON.stringify({ key, ...body, errors: r.errors.slice(0, 5) }));
     } catch (e) {
       status = 500;
