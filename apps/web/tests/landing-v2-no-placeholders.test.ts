@@ -12,7 +12,7 @@ describe('landing-v2 public page', () => {
     expect(LANDING_V2_HTML).toContain('name="robots" content="noindex, nofollow"');
   });
   it('is packed from the current sources', () => {
-    const r = spawnSync(process.execPath, [join(__dirname, '../scripts/landing-v2-pack.mjs'), '--check'], { encoding: 'utf8' });
+    const r = spawnSync(process.execPath, [join(__dirname, '../../../scripts/landing-v2-pack.mjs'), '--check'], { encoding: 'utf8' });
     expect(r.stderr).toBe('');
     expect(r.status).toBe(0);
   });
