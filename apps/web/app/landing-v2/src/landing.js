@@ -161,10 +161,12 @@ d.innerHTML=`<i></i><svg viewBox="0 0 1600 200" preserveAspectRatio="xMidYMax sl
 // dictionary: Almog micro-reaction per card
 
 // inner voice: Almog answers each whisper, one by one, when the section is in view
-(()=>{const box=document.querySelector('#voice .voices'),toggle=document.getElementById('vt');if(!box)return;let done=false;
-
-const answer=o=>{const p=o.querySelector('p'),w=o.querySelector('.who');o.classList.add('dis');setTimeout(()=>{p.textContent=p.dataset.b;w.className='who orb';w.innerHTML='<b></b>';w.style.setProperty('--o','46px');o.classList.remove('dis')},550)};
-const io=new IntersectionObserver(es=>{if(done||!es[0].isIntersecting)return;done=true;io.disconnect();const vs=[...box.querySelectorAll('.vo')];vs.forEach((o,i)=>setTimeout(()=>{if(box.dataset.v==='1')return;answer(o);if(i===vs.length-1){box.dataset.v='1';if(toggle)toggle.textContent='בחזרה לקול הישן ⇄'}},(()=>{const T=window.NW_TIMING;let t=1600;for(let j=0;j<i;j++){const w=(vs[j].textContent||'').trim().split(/\s+/).length;t+=Math.max(T.min,w*T.perWord)+T.trans}return t})()))},{threshold:.45});io.observe(box)})();
+(()=>{const box=document.querySelector('#voice .voices'),toggle=document.getElementById('vt');if(!box)return;
+const answer=whisper=>{const text=whisper.querySelector('p'),who=whisper.querySelector('.who');whisper.classList.add('dis');setTimeout(()=>{text.textContent=text.dataset.b;who.className='who orb';who.innerHTML='<b></b>';who.style.setProperty('--o','46px');whisper.classList.remove('dis');},550);};
+const readMs=whisper=>{const timing=window.NW_TIMING;return Math.max(timing.min,whisper.textContent.trim().split(/\s+/).length*timing.perWord)+timing.trans;};
+const finish=()=>{box.dataset.v='1';if(toggle)toggle.textContent='בחזרה לקול הישן ⇄';};
+const answerAll=()=>{const whispers=[...box.querySelectorAll('.vo')];let delay=1600;whispers.forEach((whisper,idx)=>{setTimeout(()=>{if(box.dataset.v==='1')return;answer(whisper);if(idx===whispers.length-1)finish();},delay);delay+=readMs(whisper);});};
+const watcher=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)return;watcher.disconnect();answerAll();},{threshold:.45});watcher.observe(box);})();
 
 // hero opening: seed drops and sprouts into Almog's orb
 (()=>{if(!document.documentElement.classList.contains('op'))return;{const hb=document.createElement('div');hb.className='hi-bloom';hb.setAttribute('aria-hidden','true');const he=document.querySelector('.hero');if(he)he.prepend(hb)}const h=document.querySelector('.hero .pro-card .pro-h');const o=h&&h.querySelector('.orb');if(!o)return;const x=o.offsetLeft+o.offsetWidth/2,y=o.offsetTop+o.offsetHeight/2;const s=document.createElement('i');s.className='hi-seed';s.style.left=(x-4)+'px';s.style.top=(y-4)+'px';const t=document.createElement('i');t.className='hi-stem';t.style.left=(x-1.5)+'px';t.style.top=(y-4)+'px';t.style.height='0px';t.style.top=(y-26)+'px';t.style.height='30px';h.append(s,t);setTimeout(()=>{s.remove();t.remove();document.documentElement.classList.remove('intro')},9000)})();
