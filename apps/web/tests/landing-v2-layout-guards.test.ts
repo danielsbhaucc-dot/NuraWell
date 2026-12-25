@@ -31,8 +31,8 @@ expect(src).toMatch(/k\*\(s\.querySelector\([^)]+\)\|\|s\)\.clientWidth/);
   it('the four-word sticky stage sits below the header (not under a clipped wordmark)', () => {
     expect(src).toMatch(/\.hz \.st\{position:sticky;top:var\(--hdr,64px\);height:calc\(100svh - var\(--hdr,64px\)\)/);
   });
-  it('gallery dots have a tap target of at least 24px after the device-mock scale (26px CSS); the visible dot stays 8px', () => {
-    expect(src).toMatch(/\.pgd button\{width:26px;height:26px;/);
+  it('gallery dots have a tap target of 44px; the visible dot stays 8px', () => {
+    expect(src).toMatch(/\.pgd button\{width:44px;height:44px;/);
     expect(src).toMatch(/\.pgd button::before\{content:\\?"\\?";width:8px;height:8px;/);
     expect(src).toMatch(/\.pgd\{[^}]*gap:0;/);
   });
