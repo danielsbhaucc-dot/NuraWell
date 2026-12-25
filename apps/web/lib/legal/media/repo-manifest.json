@@ -154,12 +154,12 @@
    "subject": "feat(ai): Almog mentor, lesson feedback, streaming chat, and docs"
   },
   "last_commit": {
-   "sha": "c7b053e7208b7be537e22416202fe7a298644d37",
-   "date": "2026-12-11T15:05:12+02:00",
+   "sha": "1adbcd90825e79437f7d6c12740ecb681474d605",
+   "date": "2026-12-19T21:34:08+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Cross-module imports go through each module's public API (module-api re-exports)"
+   "subject": "אלמוג: הקשר במקביל למסווג, לוח ניתוב ב-Ops, לימוד שמות וסטי בדיקה (#541)"
   },
-  "commits": 125
+  "commits": 127
  },
  {
   "asset_key": "inline:apps/web/components/ai/DeletedMessageBubble.tsx#0",
@@ -209,12 +209,12 @@
    "subject": "Secure vault: AES-256-GCM (SECURE_VAULT_KEY, owner-bound AAD), owner-only RLS (000126), /api/v1/secure-vault returns [[VAULT:x]] + type-only chat notice; approved vault UI in Almog chat (lock button) and unified with onboarding secure channel"
   },
   "last_commit": {
-   "sha": "d44144aea3ad4df69b467ac5d9a3abd975074543",
-   "date": "2026-12-11T14:08:39+02:00",
+   "sha": "2979b4a822677d35548009f5c63e4d4182c2b646",
+   "date": "2026-12-19T20:46:43+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
+   "subject": "Almog chat: lane router on a cheap classifier, batched dated memory, leaner prompt (#538)"
   },
-  "commits": 5
+  "commits": 6
  },
  {
   "asset_key": "inline:apps/web/components/ai/SecureVaultBox.tsx#1",
@@ -237,12 +237,12 @@
    "subject": "Secure vault: AES-256-GCM (SECURE_VAULT_KEY, owner-bound AAD), owner-only RLS (000126), /api/v1/secure-vault returns [[VAULT:x]] + type-only chat notice; approved vault UI in Almog chat (lock button) and unified with onboarding secure channel"
   },
   "last_commit": {
-   "sha": "d44144aea3ad4df69b467ac5d9a3abd975074543",
-   "date": "2026-12-11T14:08:39+02:00",
+   "sha": "2979b4a822677d35548009f5c63e4d4182c2b646",
+   "date": "2026-12-19T20:46:43+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
+   "subject": "Almog chat: lane router on a cheap classifier, batched dated memory, leaner prompt (#538)"
   },
-  "commits": 5
+  "commits": 6
  },
  {
   "asset_key": "inline:apps/web/components/journey/JourneyPage.tsx#0",
@@ -264,12 +264,12 @@
    "subject": "Force sync local code to GitHub"
   },
   "last_commit": {
-   "sha": "d44144aea3ad4df69b467ac5d9a3abd975074543",
-   "date": "2026-12-11T14:08:39+02:00",
+   "sha": "c8ee416ffb708f6e3b082bb9a043d0c45bddad35",
+   "date": "2026-12-12T21:06:10+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
+   "subject": "Member app: AA contrast pass, flat summary tiles, billing shell restored"
   },
-  "commits": 44
+  "commits": 45
  },
  {
   "asset_key": "inline:apps/web/components/journey/SummarySection.tsx#0",
@@ -291,12 +291,12 @@
    "subject": "Force sync local code to GitHub"
   },
   "last_commit": {
-   "sha": "d44144aea3ad4df69b467ac5d9a3abd975074543",
-   "date": "2026-12-11T14:08:39+02:00",
+   "sha": "c8ee416ffb708f6e3b082bb9a043d0c45bddad35",
+   "date": "2026-12-12T21:06:10+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
+   "subject": "Member app: AA contrast pass, flat summary tiles, billing shell restored"
   },
-  "commits": 31
+  "commits": 32
  },
  {
   "asset_key": "inline:apps/web/components/legal/cookies/CookieNotice.tsx#0",
@@ -401,12 +401,12 @@
    "subject": "התוכנית שלך: עיצוב מחדש (v3) — hero, פוקוס יומי, אקורדיונים (#116)"
   },
   "last_commit": {
-   "sha": "f717be245ff82a8d28290a36fa634338212e294a",
-   "date": "2026-10-12T13:31:48+03:00",
+   "sha": "c8ee416ffb708f6e3b082bb9a043d0c45bddad35",
+   "date": "2026-12-12T21:06:10+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "התוכנית שלך: עיצוב מחדש (v3) — hero, פוקוס יומי, אקורדיונים (#116)"
+   "subject": "Member app: AA contrast pass, flat summary tiles, billing shell restored"
   },
-  "commits": 1
+  "commits": 2
  },
  {
   "asset_key": "inline:apps/web/components/plans/PlanHabitCard.tsx#0",
@@ -428,12 +428,12 @@
    "subject": "התוכנית שלי כתוכנית כתובה וחיה של אלמוג (#104)"
   },
   "last_commit": {
-   "sha": "d44144aea3ad4df69b467ac5d9a3abd975074543",
-   "date": "2026-12-11T14:08:39+02:00",
+   "sha": "c8ee416ffb708f6e3b082bb9a043d0c45bddad35",
+   "date": "2026-12-12T21:06:10+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
+   "subject": "Member app: AA contrast pass, flat summary tiles, billing shell restored"
   },
-  "commits": 10
+  "commits": 11
  },
  {
   "asset_key": "inline:apps/web/components/plans/PlanMap.tsx#0",
@@ -536,9 +536,9 @@
    "/contact",
    "/cookies",
    "/ops/accessibility",
+   "/ops/ai-testers",
    "/ops/audio",
-   "/ops/billing",
-   "/ops/ceo"
+   "/ops/billing"
   ],
   "library": {
    "name": "lucide-react",
@@ -1073,7 +1073,9 @@
   "mime": "image/svg+xml",
   "sha256": "9cb1660d7da0e68be8f603b2165c6a2acb8ae1e95c2650c50132323d512c60c7",
   "content_b64": null,
-  "usages": [],
+  "usages": [
+   "components/admin/AdminShell.tsx"
+  ],
   "first_commit": {
    "sha": "ad4b31231304d68e4fb83505a6205ecc88db86fe",
    "date": "2026-10-12T20:05:31+03:00",
@@ -1152,7 +1154,6 @@
   "sha256": "a2b1ba14061537d3c4a2cf5582a2f6a26b5d3f10d75e7b8094de5a5343824f96",
   "content_b64": null,
   "usages": [
-   "app/landing-v2/landing-html.ts",
    "components/legal/cookies/cookie-notice.css",
    "components/legal/cookies/CookieNotice.tsx"
   ],
@@ -1342,6 +1343,25 @@
   "font_family": null
  },
  {
+  "asset_key": "repo:apps/web/public/landing-v2/fonts/assistant-200-800.woff2",
+  "origin": "repo",
+  "kind": "font",
+  "path": "apps/web/public/landing-v2/fonts/assistant-200-800.woff2",
+  "public_url": "/landing-v2/fonts/assistant-200-800.woff2",
+  "title": "assistant-200-800.woff2",
+  "mime": "font/woff2",
+  "sha256": "be8d935bf7e06dfb51f2dcca960d46f717fde1d5d6e6b7cbd1c248e3d46239ce",
+  "content_b64": null,
+  "usages": [
+   "app/landing-v2/src/landing.css",
+   "public/landing-v2/landing.css"
+  ],
+  "first_commit": null,
+  "last_commit": null,
+  "commits": 0,
+  "font_family": "assistant"
+ },
+ {
   "asset_key": "repo:apps/web/public/landing-v2/fonts/frank-he.woff2",
   "origin": "repo",
   "kind": "font",
@@ -1352,7 +1372,10 @@
   "sha256": "acdf9ed0a3fc287df8401d796892c1f72118f291e510e38328396f48e200b08c",
   "content_b64": null,
   "usages": [
-   "app/landing-v2/landing-html.ts"
+   "app/landing-v2/landing-html.ts",
+   "app/landing-v2/src/landing.css",
+   "app/landing-v2/src/page.html",
+   "public/landing-v2/landing.css"
   ],
   "first_commit": {
    "sha": "b08d11eba8b83d01e083639944b6c25f3ad18b76",
@@ -1380,7 +1403,8 @@
   "sha256": "b8081e5e9acd530df59ef062f9274e201569b94c9bfa6881950f3eb259d7b375",
   "content_b64": null,
   "usages": [
-   "app/landing-v2/landing-html.ts"
+   "app/landing-v2/src/landing.css",
+   "public/landing-v2/landing.css"
   ],
   "first_commit": {
    "sha": "b08d11eba8b83d01e083639944b6c25f3ad18b76",
@@ -1398,6 +1422,25 @@
   "font_family": "frank"
  },
  {
+  "asset_key": "repo:apps/web/public/landing-v2/fonts/rubik-300-900.woff2",
+  "origin": "repo",
+  "kind": "font",
+  "path": "apps/web/public/landing-v2/fonts/rubik-300-900.woff2",
+  "public_url": "/landing-v2/fonts/rubik-300-900.woff2",
+  "title": "rubik-300-900.woff2",
+  "mime": "font/woff2",
+  "sha256": "e8b4b1d4c323ad1e349447ba052c3c430428a986fba8374d64b51c84294286fa",
+  "content_b64": null,
+  "usages": [
+   "app/landing-v2/src/landing.css",
+   "public/landing-v2/landing.css"
+  ],
+  "first_commit": null,
+  "last_commit": null,
+  "commits": 0,
+  "font_family": "rubik"
+ },
+ {
   "asset_key": "repo:apps/web/public/landing-v2/fonts/secular-he.woff2",
   "origin": "repo",
   "kind": "font",
@@ -1408,7 +1451,10 @@
   "sha256": "c1e45f5b9740b8fd19702768bd60f6649dbeec8a06035c2264f607273369b7ba",
   "content_b64": null,
   "usages": [
-   "app/landing-v2/landing-html.ts"
+   "app/landing-v2/landing-html.ts",
+   "app/landing-v2/src/landing.css",
+   "app/landing-v2/src/page.html",
+   "public/landing-v2/landing.css"
   ],
   "first_commit": {
    "sha": "b94f1d9bbcaf5c5083ffa90736e32296747f3864",
@@ -1436,7 +1482,10 @@
   "sha256": "3fbb660178c8127fc5b26ad4ca504a05136a0bf169b9a5e7c27134feb6994fca",
   "content_b64": null,
   "usages": [
-   "app/landing-v2/landing-html.ts"
+   "app/landing-v2/landing-html.ts",
+   "app/landing-v2/src/landing.css",
+   "app/landing-v2/src/page.html",
+   "public/landing-v2/landing.css"
   ],
   "first_commit": {
    "sha": "b94f1d9bbcaf5c5083ffa90736e32296747f3864",
@@ -1698,7 +1747,8 @@
   "sha256": "5ba018c5c652ae3cfefdc8b9b5584b59d29f963366cf6f6f8ff427196805be91",
   "content_b64": null,
   "usages": [
-   "app/landing-v2/landing-html.ts"
+   "app/landing-v2/landing-html.ts",
+   "app/landing-v2/src/page.html"
   ],
   "first_commit": {
    "sha": "e859c177a364a3b964048bd8cd83b69ebe1d4f12",
@@ -1726,7 +1776,8 @@
   "sha256": "f140bf72960f7da3fae26fa6f6d9d5d00f80fbbaaa9aad2d2979180c83bbead8",
   "content_b64": null,
   "usages": [
-   "app/landing-v2/landing-html.ts"
+   "app/landing-v2/landing-html.ts",
+   "app/landing-v2/src/page.html"
   ],
   "first_commit": {
    "sha": "e859c177a364a3b964048bd8cd83b69ebe1d4f12",
@@ -1754,7 +1805,8 @@
   "sha256": "5ce60b5cf7e86ea830b69721dcc0d58a516618a19ea7328dd50df0d54df0405a",
   "content_b64": null,
   "usages": [
-   "app/landing-v2/landing-html.ts"
+   "app/landing-v2/landing-html.ts",
+   "app/landing-v2/src/page.html"
   ],
   "first_commit": {
    "sha": "e859c177a364a3b964048bd8cd83b69ebe1d4f12",
@@ -1782,7 +1834,8 @@
   "sha256": "edb9e03ba62d5662e2a3aea39238e1ceb452dd29c13d6e2f2a42221a38362406",
   "content_b64": null,
   "usages": [
-   "app/landing-v2/landing-html.ts"
+   "app/landing-v2/landing-html.ts",
+   "app/landing-v2/src/page.html"
   ],
   "first_commit": {
    "sha": "e859c177a364a3b964048bd8cd83b69ebe1d4f12",
