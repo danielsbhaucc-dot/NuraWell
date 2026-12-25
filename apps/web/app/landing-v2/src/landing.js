@@ -73,13 +73,57 @@ if(!document.documentElement.classList.contains('op'))$$('[data-pro]').forEach(p
 // real screenshots: only files listed at build time are requested (no 404s)
 (()=>{const R=window.REAL||[];$$('img[data-real]').forEach(im=>{const n=im.dataset.real;if(!R.includes(n)){im.remove();return}const box=im.closest('.scr,.lscr');im.addEventListener('load',()=>box&&box.classList.add('real'));im.src='/landing-v2/real/'+n+'.webp'})})();
 // generic scroll driver: --p progress, --c current index, .on current, .lit reached
-$$('[data-prog]').forEach(el=>{const n=+el.dataset.n||0,items=$$('[data-i]',el),dev=$('.dev',el);let shown=-1;
-const update=()=>{const box=el.getBoundingClientRect();const span=Math.max(1,box.height-innerHeight*(el.dataset.full?0:1));const prog=el.dataset.auto?(RM?1:el._ap||0):clamp((el.dataset.full?innerHeight*.55-box.top:-box.top)/span);el.style.setProperty('--p',prog.toFixed(4));
-if(n){const i=Math.min(n-1,Math.floor(prog*n*0.999+(el.dataset.full?0:0)));if(i!==shown){shown=i;el.style.setProperty('--c',i);el.dataset.c=i;items.forEach(x=>{const k=+x.dataset.i;x.classList.toggle('on',k===i);x.classList.toggle('lit',k<=i)});const cn=$('[data-count]',el);if(cn)cn.textContent=String(i+1).padStart(2,'0')}}
-{const cu=$('[data-countup]',el);if(cu)cu.textContent=Math.max(1,Math.round(1+clamp((prog-.15)/.6)*59))}
-if(dev&&!STILL){dev.style.setProperty('--ry',`${-14+prog*24}deg`);dev.style.setProperty('--rx',`${6-prog*8}deg`)}};
-if(el.dataset.auto){const T=window.NW_TIMING,N=Math.max(1,n||items.length||1);const durs=[];for(let k=0;k<N;k++){const it=items.find(x=>+x.dataset.i===k);const w=it?(it.textContent.trim().split(/\s+/).filter(Boolean).length):0;durs.push(Math.max(2400,w*300)+800)}const lin=!n;const dm=Math.max(...durs);const G=lin?Math.max(+el.dataset.auto||0,el.textContent.trim().split(/\s+/).length*T.perWord+T.min):dm*N;const D=G+T.hold;el.dataset.autoMs=D;const a=.08,ez=x=>x<=0?0:x>=1?1:x<a?x*x/(2*a*(1-a)):x>1-a?1-(1-x)*(1-x)/(2*a*(1-a)):(x-a/2)/(1-a);const toP=t=>ez(Math.min(1,t/G));let on=false,last=0,el0=0,raf=0,dw=0;const st=now=>{if(!on){raf=0;return}el0+=Math.min(700,now-last);last=now;el._ap=toP(el0);update();if(el0<G)raf=requestAnimationFrame(st);else raf=0};const vf=e=>Math.max(e.intersectionRatio,e.intersectionRect.height/innerHeight);const TH=[];for(let q=0;q<=20;q++)TH.push(q/20);new IntersectionObserver(es=>{const e=es[0],v=vf(e);if(v>=.58){if(!on&&!dw)dw=setTimeout(()=>{dw=0;on=true;if(!raf&&el0<G){last=performance.now();raf=requestAnimationFrame(st)}},250)}else{if(dw){clearTimeout(dw);dw=0}if(v<.4)on=false}if(!e.isIntersecting)on=false},{threshold:TH}).observe(el)}
-let vis=true;new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis)update()},{rootMargin:'300px 0px'}).observe(el);scrollHooks.push(()=>{if(vis)update()});update();addEventListener('resize',update)});
+// one scene: --p runs from 0 to 1 (by time for data-auto, by scroll otherwise), --c is the current line
+const sceneAt=el=>{
+if(el.dataset.auto)return RM?1:el._ap||0;
+const box=el.getBoundingClientRect();
+if(el.dataset.full)return clamp((innerHeight*.55-box.top)/Math.max(1,box.height));
+return clamp(-box.top/Math.max(1,box.height-innerHeight));
+};
+const showLine=(el,items,idx)=>{
+el.style.setProperty('--c',idx);el.dataset.c=idx;
+items.forEach(item=>{const own=Number(item.dataset.i);item.classList.toggle('on',own===idx);item.classList.toggle('lit',own<=idx);});
+const counter=$('[data-count]',el);if(counter)counter.textContent=String(idx+1).padStart(2,'0');
+};
+const tiltDevice=(dev,amount)=>{dev.style.setProperty('--ry',`${-14+amount*24}deg`);dev.style.setProperty('--rx',`${6-amount*8}deg`);};
+const wordsIn=el=>el.textContent.trim().split(/\s+/).filter(Boolean).length;
+// how long a timed scene plays: every line gets the time its longest line needs to be read
+const sceneMs=(el,lines,items)=>{
+const timing=window.NW_TIMING;
+if(!lines)return Math.max(Number(el.dataset.auto)||0,wordsIn(el)*timing.perWord+timing.min);
+const firstOf=idx=>items.find(item=>Number(item.dataset.i)===idx);
+const longest=Math.max(0,...Array.from({length:lines},(_,idx)=>firstOf(idx)).filter(Boolean).map(wordsIn));
+return (Math.max(2400,longest*300)+800)*lines;
+};
+// steady speed with a soft start and end
+const easeEnds=pos=>{
+const edge=.08,area=2*edge*(1-edge);
+if(pos<edge)return Math.max(0,pos)**2/area;
+if(pos>1-edge)return 1-(1-Math.min(1,pos))**2/area;
+return (pos-edge/2)/(1-edge);
+};
+// plays while most of the scene is in view, and pauses in place when it leaves
+const autoplay=(el,playMs,update)=>{
+el.dataset.autoMs=playMs+window.NW_TIMING.hold;
+const toProgress=ms=>easeEnds(Math.min(1,ms/playMs));
+let playing=false,last=0,elapsed=0,raf=0,delay=0;
+const step=now=>{raf=0;if(!playing)return;elapsed+=Math.min(700,now-last);last=now;el._ap=toProgress(elapsed);update();if(elapsed<playMs)raf=requestAnimationFrame(step);};
+const start=()=>{delay=0;playing=true;if(raf||elapsed>=playMs)return;last=performance.now();raf=requestAnimationFrame(step);};
+const arm=()=>{if(!playing&&!delay)delay=setTimeout(start,250);};
+const disarm=()=>{clearTimeout(delay);delay=0;};
+const onView=entries=>{const entry=entries[0],shown=Math.max(entry.intersectionRatio,entry.intersectionRect.height/innerHeight);if(shown>=.58){arm();return;}disarm();if(shown<.4)playing=false;};
+new IntersectionObserver(onView,{threshold:Array.from({length:21},(_,idx)=>idx/20)}).observe(el);
+};
+const setupScene=el=>{
+const lines=Number(el.dataset.n)||0,items=$$('[data-i]',el),dev=STILL?null:$('.dev',el),countUp=$('[data-countup]',el);let current=-1,inView=true;
+const updateLine=amount=>{const idx=Math.min(lines-1,Math.floor(amount*lines*.999));if(idx===current)return;current=idx;showLine(el,items,idx);};
+const update=()=>{const amount=sceneAt(el);el.style.setProperty('--p',amount.toFixed(4));if(lines)updateLine(amount);if(countUp)countUp.textContent=Math.max(1,Math.round(1+clamp((amount-.15)/.6)*59));if(dev)tiltDevice(dev,amount);};
+const updateInView=()=>{if(inView)update();};
+if(el.dataset.auto)autoplay(el,sceneMs(el,lines,items),update);
+new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;updateInView();},{rootMargin:'300px 0px'}).observe(el);
+scrollHooks.push(updateInView);update();addEventListener('resize',update);
+};
+$$('[data-prog]').forEach(setupScene);
 // in-view once
 (()=>{const viewIo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');viewIo.unobserve(e.target)}}),{threshold:.25});$$('[data-inview]').forEach(s=>RM?s.classList.add('in'):viewIo.observe(s))})();
 // Almog typing helper

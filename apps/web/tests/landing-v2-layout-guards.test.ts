@@ -103,7 +103,7 @@ describe('landing-v2 round 7', () => {
     expect(src).toMatch(/secular-lat\.woff2\\" as=\\"font/);
   });
   it('auto-play growth is one continuous eased progression (no per-step jumps)', () => {
-    expect(src).toContain('const toP=t=>ez(Math.min(1,t/G))');
+    expect(src).toContain('const toProgress=ms=>easeEnds(Math.min(1,ms/playMs))');
     expect(src).not.toContain('(t-cum[k])/durs[k]*.2');
   });
   it('fixed background layers cover the large viewport (no band under a collapsing URL bar)', () => {
