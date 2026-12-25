@@ -5,9 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   AnimatePresence,
-  animate,
   motion,
-  useInView,
   useScroll,
   useSpring,
   useTransform,
@@ -46,8 +44,6 @@ import {
   Star,
   Sun,
   Sunrise,
-  Trophy,
-  Users,
   Utensils,
   Zap,
 } from 'lucide-react';
@@ -71,43 +67,6 @@ function SectionEyebrow({ children, light }: { children: React.ReactNode; light?
       {children}
     </span>
   );
-}
-
-/** Animated count-up for stat values. Skips non-numeric prefixes/suffixes (e.g. "+", "%", "★"). */
-function CountUp({ value, duration = 1.1 }: { value: string; duration?: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: '-30px' });
-  const [display, setDisplay] = useState(value);
-
-  useEffect(() => {
-    if (!inView) return;
-    const match = value.match(/^([^\d]*)(\d[\d,.]*)(.*)$/);
-    if (!match) {
-      setDisplay(value);
-      return;
-    }
-    const prefix = match[1];
-    const numericRaw = match[2];
-    const suffix = match[3];
-    const hasComma = numericRaw.includes(',');
-    const target = parseFloat(numericRaw.replace(/,/g, ''));
-    if (Number.isNaN(target)) {
-      setDisplay(value);
-      return;
-    }
-    const controls = animate(0, target, {
-      duration,
-      ease: [0.22, 1, 0.36, 1] as const,
-      onUpdate(latest) {
-        const v = Math.round(latest);
-        const formatted = hasComma ? v.toLocaleString('he-IL') : String(v);
-        setDisplay(`${prefix}${formatted}${suffix}`);
-      },
-    });
-    return () => controls.stop();
-  }, [inView, value, duration]);
-
-  return <span ref={ref}>{display}</span>;
 }
 
 /** Floating particles for dark sections (pure CSS animation, no JS cost). */
@@ -306,60 +265,6 @@ export function LandingPageClient() {
       </section>
 
       <main id="main-content">
-        {/* ─── סטטיסטיקות / SOCIAL PROOF ─── */}
-        <section className="landing-stats-strip" aria-label="נתוני אמון">
-          <div className="landing-wrap">
-            <ul className="landing-stats-grid">
-              {[
-                {
-                  icon: Users,
-                  value: '+1,200',
-                  label: 'משתמשים בדרך',
-                  tone: 'emerald',
-                },
-                {
-                  icon: Flame,
-                  value: '94%',
-                  label: 'מרגישים שינוי בשבוע הראשון',
-                  tone: 'mint',
-                },
-                {
-                  icon: Trophy,
-                  value: '4.9★',
-                  label: 'דירוג ממוצע',
-                  tone: 'sky',
-                },
-                {
-                  icon: Heart,
-                  value: '100%',
-                  label: 'אורח חיים — לא דיאטה',
-                  tone: 'rose',
-                },
-              ].map((s, i) => (
-                <motion.li
-                  key={s.label}
-                  initial={{ opacity: 0, y: 18, scale: 0.96 }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  viewport={{ once: true, margin: '-40px' }}
-                  transition={{ delay: i * 0.04, duration: 0.32, ease }}
-                  whileHover={{ y: -4, scale: 1.02 }}
-                  className={`landing-stat landing-stat-${s.tone}`}
-                >
-                  <span className="landing-stat-icon">
-                    <s.icon aria-hidden />
-                  </span>
-                  <div className="landing-stat-text">
-                    <strong className="landing-stat-value">
-                      <CountUp value={s.value} />
-                    </strong>
-                    <span className="landing-stat-label">{s.label}</span>
-                  </div>
-                </motion.li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
         {/* ─── MANIFESTO — Way of Life (WOW) ─── */}
         <section className="landing-section landing-manifesto landing-fade-bottom" aria-labelledby="manifesto-heading">
           <FloatingParticles count={12} />
