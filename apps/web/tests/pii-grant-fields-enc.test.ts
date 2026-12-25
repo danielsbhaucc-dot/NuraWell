@@ -64,7 +64,8 @@ describe('pii_access_grants ticket_ref + country', () => {
     expect(String(store[1].ticket_ref)).toMatch(/^enc:v2:/);
     expect(String(store[1].country)).toMatch(/^enc:v2:/);
     expect(String(store[1].ticket_ref)).not.toContain(TICKET);
-    expect(String(store[1].country)).not.toContain(COUNTRY);
+    // Two letters can appear in random base64, so check the whole value and the round trip below.
+    expect(store[1].country).not.toBe(COUNTRY);
     expect(readableTicketRef(store[0].ticket_ref)).toBe(TICKET);
     expect(readableTicketRef(store[1].ticket_ref)).toBeNull();
     expect(readableCountry(store[1].country)).toBeNull();
