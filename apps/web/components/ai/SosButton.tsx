@@ -3,39 +3,75 @@
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { HandHeart } from 'lucide-react';
-import { Pressable } from '@/components/ui';
-import type { OnboardingGender } from '@/lib/module-api/auth-signup/lib-onboarding-types';
-import type { SosFocusTask, SosMemorySnippet } from '../../lib/ai/guardian/sos-memory';
 
-const SosDialog = dynamic(() => import('./SosDialog').then((m) => m.SosDialog), { ssr: false });
+const SosDialog = dynamic(() => import('./SosDialog').then((m) => m.SosDialog), {
+  ssr: false,
+});
 
-export function SosButton({ focusTasks = [], firstName = '', gender = '', memory = [], onChanged }: {
+type SosFocusTask = {
+  id: string;
+  title: string;
+  emoji?: string;
+  stepTitle?: string;
+  stepId?: string;
+  pendingSlots?: string[];
+};
+
+type SosButtonProps = {
   focusTasks?: SosFocusTask[];
   firstName?: string;
-  gender?: OnboardingGender | '';
-  memory?: SosMemorySnippet[];
-  /** a task was completed or added from inside the dialog */
   onChanged?: () => void;
-}) {
+};
+
+export function SosButton({ focusTasks = [], firstName = '', onChanged }: SosButtonProps) {
   const [open, setOpen] = useState(false);
-  // each opening is a fresh conversation; the dialog never resets itself while the page behind it refreshes
-  const [session, setSession] = useState(0);
-  const helped = memory.some((m) => m.outcome === 'helped' || m.outcome === 'resolved');
+  const [sessionKey, setSessionKey] = useState(0);
+  const pendingCount = focusTasks.length;
+
+  function openDialog() {
+    setSessionKey((k) => k + 1);
+    setOpen(true);
+  }
 
   return (
     <>
-      <Pressable
+      <button
+        type="button"
+        onClick={openDialog}
         dir="rtl"
-        onClick={() => { setSession((s) => s + 1); setOpen(true); }}
-        className="hs-card flex w-full items-center gap-3 p-4 text-start"
+        className="glass-surface-home touch-manipulation relative flex w-full items-center gap-3.5 p-4 text-start transition active:scale-[0.99] outline-hidden focus-visible:ring-2 focus-visible:ring-iris-400/35"
+        style={{
+          borderRadius: '22px',
+        }}
       >
-        <span className="grid size-11 shrink-0 place-items-center text-(--hs-coral)"><HandHeart className="size-7" strokeWidth={1.9} aria-hidden /></span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-display text-base font-extrabold">רגע, קשה לי</span>
-          <span className="mt-0.5 block text-sm leading-snug text-ink-soft">{helped ? 'אני זוכר מה עזר לך בפעם הקודמת' : 'מילה או לחיצה, ויש צעד שמתאים לרגע'}</span>
+        <span
+          className="flex h-[52px] w-[52px] flex-shrink-0 items-center justify-center rounded-2xl"
+          style={{
+            background: 'linear-gradient(145deg, #a78bfa 0%, #8b5cf6 55%, #7c3aed 100%)',
+            boxShadow: '0 6px 18px rgba(124, 58, 237, 0.28), inset 0 1px 0 rgba(246,242,233,0.25)',
+          }}
+        >
+          <HandHeart className="h-6 w-6 text-on-dark" strokeWidth={2.2} />
         </span>
-      </Pressable>
-      {open ? <SosDialog key={session} onClose={() => setOpen(false)} focusTasks={focusTasks} firstName={firstName} gender={gender} onChanged={onChanged} /> : null}
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-black text-ink-800">רגע, קשה לי עכשיו</span>
+          <span className="mt-0.5 block text-sm font-semibold leading-snug text-ink-soft">
+            {pendingCount > 0
+              ? pendingCount === 1 ? 'אלמוג כאן. יש משימה אחת פתוחה על הראש' : `אלמוג כאן. ${pendingCount} משימות פתוחות על הראש`
+              : 'אלמוג כאן לרגע קצר, לפני שהרגע בורח.'}
+          </span>
+        </span>
+      </button>
+
+      {open ? (
+        <SosDialog
+          key={sessionKey}
+          onClose={() => setOpen(false)}
+          focusTasks={focusTasks}
+          onChanged={onChanged}
+          firstName={firstName}
+        />
+      ) : null}
     </>
   );
 }

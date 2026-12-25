@@ -108,7 +108,8 @@ export function computeAlmogGolden() {
       hold: sanitize.shouldHoldStreamForThinking(raw.slice(0, 12)),
     }));
     const greetings = (['loading', 'fresh', 'pending', 'done'] as const).map((taskState) =>
-      buildAlmogGreeting({ taskState, pendingCount: 2, doneCount: 1, topStreak: 4, now: FIXED_NOW }));
+      buildAlmogGreeting({ firstName: 'נועה', taskState, pendingCount: 2, doneCount: 1, dueToday: 3,
+        pendingTasks: [{ title: 'הליכה', emoji: '🚶', slotLabel: 'בוקר' }], now: FIXED_NOW }));
     const misc = {
       prefill: buildTaskDoneChatPrefill('הליכה', 'בוקר'),
       repetition: buildRepetitionHint('אני לא מצליח לישון בלילה', [

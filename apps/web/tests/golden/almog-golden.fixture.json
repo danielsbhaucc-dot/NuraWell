@@ -1349,24 +1349,35 @@
   ],
   "greetings": [
     {
-      "text": "",
-      "chatPrefill": "",
-      "chatLabel": ""
+      "lead": "",
+      "highlight": ""
     },
     {
-      "text": "בוקר חדש. מה הדבר האחד שיעשה לך טוב היום?",
-      "chatPrefill": "",
-      "chatLabel": "לענות לאלמוג"
+      "lead": "נועה, בוקר. מה קורה",
+      "highlight": "בלי תוכנית גדולה, מה על הראש.",
+      "mentorTag": "פשוט פה",
+      "chatPrefill": "מה הכי חשוב לי היום?",
+      "chatCtaLabel": "פתח צ׳אט"
     },
     {
-      "text": "אחת כבר מאחוריך. עוד 2, בקצב שלך.",
-      "chatPrefill": "רוצה לעדכן אותך איך הולך לי היום: ",
-      "chatLabel": "לעדכן את אלמוג"
+      "lead": "נועה, 1 בוצעו, עוד 2 מחכות.",
+      "highlight": "בקצב שלך. תגיד לי כשסימנת אחת.",
+      "mentorTag": "איתך",
+      "chatPrefill": "סיימתי את «הליכה»",
+      "chatCtaLabel": "דווח על משימה בצ׳אט",
+      "showProgress": true,
+      "progressDone": 1,
+      "progressTotal": 3
     },
     {
-      "text": "הכול סגור להיום, וזה כבר 4 ימים ברצף.",
-      "chatPrefill": "סגרתי את כל המשימות להיום",
-      "chatLabel": "לספר לאלמוג איך היה"
+      "lead": "נועה, היום נסגר יפה, 1 משימות בוצעו ✦",
+      "highlight": "יום שאפשר להסתכל עליו ביושר. איך אתה?",
+      "mentorTag": "גאה בך",
+      "chatPrefill": "סגרתי את כל המשימות להיום ✦",
+      "chatCtaLabel": "ספר לאלמוג איך מרגיש",
+      "showProgress": true,
+      "progressDone": 1,
+      "progressTotal": 3
     }
   ],
   "misc": {

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { BookOpen, Plus, Route, Home, ClipboardCheck } from 'lucide-react';
+import { BookOpen, Sparkles, Route, Home, ClipboardCheck } from 'lucide-react';
 import { APP_HOME_PATH } from '../../lib/navigation/app-home-path';
 import { cn } from '../../lib/cn';
 import { motion } from 'framer-motion';
@@ -72,7 +72,7 @@ export function BottomNav() {
           />
           <motion.button
             type="button"
-            aria-label="דיווח התקדמות: משימות והרגלים"
+            aria-label="דיווח התקדמות למנטור — משימות והרגלים"
             onClick={() => actionHub.open()}
             whileTap={{ scale: 0.9 }}
             className="relative flex items-center justify-center overflow-hidden no-tap-highlight touch-manipulation"
@@ -90,7 +90,7 @@ export function BottomNav() {
               className="pointer-events-none absolute inset-x-0 top-0 h-1/2"
               style={{ background: 'radial-gradient(120% 90% at 50% 0%, rgba(246,242,233,0.45), transparent 60%)' }}
             />
-            <Plus className="relative h-7 w-7 text-on-dark drop-shadow-sm" strokeWidth={2.4} aria-hidden />
+            <Sparkles className="relative h-6 w-6 text-on-dark drop-shadow-sm" strokeWidth={2.2} />
           </motion.button>
         </div>
 

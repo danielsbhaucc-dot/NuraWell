@@ -245,23 +245,6 @@
   "commits": 6
  },
  {
-  "asset_key": "inline:apps/web/components/home/HomeGreeting.tsx#0",
-  "origin": "inline",
-  "kind": "icon",
-  "path": "apps/web/components/home/HomeGreeting.tsx",
-  "title": "HomeGreeting · SVG 1",
-  "mime": "image/svg+xml",
-  "sha256": "14cd98f252529ffe25475fc05f77b974cbe0daa6e0fe818b2d2cef018d58d3e7",
-  "content_b64": "PHN2ZyB2aWV3Qm94PSIwIDAgNTYgNTYiIGNsYXNzTmFtZT0ic2l6ZS1mdWxsIC1yb3RhdGUtOTAiIGFyaWEtaGlkZGVuPgogICAgICAgIDxjaXJjbGUgY3g9IjI4IiBjeT0iMjgiIHI9IjI0IiBmaWxsPSJub25lIiBzdHJva2U9InZhcigtLWNvbG9yLWluay0yMDApIiBzdHJva2VXaWR0aD0iNC41IiAvPgogICAgICAgIDxtb3Rpb24uY2lyY2xlCiAgICAgICAgICBjeD0iMjgiIGN5PSIyOCIgcj0iMjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0idmFyKC0taHMtYW1iZXIpIiBzdHJva2VXaWR0aD0iNC41IiBzdHJva2VMaW5lY2FwPSJyb3VuZCIgc3Ryb2tlRGFzaGFycmF5PXtSSU5HfQogICAgICAgICAgaW5pdGlhbD17eyBzdHJva2VEYXNob2Zmc2V0OiBSSU5HIH19IGFuaW1hdGU9e3sgc3Ryb2tlRGFzaG9mZnNldDogUklORyAqICgxIC0gcGFydCkgfX0gdHJhbnNpdGlvbj17eyBkdXJhdGlvbjogMC45LCBlYXNlOiBbMC4yMiwgMSwgMC4zNiwgMV0sIGRlbGF5OiAwLjE1IH19CiAgICAgICAgICBvcGFjaXR5PXtwYXJ0ID4gMCA/IDEgOiAwfQogICAgICAgIC8+CiAgICAgIDwvc3ZnPg==",
-  "usages": [
-   "components/home/HomeGreeting.tsx",
-   "components/home/HomeClient.tsx"
-  ],
-  "first_commit": null,
-  "last_commit": null,
-  "commits": 0
- },
- {
   "asset_key": "inline:apps/web/components/journey/JourneyPage.tsx#0",
   "origin": "inline",
   "kind": "icon",

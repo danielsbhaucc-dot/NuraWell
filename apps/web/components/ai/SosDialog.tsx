@@ -2,29 +2,33 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUp, BatteryLow, ChevronRight, CircleHelp, Clock, CloudLightning, Cookie, Layers, Loader2, Phone, Users, Volume2, X, type LucideIcon } from 'lucide-react';
-import { Button, Chip, Pressable } from '@/components/ui';
+import { ArrowUp, Check, ChevronRight, Loader2, MessageCircle, Phone, Volume2, X } from 'lucide-react';
+import { Button, Pressable } from '@/components/ui';
 import { AlmogAvatarChip } from '@/lib/module-api/journey/components-journey-AlmogPresence';
-import type { OnboardingGender } from '@/lib/module-api/auth-signup/lib-onboarding-types';
 import { dispatchOpenAlmogChatWithPrefill } from '@/lib/module-api/notifications/lib-notifications-open-almog-chat';
 import type { FrictionCategory } from '@/lib/module-api/reminders/lib-ai-almog-commitments-friction';
 import { buildDeterministicSosFallback, sosCategoryFromNote } from '../../lib/ai/guardian/sos';
 import type { SosFocusTask } from '../../lib/ai/guardian/sos-memory';
 import { completeJourneyTask } from '../../lib/client/complete-task';
 import { askSos, readEarlyReminder, reportSosOutcome, saveSosStepAsTask, turnOnEarlyReminder, type SosAnswer } from '../../lib/client/sos-api';
+import {
+  SOS_ALMOG_BUBBLE,
+  SOS_ALMOG_BUBBLE_BG,
+  SOS_HEADER_BG,
+  SOS_LABEL,
+  SOS_TASK_ACTIVE,
+  SOS_TRIGGER_BG,
+  type SosQuickTriggerId,
+} from '../../lib/ai/sos-dialog-surfaces';
 import { detectCrisisSignals } from '../../lib/safety/crisis-detector';
 import { ISRAEL_CRISIS_RESOURCES } from '../../lib/safety/crisis-resources';
 import { AnimatedDialog } from '../shared/AnimatedDialog';
 import { useSosTts } from './useSosTts';
 
-const TRIGGERS: Array<{ id: FrictionCategory; label: string; icon: LucideIcon; accent: string }> = [
-  { id: 'emotional', label: 'לחץ, עצב, עצבים', icon: CloudLightning, accent: 'var(--hs-iris)' },
-  { id: 'physiological', label: 'חשק או רעב', icon: Cookie, accent: 'var(--hs-amber)' },
-  { id: 'motivational', label: 'אין כוח', icon: BatteryLow, accent: 'var(--hs-coral)' },
-  { id: 'cognitive', label: 'יותר מדי בבת אחת', icon: Layers, accent: 'var(--hs-sky)' },
-  { id: 'logistical', label: 'אין זמן', icon: Clock, accent: 'var(--hs-teal)' },
-  { id: 'social', label: 'אנשים מסביב', icon: Users, accent: 'var(--hs-iris)' },
-  { id: 'knowledge', label: 'לא ברור לי איך', icon: CircleHelp, accent: 'var(--hs-sky)' },
+const TRIGGERS: Array<{ id: SosQuickTriggerId; label: string; helper: string; emoji: string }> = [
+  { id: 'emotional', label: 'לחוץ או עמוס', helper: 'רגש, עומס, עצבים', emoji: '😮‍💨' },
+  { id: 'motivational', label: 'משעמם, אין כוח', helper: 'חוסר חשק או מוטיבציה', emoji: '😴' },
+  { id: 'physiological', label: 'מתחשק או רעב', helper: 'חשק, עייפות, רעב', emoji: '🍽️' },
 ];
 
 const MAX_RETRIES = 2;
@@ -48,8 +52,8 @@ function Breath({ label, seconds }: { label: string; seconds?: number }) {
   return (
     <div className="flex flex-col items-center gap-4 py-6 text-center" role="status">
       <span className="relative grid size-32 place-items-center">
-        <span aria-hidden className="hs-breathe absolute inset-0 rounded-full bg-(--hs-teal) opacity-25" />
-        <span aria-hidden className="hs-breathe absolute inset-4 rounded-full bg-(--hs-teal) opacity-35" />
+        <span aria-hidden className="sos-breathe absolute inset-0 rounded-full bg-primary-600 opacity-20" />
+        <span aria-hidden className="sos-breathe absolute inset-4 rounded-full bg-secondary-600 opacity-35" />
         {seconds !== undefined ? <span className="relative text-2xl font-black tabular-nums" aria-hidden>{seconds}</span> : null}
       </span>
       <p className="text-base font-semibold leading-snug">{label}</p>
@@ -82,8 +86,8 @@ function HelpLines() {
   return (
     <div className="grid gap-2">
       {Object.values(ISRAEL_CRISIS_RESOURCES).map((r) => (
-        <a key={r.phone} href={`tel:${r.phone}`} className="flex min-h-14 items-center gap-3 rounded-2xl bg-ink-100 px-4 py-2.5">
-          <Phone className="size-5 shrink-0 text-(--hs-coral)" aria-hidden />
+        <a key={r.phone} href={`tel:${r.phone}`} className="flex min-h-14 items-center gap-3 glass-surface-home rounded-2xl px-4 py-2.5">
+          <Phone className="size-5 shrink-0 text-coral-800" aria-hidden />
           <span className="min-w-0 flex-1"><span className="block text-base font-extrabold">{r.name}</span><span className="block text-sm text-ink-soft">{r.description}</span></span>
           <span className="text-xl font-black tabular-nums">{r.phone}</span>
         </a>
@@ -101,38 +105,37 @@ function EarlyReminderOffer() {
     return () => { alive = false; };
   }, []);
   if (state === 'hidden') return null;
-  if (state === 'on') return <p role="status" className="border-t border-hairline pt-4 text-base leading-snug">סגור. אפשר לכבות בהגדרות של אלמוג.</p>;
+  if (state === 'on') return <p role="status" className="border-t border-primary-950/10 pt-4 text-base leading-snug">סגור. אפשר לכבות בהגדרות של אלמוג.</p>;
   return (
-    <div className="border-t border-hairline pt-4">
+    <div className="border-t border-primary-950/10 pt-4">
       <p className="text-base font-semibold leading-snug">שאכתוב לך קצת לפני השעה שבדרך כלל קשה לך?</p>
       <Button
-        variant="secondary"
-        className="mt-3 w-full"
+        variant="ghost"
+        className="glass-surface-home mt-3 w-full"
         loading={state === 'saving'}
         onClick={() => { setState('saving'); turnOnEarlyReminder().then(() => setState('on'), () => setState('failed')); }}
       >
         כן, לכתוב לי לפני
       </Button>
-      {state === 'failed' ? <p role="alert" className="mt-2 text-sm font-semibold text-(--hs-coral)">זה לא נשמר. אפשר לנסות שוב.</p> : null}
+      {state === 'failed' ? <p role="alert" className="mt-2 text-sm font-semibold text-coral-800">זה לא נשמר. אפשר לנסות שוב.</p> : null}
     </div>
   );
 }
 
-type Phase = 'ask' | 'thinking' | 'answer' | 'timer' | 'closed';
+type Phase = 'gate' | 'ask' | 'thinking' | 'answer' | 'timer' | 'closed';
 
-export function SosDialog({ onClose, focusTasks = [], firstName = '', gender = '', onChanged }: {
+export function SosDialog({ onClose, focusTasks = [], firstName = '', onChanged }: {
   onClose: () => void;
   focusTasks?: SosFocusTask[];
   firstName?: string;
-  gender?: OnboardingGender | '';
   onChanged?: () => void;
 }) {
   const titleId = useId();
   const noteId = useId();
   const { play, isLoading: ttsLoading } = useSosTts();
-  const [phase, setPhase] = useState<Phase>('ask');
+  const [phase, setPhase] = useState<Phase>(() => (focusTasks.length > 0 ? 'gate' : 'ask'));
   const [note, setNote] = useState('');
-  const [task, setTask] = useState<SosFocusTask | null>(null);
+  const [task, setTask] = useState<SosFocusTask | null>(focusTasks[0] ?? null);
   const [trigger, setTrigger] = useState<FrictionCategory | null>(null);
   const [answer, setAnswer] = useState<SosAnswer | null>(null);
   const [failedTypes, setFailedTypes] = useState<string[]>([]);
@@ -142,7 +145,6 @@ export function SosDialog({ onClose, focusTasks = [], firstName = '', gender = '
   const [savedAsTask, setSavedAsTask] = useState(false);
 
   const words = note.trim();
-  const you = gender === 'female' ? 'את' : 'אתה';
   const mode = answer?.mode;
   const plainStep = mode === 'intervention' || mode === 'pivot';
 
@@ -240,124 +242,168 @@ export function SosDialog({ onClose, focusTasks = [], firstName = '', gender = '
   }
 
   const title =
-    phase === 'closed' ? 'עברת את זה'
+    phase === 'closed' ? (firstName ? `תודה, ${firstName}` : 'תודה ששיתפת')
+      : phase === 'gate' ? (firstName ? `היי ${firstName}` : 'רגע לפני שממשיכים')
       : phase === 'ask' || phase === 'thinking' ? (firstName ? `${firstName}, אני איתך` : 'אני איתך')
         : mode === 'escalation' ? 'לא נשארים עם זה לבד'
           : mode === 'slow_down' ? 'מורידים הילוך'
-            : mode === 'pivot' ? 'ננסה אחרת' : 'צעד אחד לעכשיו';
+            : mode === 'pivot' ? 'ננסה אחרת' : 'הנה מה שיכול לעזור עכשיו';
+  const subtitle =
+    phase === 'gate' ? 'קודם נבין אם זה קשור למשימה שעל הראש'
+      : phase === 'closed' ? 'בפעם הבאה אדע מה עזר ומה פחות'
+        : task ? `בקשר ל: ${task.emoji ? `${task.emoji} ` : ''}${task.title}`
+          : 'נמצא צעד קטן אחד, יחד';
+  // the message sometimes repeats the step word for word
+  const step = answer?.intervention.micro_step.trim() ?? '';
+  const message = answer ? (step && answer.intervention.message.includes(step) ? answer.intervention.message.replace(step, '').trim() : '') || answer.intervention.message : '';
+
+  function back() {
+    setAnswer(null);
+    setFailedTypes([]);
+    setNotice(null);
+    setSavedAsTask(false);
+    setPhase(phase === 'answer' ? 'ask' : 'gate');
+  }
+  const canGoBack = phase === 'answer' || (phase === 'ask' && focusTasks.length > 0);
 
   return (
-    <AnimatedDialog open onClose={onClose} aria-labelledby={titleId} zIndex={300} backdropClassName="absolute inset-0 bg-forest-950/60" panelClassName="nura-glass nura-glass-panel flex max-h-full max-w-md flex-col overflow-hidden rounded-[28px] text-start">
-      <div className="flex shrink-0 items-center gap-3 px-5 pb-3 pt-4">
-        {phase === 'answer' ? (
-          <Pressable onClick={() => { setAnswer(null); setFailedTypes([]); setNotice(null); setSavedAsTask(false); setPhase('ask'); }} aria-label="חזרה" className="-ms-2 grid size-11 shrink-0 place-items-center rounded-full"><ChevronRight className="size-6" aria-hidden /></Pressable>
-        ) : (
-          <AlmogAvatarChip size={40} />
-        )}
-        <h2 id={titleId} className="min-w-0 flex-1 font-display text-xl font-black leading-tight">{title}</h2>
-        <Pressable onClick={onClose} aria-label="סגירה" className="grid size-11 shrink-0 place-items-center rounded-full bg-ink-100"><X className="size-5" aria-hidden /></Pressable>
+    <AnimatedDialog open onClose={onClose} aria-labelledby={titleId} zIndex={300} backdropClassName="absolute inset-0 bg-ink-950/55 backdrop-blur-md" panelClassName="home-sheet flex max-h-full max-w-md flex-col overflow-hidden rounded-[28px] text-start shadow-lift">
+      <div className="flex shrink-0 items-center gap-2.5 px-4 py-3.5 text-on-dark" style={SOS_HEADER_BG}>
+        {canGoBack ? (
+          <Pressable onClick={back} aria-label="חזרה" className="-ms-2 grid size-11 shrink-0 place-items-center rounded-full"><ChevronRight className="size-6" aria-hidden /></Pressable>
+        ) : null}
+        <AlmogAvatarChip size={44} />
+        <div className="min-w-0 flex-1">
+          <h2 id={titleId} className="font-display text-xl font-black leading-tight">{title}</h2>
+          <p className="mt-0.5 line-clamp-2 text-sm font-semibold leading-snug">{subtitle}</p>
+        </div>
+        <Pressable onClick={onClose} aria-label="סגירה" className="hero-glass grid size-11 shrink-0 place-items-center self-start rounded-full"><X className="size-5" aria-hidden /></Pressable>
       </div>
 
-      <div className="min-h-0 overflow-y-auto overscroll-contain px-5 pb-5">
+      <div className="min-h-0 overflow-y-auto overscroll-contain px-4 py-4">
         <AnimatePresence mode="wait" initial={false}>
-          {phase === 'ask' ? (
-            <motion.div key="ask" {...fade}>
-              <label htmlFor={noteId} className="block text-base font-semibold leading-snug">מה קורה עכשיו?</label>
-              <form onSubmit={submitNote} className="mt-2 flex items-end gap-2 rounded-[22px] bg-surface-sunken p-1.5 ps-4 ring-1 ring-hairline focus-within:ring-2 focus-within:ring-(--hs-teal)">
-                <textarea
-                  id={noteId}
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) submitNote(e); }}
-                  maxLength={NOTE_MAX}
-                  rows={2}
-                  enterKeyHint="send"
-                  placeholder={task ? `מה קשה ב"${task.title}"?` : 'למשל: יום עמוס, ואני מול המקרר'}
-                  className="min-h-11 flex-1 resize-none bg-transparent py-2 text-base leading-snug text-ink outline-hidden placeholder:text-ink-faint"
-                />
-                <Pressable onClick={() => void ask(null)} disabled={!words} aria-label="שליחה לאלמוג" className="grid size-11 shrink-0 place-items-center rounded-full bg-(--hs-amber) text-forest-950 disabled:bg-ink-200 disabled:text-ink-faint disabled:opacity-100"><ArrowUp className="size-5" strokeWidth={2.6} aria-hidden /></Pressable>
-              </form>
-
-              {focusTasks.length > 0 ? (
-                <fieldset className="mt-4">
-                  <legend className="text-sm font-semibold text-ink-soft">זה קשור למשימה? לא חובה</legend>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {focusTasks.slice(0, 4).map((t) => (
-                      <Chip key={`${t.stepId}:${t.id}`} aria-pressed={task?.id === t.id} onClick={() => setTask(task?.id === t.id ? null : t)} className={`min-h-11 max-w-full ${task?.id === t.id ? 'ring-2 ring-(--hs-teal)' : ''}`}>
-                        <span className="truncate">{t.emoji ? `${t.emoji} ` : ''}{t.title}</span>
-                      </Chip>
-                    ))}
+          {phase === 'gate' ? (
+            <motion.div key="gate" {...fade} className="space-y-4">
+              <p className={SOS_ALMOG_BUBBLE} style={SOS_ALMOG_BUBBLE_BG}>
+                {focusTasks.length > 1 ? 'קשה לך עם אחת מהמשימות של היום?' : `קשה לך עם "${focusTasks[0]?.title ?? ''}" עכשיו?`}
+              </p>
+              {focusTasks.length > 1 ? (
+                <fieldset>
+                  <legend className={SOS_LABEL}>על איזו משימה מדובר?</legend>
+                  <div className="mt-2 grid gap-2">
+                    {focusTasks.map((t) => {
+                      const active = task?.id === t.id;
+                      return (
+                        <Pressable key={`${t.stepId}:${t.id}`} aria-pressed={active} onClick={() => setTask(t)} className={`glass-surface-home flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-start ${active ? SOS_TASK_ACTIVE : ''}`}>
+                          <span className="text-xl leading-none" aria-hidden>{t.emoji ?? '🎯'}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-base font-black leading-snug text-primary-950">{t.title}</span>
+                            {t.stepTitle ? <span className="block text-sm text-ink-soft">{t.stepTitle}</span> : null}
+                          </span>
+                          {active ? <Check className="size-5 shrink-0 text-primary-800" strokeWidth={3} aria-hidden /> : null}
+                        </Pressable>
+                      );
+                    })}
                   </div>
                 </fieldset>
               ) : null}
-
-              <p className="mt-5 text-sm font-semibold text-ink-soft">{words ? 'אפשר לשלוח, או לבחור מה הכי קרוב' : 'או בלחיצה אחת, מה הכי קרוב'}</p>
-              <div className="mt-1 grid grid-cols-2 gap-x-3">
-                {TRIGGERS.map((t) => (
-                  <Pressable key={t.id} onClick={() => void ask(t.id)} className="flex min-h-13 items-center gap-2.5 border-b border-hairline py-2 text-start text-base font-bold leading-tight last:col-span-2 last:border-b-0">
-                    <t.icon className="size-5 shrink-0" style={{ color: t.accent }} aria-hidden />
-                    {t.label}
-                  </Pressable>
-                ))}
+              <div className="grid grid-cols-2 gap-2">
+                <Button onClick={() => { setTask(task ?? focusTasks[0] ?? null); setPhase('ask'); }}>כן, קשה לי</Button>
+                <Button variant="ghost" className="glass-surface-home" onClick={() => { setTask(null); setPhase('ask'); }}>לא, משהו אחר</Button>
+              </div>
+            </motion.div>
+          ) : phase === 'ask' ? (
+            <motion.div key="ask" {...fade} className="space-y-4">
+              <p className={SOS_ALMOG_BUBBLE} style={SOS_ALMOG_BUBBLE_BG}>מה הכי קשה לך ברגע הזה? נתחיל ממקום אחד קטן, ונתקדם משם ביחד.</p>
+              <div>
+                <label htmlFor={noteId} className={SOS_LABEL}>{firstName ? `${firstName}, במילים שלך` : 'במילים שלך'}</label>
+                <form onSubmit={submitNote} className="glass-surface-home mt-2 flex items-end gap-2 rounded-[22px] p-1.5 ps-4 focus-within:outline-2 focus-within:outline-primary-700">
+                  <textarea
+                    id={noteId}
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) submitNote(e); }}
+                    maxLength={NOTE_MAX}
+                    rows={2}
+                    enterKeyHint="send"
+                    placeholder={task ? `מה קשה ב"${task.title}"?` : 'למשל: יום עמוס, ואני מול המקרר'}
+                    className="min-h-11 flex-1 resize-none bg-transparent py-2 text-base leading-snug text-ink outline-hidden placeholder:text-ink-faint"
+                  />
+                  <Pressable onClick={() => void ask(null)} disabled={!words} aria-label="שליחה לאלמוג" className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-800 text-on-dark disabled:bg-primary-950/10 disabled:text-ink-soft disabled:opacity-100"><ArrowUp className="size-5" strokeWidth={2.6} aria-hidden /></Pressable>
+                </form>
+              </div>
+              <div aria-hidden className="home-divider" />
+              <div>
+                <p className={SOS_LABEL}>{words ? 'אפשר לשלוח, או לבחור מה הכי קרוב' : 'או בלחיצה אחת, מה הכי קרוב לרגע הזה?'}</p>
+                <div className="mt-2 grid gap-2.5">
+                  {TRIGGERS.map((t) => (
+                    <Pressable key={t.id} onClick={() => void ask(t.id)} className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-start text-on-dark" style={SOS_TRIGGER_BG[t.id]}>
+                      <span className="text-2xl leading-none" aria-hidden>{t.emoji}</span>
+                      <span>
+                        <span className="block text-base font-black leading-tight">{t.label}</span>
+                        <span className="block text-sm font-semibold leading-snug">{t.helper}</span>
+                      </span>
+                    </Pressable>
+                  ))}
+                </div>
               </div>
             </motion.div>
           ) : phase === 'thinking' ? (
             <motion.div key="thinking" {...fade}><Breath label="נשימה איטית אחת. אני מתאים לך צעד." /></motion.div>
           ) : phase === 'timer' ? (
             <motion.div key="timer" {...fade}>
-              <p className="text-center text-lg font-extrabold leading-snug">{answer?.intervention.micro_step}</p>
+              <p className="text-center font-display text-lg font-extrabold leading-snug text-primary-950">{step}</p>
               <StepTimer onDone={() => setPhase('answer')} />
-              <Button variant="secondary" className="w-full" onClick={() => setPhase('answer')}>סיימתי</Button>
+              <Button variant="ghost" className="glass-surface-home w-full" onClick={() => setPhase('answer')}>סיימתי</Button>
             </motion.div>
           ) : phase === 'closed' ? (
             <motion.div key="closed" {...fade} className="space-y-4">
-              <p className="text-base leading-relaxed">{closing}</p>
-              <Button variant="amber" className="w-full" onClick={onClose}>חזרה ליום שלי</Button>
+              <p className={SOS_ALMOG_BUBBLE} style={SOS_ALMOG_BUBBLE_BG}>{closing}</p>
+              <Button className="w-full" onClick={onClose}>חזרה ליום שלי</Button>
               <EarlyReminderOffer />
             </motion.div>
           ) : answer ? (
-            <motion.div key={answer.event_id ?? answer.intervention.micro_step} {...fade}>
-              <div className="flex items-start gap-2">
-                <p className="min-w-0 flex-1 text-base leading-relaxed">{answer.intervention.message}</p>
-                <Pressable onClick={() => void play(answer.intervention.message, 'intervention_message')} disabled={ttsLoading(answer.intervention.message, 'intervention_message')} aria-label="להשמיע את ההודעה" className="-me-2 -mt-2 grid size-11 shrink-0 place-items-center text-ink-faint">
+            <motion.div key={answer.event_id ?? step} {...fade} className="space-y-4">
+              <div className={`flex items-start gap-2 ${SOS_ALMOG_BUBBLE}`} style={SOS_ALMOG_BUBBLE_BG}>
+                <p className="min-w-0 flex-1">{message}</p>
+                <Pressable onClick={() => void play(answer.intervention.message, 'intervention_message')} disabled={ttsLoading(answer.intervention.message, 'intervention_message')} aria-label="להשמיע את ההודעה" className="-me-2 -mt-1.5 grid size-11 shrink-0 place-items-center">
                   {ttsLoading(answer.intervention.message, 'intervention_message') ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Volume2 className="size-5" aria-hidden />}
                 </Pressable>
               </div>
 
-              {mode === 'escalation' ? (
-                <div className="mt-4"><HelpLines /></div>
-              ) : (
-                <div className="mt-4 border-s-4 border-(--hs-amber) ps-4">
-                  <p className="text-sm font-bold text-(--hs-amber)">{answer.intervention.label}</p>
-                  <p className="mt-1 font-display text-[22px] font-extrabold leading-snug">{answer.intervention.micro_step}</p>
+              {mode !== 'escalation' ? (
+                <section className="glass-surface-home relative overflow-hidden rounded-[22px] p-4 ps-5">
+                  <span aria-hidden className="absolute inset-y-4 start-0 w-1.5 rounded-e-full bg-accent-500" />
+                  <h3 className="text-sm font-bold text-accent-800">הצעד שלך עכשיו: {answer.intervention.label}</h3>
+                  <p className="mt-1.5 font-display text-xl font-extrabold leading-snug text-primary-950">{step}</p>
                   {answer.memory_hint ? <p className="mt-2 text-sm leading-snug text-ink-soft">{answer.memory_hint}</p> : null}
-                </div>
-              )}
-
-              {mode === 'slow_down' ? <div className="mt-4"><HelpLines /></div> : null}
+                  {plainStep ? <Button variant="amber" className="mt-3.5 w-full" onClick={() => setPhase('timer')}>עושים את זה עכשיו, דקה אחת</Button> : null}
+                </section>
+              ) : null}
+              {plainStep ? null : <HelpLines />}
 
               {plainStep ? (
-                <>
-                  <Button variant="secondary" className="mt-5 w-full" onClick={() => setPhase('timer')}>לעשות את זה עכשיו, דקה אחת</Button>
-                  <h3 className="mt-5 text-base font-bold">איך עכשיו?</h3>
+                <div>
+                  <div aria-hidden className="home-divider mb-3" />
+                  <h3 className={SOS_LABEL}>איך היה?</h3>
                   <div className="mt-2 grid grid-cols-2 gap-2">
-                    <Button variant="amber" loading={busy === 'passed'} disabled={busy !== null} onClick={() => void passed()}>עזר לי</Button>
-                    <Button variant="secondary" loading={busy === 'hard'} disabled={busy !== null} onClick={() => void stillHard()}>עדיין קשה</Button>
+                    <Button loading={busy === 'passed'} disabled={busy !== null} onClick={() => void passed()}>עבר, תודה 🌱</Button>
+                    <Button variant="ghost" className="glass-surface-home px-2" loading={busy === 'hard'} disabled={busy !== null} onClick={() => void stillHard()}>קשה, ננסה אחרת</Button>
                   </div>
-                </>
+                </div>
               ) : null}
 
-              {notice ? <p role="alert" className="mt-3 text-sm font-semibold leading-snug text-(--hs-coral)">{notice}</p> : null}
+              {notice ? <p role="alert" className="text-sm font-semibold leading-snug text-coral-800">{notice}</p> : null}
 
-              <div className="mt-4 divide-y divide-hairline border-t border-hairline">
-                <Pressable onClick={openChat} className="flex min-h-12 w-full items-center text-base font-bold text-(--hs-teal)">לדבר על זה עם אלמוג</Pressable>
-                {plainStep && task?.stepId ? <Pressable onClick={() => void markTaskDone()} disabled={busy !== null} className="flex min-h-12 w-full items-center text-start text-base font-bold">{`עשיתי את "${task.title}"`}</Pressable> : null}
-                {plainStep && task && answer.blocker_id && !savedAsTask ? <Pressable onClick={() => void saveStep()} disabled={busy !== null} className="flex min-h-12 w-full items-center text-start text-base font-bold">הצעד הזה במקום המשימה, בינתיים</Pressable> : null}
-                {savedAsTask ? <p className="py-3 text-sm leading-snug text-ink-soft">הצעד הקטן נכנס לתוכנית. המשימה המקורית תחזור בהדרגה כש{you} מוכנ{gender === 'female' ? 'ה' : ''}.</p> : null}
+              <div className="divide-y divide-primary-950/10 border-t border-primary-950/10">
+                <Pressable onClick={openChat} className="flex min-h-12 w-full items-center gap-2 text-base font-bold text-primary-900"><MessageCircle className="size-5" aria-hidden /> לדבר על זה עם אלמוג</Pressable>
+                {plainStep && task?.stepId ? <Pressable onClick={() => void markTaskDone()} disabled={busy !== null} className="flex min-h-12 w-full items-center gap-2 text-start text-base font-bold text-primary-900"><Check className="size-5 shrink-0" aria-hidden /> {`עשיתי את "${task.title}"`}</Pressable> : null}
+                {plainStep && task && answer.blocker_id && !savedAsTask ? <Pressable onClick={() => void saveStep()} disabled={busy !== null} className="flex min-h-12 w-full items-center text-start text-base font-bold text-primary-900">הצעד הזה במקום המשימה, בינתיים</Pressable> : null}
+                {savedAsTask ? <p className="py-3 text-sm leading-snug text-ink-soft">הצעד הקטן נכנס לתוכנית. המשימה המקורית תחזור בהדרגה.</p> : null}
               </div>
 
               {answer.care_focus_active || answer.follow_up_scheduled ? (
-                <p className="mt-3 text-sm leading-snug text-ink-faint">
+                <p className="text-sm leading-snug text-ink-soft">
                   {[answer.care_focus_active ? 'התזכורות האחרות מושתקות ליממה.' : '', answer.follow_up_scheduled ? 'אשאל אחר כך איך היה.' : ''].filter(Boolean).join(' ')}
                 </p>
               ) : null}

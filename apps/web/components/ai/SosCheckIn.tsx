@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { Button } from '@/components/ui';
 import type { SosRecentEvent } from '../../lib/ai/guardian/sos-memory';
 import { reportSosOutcome } from '../../lib/client/sos-api';
@@ -24,14 +23,15 @@ const ANSWERS = [
   { label: 'עדיין קשה', passed: false, helped: false, thanks: 'תודה שסיפרת. אבדוק איתך שוב בהמשך, ואפשר לדבר עכשיו.' },
 ];
 
-/** One question on the next visit. The answer teaches the next suggestion and stops needless follow-up messages. */
-export function SosCheckIn({ events }: { events: SosRecentEvent[] }) {
-  const [moment] = useState(() => openSosMoment(events));
+/**
+ * One question on the next visit, inside the "רגע קשה" memory card (no card of its own).
+ * The answer teaches the next suggestion and stops needless follow-up messages.
+ */
+export function SosCheckIn({ moment }: { moment: SosRecentEvent }) {
   const [state, setState] = useState<{ thanks?: string; busy?: string; failed?: boolean }>({});
-  if (!moment) return null;
 
   async function answer(a: (typeof ANSWERS)[number]) {
-    if (!moment || state.busy) return;
+    if (state.busy) return;
     setState({ busy: a.label });
     try {
       await reportSosOutcome({ eventId: moment.id, interventionId: moment.intervention_id, passed: a.passed, helped: a.helped });
@@ -42,25 +42,23 @@ export function SosCheckIn({ events }: { events: SosRecentEvent[] }) {
   }
 
   return (
-    <section dir="rtl" aria-label="איך נגמר הרגע הקשה" aria-live="polite" className="hs-card p-5">
-      <AnimatePresence mode="wait" initial={false}>
-        {state.thanks ? (
-          <motion.p key="thanks" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="text-base font-semibold leading-snug">{state.thanks}</motion.p>
-        ) : (
-          <motion.div key="ask" exit={{ opacity: 0 }}>
-            <h2 className="font-display text-lg font-extrabold leading-snug">
-              {moment.task_title ? `איך נגמר הרגע עם "${moment.task_title}"?` : 'איך נגמר הרגע הקשה?'}
-            </h2>
-            <p className="mt-0.5 text-sm text-ink-soft" suppressHydrationWarning>{formatHebrewRelative(moment.created_at)}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {ANSWERS.map((a) => (
-                <Button key={a.label} variant="secondary" className="flex-1 whitespace-nowrap px-3 text-sm" loading={state.busy === a.label} disabled={Boolean(state.busy)} onClick={() => void answer(a)}>{a.label}</Button>
-              ))}
-            </div>
-            {state.failed ? <p role="alert" className="mt-2 text-sm font-semibold text-(--hs-coral)">זה לא נשמר. אפשר לנסות שוב.</p> : null}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </section>
+    <div aria-live="polite">
+      {state.thanks ? (
+        <p className="text-base font-semibold leading-snug text-primary-950">{state.thanks}</p>
+      ) : (
+        <>
+          <p className="text-base font-black leading-snug text-primary-950">
+            {moment.task_title ? `איך נגמר הרגע עם "${moment.task_title}"?` : 'איך נגמר הרגע הקשה?'}
+          </p>
+          <p className="text-sm text-ink-soft" suppressHydrationWarning>{formatHebrewRelative(moment.created_at)}</p>
+          <div className="mt-2.5 flex gap-1.5">
+            {ANSWERS.map((a) => (
+              <Button key={a.label} variant="soft" className="flex-1 whitespace-nowrap px-1.5 text-sm" loading={state.busy === a.label} disabled={Boolean(state.busy)} onClick={() => void answer(a)}>{a.label}</Button>
+            ))}
+          </div>
+          {state.failed ? <p role="alert" className="mt-2 text-sm font-semibold text-coral-800">זה לא נשמר. אפשר לנסות שוב.</p> : null}
+        </>
+      )}
+    </div>
   );
 }

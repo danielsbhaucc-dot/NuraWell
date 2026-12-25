@@ -1,4 +1,7 @@
 {
+ "app/globals.css": {
+  "nearWhite": 1
+ },
  "app/(auth)/login/page.tsx": {
   "rawHex": 4,
   "rawButton": 2
@@ -222,6 +225,10 @@
   "rawHex": 28,
   "rawButton": 3
  },
+ "components/ai/SosButton.tsx": {
+  "rawHex": 3,
+  "rawButton": 1
+ },
  "components/audio/GlassAudioPlayer.tsx": {
   "rawButton": 1
  },
@@ -327,6 +334,29 @@
  },
  "components/gideon/GideonTelegramIdentities.tsx": {
   "rawButton": 3
+ },
+ "components/home/DashboardBriefCard.tsx": {
+  "rawHex": 9,
+  "rawButton": 1
+ },
+ "components/home/DolevHeroHeader.tsx": {
+  "rawHex": 19,
+  "rawButton": 1
+ },
+ "components/home/HomeClient.tsx": {
+  "rawHex": 21
+ },
+ "components/home/ProgramOrchestratorGate.tsx": {
+  "rawHex": 8,
+  "arbitraryColor": 1
+ },
+ "components/home/QuickAccessGrid.tsx": {
+  "rawHex": 16,
+  "rawButton": 1
+ },
+ "components/home/TodayTasksPopup.tsx": {
+  "rawHex": 17,
+  "rawButton": 6
  },
  "components/journey/AlmogAssignmentsSection.tsx": {
   "rawHex": 14,
@@ -569,6 +599,7 @@
   "rawHex": 64
  },
  "components/shared/MobileHeader.tsx": {
+  "rawHex": 5,
   "rawButton": 1
  },
  "components/shared/PageBackButton.tsx": {
@@ -590,6 +621,9 @@
  "components/tasks/TaskHistoryCalendar.tsx": {
   "rawHex": 1,
   "arbitraryColor": 1
+ },
+ "lib/ai/sos-dialog-surfaces.ts": {
+  "rawHex": 12
  },
  "lib/client/chat-inbox-colors.ts": {
   "rawHex": 8

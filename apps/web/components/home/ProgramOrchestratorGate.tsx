@@ -15,8 +15,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Rocket, X } from 'lucide-react';
-import { Button, Pressable } from '@/components/ui';
+import { Rocket, Heart, Sparkles, X } from 'lucide-react';
 import { AnimatedDialog } from '../shared/AnimatedDialog';
 import { runWhenIdle } from '../../lib/client/run-when-idle';
 
@@ -39,7 +38,17 @@ type ProposalResponse = {
   proposal: ProgramProposal | null;
 };
 
-const KIND_ACCENT: Record<ProposalKind, string> = { level_up: 'var(--hs-amber)', daily_kickoff: 'var(--hs-sky)', pivot: 'var(--hs-iris)' };
+const KIND_ICON: Record<ProposalKind, React.ElementType> = {
+  level_up: Rocket,
+  daily_kickoff: Sparkles,
+  pivot: Heart,
+};
+
+const KIND_ACCENT: Record<ProposalKind, string> = {
+  level_up: '#047857',
+  daily_kickoff: '#0ea5e9',
+  pivot: '#7c3aed',
+};
 
 export function ProgramOrchestratorGate({ onAccepted }: { onAccepted?: () => void } = {}) {
   const [proposal, setProposal] = useState<ProgramProposal | null>(null);
@@ -109,41 +118,137 @@ export function ProgramOrchestratorGate({ onAccepted }: { onAccepted?: () => voi
 
   if (!proposal || dismissed) return null;
 
-  const accent = { color: KIND_ACCENT[proposal.kind] };
-  const failedLine = failed ? <p role="alert" className="mt-3 text-sm font-semibold text-(--hs-coral)">זה לא נשמר. אפשר לנסות שוב.</p> : null;
+  const Icon = KIND_ICON[proposal.kind];
+  const accent = KIND_ACCENT[proposal.kind];
 
-  // level up: asks for a real yes / no before the page continues
+  // ── Level Up — overlay נועל ──────────────────────────────────────
   if (proposal.requires_buyin) {
     return (
-      <AnimatedDialog open onClose={() => respond('decline')} dismissOnBackdrop={false} zIndex={300} aria-label={proposal.headline} backdropClassName="absolute inset-0 bg-forest-950/60" panelClassName="nura-glass nura-glass-panel max-w-md overflow-hidden rounded-[28px] p-6 text-start">
-        <Rocket className="size-9" strokeWidth={1.8} style={accent} aria-hidden />
-        <p className="mt-3 text-sm font-bold" style={accent}>עולים שלב</p>
-        <h2 className="mt-1 font-display text-2xl font-black leading-tight">{proposal.headline}</h2>
-        <p className="mt-3 text-base leading-relaxed text-ink-soft">{proposal.body}</p>
-        {proposal.next_step ? (
-          <div className="mt-4 border-s-4 border-(--hs-amber) ps-3">
-            <p className="text-base font-extrabold">{proposal.next_step.title}</p>
-            {proposal.next_step.detail ? <p className="mt-0.5 text-sm leading-relaxed text-ink-soft">{proposal.next_step.detail}</p> : null}
-          </div>
-        ) : null}
-        <div className="mt-6 flex flex-col gap-2">
-          <Button variant="amber" size="lg" loading={submitting} onClick={() => respond('accept')}>{proposal.cta_accept_label}</Button>
-          <Button variant="ghost" disabled={submitting} onClick={() => respond('decline')}>{proposal.cta_decline_label}</Button>
-        </div>
-        {failedLine}
+      <AnimatedDialog
+        open
+        onClose={() => respond('decline')}
+        dismissOnBackdrop={false}
+        zIndex={300}
+        aria-label={proposal.headline}
+        backdropClassName="absolute inset-0 bg-[rgba(2,28,22,0.55)] backdrop-blur-[6px]"
+        panelClassName="max-w-md overflow-hidden rounded-[28px] bg-background-card shadow-2xl"
+      >
+            <div
+              className="flex flex-col items-center px-6 pb-5 pt-7 text-center"
+              style={{
+                background:
+                  'linear-gradient(160deg, #047857 0%, #059669 55%, #10b981 100%)',
+              }}
+            >
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-background-card/20">
+                <Icon className="h-7 w-7 text-on-dark" strokeWidth={2.2} />
+              </div>
+              <p
+                className="mt-3 text-xs font-bold uppercase tracking-widest text-on-dark/80"
+              >
+                Level Up
+              </p>
+              <h2
+                className="mt-1 text-xl font-black text-on-dark"
+                style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
+              >
+                {proposal.headline}
+              </h2>
+            </div>
+
+            <div className="px-6 py-5">
+              <p className="text-[15px] leading-relaxed text-primary-950">{proposal.body}</p>
+
+              {proposal.next_step && (
+                <div
+                  className="mt-4 rounded-2xl border p-4"
+                  style={{ borderColor: `${accent}33`, background: `${accent}0d` }}
+                >
+                  <p className="text-[13px] font-extrabold text-primary-900">
+                    הצעד הבא: {proposal.next_step.title}
+                  </p>
+                  {proposal.next_step.detail && (
+                    <p className="mt-1 text-[12px] leading-relaxed text-primary-800/80">
+                      {proposal.next_step.detail}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <div className="mt-6 flex flex-col gap-2.5">
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => respond('accept')}
+                  className="w-full rounded-2xl py-3.5 text-[15px] font-extrabold text-on-dark transition active:scale-[0.98] disabled:opacity-60"
+                  style={{ background: 'linear-gradient(145deg, #047857, #10b981)' }}
+                >
+                  {proposal.cta_accept_label}
+                </button>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => respond('decline')}
+                  className="w-full rounded-2xl py-3 text-[14px] font-bold text-primary-800/70 transition active:scale-[0.98] disabled:opacity-60"
+                >
+                  {proposal.cta_decline_label}
+                </button>
+              </div>
+            </div>
       </AnimatedDialog>
     );
   }
 
+  // ── daily_kickoff / pivot — כרטיס עדין (לא נועל) ─────────────────
   return (
-    <motion.section dir="rtl" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} aria-label={proposal.headline} className="hs-card p-5">
-      <div className="flex items-start justify-between gap-2">
-        <h2 className="font-display text-lg font-extrabold leading-snug" style={accent}>{proposal.headline}</h2>
-        <Pressable aria-label="סגירה" onClick={() => respond('decline')} disabled={submitting} className="-me-2 -mt-2 grid size-11 shrink-0 place-items-center text-ink-faint"><X className="size-5" aria-hidden /></Pressable>
+    <motion.div
+      dir="rtl"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="glass-surface relative overflow-hidden p-4"
+      style={{ borderRadius: '22px', border: `1px solid ${accent}33` }}
+    >
+      <button
+        type="button"
+        aria-label="סגירה"
+        onClick={() => respond('decline')}
+        disabled={submitting}
+        className="absolute inset-e-3 top-3 flex h-7 w-7 items-center justify-center rounded-full text-primary-900/40 transition hover:bg-forest-950/5"
+      >
+        <X className="h-4 w-4" />
+      </button>
+
+      <div className="flex flex-row items-start gap-3.5">
+        <div
+          className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl"
+          style={{ background: `linear-gradient(145deg, ${accent}, ${accent}cc)` }}
+        >
+          <Icon className="h-6 w-6 text-on-dark" strokeWidth={2.2} />
+        </div>
+        <div className="min-w-0 flex-1 pe-8 text-start">
+          <p
+            className="text-[15px] font-extrabold text-primary-950"
+            style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
+          >
+            {proposal.headline}
+          </p>
+          <p className="mt-1 text-[13px] leading-relaxed text-primary-900/80">{proposal.body}</p>
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={() => respond('accept')}
+            className="mt-3 inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-[13px] font-bold text-on-dark transition active:scale-[0.98] disabled:opacity-60"
+            style={{ background: `linear-gradient(145deg, ${accent}, ${accent}cc)` }}
+          >
+            {submitting ? 'רגע…' : proposal.cta_accept_label}
+          </button>
+          {failed ? (
+            <p role="alert" className="mt-2 text-[12px] font-semibold text-coral-700">
+              משהו השתבש, נסה שוב בעוד רגע.
+            </p>
+          ) : null}
+        </div>
       </div>
-      <p className="mt-1 text-base leading-relaxed text-ink-soft">{proposal.body}</p>
-      <Button variant="secondary" className="mt-4" loading={submitting} onClick={() => respond('accept')}>{proposal.cta_accept_label}</Button>
-      {failedLine}
-    </motion.section>
+    </motion.div>
   );
 }
