@@ -17,11 +17,11 @@
  * הרבה זמן (LLM פר רמה תחתונה). UI מציג רק spinner — אין eta מדויק.
  */
 
-import { Loader2, Sparkles } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { SummaryType } from '@/lib/module-api/notifications/lib-notifications-summaries-period-keys';
-import { TYPE_COLORS } from './SummaryCard';
+import { TYPE_COLORS, formatPeriodShortHe } from './SummaryCard';
 
 const TYPE_LABEL_HE: Record<SummaryType, string> = {
   daily: 'יומי',
@@ -36,6 +36,8 @@ interface GenerateSummaryButtonProps {
   userId: string;
   type: SummaryType;
   periodKey: string;
+  /** בתוך כרטיס מקופל: משטח שקוע במקום כרטיס, כדי שלא תהיה קופסה באותו צבע בתוך קופסה. */
+  nested?: boolean;
   /** Called when the API responds OK. Used by parent to show a toast + refresh. */
   onSuccess?: (insight: string) => void;
   /** Called when the API responds with an error. */
@@ -46,6 +48,7 @@ export function GenerateSummaryButton({
   userId,
   type,
   periodKey,
+  nested = false,
   onSuccess,
   onError,
 }: GenerateSummaryButtonProps) {
@@ -53,6 +56,7 @@ export function GenerateSummaryButton({
   const router = useRouter();
   const colors = TYPE_COLORS[type];
   const Icon = colors.icon;
+  const period = formatPeriodShortHe(type, periodKey);
 
   async function handleClick() {
     if (loading) return;
@@ -94,42 +98,30 @@ export function GenerateSummaryButton({
       onClick={handleClick}
       disabled={loading}
       aria-busy={loading}
-      aria-label={`צור סיכום ${TYPE_LABEL_HE[type]} ל-${periodKey}`}
-      className={`group relative w-full flex flex-col items-stretch gap-2 p-3 rounded-2xl
-        ring-1 ring-hairline bg-transparent hover:bg-surface-sunken/60
-        text-start transition-all
-        hover:shadow-md hover:-translate-y-0.5
-        active:translate-y-0
-        disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0
-        focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2`}
+      aria-label={`הכנת סיכום ${TYPE_LABEL_HE[type]}, ${period}`}
+      className={`flex w-full flex-col gap-4 rounded-[22px] text-start transition active:scale-[0.98]
+        disabled:cursor-progress disabled:opacity-70 ${nested ? 'member-well p-3' : 'member-card p-4'}`}
     >
-      <span className="flex items-center justify-between gap-2">
-        <span
-          className={`w-9 h-9 rounded-xl ${colors.accent} text-on-dark flex items-center justify-center shadow-xs`}
-        >
-          {loading ? (
-            <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.6} />
-          ) : (
-            <Icon className="w-4 h-4" strokeWidth={2.6} />
-          )}
+      <span className="flex items-center gap-3">
+        <span className={`flex size-10 shrink-0 items-center justify-center rounded-2xl text-on-dark ${colors.accent}`} aria-hidden>
+          <Icon className="size-5" strokeWidth={2.2} />
         </span>
-        <span className="flex-1 min-w-0">
-          <span className={`block text-xs font-bold ${colors.text}`}>סיכום {TYPE_LABEL_HE[type]}</span>
-          <span className="block text-xs text-ink-500 truncate">{periodKey}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block whitespace-nowrap font-display text-base font-black leading-tight text-primary-950">{TYPE_LABEL_HE[type]}</span>
+          <span className="mt-1 block text-xs font-semibold leading-tight text-ink-soft">{period}</span>
         </span>
       </span>
 
-      <span className="flex items-center justify-end gap-1.5 text-xs font-bold text-ink-700">
+      <span
+        className={`flex min-h-11 items-center justify-center gap-2 rounded-2xl text-sm font-bold ${colors.text} ${nested ? 'member-card' : 'member-well'}`}
+      >
         {loading ? (
           <>
-            <Loader2 className="w-3 h-3 animate-spin" />
-            <span>מכין סיכום…</span>
+            <Loader2 className="size-4 animate-spin" aria-hidden />
+            מכין סיכום…
           </>
         ) : (
-          <>
-            <Sparkles className="w-3 h-3" />
-            <span>צור עכשיו</span>
-          </>
+          'הכנת סיכום'
         )}
       </span>
     </button>

@@ -9,12 +9,12 @@ export function firstNameFrom(fullName: string | null, fallback = 'חבר'): str
 /** כותרת משנה בפרופיל — שפה קלילה לפי מגדר */
 export function profileSubtitle(gender: ProfileGender, firstName: string): string {
   if (gender === 'female') {
-    return `היי ${firstName}, זה המקום שלך - פה רואים מה אלמוג יודע עלייך, ואפשר לעדכן מתי שבא לך.`;
+    return `היי ${firstName}, זה המקום שלך. פה רואים מה אלמוג יודע עלייך, ואפשר לעדכן מתי שבא לך.`;
   }
   if (gender === 'male') {
-    return `היי ${firstName}, זה המקום שלך - פה רואים מה אלמוג יודע עליך, ואפשר לעדכן מתי שבא לך.`;
+    return `היי ${firstName}, זה המקום שלך. פה רואים מה אלמוג יודע עליך, ואפשר לעדכן מתי שבא לך.`;
   }
-  return `היי ${firstName}, זה הפרופיל שלך - כל מה שחשוב לנו לדעת נמצא פה, ואפשר לעדכן בקלות.`;
+  return `היי ${firstName}, זה הפרופיל שלך. כל מה שחשוב לנו לדעת נמצא פה, ואפשר לעדכן בקלות.`;
 }
 
 export function profileChatCta(gender: ProfileGender): string {
@@ -66,9 +66,9 @@ export function guidesPageGreeting(firstName: string): string {
 }
 
 export function guidesPageSubtitle(gender: ProfileGender): string {
-  if (gender === 'female') return 'אני כאן איתך — בואי נמשיך בקצב שנוח לך';
-  if (gender === 'male') return 'אני כאן איתך — בוא נמשיך בקצב שנוח לך';
-  return 'אני כאן איתך — ממשיכים בקצב שנוח לך';
+  if (gender === 'female') return 'אני כאן איתך. בואי נמשיך בקצב שנוח לך';
+  if (gender === 'male') return 'אני כאן איתך. בוא נמשיך בקצב שנוח לך';
+  return 'אני כאן איתך. ממשיכים בקצב שנוח לך';
 }
 
 /** כותרת תיבת אלמוג בעמוד המדריכים — גוף ראשון */
@@ -89,12 +89,12 @@ export function guidesAlmogCoachBody(
 ): string {
   if (almogNote?.trim()) return almogNote.trim();
   if (gender === 'female') {
-    return `${firstName}, הסתכלתי על ההתקדמות שלך. אם לא בטוחה במה להמשיך — אני כאן לבחור איתך את הפרק או המדריך שהכי מתאים לרגע הזה.`;
+    return `${firstName}, הסתכלתי על ההתקדמות שלך. אם לא בטוחה במה להמשיך, אני כאן לבחור איתך את הפרק או המדריך שהכי מתאים לרגע הזה.`;
   }
   if (gender === 'male') {
-    return `${firstName}, הסתכלתי על ההתקדמות שלך. אם לא בטוח במה להמשיך — אני כאן לבחור איתך את הפרק או המדריך שהכי מתאים לרגע הזה.`;
+    return `${firstName}, הסתכלתי על ההתקדמות שלך. אם לא בטוח במה להמשיך, אני כאן לבחור איתך את הפרק או המדריך שהכי מתאים לרגע הזה.`;
   }
-  return `${firstName}, הסתכלתי על ההתקדמות שלך. אם לא ברור במה להמשיך — אני כאן לבחור איתך את הפרק או המדריך שהכי מתאים לרגע הזה.`;
+  return `${firstName}, הסתכלתי על ההתקדמות שלך. אם לא ברור במה להמשיך, אני כאן לבחור איתך את הפרק או המדריך שהכי מתאים לרגע הזה.`;
 }
 
 /** טקסט אלמוג בעמוד מדריך בודד */
@@ -106,12 +106,12 @@ export function guideDetailAlmogBody(
 ): string {
   if (almogNote?.trim()) return almogNote.trim();
   if (gender === 'female') {
-    return `${firstName}, לפני שממשיכים ב"${courseTitle}" — בואי נעצור רגע: מה חשוב לקחת מכאן, איפה להתחיל, ואיך לחבר את זה להרגלים שלך.`;
+    return `${firstName}, לפני שממשיכים ב"${courseTitle}", בואי נעצור רגע: מה חשוב לקחת מכאן, איפה להתחיל, ואיך לחבר את זה להרגלים שלך.`;
   }
   if (gender === 'male') {
-    return `${firstName}, לפני שממשיכים ב"${courseTitle}" — בוא נעצור רגע: מה חשוב לקחת מכאן, איפה להתחיל, ואיך לחבר את זה להרגלים שלך.`;
+    return `${firstName}, לפני שממשיכים ב"${courseTitle}", בוא נעצור רגע: מה חשוב לקחת מכאן, איפה להתחיל, ואיך לחבר את זה להרגלים שלך.`;
   }
-  return `${firstName}, לפני שממשיכים ב"${courseTitle}" — נעצור רגע: מה חשוב לקחת מכאן, איפה להתחיל, ואיך לחבר את זה להרגלים שלך.`;
+  return `${firstName}, לפני שממשיכים ב"${courseTitle}", נעצור רגע: מה חשוב לקחת מכאן, איפה להתחיל, ואיך לחבר את זה להרגלים שלך.`;
 }
 
 /** CTA "התחל ללמוד" / "המשך ללמוד" */
@@ -129,12 +129,12 @@ export function guideLearnCta(gender: ProfileGender, isStart: boolean): string {
 /** באנר "בוא נמשיך ללמוד" */
 export function guidesContinueBanner(gender: ProfileGender): { title: string; subtitle: string } {
   if (gender === 'female') {
-    return { title: '⚡ בואי נמשיך ללמוד!', subtitle: 'יש פרקים שמחכים לך' };
+    return { title: 'בואי נמשיך ללמוד!', subtitle: 'יש פרקים שמחכים לך' };
   }
   if (gender === 'male') {
-    return { title: '⚡ בוא נמשיך ללמוד!', subtitle: 'יש פרקים שמחכים לך' };
+    return { title: 'בוא נמשיך ללמוד!', subtitle: 'יש פרקים שמחכים לך' };
   }
-  return { title: '⚡ ממשיכים ללמוד!', subtitle: 'יש פרקים שמחכים לך' };
+  return { title: 'ממשיכים ללמוד!', subtitle: 'יש פרקים שמחכים לך' };
 }
 
 /** כותרת תיבת אלמוג בפרק — גוף ראשון */
@@ -190,9 +190,9 @@ export function lessonBackToReadLabel(): string {
 
 /** כותרת משנה חמה ברשימת פרקים */
 export function guideChaptersSubtitle(gender: ProfileGender): string {
-  if (gender === 'female') return 'כל פרק הוא צעד קטן — בקצב שנוח לך';
-  if (gender === 'male') return 'כל פרק הוא צעד קטן — בקצב שנוח לך';
-  return 'כל פרק הוא צעד קטן — בקצב שנוח לכם';
+  if (gender === 'female') return 'כל פרק הוא צעד קטן, בקצב שנוח לך';
+  if (gender === 'male') return 'כל פרק הוא צעד קטן, בקצב שנוח לך';
+  return 'כל פרק הוא צעד קטן, בקצב שנוח לכם';
 }
 
 /** טקסט אלמוג בפרק — מותאם מגדר */
@@ -230,21 +230,21 @@ export function progressPageAlmogHeroBody(
   seed = 0
 ): string {
   const female = [
-    `${firstName}, הסתכלתי על מה שעשית — ויש פה דברים ששווה לחגוג.`,
+    `${firstName}, הסתכלתי על מה שעשית, ויש פה דברים ששווה לחגוג.`,
     `${firstName}, זה לא מבחן. זה סיכום קצר של הצעדים שלך, בלי רעש.`,
-    `${firstName}, כל נקודה כאן היא רמז — לא שיפוט. בואי נמשיך בקצב שנוח לך.`,
+    `${firstName}, כל נקודה כאן היא רמז, לא שיפוט. בואי נמשיך בקצב שנוח לך.`,
     `${firstName}, אני גאה בך על ההתמדה. בואי נראה יחד מה כבר עובד.`,
   ];
   const male = [
-    `${firstName}, הסתכלתי על מה שעשית — ויש פה דברים ששווה לחגוג.`,
+    `${firstName}, הסתכלתי על מה שעשית, ויש פה דברים ששווה לחגוג.`,
     `${firstName}, זה לא מבחן. זה סיכום קצר של הצעדים שלך, בלי רעש.`,
-    `${firstName}, כל נקודה כאן היא רמז — לא שיפוט. בוא נמשיך בקצב שנוח לך.`,
+    `${firstName}, כל נקודה כאן היא רמז, לא שיפוט. בוא נמשיך בקצב שנוח לך.`,
     `${firstName}, אני גאה בך על ההתמדה. בוא נראה יחד מה כבר עובד.`,
   ];
   const neutral = [
-    `${firstName}, הסתכלתי על מה שעשית — ויש פה דברים ששווה לחגוג.`,
+    `${firstName}, הסתכלתי על מה שעשית, ויש פה דברים ששווה לחגוג.`,
     `${firstName}, זה לא מבחן. זה סיכום קצר של הצעדים שלך, בלי רעש.`,
-    `${firstName}, כל נקודה כאן היא רמז — לא שיפוט. ממשיכים בקצב שנוח לך.`,
+    `${firstName}, כל נקודה כאן היא רמז, לא שיפוט. ממשיכים בקצב שנוח לך.`,
     `${firstName}, אני גאה בך על ההתמדה. נראה יחד מה כבר עובד.`,
   ];
   const pool = gender === 'female' ? female : gender === 'male' ? male : neutral;
@@ -253,9 +253,9 @@ export function progressPageAlmogHeroBody(
 
 /** כותרת משנה לסקשן סטטיסטיקות */
 export function progressStatsSectionSubtitle(gender: ProfileGender): string {
-  if (gender === 'female') return 'המספרים שלך — בקצרה ובבהירות';
-  if (gender === 'male') return 'המספרים שלך — בקצרה ובבהירות';
-  return 'המספרים שלך — בקצרה ובבהירות';
+  if (gender === 'female') return 'המספרים שלך, בקצרה ובבהירות';
+  if (gender === 'male') return 'המספרים שלך, בקצרה ובבהירות';
+  return 'המספרים שלך, בקצרה ובבהירות';
 }
 
 /** ברכת פתיחה בעמוד היסטוריית משימות */
@@ -270,22 +270,22 @@ export function historyPageAlmogHeroBody(
   seed = 0
 ): string {
   const female = [
-    `${firstName}, כל שורה כאן היא הוכחה שאת בתנועה. זה לא על שלמות — זה על כיוון.`,
+    `${firstName}, כל שורה כאן היא הוכחה שאת בתנועה. זה לא על שלמות, זה על כיוון.`,
     `${firstName}, הנתונים האלו מספרים סיפור. בואי נקרא אותו יחד ונבין מה עובד לך.`,
-    `${firstName}, גם הימים ה"חלקיים" נמצאים כאן בכוונה — כי כל ניסיון הוא צעד קדימה.`,
-    `${firstName}, הסתכלתי על הנתונים שלך — יש כאן הרבה יותר ממה שנראה במבט ראשון.`,
+    `${firstName}, גם הימים ה"חלקיים" נמצאים כאן בכוונה, כי כל ניסיון הוא צעד קדימה.`,
+    `${firstName}, הסתכלתי על הנתונים שלך, יש כאן הרבה יותר ממה שנראה במבט ראשון.`,
   ];
   const male = [
-    `${firstName}, כל שורה כאן היא הוכחה שאתה בתנועה. זה לא על שלמות — זה על כיוון.`,
+    `${firstName}, כל שורה כאן היא הוכחה שאתה בתנועה. זה לא על שלמות, זה על כיוון.`,
     `${firstName}, הנתונים האלו מספרים סיפור. בוא נקרא אותו יחד ונבין מה עובד לך.`,
-    `${firstName}, גם הימים ה"חלקיים" נמצאים כאן בכוונה — כי כל ניסיון הוא צעד קדימה.`,
-    `${firstName}, הסתכלתי על הנתונים שלך — יש כאן הרבה יותר ממה שנראה במבט ראשון.`,
+    `${firstName}, גם הימים ה"חלקיים" נמצאים כאן בכוונה, כי כל ניסיון הוא צעד קדימה.`,
+    `${firstName}, הסתכלתי על הנתונים שלך, יש כאן הרבה יותר ממה שנראה במבט ראשון.`,
   ];
   const neutral = [
-    `${firstName}, כל שורה כאן היא הוכחה שיש תנועה. זה לא על שלמות — זה על כיוון.`,
+    `${firstName}, כל שורה כאן היא הוכחה שיש תנועה. זה לא על שלמות, זה על כיוון.`,
     `${firstName}, הנתונים האלו מספרים סיפור. נקרא אותו יחד ונבין מה עובד.`,
-    `${firstName}, גם הימים ה"חלקיים" נמצאים כאן בכוונה — כי כל ניסיון הוא צעד קדימה.`,
-    `${firstName}, הסתכלתי על הנתונים שלך — יש כאן הרבה יותר ממה שנראה במבט ראשון.`,
+    `${firstName}, גם הימים ה"חלקיים" נמצאים כאן בכוונה, כי כל ניסיון הוא צעד קדימה.`,
+    `${firstName}, הסתכלתי על הנתונים שלך, יש כאן הרבה יותר ממה שנראה במבט ראשון.`,
   ];
   const pools: Partial<Record<NonNullable<ProfileGender>, string[]>> = { female, male };
   const pool = (gender ? pools[gender] : null) ?? neutral;
@@ -298,36 +298,36 @@ export function historyPageSuccessEncouragement(
   pct: number
 ): string {
   if (pct >= 80) {
-    if (gender === 'female') return `${pct}% הצלחה — את בונה הרגל אמיתי 🔥`;
-    if (gender === 'male') return `${pct}% הצלחה — אתה בונה הרגל אמיתי 🔥`;
-    return `${pct}% הצלחה — הרגל אמיתי בבנייה 🔥`;
+    if (gender === 'female') return `${pct}% הצלחה, את בונה הרגל אמיתי 🔥`;
+    if (gender === 'male') return `${pct}% הצלחה, אתה בונה הרגל אמיתי 🔥`;
+    return `${pct}% הצלחה, הרגל אמיתי בבנייה 🔥`;
   }
   if (pct >= 50) {
-    if (gender === 'female') return `${pct}% — את בדרך הנכונה, המשיכי כך`;
-    if (gender === 'male') return `${pct}% — אתה בדרך הנכונה, המשך כך`;
-    return `${pct}% — בדרך הנכונה, המשיכו כך`;
+    if (gender === 'female') return `${pct}%, את בדרך הנכונה, המשיכי כך`;
+    if (gender === 'male') return `${pct}%, אתה בדרך הנכונה, המשך כך`;
+    return `${pct}%, בדרך הנכונה, המשיכו כך`;
   }
   if (pct > 0) {
-    if (gender === 'female') return `${pct}% — כל התחלה חשובה. כל צעד נספר`;
-    if (gender === 'male') return `${pct}% — כל התחלה חשובה. כל צעד נספר`;
-    return `${pct}% — כל התחלה חשובה. כל צעד נספר`;
+    if (gender === 'female') return `${pct}%, כל התחלה חשובה. כל צעד נספר`;
+    if (gender === 'male') return `${pct}%, כל התחלה חשובה. כל צעד נספר`;
+    return `${pct}%, כל התחלה חשובה. כל צעד נספר`;
   }
-  if (gender === 'female') return 'עוד לא התחלת — ואין רגע טוב יותר מעכשיו';
-  if (gender === 'male') return 'עוד לא התחלת — ואין רגע טוב יותר מעכשיו';
-  return 'עוד לא התחלתם — ואין רגע טוב יותר מעכשיו';
+  if (gender === 'female') return 'עוד לא התחלת, ואין רגע טוב יותר מעכשיו';
+  if (gender === 'male') return 'עוד לא התחלת, ואין רגע טוב יותר מעכשיו';
+  return 'עוד לא התחלתם, ואין רגע טוב יותר מעכשיו';
 }
 
 /** הודעה דינמית על ימים עם ביצוע חלקי */
 export function progressPartialDaysMessage(count: number): string {
   if (count <= 0) return '';
   if (count === 1) {
-    return 'יום אחד עם ביצוע חלקי — גם ניסיון חשוב, וכל צעד קטן נספר.';
+    return 'יום אחד עם ביצוע חלקי, גם ניסיון חשוב, וכל צעד קטן נספר.';
   }
   if (count === 2) {
-    return 'שני ימים עם התקדמות חלקית — זה בדיוק איך הרגלים נבנים, לא בקפיצה אחת.';
+    return 'שני ימים עם התקדמות חלקית, זה בדיוק איך הרגלים נבנים, לא בקפיצה אחת.';
   }
   if (count <= 5) {
-    return `${count} ימים עם ביצוע חלקי — כל צעד קטן מצטבר למשהו גדול יותר.`;
+    return `${count} ימים עם ביצוע חלקי, כל צעד קטן מצטבר למשהו גדול יותר.`;
   }
-  return `${count} ימים עם התקדמות חלקית — לא מוותרים, וזה מה שבאמת משנה.`;
+  return `${count} ימים עם התקדמות חלקית, לא מוותרים, וזה מה שבאמת משנה.`;
 }

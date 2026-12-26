@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { ParentAccountNotice } from '@/lib/module-api/legal/components-legal-ParentAccountNotice';
 import { motion } from 'framer-motion';
 import {
-  User, Award, BookOpen, Flame, LogOut, ChevronLeft, Shield, Settings, Save, X, Bell,
+  User, Award, BookOpen, Flame, LogOut, ChevronDown, ChevronLeft, Shield, Settings, Save, X, Bell,
   MessageCircle, Pencil, Camera, ShoppingBag, ExternalLink,
 } from 'lucide-react';
 import { PARENT_PURCHASES_HREF, PARENT_PURCHASES_LABEL, PARENT_PURCHASES_HINT } from '../../lib/central/parent-links';
@@ -26,6 +26,9 @@ import {
   memberSinceLabel,
 } from '@/lib/profile/personalized-copy';
 import { buildProfileSummaryRows } from '@/lib/onboarding/profile-summary-rows';
+import { MemberPage, MemberPageHeader } from '@/components/shared/MemberPage';
+import { CardSeam } from '@/components/shared/SectionTitle';
+import { SectionTabs } from '@/components/shared/SectionTabs';
 
 interface ProfileData {
   id: string;
@@ -54,6 +57,8 @@ interface ProfilePageClientProps {
   totalCompleted: number;
   enrolledCount: number;
   rhythm: ProfileRhythmInitial;
+  /** כרטיס המנוי, מרונדר בשרת */
+  planCard?: React.ReactNode;
   /** סשן קישור דמו פעיל — מציג «משתמש דמו» וחוסם קישור לפאנל ניהול */
   isDemoAccess?: boolean;
 }
@@ -74,6 +79,7 @@ export function ProfilePageClient({
   totalCompleted,
   enrolledCount,
   rhythm,
+  planCard,
   isDemoAccess = false,
 }: ProfilePageClientProps) {
   const router = useRouter();
@@ -192,62 +198,31 @@ export function ProfilePageClient({
   };
 
   return (
-    <div className="min-h-full">
-      <div className="container-mobile py-6 pt-6 md:pt-16 pb-10 space-y-5">
-
-        <motion.div
-          dir="rtl"
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="crystal-header rounded-3xl px-5 py-5 relative overflow-hidden"
-        >
-          <div
-            className="absolute inset-0 opacity-30 pointer-events-none"
-            style={{
-              background: 'radial-gradient(circle at 80% 20%, rgba(246,242,233,0.35) 0%, transparent 55%)',
-            }}
-          />
-
-          <button
-            type="button"
-            onClick={() => setIsSettingsOpen(true)}
-            className="absolute inset-e-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-2xl text-on-dark transition hover:scale-[1.03] active:scale-95"
-            style={{
-              background: 'rgba(246,242,233,0.12)',
-              border: '1px solid rgba(246,242,233,0.25)',
-              backdropFilter: 'blur(10px)',
-            }}
-            aria-label="הגדרות"
-          >
-            <Settings className="h-4 w-4" />
-          </button>
-
-          <div className="relative w-full pe-12">
-            <h1 className="text-2xl font-black text-on-dark tracking-tight text-start w-full">
-              הפרופיל שלי
-            </h1>
-            <p className="mt-2 text-[15px] font-semibold leading-relaxed text-on-dark/95 text-start w-full">
-              {profileSubtitle(profile?.gender ?? null, firstName)}
-            </p>
-          </div>
-
-          <div className="relative z-10 mt-4 flex justify-center px-1">
+    <>
+      <MemberPage>
+        <MemberPageHeader
+          title="הפרופיל שלי"
+          subtitle={profileSubtitle(profile?.gender ?? null, firstName)}
+          corner={
             <button
               type="button"
-              onClick={() => setIsChatOpen(true)}
-              className="inline-flex w-full max-w-[280px] items-center justify-center rounded-2xl px-4 py-3 text-sm font-bold text-on-dark transition hover:scale-[1.01] active:scale-[0.99]"
-              style={{
-                background: 'rgba(246,242,233,0.14)',
-                border: '1px solid rgba(246,242,233,0.28)',
-                backdropFilter: 'blur(12px)',
-                boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.2)',
-              }}
-              aria-label="עדכון פרופיל בשיחה עם אלמוג"
+              onClick={() => setIsSettingsOpen(true)}
+              className="hero-glass inline-flex size-11 shrink-0 items-center justify-center rounded-2xl transition active:scale-95"
+              aria-label="הגדרות"
             >
-              {profileChatCta(profile?.gender ?? null)}
+              <Settings className="h-5 w-5" />
             </button>
-          </div>
-        </motion.div>
+          }
+        >
+          <button
+            type="button"
+            onClick={() => setIsChatOpen(true)}
+            className="hero-glass mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-2xl px-4 text-sm font-bold transition active:scale-[0.99]"
+            aria-label="עדכון פרופיל בשיחה עם אלמוג"
+          >
+            {profileChatCta(profile?.gender ?? null)}
+          </button>
+        </MemberPageHeader>
 
         <OnboardingChat
           open={isChatOpen}
@@ -271,7 +246,7 @@ export function ProfilePageClient({
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.08 }}
-          className="crystal-surface rounded-3xl p-5"
+          className="crystal-surface rounded-[22px] p-5"
         >
           <div className="flex items-center gap-4">
             <button
@@ -314,15 +289,15 @@ export function ProfilePageClient({
                 <button
                   type="button"
                   onClick={() => openEdit('name')}
-                  className="shrink-0 p-1.5 rounded-lg text-ink-500 hover:text-primary-600 hover:bg-primary-50 transition"
+                  className="shrink-0 p-1.5 rounded-lg text-ink-soft hover:text-primary-600 hover:bg-primary-50 transition"
                   aria-label="ערוך שם"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <p className="text-sm text-ink-500 line-clamp-1">{email}</p>
+              <p className="text-sm text-ink-soft line-clamp-1">{email}</p>
               <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                <span className="text-xs font-semibold text-ink-500">דרגת משתמש:</span>
+                <span className="text-xs font-semibold text-ink-soft">דרגת משתמש:</span>
                 {isDemoAccess ? (
                   <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-accent-100 text-accent-900 border border-accent-200">
                     <Shield className="w-3 h-3" /> משתמש דמו
@@ -340,13 +315,13 @@ export function ProfilePageClient({
                     <Shield className="w-3 h-3" /> משתמש
                   </span>
                 )}
-                <span className="text-xs text-ink-500 flex items-center gap-1">
+                <span className="text-xs text-ink-soft flex items-center gap-1">
                   {memberSinceLabel(profile?.gender ?? null, memberSince)}
                   {genderLabel(profile?.gender ?? null) ? ` · ${genderLabel(profile?.gender ?? null)}` : ''}
                   <button
                     type="button"
                     onClick={() => openEdit('gender')}
-                    className="p-0.5 rounded text-ink-500 hover:text-primary-600 relative after:absolute after:-inset-1.5 after:content-['']"
+                    className="p-0.5 rounded text-ink-soft hover:text-primary-600 relative after:absolute after:-inset-1.5 after:content-['']"
                     aria-label="ערוך מגדר"
                   >
                     <Pencil className="h-3 w-3" />
@@ -375,15 +350,27 @@ export function ProfilePageClient({
                 <s.icon className="w-4 h-4" style={{ color: s.color }} strokeWidth={2.4} />
               </div>
               <p className="text-xl font-black text-ink-900 tabular-nums">{s.value}</p>
-              <p className="text-xs text-ink-500 mt-0.5 leading-tight">{s.label}</p>
+              <p className="text-xs text-ink-soft mt-0.5 leading-tight">{s.label}</p>
             </div>
           ))}
         </motion.div>
 
+        <SectionTabs
+          label="אזורי הפרופיל"
+          tabs={[
+            {
+              id: 'details',
+              label: 'הנתונים שלי',
+              panel: (
+                <>
+        <section>
+        <h2 className="sr-only">הנתונים שלי</h2>
         <ProfileRhythmCard
           initial={rhythm}
           onSaved={() => startTransition(() => router.refresh())}
         />
+
+        {summaryRows.length > 0 ? <CardSeam /> : null}
 
         {summaryRows.length > 0 && (
           <motion.div
@@ -391,10 +378,10 @@ export function ProfilePageClient({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.18 }}
-            className="crystal-surface rounded-3xl overflow-hidden"
+            className="crystal-surface rounded-[22px] overflow-hidden"
           >
-            <div className="px-5 pt-4 pb-2 flex items-center justify-between">
-              <h3 className="font-bold text-ink-900 flex items-center gap-2">
+            <div className="px-4 pt-4 pb-2 flex items-center justify-between">
+              <h3 className="font-display text-base font-black text-ink flex items-center gap-2">
                 <User className="w-4 h-4 text-primary-600" />
                 מה שאלמוג יודע עלייך
               </h3>
@@ -407,9 +394,9 @@ export function ProfilePageClient({
                 עדכן
               </button>
             </div>
-            <div className="crystal-divider mx-5" />
-            <div className="px-5 py-3 space-y-1">
-              {summaryRows.map((row) => (
+            <div className="crystal-divider mx-4" />
+            <div className="px-4 py-3 space-y-1">
+              {summaryRows.slice(0, 4).map((row) => (
                 <EditableInfoRow
                   key={row.label}
                   label={row.label}
@@ -423,99 +410,122 @@ export function ProfilePageClient({
                   }
                 />
               ))}
+              <details className="group">
+                <summary className="member-well mt-2 flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold text-primary-900 [&::-webkit-details-marker]:hidden">
+                  <span className="group-open:hidden">כל הפרטים</span>
+                  <span className="hidden group-open:inline">להציג פחות</span>
+                  <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="space-y-1 pt-2">
+{summaryRows.slice(4).map((row) => (
+                    <EditableInfoRow
+                      key={row.label}
+                      label={row.label}
+                      value={row.value}
+                      onEdit={
+                        row.label === 'שם'
+                          ? () => openEdit('name')
+                          : row.label === 'מין'
+                            ? () => openEdit('gender')
+                            : () => setIsChatOpen(true)
+                      }
+                    />
+                  ))}
+                  {profile?.height_cm ? (
+                    <EditableInfoRow label="גובה" value={`${profile.height_cm} ס"מ`} onEdit={() => setIsChatOpen(true)} />
+                  ) : null}
+                  {profile?.activity_level ? (
+                    <EditableInfoRow
+                      label="רמת פעילות"
+                      value={activityLabels[profile.activity_level] ?? profile.activity_level}
+                      onEdit={() => setIsChatOpen(true)}
+                    />
+                  ) : null}
+                </div>
+              </details>
             </div>
           </motion.div>
         )}
-
-        {(profile?.height_cm || profile?.activity_level) && (
-          <motion.div
-            dir="rtl"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="crystal-surface rounded-3xl overflow-hidden"
-          >
-            <div className="px-5 pt-4 pb-2">
-              <h3 className="font-bold text-ink-900">מדדים נוספים</h3>
-            </div>
-            <div className="crystal-divider mx-5" />
-            <div className="px-5 py-3 space-y-1">
-              {profile?.height_cm ? (
-                <EditableInfoRow
-                  label="גובה"
-                  value={`${profile.height_cm} ס"מ`}
-                  onEdit={() => setIsChatOpen(true)}
-                />
-              ) : null}
-              {profile?.activity_level ? (
-                <EditableInfoRow
-                  label="רמת פעילות"
-                  value={activityLabels[profile.activity_level] ?? profile.activity_level}
-                  onEdit={() => setIsChatOpen(true)}
-                />
-              ) : null}
-            </div>
-          </motion.div>
-        )}
-
+        </section>
+                </>
+              ),
+            },
+            {
+              id: 'shortcuts',
+              label: 'קיצורי דרך',
+              panel: (
+                <>
+        <section>
+        <h2 className="sr-only">קיצורי דרך</h2>
         <motion.div
           dir="rtl"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.24 }}
-          className="crystal-surface rounded-3xl overflow-hidden"
+          className="crystal-surface rounded-[22px] overflow-hidden"
         >
-          <div className="px-5 pt-4 pb-2">
-            <h3 className="font-bold text-ink-900">ניווט מהיר</h3>
-          </div>
-          <div className="crystal-divider mx-5" />
           {navItems.map((item, idx, arr) => (
             <Link
               key={`${item.href}-${item.label}`}
               href={item.href}
               prefetch
-              className="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-primary-50/60"
-              style={idx < arr.length - 1 ? { borderBottom: '1px solid rgba(6,78,59,0.06)' } : {}}
+              className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-primary-50/60"
+              style={idx < arr.length - 1 ? { borderBottom: '1px solid rgba(11,74,92,0.12)' } : {}}
             >
               <div className="crystal-pill w-9 h-9 rounded-xl flex items-center justify-center text-lg flex-shrink-0">
                 {item.emoji}
               </div>
               <span className="flex-1 text-sm font-semibold text-ink-700 text-start">{item.label}</span>
-              <ChevronLeft className="w-4 h-4 text-ink-500" />
+              <ChevronLeft className="w-4 h-4 text-ink-soft" />
             </Link>
           ))}
           <a
             href={PARENT_PURCHASES_HREF}
-            className="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-primary-50/60 border-t border-primary-50"
+            className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-primary-50/60 border-t border-primary-950/10"
           >
             <div className="crystal-pill w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0">
               <ShoppingBag className="w-4 h-4 text-primary-800" />
             </div>
             <span className="flex-1 min-w-0 text-start">
               <span className="block text-sm font-semibold text-ink-700">{PARENT_PURCHASES_LABEL}</span>
-              <span className="block text-xs text-ink-500">{PARENT_PURCHASES_HINT}</span>
+              <span className="block text-xs text-ink-soft">{PARENT_PURCHASES_HINT}</span>
             </span>
-            <ExternalLink aria-hidden="true" className="w-4 h-4 text-ink-500" />
+            <ExternalLink aria-hidden="true" className="w-4 h-4 text-ink-soft" />
           </a>
           <Link
             href="/settings/almog"
-            className="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-primary-50/60 border-t border-primary-50"
+            className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-primary-50/60 border-t border-primary-950/10"
           >
             <div className="crystal-pill w-9 h-9 rounded-xl flex items-center justify-center text-lg">
               🔔
             </div>
             <span className="flex-1 text-sm font-semibold text-ink-700 text-start">התראות מאלמוג</span>
-            <Bell className="w-4 h-4 text-ink-500" />
+            <Bell className="w-4 h-4 text-ink-soft" />
           </Link>
         </motion.div>
-
+        </section>
+                </>
+              ),
+            },
+            {
+              id: 'account',
+              label: 'החשבון שלי',
+              panel: (
+                <>
+        <section>
+        <h2 className="sr-only">החשבון שלי</h2>
+        <div>
+        {planCard}
+        <CardSeam />
+        <ParentAccountNotice />
+        <CardSeam />
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.28 }}>
           <button
             onClick={handleSignOut}
             disabled={isSigningOut}
-            className="w-full flex items-center justify-center gap-2 rounded-2xl p-4 font-bold text-coral-700 transition-all active:scale-98"
+            className="w-full flex items-center justify-center gap-2 rounded-[22px] p-4 font-bold text-coral-800 transition-all active:scale-98"
             style={{
-              background: 'linear-gradient(135deg, rgba(246,242,233,0.95), rgba(232,232,237,0.88))',
+              background: 'var(--member-glass)',
               border: '1px solid rgba(248,113,113,0.35)',
             }}
           >
@@ -530,11 +540,16 @@ export function ProfilePageClient({
             <p className="mt-2 text-center text-sm font-semibold text-coral-600">{signOutError}</p>
           ) : null}
         </motion.div>
-
-        <ParentAccountNotice />
+        </div>
+        </section>
+                </>
+              ),
+            },
+          ]}
+        />
 
         <LegalLinksRow tone="light" className="pt-2 pb-1" />
-      </div>
+      </MemberPage>
 
       <AnimatedDialog
         open={editField !== null}
@@ -612,7 +627,7 @@ export function ProfilePageClient({
           </button>
         </div>
       </AnimatedDialog>
-    </div>
+    </>
   );
 }
 
@@ -628,11 +643,11 @@ function EditableInfoRow({
   return (
     <div className="flex items-center justify-between py-2 group">
       <div className="flex items-center gap-1.5 min-w-0">
-        <span className="text-sm text-ink-500 shrink-0">{label}</span>
+        <span className="text-sm text-ink-soft shrink-0">{label}</span>
         <button
           type="button"
           onClick={onEdit}
-          className="p-1 rounded-md text-ink-500 opacity-60 group-hover:opacity-100 group-hover:text-primary-600 transition relative after:absolute after:-inset-1.5 after:content-['']"
+          className="p-1 rounded-md text-ink-soft opacity-60 group-hover:opacity-100 group-hover:text-primary-600 transition relative after:absolute after:-inset-1.5 after:content-['']"
           aria-label={`ערוך ${label}`}
         >
           <Pencil className="h-3 w-3" />

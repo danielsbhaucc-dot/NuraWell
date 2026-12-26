@@ -7714,9 +7714,14 @@ html:has(main.lr-page), html:has(main.lr-page) body { background-color: #071210;
 }
 
 /* ── Home sheet + its dialogs: same light page, but tinted, so the glass cards on it are visible (owner: no cream on cream) ── */
+:root {
+  --member-glass: linear-gradient(165deg, rgba(226, 238, 240, 0.72) 0%, rgba(214, 230, 234, 0.42) 100%);
+  --member-well: rgba(158, 187, 193, 0.34);
+}
 @media screen {
-  .home-sheet {
+  .home-sheet, .member-sheet {
     background:
+      var(--sheet-fade, linear-gradient(transparent, transparent)),
       radial-gradient(22rem 18rem at 104% 6rem, rgba(45, 178, 170, 0.34), transparent 70%),
       radial-gradient(22rem 20rem at -8% 26rem, rgba(247, 178, 92, 0.3), transparent 70%),
       radial-gradient(22rem 20rem at 108% 46rem, rgba(150, 124, 230, 0.28), transparent 70%),
@@ -7724,7 +7729,8 @@ html:has(main.lr-page), html:has(main.lr-page) body { background-color: #071210;
       #cfdcde;
   }
   /* no backdrop-filter on in-flow cards (scroll flicker on phones): the page shows through the fill itself */
-  .home-sheet :is(.glass-surface, .glass-surface-home) {
+  .home-sheet :is(.glass-surface, .glass-surface-home),
+  .member-sheet :is(.glass-surface, .glass-surface-home, .glass, .glass-card, .glass-card-strong, .crystal-surface, .crystal-stat, .progress-glass-stat, .guide-glass-card, .member-card:not([data-highlight='true'])) {
     /* cool clear glass: the owner rejected both near-white and yellowish cream here (2026-12-25) */
     background: linear-gradient(165deg, rgba(226, 238, 240, 0.72) 0%, rgba(214, 230, 234, 0.42) 100%);
     border: 1px solid rgba(232, 241, 243, 0.85);
@@ -7734,8 +7740,37 @@ html:has(main.lr-page), html:has(main.lr-page) body { background-color: #071210;
       0 14px 28px -14px rgba(8, 52, 66, 0.38),
       0 2px 5px rgba(8, 52, 66, 0.07);
   }
+  /* ── Every other member screen: the same page and glass as home. Light tokens turn into cool glass tones
+        inside the sheet only, so dark, public and Ops screens keep their own look. ── */
+  .member-sheet {
+    /* short pages end inside a glow: fade it out so the page has no hard edge above the bottom bar */
+    --sheet-fade: linear-gradient(0deg, #cfdcde 1rem, rgba(207, 220, 222, 0) 12rem);
+    --color-background: #cfdcde;
+    --color-background-soft: #c3d3d7;
+    --color-background-card: #d6e4e7;
+    --color-surface: #d6e4e7;
+    --color-surface-elevated: #d9e6e9;
+    --color-surface-sunken: #c3d3d7;
+    --color-glass: #d6e4e7;
+    --color-glass-hi: #d9e6e9;
+    --color-hairline: #a8bfc5;
+    --color-hero-card: #d3e2e5;
+    --color-hero-card-line: #a8bfc5;
+  }
+  /* wells and tags inside a glass card: one step deeper than the card, never the same fill */
+  .member-sheet :is(.crystal-pill, .glass-inset, .glass-pill, .glass-inset-home, .glass-inset-emerald, .guide-mode-switch, .member-well) {
+    background: var(--member-well);
+    border: 1px solid rgba(11, 74, 92, 0.14);
+    box-shadow: none;
+  }
+  /* The one hero of the member app: petrol to teal, as on home. */
+  .member-hero {
+    background: linear-gradient(155deg, #0b4a5c 0%, #0a7177 32%, #0d9488 64%, #10a583 86%, #2fc492 100%);
+    box-shadow: inset 0 1px 0 rgba(246, 242, 233, 0.2);
+  }
+  .section-line { background: linear-gradient(90deg, transparent, rgba(10, 106, 112, 0.6)); }
   /* Separator between two cards: a sprig (two leaves, amber seed) between fading lines. An empty part draws nothing. */
-  .home-divider, .home-part:not(:empty) ~ .home-part:not(:empty)::before {
+  .home-divider, .home-part:not(:empty) ~ .home-part:not(:empty)::before, .leaf-before:not(:empty)::before {
     content: '';
     display: block;
     height: 20px;
@@ -7746,6 +7781,18 @@ html:has(main.lr-page), html:has(main.lr-page) body { background-color: #071210;
       linear-gradient(270deg, transparent, rgba(10, 106, 112, 0.6)) right center / calc(50% - 36px) 2px no-repeat;
   }
   .home-divider { margin: 0; }
+  .leaf-before:not(:empty)::before { margin: 0 0 24px; }
+  /* Repeated cards of one list: a thin fading line with a small bead, lighter than the leaf between topics. */
+  .member-list > li:not([hidden]) + li:not([hidden])::before,
+  .member-seam {
+    content: '';
+    display: block;
+    height: 24px;
+    background:
+      radial-gradient(circle, #0d9488 0 2.5px, transparent 3px) center / 12px 12px no-repeat,
+      linear-gradient(90deg, transparent, rgba(10, 106, 112, 0.45)) left center / calc(50% - 12px) 1px no-repeat,
+      linear-gradient(270deg, transparent, rgba(10, 106, 112, 0.45)) right center / calc(50% - 12px) 1px no-repeat;
+  }
   /* bubbles on the hero: real frosted glass */
   .hero-glass {
     background: linear-gradient(160deg, rgba(4, 50, 60, 0.66) 0%, rgba(4, 50, 60, 0.54) 100%);
@@ -7758,7 +7805,7 @@ html:has(main.lr-page), html:has(main.lr-page) body { background-color: #071210;
   .sos-breathe { animation: sos-breathe 8s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) { .sos-breathe { animation: none; } }
   @media (max-width: 767px) {
-    .min-h-screen.bg-dashboard:has(.home-sheet) { background-color: #cfdcde; --color-nav: #dde7e8; }
+    .min-h-screen.bg-dashboard:has(.home-sheet, .member-sheet) { background-color: #cfdcde; --color-nav: #dde7e8; }
   }
 }
 

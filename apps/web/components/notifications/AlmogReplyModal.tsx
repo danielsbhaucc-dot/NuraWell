@@ -91,7 +91,7 @@ export function AlmogReplyModal() {
             boxShadow: '0 -24px 60px rgba(6,78,59,0.45)',
           }}
         >
-          <Drawer.Title className="sr-only">השב לאלמוג</Drawer.Title>
+          <Drawer.Title className="sr-only">לענות לאלמוג</Drawer.Title>
           <Drawer.Description className="sr-only">תיבת תגובה מהירה להתראה מאלמוג</Drawer.Description>
 
           {detail && (
@@ -116,7 +116,7 @@ export function AlmogReplyModal() {
                     }}
                   />
                   <div>
-                    <p className="text-base font-black leading-tight">השב לאלמוג</p>
+                    <p className="text-base font-black leading-tight">לענות לאלמוג</p>
                     <p className="text-[12px] text-primary-50/85">כמו בווטסאפ — תשובה קצרה</p>
                   </div>
                 </div>

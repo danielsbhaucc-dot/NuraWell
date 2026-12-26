@@ -4,7 +4,7 @@ import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   FileCheck, RotateCcw, BookOpen, Download, CheckCircle2,
-  ChevronDown, ExternalLink, Award, Sparkles, ListChecks, Heart,
+  ChevronDown, ExternalLink, Award, Route, ListChecks, Heart,
   Check, X,
 } from 'lucide-react';
 import type {
@@ -65,10 +65,10 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
   };
 
   const getScoreMessage = (score: number) => {
-    if (score >= 90) return 'וואו — שליטה ממש מרשימה! אני גאה בך.';
+    if (score >= 90) return 'וואו, שליטה ממש מרשימה! אני גאה בך.';
     if (score >= 70) return 'מצוין! הבנת את רוב החומר, וזה בדיוק מה שרציתי.';
-    if (score >= 50) return 'לא רע בכלל — בפעם הבאה נחזק עוד קצת יחד.';
-    return 'בוא נצפה שוב וננסה יחד — אני איתך.';
+    if (score >= 50) return 'לא רע בכלל, בפעם הבאה נחזק עוד קצת יחד.';
+    return 'בוא נצפה שוב וננסה יחד, אני איתך.';
   };
 
   const WEEKDAY_HE = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'] as const;
@@ -81,7 +81,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
 
   const glassPanelStyle: CSSProperties = {
     background:
-      'linear-gradient(165deg, rgba(246,242,233,0.92) 0%, rgba(232,232,237,0.55) 38%, rgba(246,242,233,0.88) 100%)',
+      'var(--member-glass)',
     backdropFilter: 'blur(28px) saturate(1.35)',
     WebkitBackdropFilter: 'blur(28px) saturate(1.35)',
     boxShadow:
@@ -143,7 +143,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                 <LessonScoreRing percent={overallScore} />
                 <div className="text-center sm:text-start flex flex-col items-center sm:items-end gap-2 min-w-0">
                   <div className="text-4xl sm:text-5xl leading-none drop-shadow-xs">{getScoreEmoji(overallScore)}</div>
-                  <p className="text-on-dark/95 font-bold text-[15px] sm:text-base leading-snug max-w-[240px] sm:max-w-xs">
+                  <p className="text-on-dark/95 font-bold text-base sm:text-base leading-snug max-w-[240px] sm:max-w-xs">
                     {getScoreMessage(overallScore)}
                   </p>
                 </div>
@@ -163,7 +163,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
               <div
                 className="px-3 py-2.5 rounded-2xl flex-1 min-w-[calc(50%-6px)] sm:min-w-[120px] text-center border border-primary-900/10 shadow-xs"
                 style={{
-                  background: 'rgba(246,242,233,0.72)',
+                  background: 'var(--member-well)',
                   boxShadow: '0 4px 14px rgba(6,78,59,0.06), inset 0 1px 0 rgba(246,242,233,0.9)',
                 }}
               >
@@ -173,7 +173,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
               <div
                 className="px-3 py-2.5 rounded-2xl flex-1 min-w-[calc(50%-6px)] sm:min-w-[120px] text-center border border-primary-900/10 shadow-xs"
                 style={{
-                  background: 'rgba(246,242,233,0.68)',
+                  background: 'var(--member-well)',
                   boxShadow: '0 4px 14px rgba(6,78,59,0.06), inset 0 1px 0 rgba(246,242,233,0.88)',
                 }}
               >
@@ -184,9 +184,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                 <div
                   className="px-3 py-2.5 rounded-2xl flex-1 min-w-full sm:min-w-[120px] text-center border border-primary-900/10 shadow-xs"
                   style={{
-                    background: progress.commitment_accepted
-                      ? 'rgba(246,242,233,0.92)'
-                      : 'rgba(246,242,233,0.92)',
+                    background: 'var(--member-well)',
                     boxShadow: '0 4px 14px rgba(6,78,59,0.06), inset 0 1px 0 rgba(246,242,233,0.85)',
                   }}
                 >
@@ -231,7 +229,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
               onToggle={() => toggleAccordion('learn')}
             >
               <p
-                className="m-0 text-[16px] sm:text-[17px] leading-[1.85] text-ink-700 wrap-anywhere wrap-break-word hyphens-auto antialiased"
+                className="m-0 text-base sm:text-[17px] leading-[1.85] text-ink-700 wrap-anywhere wrap-break-word hyphens-auto antialiased"
                 lang="he"
                 style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
               >
@@ -247,7 +245,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
             <div className="w-full min-w-0 max-w-full overflow-x-clip">
             <AccordionSummarySection
               title="משימות לביצוע"
-              subtitle="בחר מה מקובל עליך כרגע — אלמוג יזכור ויתאים את ההכוונה"
+              subtitle="בחר מה מקובל עליך כרגע, אלמוג יזכור ויתאים את ההכוונה"
               headerGradient="linear-gradient(145deg, #b45309, #d97706, #f59e0b)"
               icon={<ListChecks className="h-5 w-5 text-on-dark" strokeWidth={2.2} aria-hidden />}
               isOpen={accordionOpen.tasks}
@@ -259,7 +257,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                 const status = decision?.status ?? 'pending';
                 const taskEmoji = emojiFromWellnessText(
                   `${task.title} ${task.description ?? ''}`,
-                  task.emoji || '✨'
+                  task.emoji || '🌿'
                 );
                 const { schedule, times_per_day, weekly_day, meal_timing, meal_target } =
                   resolveTaskSchedule(task);
@@ -281,9 +279,9 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
 
                 const innerBg =
                   status === 'accepted'
-                    ? 'linear-gradient(180deg, rgba(246,242,233,0.72) 0%, rgba(232,232,237,0.38) 100%)'
+                    ? 'var(--member-glass)'
                     : status === 'rejected'
-                      ? 'linear-gradient(180deg, rgba(246,242,233,0.68) 0%, rgba(255,241,242,0.42) 100%)'
+                      ? 'var(--member-glass)'
                       : 'linear-gradient(180deg, rgba(248,251,246,0.58) 0%, rgba(236,253,245,0.28) 100%)';
 
                 const accentBar =
@@ -318,7 +316,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                             <div
                               className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[18px] text-[26px]"
                               style={{
-                                background: 'linear-gradient(145deg, rgba(246,242,233,0.92), rgba(246,242,233,0.5))',
+                                background: 'var(--member-glass)',
                                 border: '1px solid rgba(246,242,233,0.85)',
                                 boxShadow: '0 6px 20px rgba(6,78,59,0.08), inset 0 1px 0 rgba(246,242,233,0.95)',
                               }}
@@ -333,7 +331,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                                     className="text-xs font-bold tracking-wide px-2 py-0.5 rounded-full border border-primary-400/45 text-primary-900"
                                     style={{
                                       background:
-                                        'linear-gradient(135deg, rgba(232,232,237,0.95), rgba(207,208,214,0.4))',
+                                        'var(--member-glass)',
                                       boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.7)',
                                     }}
                                   >
@@ -342,13 +340,13 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                                 ) : null}
                               </div>
                               <p
-                                className="font-black text-[16px] sm:text-[17px] leading-snug text-ink-800 wrap-anywhere wrap-break-word tracking-tight"
+                                className="font-black text-base sm:text-[17px] leading-snug text-ink-800 wrap-anywhere wrap-break-word tracking-tight"
                                 style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                               >
                                 {task.title}
                               </p>
                               {task.description ? (
-                                <p className="text-[13px] sm:text-[14px] text-ink-600 leading-relaxed wrap-anywhere wrap-break-word rounded-xl bg-background-card/45 px-3 py-2.5 border border-on-dark/55">
+                                <p className="text-sm sm:text-[14px] text-ink-600 leading-relaxed wrap-anywhere wrap-break-word rounded-xl bg-background-card/45 px-3 py-2.5 border border-on-dark/55">
                                   {task.description}
                                 </p>
                               ) : null}
@@ -444,7 +442,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
           <TimelineRailRow stepNum={nextTimeline()} accent="emerald">
             <AccordionSummarySection
               title="הרגלים חדשים"
-              subtitle="אלו ההרגלים של השלב — אלמוג יתבסס עליהם בשיחות"
+              subtitle="אלו ההרגלים של השלב, אלמוג יתבסס עליהם בשיחות"
               headerGradient="linear-gradient(145deg, #047857, #10b981, #34d399)"
               icon={<Heart className="h-5 w-5 text-on-dark" strokeWidth={2.2} aria-hidden />}
               isOpen={accordionOpen.habits}
@@ -495,17 +493,17 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                       <div
                         className="min-w-0 flex-1 px-4 py-3.5 flex flex-col justify-center text-start"
                         style={{
-                          background: 'linear-gradient(180deg, rgba(246,242,233,0.78) 0%, rgba(240,253,250,0.5) 100%)',
+                          background: 'var(--member-glass)',
                         }}
                       >
                         <p
-                          className="font-black text-[16px] leading-snug text-ink-800 wrap-anywhere wrap-break-word"
+                          className="font-black text-base leading-snug text-ink-800 wrap-anywhere wrap-break-word"
                           style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                         >
                           {habit.title}
                         </p>
                         {habit.description ? (
-                          <p className="mt-2 border-t border-primary-900/8 pt-2 text-[13px] sm:text-[14px] leading-relaxed text-ink-600 wrap-anywhere wrap-break-word">
+                          <p className="mt-2 border-t border-primary-900/8 pt-2 text-sm sm:text-[14px] leading-relaxed text-ink-600 wrap-anywhere wrap-break-word">
                             {habit.description}
                           </p>
                         ) : null}
@@ -578,7 +576,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
               rel="noopener noreferrer"
               className="flex items-center gap-3 p-4 rounded-2xl transition-all hover:scale-[1.01] border border-on-dark/55 shadow-md"
               style={{
-                background: 'rgba(246,242,233,0.62)',
+                background: 'var(--member-well)',
                 backdropFilter: 'blur(14px)',
                 WebkitBackdropFilter: 'blur(14px)',
                 boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.85), 0 8px 24px rgba(6,78,59,0.08)',
@@ -589,10 +587,10 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                 <Download className="w-5 h-5 text-coral-500" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[16px] font-bold text-ink-800" style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}>
+                <p className="text-base font-bold text-ink-800" style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}>
                   הורד סיכום PDF
                 </p>
-                <p className="mt-0.5 text-[13px] text-ink-600">{step.pdf_name || 'סיכום השיעור'}</p>
+                <p className="mt-0.5 text-sm text-ink-600">{step.pdf_name || 'סיכום השיעור'}</p>
               </div>
               <ExternalLink className="w-4 h-4 text-ink-500 shrink-0" />
             </a>
@@ -611,19 +609,19 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
             className="max-w-lg mx-auto w-full rounded-[24px] overflow-hidden space-y-3 p-4"
             style={{
               border: '1px solid rgba(248,251,246,0.55)',
-              background: 'linear-gradient(165deg, rgba(246,242,233,0.48) 0%, rgba(246,242,233,0.4) 100%)',
+              background: 'var(--member-glass)',
               backdropFilter: 'blur(22px)',
               WebkitBackdropFilter: 'blur(22px)',
               boxShadow: '0 14px 40px rgba(6,78,59,0.12), inset 0 1px 0 rgba(246,242,233,0.75)',
             }}
           >
-          <p className="text-center text-xs font-bold text-primary-900/80">רוצה לעבור שוב? אני איתך.</p>
+          <p className="text-center text-xs font-bold text-ink-soft">רוצה לעבור שוב? אני איתך.</p>
           <button
             type="button"
             onClick={onReplay}
             className="w-full py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-95"
             style={{
-              background: 'linear-gradient(145deg, rgba(232,232,237,0.95), rgba(207,208,214,0.65))',
+              background: 'var(--member-glass)',
               color: '#065f46',
               border: '1.5px solid rgba(16,185,129,0.35)',
               boxShadow: '0 4px 16px rgba(6,78,59,0.1)',
@@ -649,7 +647,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
               className="w-full py-4 rounded-2xl font-bold text-lg text-on-dark flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95"
               style={{ background: 'linear-gradient(135deg, #047857, #10b981)', boxShadow: '0 6px 20px rgba(16,185,129,0.3)' }}
             >
-              <Sparkles className="w-5 h-5" />
+              <Route className="w-5 h-5" aria-hidden />
               <span>חזרה למסע</span>
             </Link>
           )}
@@ -701,7 +699,7 @@ function SummaryGlassSection({
         </div>
         <div className="min-w-0 flex-1 text-start">
           <h3
-            className="text-[15px] sm:text-base font-black text-on-dark leading-snug"
+            className="text-base sm:text-base font-black text-on-dark leading-snug"
             style={{ textShadow: '0 1px 2px rgba(0,0,0,0.14)' }}
           >
             {title}
@@ -717,7 +715,7 @@ function SummaryGlassSection({
         className="px-3.5 py-4 sm:px-4 sm:py-[18px]"
         style={{
           background:
-            'linear-gradient(165deg, rgba(248,251,246,0.58) 0%, rgba(246,242,233,0.4) 52%, rgba(246,242,233,0.52) 100%)',
+            'var(--member-glass)',
           backdropFilter: 'blur(24px) saturate(1.25)',
           WebkitBackdropFilter: 'blur(24px) saturate(1.25)',
           borderTop: '1px solid rgba(246,242,233,0.62)',
@@ -853,7 +851,7 @@ function AccordionSummarySection({
           </div>
           <div className="min-w-0 flex-1 text-start">
             <h3
-              className="text-[15px] font-black leading-snug text-on-dark sm:text-base"
+              className="text-base font-black leading-snug text-on-dark sm:text-base"
               style={{ textShadow: '0 1px 2px rgba(0,0,0,0.14)' }}
             >
               {title}
@@ -877,11 +875,11 @@ function AccordionSummarySection({
             className="overflow-hidden"
           >
             <div
-              className="px-4 py-5 sm:px-5 sm:py-6 text-[16px] sm:text-[17px] leading-relaxed text-ink-700 antialiased [&_p]:leading-[1.8] [&_li]:leading-relaxed"
+              className="px-4 py-5 sm:px-5 sm:py-6 text-base sm:text-[17px] leading-relaxed text-ink-700 antialiased [&_p]:leading-[1.8] [&_li]:leading-relaxed"
               style={{
                 fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
                 background:
-                  'linear-gradient(165deg, rgba(246,242,233,0.78) 0%, rgba(246,242,233,0.92) 40%, rgba(246,242,233,0.45) 100%)',
+                  'var(--member-glass)',
                 backdropFilter: 'blur(24px) saturate(1.25)',
                 WebkitBackdropFilter: 'blur(24px) saturate(1.25)',
                 borderTop: '1px solid rgba(246,242,233,0.62)',
@@ -956,7 +954,7 @@ function ResearchItem({ research, isExpanded, onToggle }: { research: Research; 
       className="rounded-[18px] overflow-hidden border border-on-dark/70 ring-1 ring-primary-900/5"
       style={{
         background:
-          'linear-gradient(165deg, rgba(246,242,233,0.62) 0%, rgba(239,246,255,0.48) 40%, rgba(246,242,233,0.45) 100%)',
+          'var(--member-glass)',
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
         boxShadow:
@@ -973,12 +971,12 @@ function ResearchItem({ research, isExpanded, onToggle }: { research: Research; 
         />
         <div className="flex-1 min-w-0 dir-ltr text-left">
           <p
-            className="text-[15px] font-bold text-ink-800 leading-snug wrap-break-word wrap-anywhere"
+            className="text-base font-bold text-ink-800 leading-snug wrap-break-word wrap-anywhere"
             lang="en"
           >
             {research.title}
           </p>
-          <p className="mt-1 text-[13px] text-ink-500 wrap-break-word">
+          <p className="mt-1 text-sm text-ink-500 wrap-break-word">
             {research.authors} ({research.year})
           </p>
         </div>
@@ -992,10 +990,10 @@ function ResearchItem({ research, isExpanded, onToggle }: { research: Research; 
             className="overflow-hidden"
           >
             <div className="px-3.5 pb-3.5 pt-0 border-t border-on-dark/40">
-              <p className="mb-2 text-[13px] italic text-ink-500 dir-ltr text-left wrap-break-word" lang="en">
+              <p className="mb-2 text-sm italic text-ink-500 dir-ltr text-left wrap-break-word" lang="en">
                 {research.journal}
               </p>
-              <p className="mb-2 text-[15px] leading-relaxed text-ink-700 dir-ltr text-left wrap-break-word hyphens-auto" lang="en">
+              <p className="mb-2 text-base leading-relaxed text-ink-700 dir-ltr text-left wrap-break-word hyphens-auto" lang="en">
                 {research.finding}
               </p>
               {research.url && (

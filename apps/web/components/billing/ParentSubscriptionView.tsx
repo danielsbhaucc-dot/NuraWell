@@ -1,8 +1,10 @@
 import Link from 'next/link';
-import { ChevronRight, CreditCard, ExternalLink, LifeBuoy } from 'lucide-react';
+import { CreditCard, ExternalLink, LifeBuoy } from 'lucide-react';
 import { GlassCard } from '@/components/ui';
 import { cn } from '@/components/ui/cn';
 import type { SubscriptionState, SubscriptionTone, SubscriptionView } from '@/lib/central/my-subscription';
+import { MemberPage, MemberPageHeader } from '@/components/shared/MemberPage';
+import { LeafDivider } from '@/components/shared/SectionTitle';
 
 const COPY: Record<SubscriptionState, { label: string; title: string; body: string }> = {
   active: { label: 'פעיל', title: 'המנוי פעיל', body: 'הגישה לכל תחנות המסע ולאלמוג פתוחה.' },
@@ -25,15 +27,13 @@ const ROW = 'flex min-h-12 w-full items-center gap-3 px-4 py-3 text-start text-s
 export function ParentSubscriptionView({ view }: { view: SubscriptionView }) {
   const c = COPY[view.state];
   return (
-    <div className="container-mobile space-y-4 py-6 pb-10 md:pt-16" dir="rtl">
-      <Link href="/profile" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-primary-800">
-        <ChevronRight className="h-4 w-4" aria-hidden />
-        חזרה לפרופיל
-      </Link>
-      <header className="space-y-1">
-        <h1 className="text-2xl font-black text-ink">המנוי שלי</h1>
-        <p className="text-sm leading-relaxed text-ink-soft">המנוי מנוהל בחשבון הראשי, האחד לכל המוצרים. שם רואים חיובים, מחדשים או מבטלים.</p>
-      </header>
+    <MemberPage>
+      <MemberPageHeader
+        title="המנוי שלי"
+        subtitle="המנוי מנוהל בחשבון הראשי, האחד לכל המוצרים. שם רואים חיובים, מחדשים או מבטלים."
+        icon={<CreditCard className="h-6 w-6" />}
+        back={{ href: '/profile', label: 'לפרופיל', ariaLabel: 'חזרה לפרופיל' }}
+      />
 
       <GlassCard className="overflow-hidden p-0" data-testid="my-subscription" data-state={view.state}>
         <div className="flex items-start gap-3 p-4">
@@ -42,7 +42,7 @@ export function ParentSubscriptionView({ view }: { view: SubscriptionView }) {
           </div>
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-extrabold text-ink">{c.title}</h2>
+              <h2 className="text-base font-display font-black text-ink">{c.title}</h2>
               <span className={cn('inline-flex items-center rounded-full px-2.5 py-[3px] text-xs font-bold ring-1 ring-inset', TONE[view.tone])}>{c.label}</span>
             </div>
             <p className="text-sm leading-relaxed text-ink-soft">{c.body}</p>
@@ -50,7 +50,7 @@ export function ParentSubscriptionView({ view }: { view: SubscriptionView }) {
         </div>
 
         {view.buyUrl || view.manageUrl ? (
-          <div className="divide-y divide-hairline/70 border-t border-hairline/70 bg-surface/60">
+          <div className="divide-y divide-hairline/70 border-t border-hairline/70 ">
             {view.buyUrl ? (
               <a href={view.buyUrl} className={ROW} data-testid="my-subscription-buy">
                 <span className="min-w-0 flex-1">{view.state === 'expired' ? 'חידוש המנוי' : 'רכישת מנוי'}</span>
@@ -70,6 +70,8 @@ export function ParentSubscriptionView({ view }: { view: SubscriptionView }) {
         ) : null}
       </GlassCard>
 
+      <LeafDivider />
+
       <GlassCard className="flex items-start gap-3 p-4">
         <LifeBuoy className="mt-0.5 h-5 w-5 shrink-0 text-primary-800" aria-hidden />
         <div className="min-w-0 space-y-1 text-sm leading-relaxed text-ink-soft">
@@ -78,6 +80,6 @@ export function ParentSubscriptionView({ view }: { view: SubscriptionView }) {
           <p>או לעבור ל<Link href="/contact" className="font-bold text-primary-800 underline">עמוד יצירת הקשר</Link>.</p>
         </div>
       </GlassCard>
-    </div>
+    </MemberPage>
   );
 }

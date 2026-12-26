@@ -1,8 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui';
 import { PlanAccordion } from './PlanAccordion';
+import { SectionTabs } from '@/components/shared/SectionTabs';
+import { CardsSkeleton } from '@/components/shared/MemberSkeleton';
+import { RevealList } from '../shared/RevealList';
 import { dispatchOpenAlmogChatWithPrefill } from '@/lib/module-api/notifications/lib-notifications-open-almog-chat';
 
 /**
@@ -56,8 +59,13 @@ function fmt(iso: string) {
   }
 }
 
-export function AlmogPlanSections() {
+/**
+ * The tabs of the plan page: habits (server rendered, passed in), Almog's small steps, and everything else.
+ * `children` are the page's own folded cards, `footer` closes the last tab.
+ */
+export function AlmogPlanSections({ habits, habitCount, children, footer }: { habits: ReactNode; habitCount: number; children?: ReactNode; footer?: ReactNode }) {
   const [data, setData] = useState<Payload | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [rateFor, setRateFor] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -76,6 +84,8 @@ export function AlmogPlanSections() {
       }
     } catch {
       /* section stays hidden */
+    } finally {
+      setLoaded(true);
     }
   }, []);
 
@@ -101,20 +111,44 @@ export function AlmogPlanSections() {
   const act = (body: Record<string, unknown>) => post('/api/v1/almog-assignments', body);
   const blockerAct = (body: Record<string, unknown>) => post('/api/v1/almog-blockers', body);
 
-  if (!data?.tables_ready) return null;
+  const tabs = (steps: ReactNode, stepCount: number, extra: ReactNode) => (
+    <SectionTabs
+      label="אזורי התוכנית"
+      tabs={[
+        { id: 'habits', label: 'ההרגלים', count: habitCount, panel: habits },
+        ...(steps ? [{ id: 'steps', label: 'צעדים קטנים', count: stepCount, panel: steps }] : []),
+        {
+          id: 'more',
+          label: 'עוד',
+          panel: (
+            <>
+              <section aria-labelledby="plan-more" className="space-y-3">
+                <h2 id="plan-more" className="sr-only">
+                  עוד בתוכנית
+                </h2>
+                {extra}
+                {children}
+              </section>
+              {footer}
+            </>
+          ),
+        },
+      ]}
+    />
+  );
+  if (!loaded) return tabs(<CardsSkeleton count={2} label="טוען את הצעדים" />, 0, null);
+  if (!data?.tables_ready) return tabs(null, 0, null);
   const focus = data.focus && (data.focus.status === 'proposed' || data.focus.status === 'active') ? data.focus : null;
   const proposed = data.proposed ?? [];
   const active = data.assignments.filter((a) => a.status === 'active');
   const blockers = data.blockers.filter((b) => b.status === 'open');
   const reminders = data.reminders.filter((r) => r.status === 'pending').slice(0, 6);
   const hasCore = Boolean(focus || proposed.length || active.length || blockers.length);
-  if (!hasCore && !reminders.length && !data.completed.length) return null;
 
-  return (
-    <>
-      {hasCore ? (
-        <section aria-labelledby="almog-plan-title" className="flex flex-col gap-3">
-          <SectionHead id="almog-plan-title" kicker="אלמוג מלווה" title="צעדים קטנים מסביב להרגלים" />
+  return tabs(
+      hasCore ? (
+        <section aria-labelledby="almog-plan-title" className="space-y-3">
+          <h2 id="almog-plan-title" className="sr-only">צעדים קטנים מסביב להרגלים</h2>
       {error ? (
         <p role="alert" className="text-sm text-energy-700">
           {error}
@@ -123,8 +157,8 @@ export function AlmogPlanSections() {
 
       {focus ? (
         <PlanCard tone="sky">
-          <h3 className="text-[16px] font-extrabold leading-snug text-primary-900">{focus.status === 'proposed' ? 'אלמוג מציע לקחת רגע פוקוס' : 'מצב פוקוס פעיל'}</h3>
-          {focus.reason ? <p className="text-sm text-primary-800/80">{focus.reason}</p> : null}
+          <h3 className="font-display text-base font-black leading-snug text-primary-900">{focus.status === 'proposed' ? 'אלמוג מציע לקחת רגע פוקוס' : 'מצב פוקוס פעיל'}</h3>
+          {focus.reason ? <p className="text-sm text-ink-soft">{focus.reason}</p> : null}
           {focus.ends_at ? <p className="text-xs text-primary-800">עד {fmt(focus.ends_at)}</p> : null}
           <div className="mt-1 flex flex-wrap gap-2">
             {focus.status === 'proposed' ? (
@@ -147,8 +181,8 @@ export function AlmogPlanSections() {
 
       {proposed.map((a) => (
         <PlanCard key={a.id} taskId={a.id} tone="amber" kicker="הצעה של אלמוג">
-          <h3 className="text-[16px] font-extrabold leading-snug text-primary-900">{a.title}</h3>
-          {a.reason ? <p className="text-sm text-primary-800/80">{a.reason}</p> : null}
+          <h3 className="font-display text-base font-black leading-snug text-primary-900">{a.title}</h3>
+          {a.reason ? <p className="text-sm text-ink-soft">{a.reason}</p> : null}
           <div className="mt-1 flex flex-wrap gap-2">
             <Button size="sm" loading={busy === a.id} onClick={() => run(a.id, () => act({ action: 'approve', assignment_id: a.id }))}>
               כן, מתאים לי
@@ -160,13 +194,16 @@ export function AlmogPlanSections() {
         </PlanCard>
       ))}
 
+      {active.length ? (
+        <div>
+        <RevealList limit={3} noun="צעדים">
       {active.map((a) => (
         <PlanCard key={a.id} taskId={a.id} tone="emerald">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-[16px] font-extrabold leading-snug text-primary-900">{a.title}</h3>
-            <span className="shrink-0 rounded-full bg-primary-50 px-2 py-0.5 text-xs text-primary-800">{SCHEDULE[a.schedule]}</span>
+            <h3 className="font-display text-base font-black leading-snug text-primary-900">{a.title}</h3>
+            {SCHEDULE[a.schedule] ? <span className="shrink-0 rounded-full bg-primary-500/15 px-2 py-0.5 text-xs text-primary-800">{SCHEDULE[a.schedule]}</span> : null}
           </div>
-          {a.detail || a.reason ? <p className="text-sm text-primary-800/80">{a.detail || a.reason}</p> : null}
+          {a.detail || a.reason ? <p className="text-sm text-ink-soft">{a.detail || a.reason}</p> : null}
           {a.done_count > 0 ? <p className="text-xs text-primary-800">בוצע {a.done_count} פעמים</p> : null}
           {rateFor === a.id ? (
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label="איך היה?">
@@ -215,11 +252,14 @@ export function AlmogPlanSections() {
           )}
         </PlanCard>
       ))}
+        </RevealList>
+        </div>
+      ) : null}
 
       {blockers.map((b) => (
         <PlanCard key={b.id} taskId={b.id} tone="rose" kicker="אלמוג כאן בשבילך">
           <p className="font-semibold text-primary-900">{b.description}</p>
-          {b.strategy ? <p className="text-sm text-primary-800/80">{b.strategy}</p> : null}
+          {b.strategy ? <p className="text-sm text-ink-soft">{b.strategy}</p> : null}
           <div className="mt-1 flex flex-wrap gap-2">
             <Button
               size="sm"
@@ -244,13 +284,16 @@ export function AlmogPlanSections() {
       ))}
 
         </section>
-      ) : null}
-
+      ) : (
+        <p className="member-card rounded-[22px] px-4 py-8 text-center text-sm leading-relaxed text-ink-soft">אין כרגע צעדים קטנים. כשאציע לך צעד חדש, הוא יחכה כאן.</p>
+      ),
+      (focus ? 1 : 0) + proposed.length + active.length + blockers.length,
+        <>
       {reminders.length ? (
         <PlanAccordion icon="⏰" title="תזכורות קרובות" meta={`${reminders.length} מתוזמנות · הקרובה ${fmt(reminders[0]!.fire_at)}`}>
           <ul className="flex flex-col gap-2">
             {reminders.map((r) => (
-              <li key={r.id} className="flex items-start justify-between gap-3 rounded-xl bg-cream px-3 py-2 text-sm text-primary-900">
+              <li key={r.id} className="flex items-start justify-between gap-3 member-well rounded-xl px-3 py-2 text-sm text-primary-900">
                 <span className="min-w-0">
                   <span className="block text-xs font-bold text-primary-800">{REMINDER_KIND[r.kind] ?? 'תזכורת'}</span>
                   {r.title}
@@ -271,15 +314,15 @@ export function AlmogPlanSections() {
           </ul>
         </PlanAccordion>
       ) : null}
-    </>
+        </>
   );
 }
 
 const TONE = {
-  emerald: { bar: 'before:from-primary-500 before:to-secondary-300', pill: 'bg-primary-50 text-primary-800 ring-primary-200' },
-  amber: { bar: 'before:from-accent-400 before:to-energy-300', pill: 'bg-accent-50 text-accent-800 ring-accent-200' },
+  emerald: { bar: 'before:from-primary-500 before:to-secondary-300', pill: 'bg-primary-500/15 text-primary-800 ring-primary-200' },
+  amber: { bar: 'before:from-accent-400 before:to-energy-300', pill: 'bg-accent-500/20 text-accent-800 ring-accent-200' },
   rose: { bar: 'before:from-coral-400 before:to-coral-300', pill: 'bg-coral-50 text-coral-800 ring-coral-200' },
-  sky: { bar: 'before:from-secondary-400 before:to-secondary-300', pill: 'bg-secondary-50 text-secondary-800 ring-secondary-200' },
+  sky: { bar: 'before:from-secondary-400 before:to-secondary-300', pill: 'bg-secondary-500/15 text-secondary-800 ring-secondary-200' },
 } as const;
 
 /** Same visual language as PlanHabitCard: white card, soft shadow, colored top accent, kicker pill. */
@@ -298,21 +341,10 @@ function PlanCard({
   return (
     <div
       data-task-id={taskId}
-      className={`relative flex scroll-mt-24 flex-col gap-2 overflow-hidden rounded-[24px] bg-glass/85 backdrop-blur-md p-4 pt-5 shadow-[0_10px_28px_rgba(6,78,59,0.08)] ring-1 ring-primary-900/6 before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-linear-to-l ${t.bar} data-[highlight=true]:ring-4 data-[highlight=true]:ring-primary-300/70`}
+      className={`relative flex scroll-mt-24 flex-col gap-2 overflow-hidden rounded-[22px] member-card p-4 pt-5 before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-linear-to-l ${t.bar} data-[highlight=true]:ring-4 data-[highlight=true]:ring-primary-300/70`}
     >
       {kicker ? <span className={`w-fit rounded-full px-2 py-0.5 text-xs font-bold ring-1 ${t.pill}`}>{kicker}</span> : null}
       {children}
-    </div>
-  );
-}
-
-export function SectionHead({ id, kicker, title }: { id: string; kicker: string; title: string }) {
-  return (
-    <div className="mt-2">
-      <p className="text-xs font-bold tracking-[0.08em] text-primary-800/80">{kicker}</p>
-      <h2 id={id} className="text-[21px] font-black leading-tight text-primary-900">
-        {title}
-      </h2>
     </div>
   );
 }

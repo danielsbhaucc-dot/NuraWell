@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { MapPin, ArrowLeft, CheckCircle2, Sparkles } from 'lucide-react';
+import { MapPin, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import type { JourneyStationGroup } from '../../lib/journey/group-journey-by-station';
 import { stationCoverAlt } from '@/lib/module-api/a11y/lib-a11y-alt-text';
 import { cn } from '../../lib/cn';
@@ -53,7 +53,7 @@ export function JourneyStationCard({ group, index, onSelect }: JourneyStationCar
       <motion.div
         layoutId={layoutId}
         className="relative w-full overflow-hidden rounded-[28px]"
-        style={{ aspectRatio: '16 / 11', minHeight: 220 }}
+        style={{ aspectRatio: '2 / 1', minHeight: 188 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] as const }}
       >
         {hasCover ? (
@@ -135,7 +135,7 @@ export function JourneyStationCard({ group, index, onSelect }: JourneyStationCar
             {group.title}
           </h3>
           {group.description ? (
-            <p className="mb-3 line-clamp-2 text-start text-[13px] leading-relaxed text-on-dark/85">
+            <p className="mb-3 line-clamp-2 text-start text-sm leading-relaxed text-on-dark/85">
               {group.description}
             </p>
           ) : null}
@@ -181,8 +181,7 @@ export function JourneyStationCard({ group, index, onSelect }: JourneyStationCar
               />
               {isCompleted ? (
                 <>
-                  <Sparkles className="h-3.5 w-3.5 text-accent-200" />
-                  הצג שוב
+                  לצפייה חוזרת
                 </>
               ) : (
                 <>

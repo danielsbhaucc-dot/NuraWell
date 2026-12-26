@@ -119,11 +119,11 @@ function buildFallbackInsight(stats: WeightTrendStats): TrendInsight | null {
   if (stats.plateau) {
     return {
       summary:
-        'המשקל יציב כבר כמה שבועות — זה לא בהכרח "תקוע", לפעמים הגוף פשוט מתייצב לפני הצעד הבא.',
+        'המשקל יציב כבר כמה שבועות, זה לא בהכרח "תקוע", לפעמים הגוף פשוט מתייצב לפני הצעד הבא.',
       checklist: [
         'תשתדל לשתות מספיק מים לאורך היום',
         'תמדוד באותה שעה ובאותם תנאים (בבוקר, אחרי שירותים)',
-        'תוודא שאתה ישן מספיק — שינה משפיעה ישירות',
+        'תוודא שאתה ישן מספיק, שינה משפיעה ישירות',
       ],
       tone: 'plateau',
     };
@@ -135,7 +135,7 @@ function buildFallbackInsight(stats: WeightTrendStats): TrendInsight | null {
       (stats.goalKg > (stats.latestKg ?? 0) && stats.changeKg > 0);
     if (towardGoal && Math.abs(stats.changeKg) >= 0.3) {
       return {
-        summary: `יפה — ${Math.abs(stats.changeKg)} ק"ג לכיוון הנכון. זה בדיוק מה שמתמדה עושה לאורך זמן.`,
+        summary: `יפה, ${Math.abs(stats.changeKg)} ק"ג לכיוון הנכון. זה בדיוק מה שמתמדה עושה לאורך זמן.`,
         checklist: ['תמשיך עם מה שעובד', 'תשמור על העקביות גם בסופ"ש'],
         tone: 'positive',
       };
@@ -143,8 +143,8 @@ function buildFallbackInsight(stats: WeightTrendStats): TrendInsight | null {
   }
 
   return {
-    summary: 'יש לך כמה מדידות — בוא נמשיך לעקוב יחד ונראה את התמונה הגדולה.',
-    checklist: ['תמדוד פעם-פעמיים בשבוע', 'אל תיבהל מתנודות יומיות — מסתכלים על המגמה'],
+    summary: 'יש לך כמה מדידות, בוא נמשיך לעקוב יחד ונראה את התמונה הגדולה.',
+    checklist: ['תמדוד פעם-פעמיים בשבוע', 'אל תיבהל מתנודות יומיות, מסתכלים על המגמה'],
     tone: 'neutral',
   };
 }

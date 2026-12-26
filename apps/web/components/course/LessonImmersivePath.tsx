@@ -264,12 +264,17 @@ export function LessonImmersivePath({
               key={s.key}
               type="button"
               onClick={() => goTo(i)}
-              className={cn(
-                'rounded-full transition-all',
-                i === slideIdx ? 'h-2 w-5 bg-primary-400' : 'h-2 w-2 bg-background-card/35 hover:bg-background-card/55',
-              )}
+              className="group flex h-6 min-w-6 items-center justify-center"
               aria-label={`שקף ${i + 1}`}
-            />
+              aria-current={i === slideIdx ? 'step' : undefined}
+            >
+              <span
+                className={cn(
+                  'rounded-full transition-all',
+                  i === slideIdx ? 'h-2 w-5 bg-primary-400' : 'h-2 w-2 bg-background-card/35 group-hover:bg-background-card/55',
+                )}
+              />
+            </button>
           ))}
         </div>
 
@@ -356,7 +361,7 @@ function LessonSlideContent({
           <p className="mb-5 text-sm leading-relaxed text-on-dark/75">{lesson.description}</p>
         ) : null}
         {lesson.duration_minutes ? (
-          <p className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm text-on-dark/80 backdrop-blur-md"
+          <p className="mx-1 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm text-on-dark/80 backdrop-blur-md"
             style={{ background: 'rgba(246,242,233,0.12)', border: '1px solid rgba(246,242,233,0.25)' }}>
             <Clock className="h-4 w-4 text-primary-200" />
             {lesson.duration_minutes} דקות
@@ -372,7 +377,7 @@ function LessonSlideContent({
             lessonCompleted: progress.is_completed,
             source: 'lesson_page',
           })}
-          className="mt-5 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-on-dark/90 backdrop-blur-md transition hover:bg-background-card/15"
+          className="mx-1 mt-3 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-on-dark/90 backdrop-blur-md transition hover:bg-background-card/15"
           style={{ background: 'rgba(246,242,233,0.1)', border: '1px solid rgba(246,242,233,0.28)' }}
         >
           <MessageCircle className="h-3.5 w-3.5 text-primary-200" />

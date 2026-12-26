@@ -81,7 +81,7 @@ export function TaskLevelProgressCard({
       className="rounded-2xl px-3 py-3 space-y-3"
       style={{
         background:
-          'linear-gradient(180deg, rgba(246,242,233,0.78) 0%, rgba(246,242,233,0.65) 100%)',
+          'var(--member-glass)',
         border: '1px solid rgba(249,115,22,0.25)',
         boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.85)',
       }}
@@ -89,7 +89,7 @@ export function TaskLevelProgressCard({
       <div className="flex items-start gap-2">
         <span className="text-2xl shrink-0">{emoji}</span>
         <div className="flex-1 text-start">
-          <p className="text-sm font-black text-[#1A1730]">{taskTitle}</p>
+          <p className="text-sm font-black text-ink">{taskTitle}</p>
           <p className="text-xs text-energy-900/75 font-semibold mt-0.5">
             רמה נוכחית: {snapshot.currentLevelLabel ?? '—'}
             {snapshot.recommendedLevelLabel ? (
@@ -171,7 +171,7 @@ export function TaskLevelProgressCard({
 
       <div className="flex flex-wrap gap-2 justify-end">
         <p className="w-full text-xs font-semibold text-energy-900/60 text-start mb-1">
-          משוב על <strong>רמת הקושי</strong> — לא על רגע קשה עכשיו (לזה יש &quot;רגע… קשה לי&quot; בבית)
+          משוב על <strong>רמת הקושי</strong>, לא על רגע קשה עכשיו (לזה יש &quot;רגע… קשה לי&quot; בבית)
         </p>
         <button
           type="button"

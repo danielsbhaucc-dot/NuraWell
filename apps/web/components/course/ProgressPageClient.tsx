@@ -17,17 +17,19 @@ import {
   AlignLeft,
   Layers,
   Presentation,
-  Route,
   ListChecks,
-  CalendarDays,
+  ChevronDown,
   ChevronLeft,
-  LineChart,
   AlertCircle,
 } from 'lucide-react';
 import { TaskHistoryStrip } from '../tasks/TaskHistoryStrip';
 import { TaskHistoryCalendar } from '../tasks/TaskHistoryCalendar';
 import { DayDetailPopup, type DayExecRow } from '../tasks/DayDetailPopup';
 import { WeightTrendInsightCard } from './WeightTrendInsightCard';
+import { SectionTitle } from '../shared/SectionTitle';
+import { SectionTabs } from '@/components/shared/SectionTabs';
+import { StatTile } from '@/components/shared/StatTile';
+import { RevealList } from '../shared/RevealList';
 import { AlmogAvatarChipWithNameTag } from '../journey/AlmogPresence';
 import { formatHebrewRelative } from '../../lib/time/hebrew-relative';
 import { usePersonalGreeting } from '../../lib/time/usePersonalGreeting';
@@ -103,175 +105,16 @@ const item = {
   show: { opacity: 1, y: 0, transition: { duration: 0.28, ease: 'easeOut' as const } },
 };
 
-const hebrewFont = "'Rubik','Heebo',sans-serif";
-
-type StripeTone = 'teal' | 'indigo' | 'emerald' | 'amber';
-
-function ProgressSectionHeader({
-  title,
-  subtitle,
-  tone,
-  icon: Icon,
-}: {
-  title: string;
-  subtitle?: string;
-  tone: StripeTone;
-  icon?: React.ElementType;
-}) {
+/** קישור קטן מתחת לכותרת אזור */
+function SectionLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <div className="progress-section-header">
-      <span className={`progress-section-stripe progress-section-stripe-${tone}`} aria-hidden />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          {Icon ? (
-            <span
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
-              style={{
-                background:
-                  tone === 'teal'
-                    ? 'rgba(20,184,166,0.12)'
-                    : tone === 'indigo'
-                      ? 'rgba(99,102,241,0.10)'
-                      : tone === 'amber'
-                        ? 'rgba(245,158,11,0.12)'
-                        : 'rgba(16,185,129,0.10)',
-              }}
-            >
-              <Icon
-                className="h-3.5 w-3.5"
-                strokeWidth={2.2}
-                style={{
-                  color:
-                    tone === 'teal'
-                      ? '#0f766e'
-                      : tone === 'indigo'
-                        ? '#6366f1'
-                        : tone === 'amber'
-                          ? '#d97706'
-                          : '#059669',
-                }}
-              />
-            </span>
-          ) : null}
-          <h2
-            className="text-[15px] font-black text-[#1A1730] leading-tight"
-            style={{ fontFamily: hebrewFont }}
-          >
-            {title}
-          </h2>
-        </div>
-        {subtitle ? (
-          <p className="mt-0.5 text-xs font-medium text-ink-faint leading-relaxed">{subtitle}</p>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
-const PROGRESS_DIVIDER_COLORS: Record<
-  StripeTone,
-  { lineStrong: string; lineSoft: string; dot: string }
-> = {
-  teal: {
-    lineStrong: 'rgba(20,184,166,0.28)',
-    lineSoft: 'rgba(4,120,87,0.10)',
-    dot: '#14b8a6',
-  },
-  indigo: {
-    lineStrong: 'rgba(99,102,241,0.26)',
-    lineSoft: 'rgba(129,140,248,0.10)',
-    dot: '#818cf8',
-  },
-  emerald: {
-    lineStrong: 'rgba(16,185,129,0.28)',
-    lineSoft: 'rgba(52,211,153,0.10)',
-    dot: '#34d399',
-  },
-  amber: {
-    lineStrong: 'rgba(245,158,11,0.30)',
-    lineSoft: 'rgba(251,191,36,0.12)',
-    dot: '#fbbf24',
-  },
-};
-
-const PROGRESS_DIVIDER_TEXT_COLORS: Record<StripeTone, { title: string; subtitle: string }> = {
-  teal: { title: 'var(--color-secondary-800)', subtitle: 'var(--color-ink-faint)' },
-  indigo: { title: 'var(--color-iris-800)', subtitle: 'var(--color-ink-faint)' },
-  emerald: { title: 'var(--color-primary-800)', subtitle: 'var(--color-ink-faint)' },
-  amber: { title: 'var(--color-accent-800)', subtitle: 'var(--color-ink-faint)' },
-};
-
-/** מפריד בין אזורים — כמו עמוד הבית, עם כותרת וצבעי accent משתנים */
-function ProgressSectionDivider({
-  tone,
-  title,
-  subtitle,
-}: {
-  tone: StripeTone;
-  title?: string;
-  subtitle?: string;
-}) {
-  const c = PROGRESS_DIVIDER_COLORS[tone];
-  const tc = PROGRESS_DIVIDER_TEXT_COLORS[tone];
-
-  if (!title) {
-    return (
-      <div dir="rtl" className="py-1.5" role="presentation" aria-hidden>
-        <div className="flex items-center gap-3">
-          <div
-            className="h-px flex-1"
-            style={{
-              background: `linear-gradient(90deg, transparent, ${c.lineStrong} 40%, ${c.lineSoft})`,
-            }}
-          />
-          <div
-            className="h-1.5 w-1.5 shrink-0 rounded-full"
-            style={{ background: c.dot, boxShadow: `0 0 10px ${c.dot}55` }}
-          />
-          <div
-            className="h-px flex-1"
-            style={{
-              background: `linear-gradient(270deg, transparent, ${c.lineStrong} 40%, ${c.lineSoft})`,
-            }}
-          />
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div dir="rtl" className="py-1.5" role="separator" aria-label={title}>
-      <div className="flex items-center gap-3">
-        <div
-          className="h-px flex-1"
-          style={{
-            background: `linear-gradient(90deg, transparent, ${c.lineStrong} 50%, ${c.lineSoft})`,
-          }}
-        />
-        <div className="shrink-0 px-1 text-center">
-          <p
-            className="text-xs font-black tracking-wide"
-            style={{ color: tc.title, fontFamily: hebrewFont }}
-          >
-            {title}
-          </p>
-          {subtitle ? (
-            <p
-              className="mt-0.5 text-xs font-semibold leading-relaxed"
-              style={{ color: tc.subtitle }}
-            >
-              {subtitle}
-            </p>
-          ) : null}
-        </div>
-        <div
-          className="h-px flex-1"
-          style={{
-            background: `linear-gradient(270deg, transparent, ${c.lineStrong} 50%, ${c.lineSoft})`,
-          }}
-        />
-      </div>
-    </div>
+    <Link
+      href={href}
+      className="member-well inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-4 text-sm font-bold text-secondary-900"
+    >
+      {children}
+      <ChevronLeft className="h-4 w-4" aria-hidden />
+    </Link>
   );
 }
 
@@ -290,7 +133,7 @@ function ProgressTrack({
       : 'linear-gradient(90deg, #0f766e, #14b8a6)';
 
   return (
-    <div className="h-1.5 rounded-full bg-forest-950/6 overflow-hidden">
+    <div className="h-2 rounded-full bg-primary-950/12 overflow-hidden">
       <motion.div
         className="h-full rounded-full"
         style={{ background: fill }}
@@ -392,18 +235,12 @@ export function ProgressPageClient({
   ];
 
   return (
-    <div className="min-h-full bg-dashboard" dir="rtl">
+    <div className="min-h-full" dir="rtl">
       <motion.header
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="-mt-16 relative overflow-hidden pt-16"
-        style={{
-          background:
-            'linear-gradient(155deg, #034d3a 0%, #065f46 35%, #115e59 65%, #047857 85%, #047857 100%)',
-          boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.2)',
-          isolation: 'isolate',
-        }}
+        className="member-hero isolate -mt-16 relative overflow-hidden pt-16"
       >
         <span
           aria-hidden
@@ -423,15 +260,14 @@ export function ProgressPageClient({
           style={{ background: 'radial-gradient(circle, rgba(45,212,191,0.45), transparent 70%)' }}
         />
 
-        <div className="relative z-10 px-5 pb-18 pt-3">
+        <div className="relative z-10 mx-auto max-w-136 px-4 pb-14 pt-5">
           <div className="flex items-start gap-3">
-            <div className="-mt-3">
+            <div className="shrink-0">
               <AlmogAvatarChipWithNameTag size={92} nameTagVariant="prominent" />
             </div>
             <div className="min-w-0 flex-1 text-start">
               <p
-                className="text-[15px] font-black text-on-dark leading-tight"
-                style={{ fontFamily: hebrewFont }}
+                className="font-display text-sm font-bold text-on-dark leading-tight"
               >
                 {progressPageGreeting(firstName)}
               </p>
@@ -456,14 +292,12 @@ export function ProgressPageClient({
                 </p>
               )}
               <h1
-                className="mt-2 text-2xl font-black text-on-dark tracking-tight"
-                style={{ fontFamily: hebrewFont }}
+                className="mt-2 font-display text-2xl font-black text-on-dark tracking-tight"
               >
                 ההתקדמות שלי
               </h1>
               <p
-                className="mt-2 text-sm font-black leading-relaxed"
-                style={{ color: '#f6f2e9', fontFamily: "var(--font-rubik), var(--font-heebo), sans-serif" }}
+                className="mt-1.5 text-sm font-medium leading-relaxed text-on-dark"
               >
                 {almogHeroBody}
               </p>
@@ -472,8 +306,18 @@ export function ProgressPageClient({
         </div>
       </motion.header>
 
-      <div className="container-mobile relative z-3 -mt-14 pb-10 space-y-7">
+      <div className="member-sheet relative z-3 -mt-7 rounded-t-[28px] border-t border-on-dark/50 px-4 pb-10 pt-4">
+        <div className="mx-auto max-w-lg space-y-6">
+        <SectionTabs
+          label="אזורי ההתקדמות"
+          tabs={[
+            {
+              id: 'overview',
+              label: 'מבט כללי',
+              panel: (
+                <>
         <section>
+          <SectionTitle title="במבט אחד" subtitle="המספרים שלך עד היום" />
           <motion.div
             variants={container}
             initial="hidden"
@@ -484,62 +328,38 @@ export function ProgressPageClient({
               <motion.div
                 key={s.label}
                 variants={item}
-                className="progress-glass-stat rounded-2xl p-4 flex flex-col items-center justify-center gap-2.5 text-center"
               >
-                <div
-                  className="flex h-9 w-9 items-center justify-center rounded-xl"
-                  style={{ background: s.iconBg }}
-                >
-                  <s.icon className="h-[18px] w-[18px]" strokeWidth={2.2} style={{ color: s.iconColor }} />
-                </div>
-                <div>
-                  <p className="text-xl font-black text-[#1A1730] leading-none tabular-nums">
-                    {s.value}
-                  </p>
-                  <p className="mt-1 text-xs font-semibold text-ink-faint">{s.label}</p>
-                </div>
+                <StatTile icon={s.icon} iconBg={s.iconBg} iconColor={s.iconColor} value={s.value} label={s.label} />
               </motion.div>
             ))}
           </motion.div>
         </section>
 
-        <ProgressSectionDivider tone="emerald" title="מסע אישי" subtitle="צעדים, משימות והרגלים" />
-
         <section>
-          <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
-            <ProgressSectionHeader
-              title="המסע שלי"
-              subtitle={`${journeyStepsCompleted}/${journeyStepsTotal || '—'} צעדים · ${journeyTasksReportedDone}/${journeyTasksAccepted || '0'} משימות שדווחו`}
-              tone="emerald"
-              icon={Route}
-            />
-            <Link
-              href="/journey"
-              className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-3 py-1.5 text-xs font-bold text-secondary-800 crystal-pill"
-            >
-              למסע
-              <ChevronLeft className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+          <SectionTitle
+            title="המסע שלי"
+            subtitle={`${journeyStepsCompleted} מתוך ${journeyStepsTotal || 0} צעדים, ${journeyTasksReportedDone} מתוך ${journeyTasksAccepted || 0} משימות שדווחו`}
+            action={<SectionLink href="/journey">למסע</SectionLink>}
+          />
 
           <motion.section
             variants={item}
             initial="hidden"
             animate="show"
-            className="crystal-surface rounded-2xl p-5"
+            className="crystal-surface rounded-[22px] p-4"
           >
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <div className="flex justify-between text-xs font-semibold text-ink-faint">
-                  <span className="tabular-nums text-[#1A1730]">{journeyPct}%</span>
+                <div className="flex justify-between text-sm font-semibold text-ink-soft">
+                  <span className="tabular-nums text-ink">{journeyPct}%</span>
                   <span>התקדמות במסע</span>
                 </div>
                 <ProgressTrack value={journeyPct} />
               </div>
 
               <div className="space-y-1.5">
-                <div className="flex justify-between text-xs font-semibold text-ink-faint">
-                  <span className="tabular-nums text-[#1A1730]">{taskFollowPct}%</span>
+                <div className="flex justify-between text-sm font-semibold text-ink-soft">
+                  <span className="tabular-nums text-ink">{taskFollowPct}%</span>
                   <span className="inline-flex items-center gap-1">
                     <ListChecks className="h-3.5 w-3.5 text-accent-600" />
                     ביצוע משימות שאישרת
@@ -557,39 +377,23 @@ export function ProgressPageClient({
           </motion.section>
         </section>
 
-        <ProgressSectionDivider tone="amber" title="מעקב יומי" subtitle="30 הימים האחרונים" />
-
         {showDailySection ? (
           <section>
-            <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
-              <ProgressSectionHeader
-                title="מעקב יומי"
-                subtitle={`${activeDaysCount} ימים מלאים · 30 הימים האחרונים`}
-                tone="amber"
-                icon={CalendarDays}
-              />
-              <Link
-                href="/progress/history"
-                className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-3 py-1.5 text-xs font-bold text-iris-700"
-                style={{
-                  background: 'rgba(99,102,241,0.08)',
-                  border: '1px solid rgba(99,102,241,0.18)',
-                }}
-              >
-                היסטוריה מפורטת
-                <ChevronLeft className="h-3.5 w-3.5" />
-              </Link>
-            </div>
+            <SectionTitle
+              title="מעקב יומי"
+              subtitle={`${activeDaysCount} ימים מלאים ב-30 הימים האחרונים`}
+              action={<SectionLink href="/progress/history">היסטוריה מפורטת</SectionLink>}
+            />
 
             <motion.section
               variants={item}
               initial="hidden"
               animate="show"
-              className="crystal-surface rounded-2xl p-5"
+              className="crystal-surface rounded-[22px] p-4"
             >
               <div className="space-y-4">
                 <div>
-                  <p className="mb-2 text-right text-xs font-bold uppercase tracking-wide text-ink-faint">
+                  <p className="mb-2 text-start text-sm font-bold text-ink-soft">
                     השבוע האחרון
                   </p>
                   <TaskHistoryStrip
@@ -600,17 +404,20 @@ export function ProgressPageClient({
                   />
                 </div>
 
-                <div>
-                  <p className="mb-2 text-right text-xs font-bold uppercase tracking-wide text-ink-faint">
-                    חודש לאחור
-                  </p>
-                  <TaskHistoryCalendar
-                    days={historyDays.slice(-28)}
-                    todayKey={todayKey}
-                    activeKey={popupDateKey}
-                    onSelect={setPopupDateKey}
-                  />
-                </div>
+                <details className="group member-well rounded-2xl">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-bold text-primary-900 [&::-webkit-details-marker]:hidden">
+                    <span>חודש לאחור</span>
+                    <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
+                  </summary>
+                  <div className="px-3 pb-3">
+                    <TaskHistoryCalendar
+                      days={historyDays.slice(-28)}
+                      todayKey={todayKey}
+                      activeKey={popupDateKey}
+                      onSelect={setPopupDateKey}
+                    />
+                  </div>
+                </details>
 
                 <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 pt-1 text-xs font-medium text-ink-faint">
                   <span className="inline-flex items-center gap-1">
@@ -645,7 +452,7 @@ export function ProgressPageClient({
                       strokeWidth={2.4}
                       aria-hidden
                     />
-                    <p className="text-[12px] font-bold leading-relaxed text-accent-900/90">
+                    <p className="text-sm font-semibold leading-relaxed text-accent-900">
                       {partialDaysMessage}
                     </p>
                   </div>
@@ -655,67 +462,54 @@ export function ProgressPageClient({
           </section>
         ) : (
           <section>
-            <ProgressSectionHeader
-              title="מעקב יומי"
-              subtitle="ציר זמן מפורט לפי תאריך ושעה"
-              tone="amber"
-              icon={CalendarDays}
-            />
+            <SectionTitle title="מעקב יומי" subtitle="ציר זמן מפורט לפי תאריך ושעה" />
             <motion.section
               variants={item}
               initial="hidden"
               animate="show"
-              className="crystal-surface mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5"
+              className="crystal-surface flex flex-wrap items-center justify-between gap-3 rounded-[22px] p-4"
             >
-              <Link
-                href="/progress/history"
-                className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-3 py-1.5 text-xs font-bold text-iris-700"
-                style={{
-                  background: 'rgba(99,102,241,0.08)',
-                  border: '1px solid rgba(99,102,241,0.18)',
-                }}
-              >
-                פתח
-                <ChevronLeft className="h-3.5 w-3.5" />
-              </Link>
+              <SectionLink href="/progress/history">פתיחה</SectionLink>
               <div className="min-w-0 text-right">
-                <p className="text-sm font-black text-[#1A1730]">היסטוריית משימות</p>
-                <p className="mt-0.5 text-xs text-ink-faint">כשתתחיל לבצע — זה יופיע כאן</p>
+                <p className="text-sm font-black text-ink">היסטוריית משימות</p>
+                <p className="mt-0.5 text-xs text-ink-faint">הביצוע שלך יופיע כאן</p>
               </div>
             </motion.section>
           </section>
         )}
-
-        {showWeight ? (
+                </>
+              ),
+            },
+            ...(showWeight
+              ? [
+                  {
+                    id: 'weight',
+                    label: 'משקל',
+                    panel: (
           <section>
-            <ProgressSectionDivider tone="indigo" title="מעקב משקל" subtitle="לא חובה — רק למי שבחר לעקוב" />
-            <ProgressSectionHeader
-              title="מעקב משקל"
-              subtitle="אלמוג קורא את המגמה — בלי טפסים מיותרים"
-              tone="indigo"
-              icon={LineChart}
-            />
-            <div className="mt-3">
-              <WeightTrendInsightCard />
-            </div>
+            <SectionTitle title="מעקב משקל" subtitle="לא חובה, רק למי שבחר לעקוב" />
+            <WeightTrendInsightCard />
           </section>
-        ) : null}
-
+                    ),
+                  },
+                ]
+              : []),
+            ...(courseStats.length > 0 || recentActivity.length > 0
+              ? [
+                  {
+                    id: 'guides',
+                    label: 'מדריכים',
+                    panel: (
+                      <>
         {courseStats.length > 0 && (
           <section>
-            <ProgressSectionDivider tone="teal" title="מדריכים" subtitle="ההתקדמות לפי מדריך" />
-            <ProgressSectionHeader title="מדריכים" subtitle="ההתקדמות בכל מדריך" tone="teal" icon={BookOpen} />
-            <motion.div
-              variants={container}
-              initial="hidden"
-              animate="show"
-              className="mt-3 space-y-2.5"
-            >
+            <SectionTitle title="מדריכים" subtitle="ההתקדמות בכל מדריך" />
+            <RevealList limit={3} noun="מדריכים">
               {courseStats.map((course) => (
-                <motion.div key={course.id} variants={item}>
+                <div key={course.id}>
                   <Link
                     href={`/guides/${course.id}`}
-                    className="crystal-surface block flex items-center gap-3 rounded-2xl p-3.5 transition hover:opacity-95"
+                    className="crystal-surface flex items-center gap-3 rounded-[22px] p-4 transition hover:opacity-95"
                   >
                     <div className="h-11 w-11 flex-shrink-0 overflow-hidden rounded-xl border border-forest-950/4 bg-forest-950/4">
                       {course.thumbnail ? (
@@ -733,74 +527,81 @@ export function ProgressPageClient({
                       )}
                     </div>
                     <div className="min-w-0 flex-1 text-right">
-                      <p className="mb-2 line-clamp-1 text-sm font-bold text-[#1A1730]">{course.title}</p>
+                      <p className="mb-2 line-clamp-1 text-sm font-bold text-ink">{course.title}</p>
                       <ProgressTrack value={course.progress} />
                       <div className="mt-1.5 flex items-center justify-between text-xs font-medium text-ink-faint">
-                        <span className="tabular-nums text-[#1A1730]">{course.progress}%</span>
+                        <span className="tabular-nums text-ink">{course.progress}%</span>
                         <span>
                           {course.completed}/{course.total} פרקים
                         </span>
                       </div>
                     </div>
                   </Link>
-                </motion.div>
+                </div>
               ))}
-            </motion.div>
+            </RevealList>
           </section>
         )}
 
         {recentActivity.length > 0 && (
           <section>
-            <ProgressSectionDivider tone="indigo" title="פעילות אחרונה" subtitle="מה הושלם לאחרונה" />
-            <ProgressSectionHeader title="פעילות אחרונה" tone="indigo" icon={CheckCircle2} />
-            <motion.div variants={container} initial="hidden" animate="show" className="mt-3 space-y-2">
+            <SectionTitle title="פעילות אחרונה" subtitle="מה הושלם לאחרונה" />
+            <RevealList limit={3} noun="פעולות">
               {recentActivity.map((a, idx) => {
                 const IconComp = lessonTypeIcon[a.lesson_type] ?? AlignLeft;
                 return (
-                  <motion.div key={`${a.lesson_id}-${idx}`} variants={item}>
+                  <div key={`${a.lesson_id}-${idx}`}>
                     <Link
                       href={`/lessons/${a.lesson_id}`}
-                      className="crystal-surface flex items-center gap-3 rounded-2xl p-3 transition hover:opacity-95"
+                      className="crystal-surface flex items-center gap-3 rounded-[22px] p-4 transition hover:opacity-95"
                     >
                       <IconComp className="h-4 w-4 flex-shrink-0 text-ink-faint" />
                       <div className="min-w-0 flex-1 text-start">
-                        <p className="line-clamp-1 text-sm font-semibold text-[#1A1730]">{a.lesson_title}</p>
+                        <p className="line-clamp-1 text-sm font-semibold text-ink">{a.lesson_title}</p>
                         <p className="mt-0.5 text-xs text-ink-faint">
                           הושלם · {formatHebrewRelative(a.completed_at)}
                         </p>
                       </div>
                       <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-secondary-600" />
                     </Link>
-                  </motion.div>
+                  </div>
                 );
               })}
-            </motion.div>
+            </RevealList>
           </section>
         )}
+                      </>
+                    ),
+                  },
+                ]
+              : []),
+          ]}
+        />
 
         {totalCompleted === 0 && courseStats.length === 0 && (
           <motion.div
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="crystal-surface rounded-2xl px-5 py-12 text-center"
+            className="crystal-surface rounded-[22px] px-4 py-10 text-center"
           >
             <div className="mb-3 flex justify-center">
               <AlmogAvatarChipWithNameTag size={64} />
             </div>
-            <h3 className="mb-2 text-lg font-black text-[#1A1730]" style={{ fontFamily: hebrewFont }}>
+            <h3 className="mb-2 font-display text-lg font-black text-ink">
               כאן יופיע הסיכום שלך
             </h3>
             <p className="mx-auto mb-6 max-w-xs text-sm leading-relaxed text-ink-faint">
-              התחל מפרק או מהמסע — והנתונים יתעדכנו כאן אוטומטית. אני איתך.
+              אחרי הפרק הראשון או הצעד הראשון במסע, הנתונים יתעדכנו כאן לבד.
             </p>
             <Link
               href="/home"
-              className="inline-flex items-center justify-center rounded-2xl px-6 py-3 font-bold text-on-dark crystal-header"
+              className="inline-flex items-center justify-center rounded-2xl px-6 py-3 font-bold text-on-dark member-hero"
             >
               למדריכים
             </Link>
           </motion.div>
         )}
+        </div>
       </div>
 
       <DayDetailPopup

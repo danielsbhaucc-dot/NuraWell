@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { CalendarClock, HeartHandshake, ListPlus, MessageCircle, Target, TrendingDown, Undo2 } from 'lucide-react';
 import { Button } from '../ui';
+import { CardsSkeleton } from '@/components/shared/MemberSkeleton';
+import { Pager } from '@/components/shared/Pager';
 import { cn } from '../../lib/cn';
 
 type AgentAction = {
@@ -25,6 +27,8 @@ const KIND_META: Record<AgentAction['kind'], { label: string; Icon: typeof ListP
   send_message: { label: 'הודעה', Icon: MessageCircle, accent: 'border-s-ink-500' },
 };
 
+const PER_PAGE = 4;
+
 /** where it came from, the way a person would say it */
 const ORIGIN_LABEL: Record<AgentAction['origin'], string> = {
   chat: 'ממה שדיברנו',
@@ -43,6 +47,7 @@ function whenLabel(iso: string): string {
 export function AlmogAgentPanel() {
   const [actions, setActions] = useState<AgentAction[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(0);
   const [undoing, setUndoing] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -87,31 +92,32 @@ export function AlmogAgentPanel() {
     <section
       id="agent-actions"
       aria-labelledby="almog-agent-title"
-      className="overflow-hidden rounded-3xl border border-ink-300 bg-cream-300 shadow-float"
+      className="crystal-surface overflow-hidden rounded-[22px]"
     >
       {/* header band */}
-      <div className="flex items-center gap-3 bg-linear-to-l from-primary-800 to-primary-700 px-5 py-4 text-on-dark">
+      <div className="flex items-center gap-3 member-hero px-4 py-3.5 text-on-dark">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary-900/50 ring-1 ring-on-dark/25">
           <HeartHandshake className="h-5 w-5" aria-hidden />
         </span>
         <div className="min-w-0">
-          <h2 id="almog-agent-title" className="text-lg font-black leading-tight">
+          <h2 id="almog-agent-title" className="font-display text-base font-black leading-tight">
             מה עשיתי בשבילך
           </h2>
-          <p className="mt-0.5 text-sm text-on-dark/85">אלמוג · משהו לא מתאים? אפשר להחזיר אותו בלחיצה</p>
+          <p className="mt-0.5 text-sm text-on-dark">משהו לא מתאים? אפשר להחזיר אותו בלחיצה</p>
         </div>
       </div>
 
       <div className="p-4">
         {loading ? (
-          <p className="py-6 text-center text-sm font-semibold text-ink-soft">רגע…</p>
+          <CardsSkeleton count={2} label="טוען מה עשיתי" />
         ) : actions.length === 0 ? (
           <p className="py-6 text-center text-sm leading-relaxed text-ink-soft">
-            עוד לא סידרתי לך כלום. כשאכניס משהו לתוכנית, אקבע תזכורת או אשנה משימה — זה יופיע כאן.
+            עוד לא סידרתי לך כלום. כשאכניס משהו לתוכנית, אקבע תזכורת או אשנה משימה, זה יופיע כאן.
           </p>
         ) : (
-          <ol className="max-h-[28rem] divide-y-2 divide-ink-300/70 overflow-y-auto overscroll-contain">
-            {actions.map((a) => {
+          <>
+          <ol className="divide-y-2 divide-primary-950/10">
+            {actions.slice(page * PER_PAGE, (page + 1) * PER_PAGE).map((a) => {
               const meta = KIND_META[a.kind];
               const undone = a.status === 'undone';
               return (
@@ -156,6 +162,8 @@ export function AlmogAgentPanel() {
               );
             })}
           </ol>
+          <Pager page={page} total={Math.ceil(actions.length / PER_PAGE)} onPageChange={setPage} label="עמודי הפעולות" />
+          </>
         )}
         {error ? (
           <p className="mt-3 text-sm font-semibold text-coral-700" role="alert">

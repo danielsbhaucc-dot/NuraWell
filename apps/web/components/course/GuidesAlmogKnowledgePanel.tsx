@@ -25,17 +25,12 @@ export function GuidesAlmogKnowledgePanel({ entries }: GuidesAlmogKnowledgePanel
 
   return (
     <div
-      className="mb-4 rounded-2xl overflow-hidden"
-      style={{
-        background: 'linear-gradient(135deg, rgba(246,242,233,0.95) 0%, rgba(246,242,233,0.88) 100%)',
-        border: '1px solid rgba(20,184,166,0.28)',
-        boxShadow: '0 6px 20px rgba(6,78,59,0.08)',
-      }}
+      className="crystal-surface rounded-[22px] overflow-hidden"
     >
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-3 p-3.5 text-start"
+        className="flex w-full items-center gap-3 p-4 text-start"
         dir="rtl"
       >
         <div
@@ -45,10 +40,10 @@ export function GuidesAlmogKnowledgePanel({ entries }: GuidesAlmogKnowledgePanel
           <Database className="h-5 w-5 text-on-dark" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-black text-primary-950">מה אלמוג יודע על המדריכים שלך</p>
-          <p className="text-xs text-primary-800/80 mt-0.5">
+          <p className="font-display text-base font-black text-primary-950">מה אלמוג יודע על המדריכים שלך</p>
+          <p className="text-xs text-ink-soft mt-0.5">
             {allIndexed
-              ? `אלמוג מכיר את כל ${entries.length} המדריכים — תוכן מלא, פרקים ומשימות`
+              ? `אלמוג מכיר את כל ${entries.length} המדריכים: תוכן מלא, פרקים ומשימות`
               : `אלמוג מכיר ${indexed.length} מתוך ${entries.length} מדריכים`}
           </p>
         </div>
@@ -71,7 +66,7 @@ export function GuidesAlmogKnowledgePanel({ entries }: GuidesAlmogKnowledgePanel
               <BookOpen className="h-4 w-4 shrink-0 text-primary-600" />
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-primary-950 truncate">{entry.title}</p>
-                <p className="text-xs text-primary-800/75">
+                <p className="text-xs text-ink-soft">
                   {entry.chapterCount} פרקים
                   {entry.indexed ? ` · ${entry.chunkCount} קטעי ידע` : ' · עדיין לא נסרק ל-RAG'}
                 </p>

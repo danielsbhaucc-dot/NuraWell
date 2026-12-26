@@ -13,15 +13,15 @@ const toneStyles: Record<
 > = {
   quiz: {
     okBar: 'linear-gradient(135deg, #047857 0%, #10b981 100%)',
-    okAccent: '#f6f2e9',
+    okAccent: 'var(--color-glass)',
     badBar: 'linear-gradient(135deg, #b45309 0%, #f59e0b 100%)',
-    badAccent: '#f6f2e9',
+    badAccent: 'var(--color-glass)',
   },
   game: {
     okBar: 'linear-gradient(135deg, #047857 0%, #10b981 100%)',
-    okAccent: '#f6f2e9',
+    okAccent: 'var(--color-glass)',
     badBar: 'linear-gradient(135deg, #c2410c 0%, #ea580c 100%)',
-    badAccent: '#f6f2e9',
+    badAccent: 'var(--color-glass)',
   },
 };
 

@@ -3,16 +3,9 @@
   "rawHex": 4,
   "rawButton": 2
  },
- "app/(dashboard)/journey/declined/page.tsx": {
+ "app/(dashboard)/plans/page.tsx": {
   "rawHex": 1,
   "arbitraryColor": 1
- },
- "app/(dashboard)/loading.tsx": {
-  "rawHex": 11
- },
- "app/(dashboard)/plans/page.tsx": {
-  "rawHex": 3,
-  "arbitraryColor": 3
  },
  "app/api/v1/admin/ceo/telegram-identities/route.ts": {
   "rawHex": 1
@@ -197,7 +190,7 @@
   "rawHex": 3
  },
  "components/ai/AlmogScreenCoach.tsx": {
-  "rawHex": 20,
+  "rawHex": 16,
   "rawButton": 1
  },
  "components/ai/ChatSessionInbox.tsx": {
@@ -234,10 +227,6 @@
  },
  "components/billing/CheckoutClient.tsx": {
   "rawButton": 1
- },
- "components/billing/CurrentPlanCard.tsx": {
-  "rawHex": 6,
-  "arbitraryColor": 6
  },
  "components/billing/MySubscriptionClient.tsx": {
   "rawButton": 1
@@ -280,10 +269,10 @@
   "rawButton": 2
  },
  "components/course/CourseDetailClient.tsx": {
-  "rawHex": 36
+  "rawHex": 33
  },
  "components/course/CoursesClientWrapper.tsx": {
-  "rawHex": 25
+  "rawHex": 10
  },
  "components/course/GuideLearningPath.tsx": {
   "rawHex": 17,
@@ -300,8 +289,7 @@
   "rawButton": 4
  },
  "components/course/ProgressPageClient.tsx": {
-  "rawHex": 32,
-  "arbitraryColor": 9
+  "rawHex": 9
  },
  "components/course/TaskChecklist.tsx": {
   "rawHex": 9
@@ -310,8 +298,7 @@
   "rawHex": 1
  },
  "components/course/WeightTrendInsightCard.tsx": {
-  "rawHex": 7,
-  "arbitraryColor": 3
+  "rawHex": 4
  },
  "components/demo-access/DemoAccessBanner.tsx": {
   "rawButton": 1
@@ -356,33 +343,31 @@
   "rawButton": 6
  },
  "components/journey/AlmogAssignmentsSection.tsx": {
-  "rawHex": 14,
+  "rawHex": 12,
   "rawButton": 8
  },
  "components/journey/AlmogInstantFeedback.tsx": {
-  "rawHex": 12
+  "rawHex": 8
  },
  "components/journey/AlmogPresence.tsx": {
   "rawHex": 11
  },
  "components/journey/CommitmentSection.tsx": {
-  "rawHex": 7,
+  "rawHex": 6,
   "rawButton": 3
  },
  "components/journey/DeclinedTasksPageClient.tsx": {
-  "rawHex": 4,
-  "arbitraryColor": 2
+  "rawHex": 2
  },
  "components/journey/FullscreenVideoPlayer.tsx": {
   "rawHex": 10,
   "rawButton": 1
  },
  "components/journey/HabitProgressCard.tsx": {
-  "rawHex": 7,
-  "arbitraryColor": 1
+  "rawHex": 6
  },
  "components/journey/JourneyNextStepCard.tsx": {
-  "rawHex": 10
+  "rawHex": 6
  },
  "components/journey/JourneyPage.tsx": {
   "rawHex": 1,
@@ -401,18 +386,15 @@
   "rawButton": 2
  },
  "components/journey/MiniGame.tsx": {
-  "rawHex": 13,
+  "rawHex": 12,
   "rawButton": 1
  },
  "components/journey/QuestionTtsPlayer.tsx": {
   "rawButton": 2
  },
  "components/journey/QuizSection.tsx": {
-  "rawHex": 18,
+  "rawHex": 15,
   "rawButton": 1
- },
- "components/journey/StepLesson.tsx": {
-  "rawHex": 7
  },
  "components/journey/StepProgress.tsx": {
   "rawHex": 4
@@ -425,11 +407,10 @@
   "rawHex": 4
  },
  "components/journey/TaskLevelProgressCard.tsx": {
-  "rawHex": 5,
-  "arbitraryColor": 1
+  "rawHex": 4
  },
  "components/journey/VideoSection.tsx": {
-  "rawHex": 12,
+  "rawHex": 11,
   "rawButton": 3
  },
  "components/landing/landing-ai.module.css": {
@@ -483,15 +464,8 @@
   "rawHex": 4,
   "rawButton": 1
  },
- "components/notifications/NotificationCard.tsx": {
-  "rawButton": 3
- },
  "components/notifications/NotificationsBellButton.tsx": {
   "rawHex": 3
- },
- "components/notifications/NotificationsProvider.tsx": {
-  "rawHex": 4,
-  "rawButton": 1
  },
  "components/onboarding/DolevFirstLoginDrawer.tsx": {
   "rawButton": 1
@@ -547,47 +521,34 @@
   "rawHex": 6
  },
  "components/progress/TaskHistoryClient.tsx": {
-  "rawHex": 21,
-  "arbitraryColor": 2
+  "rawHex": 5
  },
  "components/progress-report/ProgressReportProvider.tsx": {
   "rawHex": 3,
   "arbitraryColor": 1
  },
  "components/settings/AlmogNudgeSettingsClient.tsx": {
-  "rawHex": 8,
-  "arbitraryColor": 2
+  "rawHex": 2
  },
  "components/settings/HealthConsentSection.tsx": {
-  "rawHex": 2,
-  "arbitraryColor": 2
+  "rawHex": 1,
+  "arbitraryColor": 1
  },
  "components/settings/PasskeyNudge.tsx": {
   "rawHex": 18,
   "arbitraryColor": 5,
   "rawButton": 2
  },
- "components/settings/PrivacySettingsClient.tsx": {
-  "rawHex": 5,
-  "arbitraryColor": 5
- },
  "components/settings/SecuritySettingsClient.tsx": {
-  "rawHex": 3,
-  "arbitraryColor": 3,
   "rawButton": 2
  },
  "components/settings/SosMomentsClient.tsx": {
-  "rawHex": 35,
-  "arbitraryColor": 2
+  "rawHex": 30
  },
  "components/settings/TranscriptAccessRequestDialog.tsx": {
   "rawHex": 5,
   "arbitraryColor": 5,
   "rawButton": 1
- },
- "components/settings/TranscriptAccessTransparencyPanel.tsx": {
-  "rawHex": 3,
-  "arbitraryColor": 3
  },
  "components/shared/BottomNav.tsx": {
   "rawHex": 3

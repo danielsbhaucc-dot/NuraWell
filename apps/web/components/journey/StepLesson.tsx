@@ -345,21 +345,20 @@ export function StepLesson({ step, initialProgress, userId, userGender = null, a
   }, [progress.video_watched, updateProgress]);
 
   return (
-    <div className="min-h-screen" style={{ background: '#f6f2e9' }}>
+    <div className="min-h-screen">
       {/* Header */}
       <div
         ref={stepChromeRef}
-        className="-mt-16 pt-16 relative overflow-hidden"
-        style={{ background: 'linear-gradient(160deg, #064e3b 0%, #047857 50%, #10b981 100%)' }}
+        className="member-hero -mt-16 pt-16 relative overflow-hidden"
       >
-        <div className="relative z-10 px-4 pb-8 pt-3">
+        <div className="relative z-10 px-4 pb-12 pt-3">
           <div className="flex items-center justify-between mb-3">
             <button onClick={() => goBack()} disabled={currentIndex <= 0} aria-label="השלב הקודם"
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-on-dark/15 text-on-dark ring-1 ring-on-dark/25 backdrop-blur-md transition hover:bg-on-dark/25 active:scale-95 disabled:opacity-0 disabled:pointer-events-none">
               <ChevronRight className="h-5 w-5" strokeWidth={2.4} aria-hidden />
             </button>
             <div className="min-w-0 text-center flex-1 px-3">
-              <p className="text-on-dark/70 text-xs font-medium">צעד {step.step_number}</p>
+              <p className="text-on-dark text-xs font-semibold">צעד {step.step_number}</p>
               <h1 className="text-on-dark text-lg font-black leading-snug line-clamp-2 wrap-break-word text-balance" style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}>
                 {step.title}
               </h1>
@@ -385,13 +384,7 @@ export function StepLesson({ step, initialProgress, userId, userGender = null, a
 
       {/* Content */}
       <div
-        style={{
-          borderRadius: '26px 26px 0 0',
-          marginTop: '-14px',
-          position: 'relative',
-          zIndex: 3,
-          background: 'linear-gradient(180deg, #f6f2e9 0%, #f6f2e9 35%, #f6f2e9 100%)',
-        }}
+        className="member-sheet relative z-3 -mt-7 min-h-[60vh] rounded-t-[28px] border-t border-on-dark/50"
       >
         <motion.div
           key={currentSection}

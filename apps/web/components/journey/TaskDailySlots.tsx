@@ -462,11 +462,11 @@ export function TaskDailySlots({
     return (
       <div
         dir="rtl"
-        className="glass-inset mt-2 rounded-2xl px-3 py-3 text-[12px] font-semibold text-primary-900/85 leading-relaxed text-start"
+        className="glass-inset mt-2 rounded-2xl px-3 py-3 text-xs font-semibold text-primary-900/85 leading-relaxed text-start"
         style={{ borderStyle: 'dashed' }}
       >
         <RotateCcw className="inline w-3.5 h-3.5 me-1 -mt-0.5 text-primary-800" />
-        משימה שבועית — מופיעה לסימון רק ביום שנקבע ({scheduleLabel(schedule, times_per_day, weekly_day, meal_timing, meal_target)}).
+        משימה שבועית, מופיעה לסימון רק ביום שנקבע ({scheduleLabel(schedule, times_per_day, weekly_day, meal_timing, meal_target)}).
       </div>
     );
   }
@@ -489,7 +489,7 @@ export function TaskDailySlots({
           <span className="text-xs font-black text-primary-900/85">
             סימון יומי
           </span>
-          <span className="text-xs font-semibold text-primary-800/70">
+          <span className="text-xs font-semibold text-ink-soft">
             {scheduleLabel(schedule, times_per_day, weekly_day, meal_timing, meal_target)}
           </span>
         </div>
@@ -568,9 +568,9 @@ export function TaskDailySlots({
                 }
                 aria-label={
                   isCompleted
-                    ? `סלוט בוצע — לחץ לביטול`
+                    ? 'סלוט בוצע, לחץ לביטול'
                     : isFailed
-                      ? `סימנת ניסיון שלא הסתדר — לחץ לסימון "בוצע"`
+                      ? 'סימנת ניסיון שלא הסתדר, לחץ לסימון "בוצע"'
                       : `סמן בוצע: ${slotLabel(slot, schedule === 'per_meal' ? meal_timing : undefined)}`
                 }
               >
@@ -620,17 +620,17 @@ export function TaskDailySlots({
         })}
       </div>
 
-      <p className="text-xs text-primary-900/65 leading-relaxed text-start">
+      <p className="text-xs text-ink-soft leading-relaxed text-start">
         {schedule === 'daily' || schedule === 'weekly'
-          ? 'הסימון מתאפס מחר — אפשר לחזור ולסמן שוב. אפשר גם לדווח "ניסיתי" כדי שאלמוג ידע שניסית.'
-          : 'כל סלוט מתאפס מחר. דווח "בוצע" או "ניסיתי" — אלמוג רואה הכל בזמן אמת.'}
+          ? 'הסימון מתאפס מחר, אפשר לחזור ולסמן שוב. אפשר גם לדווח "ניסיתי" כדי שאלמוג ידע שניסית.'
+          : 'כל סלוט מתאפס מחר. דווח "בוצע" או "ניסיתי", אלמוג רואה הכל בזמן אמת.'}
       </p>
 
       {errMsg ? (
         <div
           role="alert"
           className="flex items-start gap-2 rounded-xl px-3 py-2 text-xs font-semibold leading-relaxed text-accent-900"
-          style={{ background: 'rgba(246,242,233,0.85)', border: '1px solid rgba(217,119,6,0.45)' }}
+          style={{ background: 'var(--member-well)', border: '1px solid rgba(217,119,6,0.45)' }}
         >
           <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0 text-accent-800" aria-hidden />
           <span className="wrap-break-word">{errMsg}</span>

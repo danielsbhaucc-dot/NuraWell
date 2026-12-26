@@ -106,8 +106,8 @@ export function HabitProgressCard({ title, emoji, snapshot }: HabitProgressCardP
           {emoji}
         </span>
         <div className="flex-1 text-start order-2">
-          <p className="text-sm font-black text-[#1A1730] leading-snug">{title}</p>
-          <p className="text-xs text-primary-800/75 mt-0.5 font-semibold">
+          <p className="text-sm font-black text-ink leading-snug">{title}</p>
+          <p className="text-xs text-ink-soft mt-0.5 font-semibold">
             {achieved ? (
               <span className="inline-flex items-center gap-1 text-primary-800">
                 <Check className="w-3.5 h-3.5" strokeWidth={3} />
@@ -176,7 +176,7 @@ export function HabitProgressCard({ title, emoji, snapshot }: HabitProgressCardP
               {HE_WEEKDAYS.map((wd, i) => (
                 <div
                   key={wd}
-                  className="text-xs text-primary-900/55 font-bold tabular-nums leading-none"
+                  className="text-xs text-ink-soft font-bold tabular-nums leading-none"
                   style={{
                     height: 12,
                     /** מציגים רק כל יום שני כדי לא להעמיס. */
@@ -222,11 +222,11 @@ export function HabitProgressCard({ title, emoji, snapshot }: HabitProgressCardP
       )}
 
       <div className="flex items-center justify-between gap-2 pt-1">
-        <p className="text-xs text-primary-900/55 leading-relaxed flex-1 text-start">
+        <p className="text-xs text-ink-soft leading-relaxed flex-1 text-start">
           ירוק = בוצע · אדום = פספוס · כתום = היום פתוח · אפור = עתיד/לא רלוונטי.
         </p>
         {useHeatmap && totalDays >= 60 && (
-          <span className="text-xs text-primary-900/55 font-semibold shrink-0">
+          <span className="text-xs text-ink-soft font-semibold shrink-0">
             {totalDays} ימים אחרונים
           </span>
         )}

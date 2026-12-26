@@ -148,7 +148,7 @@ export function MiniGame({ items, existingAnswers, onComplete, onResetGame, onTt
         {items.map((_, i) => (
           <div key={i} className="w-2.5 h-2.5 rounded-full transition-all"
             style={{
-              background: i < currentIdx ? '#10b981' : i === currentIdx ? '#f59e0b' : '#d1d5db',
+              background: i < currentIdx ? '#10b981' : i === currentIdx ? '#f59e0b' : 'rgba(11,74,92,0.28)',
               transform: i === currentIdx ? 'scale(1.3)' : 'scale(1)',
             }} />
         ))}
