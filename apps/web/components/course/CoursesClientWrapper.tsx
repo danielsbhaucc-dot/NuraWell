@@ -17,7 +17,7 @@ import {
 import { hebrewActiveGuidesLabel } from '../../lib/text/hebrew-plural';
 import { MemberPage, MemberPageHeader } from '@/components/shared/MemberPage';
 import { LeafDivider, SectionTitle } from '@/components/shared/SectionTitle';
-import { RevealList } from '@/components/shared/RevealList';
+import { Carousel } from '@/components/shared/Carousel';
 
 interface CoursesClientWrapperProps {
   enrolledCourses: CourseWithProgress[];
@@ -123,7 +123,29 @@ export function CoursesClientWrapper({
           </section>
         )}
 
-        <LeafDivider />
+        {enrolledCourses.length > 0 && (
+          <section>
+            <SectionTitle title={continueBanner.title} subtitle={continueBanner.subtitle} />
+            <Carousel label="המדריכים שכבר פתוחים אצלך">
+              {enrolledCourses.map((course, i) => (
+                <CourseCard key={course.id} course={course} progress={course.progress} isEnrolled={true} accentIndex={i} />
+              ))}
+            </Carousel>
+          </section>
+        )}
+
+        {availableCourses.length > 0 && (
+          <section>
+            <SectionTitle title="מדריכים נוספים" subtitle="אפשר להתחיל בכל זמן" />
+            <Carousel label="מדריכים נוספים">
+              {availableCourses.map((course, i) => (
+                <CourseCard key={course.id} course={course} progress={0} isEnrolled={false} accentIndex={enrolledCourses.length + i} />
+              ))}
+            </Carousel>
+          </section>
+        )}
+
+        {isEmpty ? null : <LeafDivider />}
 
         <div>
           <AlmogScreenCoach
@@ -134,72 +156,6 @@ export function CoursesClientWrapper({
             tone="amber"
           />
         </div>
-
-        {enrolledCourses.length > 0 && <LeafDivider />}
-
-        {enrolledCourses.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-            className="crystal-surface flex items-center gap-3 p-4 rounded-[22px]"
-          >
-            <div
-              className="flex-shrink-0 flex flex-col items-center justify-center"
-              style={{
-                width: '58px',
-                height: '58px',
-                background: 'linear-gradient(145deg, #F5A623, #FBBF24)',
-                borderRadius: '16px',
-                boxShadow: '0 4px 14px rgba(245,166,35,0.45)',
-              }}
-            >
-              <span style={{ fontSize: '20px', fontWeight: 900, color: '#451a03', lineHeight: 1 }}>
-                {enrolledCourses.length}
-              </span>
-              <span style={{ fontSize: '12px', color: '#451a03', fontWeight: 700 }}>מדריכים</span>
-            </div>
-            <div>
-              <p
-                style={{
-                  fontSize: '16px',
-                  fontWeight: 800,
-                  color: '#78350F',
-                  fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
-                }}
-              >
-                {continueBanner.title}
-              </p>
-              <p style={{ fontSize: '14px', color: '#92400e', marginTop: '2px' }}>{continueBanner.subtitle}</p>
-            </div>
-          </motion.div>
-        )}
-
-        {enrolledCourses.length > 0 && (
-          <section>
-            <SectionTitle title="בלמידה" subtitle="המדריכים שכבר פתוחים אצלך" />
-            <RevealList limit={4} noun="מדריכים">
-              {enrolledCourses.map((course, i) => (
-                <div key={course.id}>
-                  <CourseCard course={course} progress={course.progress} isEnrolled={true} accentIndex={i} />
-                </div>
-              ))}
-            </RevealList>
-          </section>
-        )}
-
-        {availableCourses.length > 0 && (
-          <section>
-            <SectionTitle title="מדריכים נוספים" subtitle="אפשר להתחיל בכל זמן" />
-            <RevealList limit={4} noun="מדריכים">
-              {availableCourses.map((course, i) => (
-                <div key={course.id}>
-                  <CourseCard course={course} progress={0} isEnrolled={false} accentIndex={enrolledCourses.length + i} />
-                </div>
-              ))}
-            </RevealList>
-          </section>
-        )}
 
         {isEmpty && (
           <motion.div

@@ -37,7 +37,7 @@ import { palette as tokens } from '../../lib/theme/tokens';
 import { Button } from '../ui';
 import { LeafDivider, SectionTitle } from '@/components/shared/SectionTitle';
 import { SectionTabs } from '@/components/shared/SectionTabs';
-import { RevealList } from '@/components/shared/RevealList';
+import { Carousel } from '@/components/shared/Carousel';
 
 interface JourneyPageProps {
   groups: JourneyStationGroup[];
@@ -253,11 +253,11 @@ function GalleryView({
 
   const stationList = (list: JourneyStationGroup[], offset: number) => (
     <div>
-      <RevealList limit={2} noun="תחנות">
+      <Carousel label="תחנות המסע">
         {list.map((g, idx) => (
           <JourneyStationCard key={g.key} group={g} index={offset + idx} onSelect={() => onSelect(g.key)} />
         ))}
-      </RevealList>
+      </Carousel>
     </div>
   );
 

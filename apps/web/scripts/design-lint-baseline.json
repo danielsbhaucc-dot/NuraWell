@@ -3,9 +3,6 @@
   "rawHex": 4,
   "rawButton": 2
  },
- "app/(dashboard)/loading.tsx": {
-  "rawHex": 11
- },
  "app/(dashboard)/plans/page.tsx": {
   "rawHex": 1,
   "arbitraryColor": 1
@@ -272,10 +269,10 @@
   "rawButton": 2
  },
  "components/course/CourseDetailClient.tsx": {
-  "rawHex": 36
+  "rawHex": 33
  },
  "components/course/CoursesClientWrapper.tsx": {
-  "rawHex": 16
+  "rawHex": 10
  },
  "components/course/GuideLearningPath.tsx": {
   "rawHex": 17,
@@ -467,15 +464,8 @@
   "rawHex": 4,
   "rawButton": 1
  },
- "components/notifications/NotificationCard.tsx": {
-  "rawButton": 3
- },
  "components/notifications/NotificationsBellButton.tsx": {
   "rawHex": 3
- },
- "components/notifications/NotificationsProvider.tsx": {
-  "rawHex": 4,
-  "rawButton": 1
  },
  "components/onboarding/DolevFirstLoginDrawer.tsx": {
   "rawButton": 1

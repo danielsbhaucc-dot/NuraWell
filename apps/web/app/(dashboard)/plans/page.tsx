@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { SosButton } from '@/lib/module-api/agent/components-ai-SosButton';
 import { AlmogPlanSections } from '@/components/plans/AlmogPlanSections';
 import { LeafDivider } from '@/components/shared/SectionTitle';
+import { Carousel } from '@/components/shared/Carousel';
 import { RevealList } from '@/components/shared/RevealList';
 import { PlanAccordion } from '@/components/plans/PlanAccordion';
 import { PlanProgressRing } from '@/components/plans/PlanProgressRing';
@@ -152,9 +153,13 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
         habits={
           <section aria-labelledby="plan-habits" className="space-y-6">
             <h2 id="plan-habits" className="sr-only">ההרגלים שלי</h2>
-            {offers.map((o) => (
-              <OfferCard key={o.id} definitionId={o.definition_id} title={o.definition.title} emoji={o.definition.emoji} description={o.definition.description} />
-            ))}
+            {offers.length ? (
+              <Carousel label="הצעות להרגל חדש">
+                {offers.map((o) => (
+                  <OfferCard key={o.id} definitionId={o.definition_id} title={o.definition.title} emoji={o.definition.emoji} description={o.definition.description} />
+                ))}
+              </Carousel>
+            ) : null}
             {offers.length && habits.length ? <LeafDivider /> : null}
             {habits.length ? (
               <div>

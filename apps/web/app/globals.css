@@ -7730,7 +7730,7 @@ html:has(main.lr-page), html:has(main.lr-page) body { background-color: #071210;
   }
   /* no backdrop-filter on in-flow cards (scroll flicker on phones): the page shows through the fill itself */
   .home-sheet :is(.glass-surface, .glass-surface-home),
-  .member-sheet :is(.glass-surface, .glass-surface-home, .glass, .glass-card, .glass-card-strong, .crystal-surface, .crystal-stat, .progress-glass-stat, .member-card:not([data-highlight='true'])) {
+  .member-sheet :is(.glass-surface, .glass-surface-home, .glass, .glass-card, .glass-card-strong, .crystal-surface, .crystal-stat, .progress-glass-stat, .guide-glass-card, .member-card:not([data-highlight='true'])) {
     /* cool clear glass: the owner rejected both near-white and yellowish cream here (2026-12-25) */
     background: linear-gradient(165deg, rgba(226, 238, 240, 0.72) 0%, rgba(214, 230, 234, 0.42) 100%);
     border: 1px solid rgba(232, 241, 243, 0.85);
@@ -7758,7 +7758,7 @@ html:has(main.lr-page), html:has(main.lr-page) body { background-color: #071210;
     --color-hero-card-line: #a8bfc5;
   }
   /* wells and tags inside a glass card: one step deeper than the card, never the same fill */
-  .member-sheet :is(.crystal-pill, .glass-inset, .glass-pill, .glass-inset-home, .glass-inset-emerald, .member-well) {
+  .member-sheet :is(.crystal-pill, .glass-inset, .glass-pill, .glass-inset-home, .glass-inset-emerald, .guide-mode-switch, .member-well) {
     background: var(--member-well);
     border: 1px solid rgba(11, 74, 92, 0.14);
     box-shadow: none;

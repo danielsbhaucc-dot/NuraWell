@@ -11,7 +11,8 @@ import { AlmogAgentPanel } from './AlmogAgentPanel';
 import { MemberPage, MemberPageHeader } from '@/components/shared/MemberPage';
 import { LeafDivider } from '@/components/shared/SectionTitle';
 import { SectionTabs } from '@/components/shared/SectionTabs';
-import { FoldCard } from '@/components/shared/FoldCard';
+import { DrawerButton } from '@/components/shared/MemberDrawer';
+import { Button } from '@/components/ui';
 
 const COACHING_OPTIONS: { id: AlmogCoachingStyle; label: string; hint: string }[] = [
   { id: 'warm_friend', label: 'חבר קרוב', hint: 'חם, סקרני, בלי אשמה' },
@@ -245,32 +246,22 @@ export function AlmogNudgeSettingsClient({
   }
 
   // אותו כפתור שמירה בשתי הלשוניות שיש בהן מה לשנות
-  const saveBar = (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.15 }}
-      className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
-    >
-      <button
-        type="button"
-        disabled={saving || !dirty}
-        onClick={() => void save()}
-        className="inline-flex items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-primary-700 to-secondary-700 px-6 py-3.5 text-base font-bold text-on-dark shadow-lg shadow-primary-600/25 transition hover:brightness-105 disabled:opacity-45"
-      >
-        <Bell className="h-5 w-5" aria-hidden />
-        {saving ? 'שומרים…' : 'שמירת העדפות'}
-      </button>
-      {savedAt && !dirty ? (
-        <p className="text-center text-sm font-medium text-primary-800 sm:text-start">נשמר בהצלחה</p>
-      ) : null}
-      {error ? (
-        <p className="text-center text-sm font-medium text-coral-600 sm:text-start" role="alert">
-          {error}
-        </p>
-      ) : null}
-    </motion.div>
-  );
+  // והוא מופיע רק כשיש שינוי לשמור, צמוד לתחתית המסך
+  const saveBar =
+    dirty || saving || error ? (
+      <div className="sticky bottom-24 z-20 space-y-2">
+        {error ? (
+          <p className="rounded-2xl bg-background-card px-4 py-2 text-center text-sm font-medium text-coral-700" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <Button type="button" size="lg" loading={saving} disabled={!dirty} onClick={() => void save()} className="w-full">
+          {saving ? 'שומרים…' : 'שמירת ההעדפות'}
+        </Button>
+      </div>
+    ) : savedAt ? (
+      <p role="status" className="text-center text-sm font-bold text-primary-800">ההעדפות נשמרו</p>
+    ) : null;
 
   return (
     <MemberPage>
@@ -293,32 +284,28 @@ export function AlmogNudgeSettingsClient({
         <h2 className="sr-only">אילו הודעות לקבל</h2>
           <div className="crystal-surface divide-y divide-primary-950/10 rounded-[22px]">
           <div className={cn('p-4')}>
-            <div className="flex items-start gap-3">
+            <div className="flex items-center gap-3">
               <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-500/20 text-primary-900">
                 <BellOff className="size-5" aria-hidden />
               </div>
-              <div className="min-w-0 flex-1">
-                <h3 className="font-display text-base font-black text-ink">פחות הודעות מעודדות</h3>
-                <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                  בלי תזכורות חיצוניות: חגיגות רצף, חזרה למסע וניצחונות קטנים. הצ׳אט עם אלמוג נשאר זמין תמיד.
-                </p>
-              </div>
+              <h3 className="min-w-0 flex-1 font-display text-base font-black leading-snug text-ink">פחות הודעות מעודדות</h3>
               <SettingSwitch checked={avoidPush} onToggle={() => setAvoidPush((v) => !v)} label="להפחית תזכורות מאלמוג" onClass="bg-primary-500" />
             </div>
+            <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+                  בלי תזכורות חיצוניות: חגיגות רצף, חזרה למסע וניצחונות קטנים. הצ׳אט עם אלמוג נשאר זמין תמיד.
+            </p>
           </div>
           <div className={cn('p-4', avoidPush && 'opacity-75')}>
-            <div className="flex items-start gap-3">
+            <div className="flex items-center gap-3">
               <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-secondary-500/20 text-secondary-900">
                 <Scale className="size-5" aria-hidden />
               </div>
-              <div className="min-w-0 flex-1">
-                <h3 className="font-display text-base font-black text-ink">תזכורות לעדכון משקל</h3>
-                <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                  תזכורת עדינה אחרי כמה ימים בלי דיווח, רק אם זה רלוונטי למסע שלך.
-                </p>
-              </div>
+              <h3 className="min-w-0 flex-1 font-display text-base font-black leading-snug text-ink">תזכורות לעדכון משקל</h3>
               <SettingSwitch checked={weightReminders} onToggle={() => setWeightReminders((v) => !v)} disabled={avoidPush} label="לאפשר תזכורות משקל" onClass="bg-secondary-500" />
             </div>
+            <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+                  תזכורת עדינה אחרי כמה ימים בלי דיווח, רק אם זה רלוונטי למסע שלך.
+            </p>
             {avoidPush ? (
               <p className="mt-2 text-xs text-ink-soft">
                 כש&quot;פחות הודעות&quot; דלוק, כל סוגי ההתראות האלה כבויות, כולל משקל.
@@ -326,18 +313,16 @@ export function AlmogNudgeSettingsClient({
             ) : null}
           </div>
           <div className={cn('p-4')}>
-            <div className="flex items-start gap-3">
+            <div className="flex items-center gap-3">
               <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-500/20 text-primary-900">
                 <Shield className="size-5" aria-hidden />
               </div>
-              <div className="min-w-0 flex-1">
-                <h3 className="font-display text-base font-black text-ink">רגע לפני: מגע עדין מראש</h3>
-                <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                  אלמוג יכול לשלוח הודעה קטנה <strong>לפני</strong> זמנים שקשה לך, לא במקום SOS, אלא כדי לעזור לעצור רגע לפני ש&quot;בורחים&quot;. רק אם אתה מאשר, ובלי יותר מ-3 בשבוע.
-                </p>
-              </div>
+              <h3 className="min-w-0 flex-1 font-display text-base font-black leading-snug text-ink">רגע לפני: מגע עדין מראש</h3>
               <SettingSwitch checked={guardianOptedIn} onToggle={() => void saveGuardianOptIn(!guardianOptedIn)} disabled={guardianSaving} label="לאפשר מגע רגע לפני" onClass="bg-primary-500" />
             </div>
+            <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+                  אלמוג יכול לשלוח הודעה קטנה <strong>לפני</strong> זמנים שקשה לך, לא במקום SOS, אלא כדי לעזור לעצור רגע לפני ש&quot;בורחים&quot;. רק אם אתה מאשר, ובלי יותר מ-3 בשבוע.
+            </p>
             {guardianSaving ? <p className="mt-2 text-xs text-ink-soft">שומר…</p> : null}
             {guardianError ? (
               <p className="mt-2 text-xs font-medium text-coral-700" role="alert">
@@ -356,7 +341,7 @@ export function AlmogNudgeSettingsClient({
         <LeafDivider />
 
         <section aria-label="בדיקת התראות">
-          <FoldCard icon={<Send className="size-4" />} title="שליחת התראת בדיקה" meta="לוודא שההודעות מגיעות לפעמון">
+          <DrawerButton label="לשלוח לעצמי התראת בדיקה" title="התראת בדיקה" subtitle="לוודא שההודעות מגיעות לפעמון" icon={<Send className="size-5" />}>
           <p className="text-sm leading-relaxed text-ink-soft">
             לחיצה שולחת מיד התראה אמיתית מאלמוג לפעמון שלך, בלי להמתין לתזמון.
           </p>
@@ -483,7 +468,7 @@ export function AlmogNudgeSettingsClient({
               </p>
             </div>
           ) : null}
-          </FoldCard>
+          </DrawerButton>
         </section>
 
         <p className="text-xs leading-relaxed text-ink-faint px-1">

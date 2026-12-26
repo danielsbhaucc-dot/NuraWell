@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui';
 import { PlanAccordion } from './PlanAccordion';
 import { SectionTabs } from '@/components/shared/SectionTabs';
+import { CardsSkeleton } from '@/components/shared/MemberSkeleton';
 import { RevealList } from '../shared/RevealList';
 import { dispatchOpenAlmogChatWithPrefill } from '@/lib/module-api/notifications/lib-notifications-open-almog-chat';
 
@@ -64,6 +65,7 @@ function fmt(iso: string) {
  */
 export function AlmogPlanSections({ habits, habitCount, children, footer }: { habits: ReactNode; habitCount: number; children?: ReactNode; footer?: ReactNode }) {
   const [data, setData] = useState<Payload | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [rateFor, setRateFor] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -82,6 +84,8 @@ export function AlmogPlanSections({ habits, habitCount, children, footer }: { ha
       }
     } catch {
       /* section stays hidden */
+    } finally {
+      setLoaded(true);
     }
   }, []);
 
@@ -132,6 +136,7 @@ export function AlmogPlanSections({ habits, habitCount, children, footer }: { ha
       ]}
     />
   );
+  if (!loaded) return tabs(<CardsSkeleton count={2} label="טוען את הצעדים" />, 0, null);
   if (!data?.tables_ready) return tabs(null, 0, null);
   const focus = data.focus && (data.focus.status === 'proposed' || data.focus.status === 'active') ? data.focus : null;
   const proposed = data.proposed ?? [];
@@ -279,7 +284,9 @@ export function AlmogPlanSections({ habits, habitCount, children, footer }: { ha
       ))}
 
         </section>
-      ) : null,
+      ) : (
+        <p className="member-card rounded-[22px] px-4 py-8 text-center text-sm leading-relaxed text-ink-soft">אין כרגע צעדים קטנים. כשאציע לך צעד חדש, הוא יחכה כאן.</p>
+      ),
       (focus ? 1 : 0) + proposed.length + active.length + blockers.length,
         <>
       {reminders.length ? (

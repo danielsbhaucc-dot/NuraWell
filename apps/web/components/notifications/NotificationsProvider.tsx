@@ -11,9 +11,11 @@ import {
   type ReactNode,
 } from 'react';
 import type { RealtimeChannel, User } from '@supabase/supabase-js';
-import { Drawer } from 'vaul';
-import { CheckCheck, ChevronDown, History, Loader2 } from 'lucide-react';
-import { useAppOverlayRoot } from '../../lib/dom/use-app-overlay-root';
+import { Bell, CheckCheck, ChevronDown, History } from 'lucide-react';
+import { hebrewDayBucket } from '../../lib/time/hebrew-relative';
+import { MemberDrawer } from '../shared/MemberDrawer';
+import { CardsSkeleton } from '../shared/MemberSkeleton';
+import { Button } from '../ui/Button';
 import { NotificationCard } from './NotificationCard';
 import { LiveToastStack } from './LiveNotificationToast';
 import {
@@ -68,6 +70,22 @@ function extractStringArray(meta: unknown, key: string): string[] {
 
 type ViewMode = 'inbox' | 'archive';
 type FilterKind = 'all' | 'unread' | 'almog' | 'platform';
+
+const VIEW_MODES = [
+  ['inbox', 'תיבה'],
+  ['archive', 'ארכיון'],
+] as const;
+
+const FILTERS = [
+  ['all', 'הכול'],
+  ['unread', 'לא נקראו'],
+  ['almog', 'מאלמוג'],
+  ['platform', 'מערכת'],
+] as const;
+
+type NotificationEntry = ReturnType<typeof groupSimilarNotifications>[number];
+const entryDate = (entry: NotificationEntry) =>
+  entry.kind === 'single' ? entry.notification.created_at : entry.notifications[0]!.created_at;
 
 export type NotificationChannel = 'platform' | 'mentor';
 
@@ -185,8 +203,6 @@ export function useNotificationsDrawer(): NotificationsDrawerContextValue {
   return ctx;
 }
 
-const HEADER_GRADIENT =
-  'linear-gradient(118deg, #0f766e 0%, #047857 38%, #059669 72%, #10b981 100%)';
 
 function extractTranscriptRequestId(actionUrl: string | null): string | null {
   if (!actionUrl) return null;
@@ -206,7 +222,6 @@ export function NotificationsProvider({
   void _user;
   const { avatarUrl: almogAvatar } = useAlmogAvatarUrl();
   const { avatarUrl: dolevAvatar } = useMentorAvatarUrl('dolev');
-  const overlayRoot = useAppOverlayRoot();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -865,173 +880,82 @@ export function NotificationsProvider({
         onClick={handleToastClick}
       />
 
-      <Drawer.Root open={open} onOpenChange={setOpen} direction="bottom" shouldScaleBackground>
-        <Drawer.Portal container={overlayRoot ?? undefined}>
-          <Drawer.Overlay data-nura-overlay="1" className="fixed inset-0 z-240 backdrop-blur-[4px]" />
-          <Drawer.Content
-            dir="rtl"
-            data-nura-overlay="1"
-            className="fixed bottom-0 left-0 right-0 z-250 mx-auto flex max-h-[88dvh] w-full max-w-md flex-col rounded-t-[26px] outline-hidden overflow-hidden"
-            style={{
-              border: '1px solid rgba(246,242,233,0.52)',
-              boxShadow:
-                '0 -24px 64px rgba(6,78,59,0.14), 0 0 0 1px rgba(246,242,233,0.35) inset, inset 0 1px 0 rgba(246,242,233,0.65)',
-              background:
-                'linear-gradient(168deg, rgba(248,251,246,0.58) 0%, rgba(246,242,233,0.42) 42%, rgba(246,242,233,0.52) 100%)',
-              backdropFilter: 'blur(26px) saturate(1.35)',
-              WebkitBackdropFilter: 'blur(26px) saturate(1.35)',
-            }}
-          >
-            <Drawer.Title className="sr-only">התראות</Drawer.Title>
-            <Drawer.Description className="sr-only">רשימת התראות עם סינון וארכיון</Drawer.Description>
-
-            <div
-              className="relative shrink-0 overflow-hidden rounded-t-[26px]"
-              style={{
-                background: HEADER_GRADIENT,
-                boxShadow: 'inset 0 -1px 0 rgba(0,0,0,0.06)',
-              }}
-            >
-              <div
-                className="pointer-events-none absolute inset-0 opacity-[0.14]"
-                style={{
-                  backgroundImage:
-                    'radial-gradient(circle at 18% 95%, rgba(246,242,233,0.5) 0%, transparent 45%), radial-gradient(circle at 82% 10%, rgba(207,208,214,0.45) 0%, transparent 38%)',
+      <MemberDrawer
+        open={open}
+        onOpenChange={setOpen}
+        title="התראות"
+        subtitle={unreadTotal > 0 ? (unreadTotal === 1 ? 'התראה חדשה אחת' : `${unreadTotal} התראות חדשות`) : busy && items.length === 0 ? 'טוען…' : 'הכול נקרא'}
+        icon={<Bell className="size-5" />}
+        toolbar={
+          <div role="group" aria-label="איזו רשימה להציג" className="hero-glass flex gap-1 rounded-2xl p-1">
+            {VIEW_MODES.map(([mode, label]) => (
+              <Button
+                key={mode}
+                type="button"
+                variant="ghost"
+                aria-pressed={viewMode === mode}
+                onClick={() => {
+                  setViewMode(mode);
+                  setFilterKind('all');
                 }}
-                aria-hidden
-              />
-              <div className="relative z-1">
-                <div className="flex justify-center pt-2.5 pb-2">
-                  <div
-                    className="h-1.5 w-12 rounded-full"
-                    style={{
-                      background:
-                        'linear-gradient(90deg, rgba(246,242,233,0.45), rgba(207,208,214,0.85), rgba(246,242,233,0.5))',
-                      boxShadow: '0 1px 8px rgba(0,0,0,0.12), inset 0 1px 0 rgba(248,251,246,0.55)',
-                    }}
-                  />
-                </div>
-
-                <div className="relative flex items-start justify-between gap-2 px-3 pb-3 pt-1 sm:px-4">
-                  {showMarkAll ? (
-                    <button
+                className={cn('flex-1 text-sm! text-on-dark!', viewMode === mode ? 'bg-on-dark/25!' : 'hover:bg-on-dark/10!')}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+        }
+      >
+              {viewMode === 'inbox' ? (
+                <div role="group" aria-label="סינון התראות" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-hide">
+                  {FILTERS.map(([k, label]) => (
+                    <Button
+                      key={k}
                       type="button"
-                      className="shrink-0 inline-flex items-center gap-1 rounded-full bg-primary-50/95 px-2.5 py-1.5 text-xs font-black text-primary-900 shadow-md shadow-primary-950/10 ring-1 ring-primary-100/80 transition active:scale-[0.97]"
-                      onClick={() => void markAll()}
+                      variant={filterKind === k ? 'primary' : 'soft'}
+                      aria-pressed={filterKind === k}
+                      onClick={() => setFilterKind(k)}
+                      className="shrink-0 px-3.5! text-sm!"
                     >
-                      <CheckCheck className="h-3.5 w-3.5 text-primary-800" strokeWidth={2.5} />
-                      סמן הכל כנקרא
-                    </button>
-                  ) : (
-                    <span className="w-30 shrink-0" aria-hidden />
-                  )}
-
-                  <div className="min-w-0 flex-1 text-start pe-0.5">
-                    <div className="flex items-center justify-end gap-2 flex-wrap">
-                      <span className="relative flex h-2.5 w-2.5 shrink-0">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-100/80 opacity-75" />
-                        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary-50 shadow-[0_0_8px_rgba(207,208,214,0.9)]" />
-                      </span>
-                      <h2
-                        className="text-[18px] sm:text-[19px] font-black text-on-dark leading-tight drop-shadow-xs tracking-tight"
-                        style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
-                      >
-                        התראות
-                      </h2>
-                    </div>
-                  </div>
+                      {label}
+                    </Button>
+                  ))}
                 </div>
-
-                {/* טאב תיבה / ארכיון */}
-                <div className="flex justify-center gap-1 px-3 pb-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setViewMode('inbox');
-                      setFilterKind('all');
-                    }}
-                    className={cn(
-                      'rounded-full px-4 py-1.5 text-xs font-black transition',
-                      viewMode === 'inbox'
-                        ? 'bg-primary-50/95 text-primary-900 shadow-sm'
-                        : 'bg-primary-950/15 text-on-dark hover:bg-primary-50/20'
-                    )}
-                  >
-                    תיבה
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setViewMode('archive');
-                      setFilterKind('all');
-                    }}
-                    className={cn(
-                      'rounded-full px-4 py-1.5 text-xs font-black transition',
-                      viewMode === 'archive'
-                        ? 'bg-primary-50/95 text-primary-900 shadow-sm'
-                        : 'bg-primary-950/15 text-on-dark hover:bg-primary-50/20'
-                    )}
-                  >
-                    ארכיון
-                  </button>
-                </div>
-
-                {viewMode === 'inbox' && (
-                  <div className="flex flex-wrap justify-center gap-1.5 px-3 pb-3">
-                    {(
-                      [
-                        ['all', 'הכל'],
-                        ['unread', 'לא נקראו'],
-                        ['almog', 'מאלמוג'],
-                        ['platform', 'מערכת'],
-                      ] as const
-                    ).map(([k, label]) => (
-                      <button
-                        key={k}
-                        type="button"
-                        onClick={() => setFilterKind(k)}
-                        className={cn(
-                          'rounded-full px-3 py-1 text-xs font-bold transition',
-                          filterKind === k
-                            ? 'bg-primary-950/25 text-on-dark ring-1 ring-on-dark/40'
-                            : 'bg-primary-950/10 text-on-dark/90 hover:bg-primary-50/15'
-                        )}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="min-h-0 flex-1 overflow-y-auto bg-linear-to-b from-primary-50/70 via-secondary-50/40 to-ink-100/60 px-3 sm:px-4 pb-10 pt-3 space-y-2.5 scrollbar-hide text-start">
-              {busy && items.length === 0 && (
-                <div className="flex items-center justify-center py-16 text-secondary-800">
-                  <Loader2 className="h-8 w-8 animate-spin opacity-85" />
-                </div>
-              )}
+              ) : null}
+              {busy && items.length === 0 ? <CardsSkeleton label="טוען התראות" /> : null}
               {!busy && listEntries.length === 0 && (
-                <div className="py-14 text-center px-4 rounded-[20px] mx-0.5 border border-primary-200/50 bg-linear-to-br from-primary-100/50 to-secondary-50/60 backdrop-blur-sm">
-                  <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-secondary-500/25 to-primary-500/20 ring-1 ring-primary-600/15">
-                    <span className="text-2xl" aria-hidden>
-                      🌿
-                    </span>
-                  </div>
-                  <p
-                    className="text-sm font-black text-primary-950"
-                    style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
-                  >
+                <div className="member-card rounded-[22px] px-4 py-12 text-center">
+                  <p className="font-display text-base font-black text-primary-950">
                     {viewMode === 'archive' ? 'הארכיון ריק' : 'אין התראות להצגה'}
                   </p>
-                  <p className="text-xs text-primary-900/65 mt-2 leading-relaxed max-w-xs mx-auto font-medium">
+                  <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-ink-soft">
                     {viewMode === 'archive'
-                      ? 'התראות שתעביר לארכיון יופיעו כאן.'
-                      : 'תנסה לשנות את הסינון, או תחזור לכאן קצת אחר כך.'}
+                      ? 'התראות שיועברו לארכיון יחכו כאן.'
+                      : 'אפשר לבחור סינון אחר, או לחזור לכאן קצת אחר כך.'}
                   </p>
                 </div>
               )}
-              {listEntries.map((entry) => {
+              {listEntries.map((entry, index) => {
+                const dayLabel = hebrewDayBucket(entryDate(entry), nowMs);
+                const dayHeading =
+                  index === 0 || dayLabel !== hebrewDayBucket(entryDate(listEntries[index - 1]!), nowMs) ? (
+                    <h3 key={`day-${dayLabel}-${index}`} className="flex min-h-11 items-center gap-3 text-base font-bold text-primary-900">
+                      {dayLabel}
+                      <span aria-hidden className="section-line h-0.5 flex-1 -scale-x-100" />
+                    </h3>
+                  ) : null;
+                const firstHeading =
+                  index === 0 && showMarkAll ? (
+                    <div key="day-first" className="flex items-center gap-3">
+                      <div className="flex-1">{dayHeading}</div>
+                      <Button type="button" variant="ghost" onClick={() => void markAll()} className="px-2! text-sm!">
+                        <CheckCheck className="size-4" aria-hidden />
+                        לסמן הכול כנקרא
+                      </Button>
+                    </div>
+                  ) : (
+                    dayHeading
+                  );
                 const entryIds =
                   entry.kind === 'single' ? [entry.notification.id] : entry.notifications.map((n) => n.id);
                 const divider =
@@ -1051,7 +975,7 @@ export function NotificationsProvider({
                     </div>
                   ) : null;
                 if (entry.kind === 'single') {
-                  return [divider,
+                  return [divider, firstHeading,
                     <NotificationCard
                       key={entry.notification.id}
                       notification={entry.notification}
@@ -1074,7 +998,7 @@ export function NotificationsProvider({
                   body: entry.previewBody,
                   is_read: entry.unreadCount === 0,
                 };
-                return [divider,
+                return [divider, firstHeading,
                   <NotificationCard
                     key={entry.key}
                     notification={grouped}
@@ -1104,28 +1028,12 @@ export function NotificationsProvider({
               })}
 
               {nextCursor ? (
-                <div dir="rtl" className="flex justify-center pt-3 pb-6">
-                  <button
-                    type="button"
-                    disabled={loadingMore}
-                    onClick={() => void loadMore()}
-                    className="group inline-flex min-h-11 items-center gap-2.5 rounded-full border border-on-dark/70 bg-glass/75 backdrop-blur-md py-2 ps-2 pe-5 text-sm font-bold text-primary-900 shadow-[0_6px_20px_rgba(4,120,87,0.12)] ring-1 ring-primary-200/60 backdrop-blur-md transition hover:bg-glass hover:shadow-[0_8px_24px_rgba(4,120,87,0.18)] active:scale-[0.98] disabled:opacity-60"
-                  >
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-linear-to-br from-primary-500 to-secondary-500 text-on-dark shadow-sm">
-                      {loadingMore ? (
-                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                      ) : (
-                        <ChevronDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" aria-hidden />
-                      )}
-                    </span>
-                    {loadingMore ? 'טוען…' : 'הצג התראות קודמות'}
-                  </button>
-                </div>
+                <Button type="button" variant="soft" loading={loadingMore} onClick={() => void loadMore()} className="w-full text-sm!">
+                  {loadingMore ? 'טוען…' : 'התראות קודמות'}
+                  {loadingMore ? null : <ChevronDown className="size-4" aria-hidden />}
+                </Button>
               ) : null}
-            </div>
-          </Drawer.Content>
-        </Drawer.Portal>
-      </Drawer.Root>
+      </MemberDrawer>
     </NotificationsDrawerContext.Provider>
   );
 }

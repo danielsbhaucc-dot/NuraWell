@@ -264,12 +264,12 @@
    "subject": "Force sync local code to GitHub"
   },
   "last_commit": {
-   "sha": "c8ee416ffb708f6e3b082bb9a043d0c45bddad35",
-   "date": "2026-12-12T21:06:10+02:00",
+   "sha": "289bcd287dadb0d170ac2804f7e8ef09aca5591e",
+   "date": "2026-12-26T21:35:18+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Member app: AA contrast pass, flat summary tiles, billing shell restored"
+   "subject": "Member screens: one hierarchy with home, less scrolling"
   },
-  "commits": 45
+  "commits": 46
  },
  {
   "asset_key": "inline:apps/web/components/journey/SummarySection.tsx#0",
@@ -291,12 +291,12 @@
    "subject": "Force sync local code to GitHub"
   },
   "last_commit": {
-   "sha": "c8ee416ffb708f6e3b082bb9a043d0c45bddad35",
-   "date": "2026-12-12T21:06:10+02:00",
+   "sha": "289bcd287dadb0d170ac2804f7e8ef09aca5591e",
+   "date": "2026-12-26T21:35:18+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Member app: AA contrast pass, flat summary tiles, billing shell restored"
+   "subject": "Member screens: one hierarchy with home, less scrolling"
   },
-  "commits": 32
+  "commits": 33
  },
  {
   "asset_key": "inline:apps/web/components/legal/cookies/CookieNotice.tsx#0",
@@ -381,33 +381,6 @@
   "commits": 3
  },
  {
-  "asset_key": "inline:apps/web/components/plans/PlanHabitCard.tsx#0",
-  "origin": "inline",
-  "kind": "icon",
-  "path": "apps/web/components/plans/PlanHabitCard.tsx",
-  "title": "PlanHabitCard · SVG 1",
-  "mime": "image/svg+xml",
-  "sha256": "6de76a7ca39406eb4aed808c6245aaa9732091cbdc8aeb9f0722a12594cd9786",
-  "content_b64": "PHN2ZyBhcmlhLWhpZGRlbiB2aWV3Qm94PSIwIDAgMjAgMjAiIGNsYXNzTmFtZT0ic2l6ZS00IHRyYW5zaXRpb24tdHJhbnNmb3JtIGdyb3VwLW9wZW46cm90YXRlLTE4MCI+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik01IDhsNSA1IDUtNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZVdpZHRoPSIyIiBzdHJva2VMaW5lY2FwPSJyb3VuZCIgLz4KICAgICAgICAgIDwvc3ZnPg==",
-  "usages": [
-   "components/plans/PlanHabitCard.tsx",
-   "/plans"
-  ],
-  "first_commit": {
-   "sha": "478fb1654b5ad8d79334a6a07e393400c03b052f",
-   "date": "2026-10-12T10:56:13+03:00",
-   "author": "danielsbhaucc-dot",
-   "subject": "התוכנית שלי כתוכנית כתובה וחיה של אלמוג (#104)"
-  },
-  "last_commit": {
-   "sha": "c8ee416ffb708f6e3b082bb9a043d0c45bddad35",
-   "date": "2026-12-12T21:06:10+02:00",
-   "author": "danielsbhaucc-dot",
-   "subject": "Member app: AA contrast pass, flat summary tiles, billing shell restored"
-  },
-  "commits": 11
- },
- {
   "asset_key": "inline:apps/web/components/plans/PlanMap.tsx#0",
   "origin": "inline",
   "kind": "icon",
@@ -428,12 +401,12 @@
    "subject": "Plans map + lesson→task choice wiring + flow tests (#76)"
   },
   "last_commit": {
-   "sha": "c7733ede9ada4456a5a20ae72437d4b2b0a32a5c",
-   "date": "2026-11-09T15:44:46+02:00",
+   "sha": "289bcd287dadb0d170ac2804f7e8ef09aca5591e",
+   "date": "2026-12-26T21:35:18+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "a11y: plan map labels stay on screen at 200% text; cookie policy lists the parent-session and QR sign-in cookies (#476)"
+   "subject": "Member screens: one hierarchy with home, less scrolling"
   },
-  "commits": 8
+  "commits": 9
  },
  {
   "asset_key": "inline:apps/web/components/plans/PlanProgressRing.tsx#0",
@@ -501,12 +474,21 @@
   "usages": [
    "components/shared/FoldCard.tsx",
    "components/plans/PlanAccordion.tsx",
-   "components/settings/AlmogNudgeSettingsClient.tsx",
    "components/summaries/SummariesPageClient.tsx"
   ],
-  "first_commit": null,
-  "last_commit": null,
-  "commits": 0
+  "first_commit": {
+   "sha": "289bcd287dadb0d170ac2804f7e8ef09aca5591e",
+   "date": "2026-12-26T21:35:18+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "Member screens: one hierarchy with home, less scrolling"
+  },
+  "last_commit": {
+   "sha": "289bcd287dadb0d170ac2804f7e8ef09aca5591e",
+   "date": "2026-12-26T21:35:18+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "Member screens: one hierarchy with home, less scrolling"
+  },
+  "commits": 1
  },
  {
   "asset_key": "library:lucide-react",

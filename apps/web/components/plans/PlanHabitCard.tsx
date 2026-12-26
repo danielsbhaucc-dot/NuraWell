@@ -1,6 +1,7 @@
 import type { PlanHabit } from '@/lib/plans/plan-document';
 import { formatPlanDate } from '@/lib/plans/plan-document';
 import { LadderActions } from './LadderActions';
+import { DrawerButton } from '@/components/shared/MemberDrawer';
 import { Pill, Tile } from '@/components/ui';
 
 const STATUS_STYLE: Record<PlanHabit['status'], 'forest' | 'mint' | 'amber'> = {
@@ -10,8 +11,8 @@ const STATUS_STYLE: Record<PlanHabit['status'], 'forest' | 'mint' | 'amber'> = {
 };
 
 /**
- * One habit, clean first view (step + today), with the ladder, fallback and Almog's reason folded away.
- * `compact`: every habit except the focus one also keeps its three actions inside the fold.
+ * One habit, clean first view (step + today), with the ladder, fallback and Almog's reason in a drawer.
+ * `compact`: every habit except the focus one also keeps its three actions inside the drawer.
  */
 export function PlanHabitCard({ habit, canStepDown, canStepUp, highlighted, compact = false }: { habit: PlanHabit; canStepDown: boolean; canStepUp: boolean; highlighted?: boolean; compact?: boolean }) {
   const pct = Math.min(100, Math.round((habit.doneToday / Math.max(1, habit.targetToday)) * 100));
@@ -54,14 +55,8 @@ export function PlanHabitCard({ habit, canStepDown, canStepUp, highlighted, comp
         </div>
       )}
 
-      <details className="group mt-3 member-well rounded-2xl">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-sm font-bold text-primary-800 [&::-webkit-details-marker]:hidden">
-          <span>{compact ? 'קשה לי, קל לי והצעדים' : 'הצעדים ויום קשה'}</span>
-          <svg aria-hidden viewBox="0 0 20 20" className="size-4 transition-transform group-open:rotate-180">
-            <path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-        </summary>
-        <div className="flex flex-col gap-3 px-3 pb-3">
+      <div className="mt-3">
+        <DrawerButton label={compact ? 'קשה לי, קל לי והצעדים' : 'הצעדים ויום קשה'} title={habit.currentStep} subtitle={habit.currentStep !== habit.habitTitle ? `בדרך אל: ${habit.habitTitle}` : undefined} icon={habit.emoji}>
           {compact ? actions : null}
           <dl className="grid grid-cols-2 gap-2">
             <Tile tone="forest" accent="glow"><dt className="text-xs font-bold text-glow">הצעד הבא</dt>
@@ -88,8 +83,8 @@ export function PlanHabitCard({ habit, canStepDown, canStepUp, highlighted, comp
               {habit.latestNote.quote ? <span className="block text-xs italic text-ink-soft">״{habit.latestNote.quote}״</span> : null}
             </p>
           ) : null}
-        </div>
-      </details>
+        </DrawerButton>
+      </div>
     </article>
   );
 }

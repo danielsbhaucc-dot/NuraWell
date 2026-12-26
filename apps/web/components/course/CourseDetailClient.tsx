@@ -1,12 +1,13 @@
 'use client';
 
+import { SectionTitle } from '@/components/shared/SectionTitle';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Play, BookOpen, Clock, CheckCircle2, Lock,
-  ChevronLeft, ChevronRight, Award, Zap, Video, Headphones, FileText, Presentation, AlignLeft, Layers, Crown,
+  ChevronLeft, ChevronRight, Award, Video, Headphones, FileText, Presentation, AlignLeft, Layers, Crown,
   Sparkles, AlignJustify,
 } from 'lucide-react';
 import { AlmogScreenCoach } from '@/lib/module-api/agent/components-ai-AlmogScreenCoach';
@@ -132,7 +133,7 @@ export function CourseDetailClient({
   return (
     <>
       <div className="-mt-16">
-    <div className={cn('guide-page-bg relative pb-8', showReadContent && 'guide-read-surface')}>
+    <div className={cn('guide-page-bg relative pb-8', showReadContent && 'guide-read-surface member-sheet')}>
       {viewMode === 'read' && (
         <div className="container-mobile px-4 guide-back-to-cover-bar">
           <GuideBackIconButton
@@ -167,7 +168,7 @@ export function CourseDetailClient({
 
         {/* Top pills row */}
         <div className="container-mobile absolute inset-x-0 top-0 z-3 px-4 pt-5">
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className={cn('flex items-center gap-2 flex-wrap', viewMode === 'read' && 'ps-24')}>
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold backdrop-blur-md"
               style={{ background: 'rgba(246,242,233,0.18)', border: '1px solid rgba(246,242,233,0.35)', color: '#f6f2e9' }}>
               <BookOpen className="w-3.5 h-3.5" /> מדריך
@@ -238,20 +239,18 @@ export function CourseDetailClient({
       </div>
 
       {/* Light body */}
-      <div className="container-mobile relative px-4 -mt-6">
+      <div className="container-mobile relative px-4 pt-6">
         <div>
-          {showReadContent && <div className="guide-read-accent-strip" aria-hidden />}
-
           {course.description && (
-            <div className={cn('guide-glass-card p-4 mb-4', showReadContent && 'guide-read-hero-card')}>
-              <p className="text-sm leading-relaxed" style={{ color: '#3A3654' }}>{course.description}</p>
+            <div className="guide-glass-card p-4 mb-4">
+              <p className="text-sm leading-relaxed text-ink">{course.description}</p>
             </div>
           )}
 
           {/* Progress */}
           {isEnrolled && progress > 0 && (
             <div className="guide-glass-card p-4 mb-4">
-              <div className="flex justify-between text-xs mb-1.5" style={{ color: '#6B6890' }}>
+              <div className="flex justify-between text-xs mb-1.5 text-ink-soft">
                 <span className="font-semibold">התקדמות</span>
                 <span className="font-black" style={{ color: '#047857' }}>{progress}%</span>
               </div>
@@ -330,21 +329,8 @@ export function CourseDetailClient({
 
       {/* Chapters List */}
       <div className="container-mobile px-4 pb-8 relative z-10">
-        <div className="guide-section-header">
-          <span className="guide-section-bar" aria-hidden />
-          <Zap className="w-4 h-4 text-primary-600" />
-          <div>
-            <h2>תוכן המדריך</h2>
-            <p className="text-xs font-semibold mt-0.5" style={{ color: '#6B6890' }}>
-              {guideChaptersSubtitle(gender)}
-            </p>
-          </div>
-          <span className="guide-glass-badge guide-section-badge">
-            {course.lessons.length} פרקים
-          </span>
-        </div>
-
-        <motion.div variants={container} initial="hidden" animate="show" className="space-y-2">
+        <SectionTitle title="תוכן המדריך" subtitle={guideChaptersSubtitle(gender)} />
+        <motion.div variants={container} initial="hidden" animate="show" className="space-y-3">
           {course.lessons.map((lesson, idx) => {
             const config = typeConfig[lesson.lesson_type];
             const isLocked = !isEnrolled;
@@ -592,7 +578,7 @@ function GuideCover({
           </motion.button>
 
           <p className="pt-1 text-center text-xs font-semibold text-on-dark/45">
-            בחר מצב — תמיד אפשר לעבור ביניהם
+            תמיד אפשר לעבור בין שני המצבים
           </p>
         </motion.div>
       </div>

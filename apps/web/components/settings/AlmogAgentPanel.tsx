@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { CalendarClock, HeartHandshake, ListPlus, MessageCircle, Target, TrendingDown, Undo2 } from 'lucide-react';
 import { Button } from '../ui';
+import { CardsSkeleton } from '@/components/shared/MemberSkeleton';
+import { Pager } from '@/components/shared/Pager';
 import { cn } from '../../lib/cn';
 
 type AgentAction = {
@@ -25,6 +27,8 @@ const KIND_META: Record<AgentAction['kind'], { label: string; Icon: typeof ListP
   send_message: { label: 'הודעה', Icon: MessageCircle, accent: 'border-s-ink-500' },
 };
 
+const PER_PAGE = 4;
+
 /** where it came from, the way a person would say it */
 const ORIGIN_LABEL: Record<AgentAction['origin'], string> = {
   chat: 'ממה שדיברנו',
@@ -43,6 +47,7 @@ function whenLabel(iso: string): string {
 export function AlmogAgentPanel() {
   const [actions, setActions] = useState<AgentAction[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(0);
   const [undoing, setUndoing] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -104,14 +109,15 @@ export function AlmogAgentPanel() {
 
       <div className="p-4">
         {loading ? (
-          <p className="py-6 text-center text-sm font-semibold text-ink-soft">רגע…</p>
+          <CardsSkeleton count={2} label="טוען מה עשיתי" />
         ) : actions.length === 0 ? (
           <p className="py-6 text-center text-sm leading-relaxed text-ink-soft">
             עוד לא סידרתי לך כלום. כשאכניס משהו לתוכנית, אקבע תזכורת או אשנה משימה, זה יופיע כאן.
           </p>
         ) : (
-          <ol className="max-h-[28rem] divide-y-2 divide-primary-950/10 overflow-y-auto overscroll-contain">
-            {actions.map((a) => {
+          <>
+          <ol className="divide-y-2 divide-primary-950/10">
+            {actions.slice(page * PER_PAGE, (page + 1) * PER_PAGE).map((a) => {
               const meta = KIND_META[a.kind];
               const undone = a.status === 'undone';
               return (
@@ -156,6 +162,8 @@ export function AlmogAgentPanel() {
               );
             })}
           </ol>
+          <Pager page={page} total={Math.ceil(actions.length / PER_PAGE)} onPageChange={setPage} label="עמודי הפעולות" />
+          </>
         )}
         {error ? (
           <p className="mt-3 text-sm font-semibold text-coral-700" role="alert">

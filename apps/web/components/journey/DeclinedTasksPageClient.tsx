@@ -2,15 +2,16 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Loader2, UserX, ArrowRight } from 'lucide-react';
+import { UserX, ArrowRight } from 'lucide-react';
 import { AlmogScreenCoach } from '@/lib/module-api/agent/components-ai-AlmogScreenCoach';
 import {
   listDeclinedTasksFromReport,
   type DeclinedTaskRow,
   type JourneyReportStepShape,
 } from '../../lib/journey/journey-report-parse';
-import { SectionTitle } from '@/components/shared/SectionTitle';
-import { RevealList } from '@/components/shared/RevealList';
+import { LeafDivider, SectionTitle } from '@/components/shared/SectionTitle';
+import { CardsSkeleton } from '@/components/shared/MemberSkeleton';
+import { PagedList } from '@/components/shared/Pager';
 
 type JourneyReportResponse = { steps: JourneyReportStepShape[] };
 
@@ -41,10 +42,7 @@ export function DeclinedTasksPageClient() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-24 text-primary-800">
-        <Loader2 className="h-9 w-9 animate-spin" />
-        <p className="mt-3 text-sm font-semibold text-ink-soft">טוען משימות…</p>
-      </div>
+      <CardsSkeleton label="טוען משימות" />
     );
   }
 
@@ -96,17 +94,9 @@ export function DeclinedTasksPageClient() {
 
   return (
     <div className="min-w-0 space-y-6">
-      <AlmogScreenCoach
-        title="לא לקחת משימה? זה מידע, לא כישלון"
-        body="אלמוג יכול לעזור להבין למה משימה נדחתה ולהציע גרסה קטנה וריאלית יותר, בלי לחץ ובלי אשמה."
-        prompt="אלמוג, תעזור לי להבין את המשימות שסימנתי לא מקובל. איך אפשר להקטין אותן או למצוא חלופה שמתאימה לי?"
-        cta="מצא איתי חלופה"
-        tone="amber"
-      />
-
       <section>
       <SectionTitle title="מה סימנת" subtitle="לחיצה על משימה פותחת את השיעור לעדכון" />
-      <RevealList limit={5} noun="משימות">
+      <PagedList perPage={5} label="עמודי המשימות">
         {rows.map((row) => (
           <div key={`${row.stepId}-${row.taskId}`}>
             <Link
@@ -123,8 +113,18 @@ export function DeclinedTasksPageClient() {
             </Link>
           </div>
         ))}
-      </RevealList>
+      </PagedList>
       </section>
+
+      <LeafDivider />
+
+      <AlmogScreenCoach
+        title="לא לקחת משימה? זה מידע, לא כישלון"
+        body="אלמוג יכול לעזור להבין למה משימה נדחתה ולהציע גרסה קטנה וריאלית יותר, בלי לחץ ובלי אשמה."
+        prompt="אלמוג, תעזור לי להבין את המשימות שסימנתי לא מקובל. איך אפשר להקטין אותן או למצוא חלופה שמתאימה לי?"
+        cta="מצא איתי חלופה"
+        tone="amber"
+      />
     </div>
   );
 }

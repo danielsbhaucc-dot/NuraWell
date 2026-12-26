@@ -9,10 +9,10 @@ import {
   CalendarDays,
   CheckCircle2,
   ChevronDown,
+  ChevronUp,
   Clock,
   Flame,
   History,
-  Loader2,
   MapPin,
   Target,
   TrendingUp,
@@ -32,7 +32,8 @@ import { DayDetailPopup, type DayExecRow } from '../tasks/DayDetailPopup';
 import { LeafDivider, SectionTitle } from '../shared/SectionTitle';
 import { SectionTabs } from '@/components/shared/SectionTabs';
 import { StatTile } from '@/components/shared/StatTile';
-import { RevealList } from '../shared/RevealList';
+import { MemberDrawer } from '../shared/MemberDrawer';
+import { PagedList } from '../shared/Pager';
 import { hebrewDaysLabel } from '../../lib/text/hebrew-plural';
 import { formatHebrewRelativeFromDateKey } from '../../lib/time/hebrew-relative';
 import { usePersonalGreeting } from '../../lib/time/usePersonalGreeting';
@@ -346,7 +347,7 @@ function TaskCard({
   todayKey: string;
   gender: ProfileGender;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [open, setOpen] = useState(false);
   const visibleDays = task.days.filter(
     (d) => d.status !== 'off' && d.status !== 'before_accept'
   );
@@ -355,7 +356,7 @@ function TaskCard({
 
   return (
     <article className="crystal-surface rounded-[22px] overflow-hidden">
-      <button type="button" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)} className="w-full p-4 text-start">
+      <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className="w-full p-4 text-start">
         <div className="flex items-start gap-3">
           <div
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl member-well"
@@ -373,9 +374,7 @@ function TaskCard({
                   {task.step_number > 0 ? `צעד ${task.step_number}: ${task.step_title}` : task.step_title}
                 </p>
               </div>
-              <ChevronDown
-                className={`w-4 h-4 text-ink-soft shrink-0 mt-1 transition-transform ${expanded ? 'rotate-180' : ''}`}
-              />
+              <ChevronUp aria-hidden className="mt-1 size-4 shrink-0 text-ink-soft" />
             </div>
 
             <div className="flex flex-wrap gap-1.5 mt-2">
@@ -416,16 +415,13 @@ function TaskCard({
         </div>
       </button>
 
-      <AnimatePresence initial={false}>
-        {expanded ? (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="overflow-hidden"
-          >
-            <div className="px-4 pb-4 space-y-3 pt-3" style={{ borderTop: '1px solid rgba(11,74,92,0.14)' }}>
+      <MemberDrawer
+        open={open}
+        onOpenChange={setOpen}
+        title={task.task_title}
+        subtitle={task.step_number > 0 ? `צעד ${task.step_number}: ${task.step_title}` : task.step_title}
+        icon={task.task_emoji}
+      >
               <div className="grid grid-cols-4 gap-1.5">
                 <StatCell label="ביצועים" value={String(task.total_executions_in_range)} accent="emerald" />
                 <StatCell label="הצלחה" value={`${task.success_rate_pct}%`} accent="emerald" />
@@ -463,7 +459,7 @@ function TaskCard({
               {visibleDays.length > 0 ? (
                 <div>
                   <p className="text-sm font-bold text-ink-soft mb-2">יומן לפי יום</p>
-                  <div className="space-y-2 max-h-[min(50vh,360px)] overflow-y-auto ps-0.5">
+                  <div className="space-y-2">
                     {visibleDays.map((day) => (
                       <DayRow key={day.date_key} day={day} todayKey={todayKey} />
                     ))}
@@ -476,10 +472,7 @@ function TaskCard({
                   אין ביצועים מתועדים בתקופה זו
                 </p>
               )}
-            </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+      </MemberDrawer>
     </article>
   );
 }
@@ -746,11 +739,6 @@ export function TaskHistoryClient({
                   </button>
                 );
               })}
-              {loading ? (
-                <span className="flex items-center px-2 text-primary-800">
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                </span>
-              ) : null}
             </div>
             <p className="text-sm font-semibold text-ink-soft text-center mt-2 px-1 flex items-center justify-center gap-1.5">
               <span>
@@ -796,6 +784,7 @@ export function TaskHistoryClient({
           </div>
         ) : null}
 
+        <div aria-busy={loading} className={loading ? 'animate-pulse opacity-60 motion-reduce:animate-none' : undefined}>
         <SectionTabs
           label="אזורי ההיסטוריה"
           tabs={[
@@ -891,11 +880,11 @@ export function TaskHistoryClient({
         ) : (
           <section>
             <h2 className="sr-only">המשימות שלי</h2>
-            <RevealList limit={4} noun="משימות">
+            <PagedList perPage={5} label="עמודי המשימות">
               {tasks.map((task) => (
                 <TaskCard key={task.task_id} task={task} todayKey={todayKey} gender={gender} />
               ))}
-            </RevealList>
+            </PagedList>
           </section>
         )}
                 </>
@@ -938,6 +927,7 @@ export function TaskHistoryClient({
               : []),
           ]}
         />
+        </div>
         </div>
       </div>
 

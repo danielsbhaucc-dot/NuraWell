@@ -102,13 +102,14 @@ export function CourseCard({ course, progress, isEnrolled, accentIndex = 0 }: Co
 
   return (
     <motion.div
+      className="h-full"
       whileHover={{ y: -3, scale: 1.012 }}
       whileTap={{ scale: 0.975 }}
       transition={{ type: 'spring', stiffness: 380, damping: 26 }}
     >
       <Link
         href={`/guides/${course.id}`}
-        className="block overflow-hidden no-tap-highlight relative"
+        className="flex h-full flex-col overflow-hidden no-tap-highlight relative"
         style={{
           borderRadius: '22px',
           boxShadow: '0 4px 20px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04)',
@@ -197,7 +198,7 @@ export function CourseCard({ course, progress, isEnrolled, accentIndex = 0 }: Co
         </div>
 
         {/* ── White Footer ── */}
-        <div style={{
+        <div className="flex-1" style={{
           background: 'var(--color-background-card)',
           padding: isEnrolled ? '10px 16px 14px' : '12px 16px',
           borderTop: '1px solid rgba(6,78,59,0.06)',
