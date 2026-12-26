@@ -16,7 +16,6 @@ import {
   MapPin,
   Target,
   TrendingUp,
-  XCircle,
 } from 'lucide-react';
 import { slotLabel } from '../../lib/journey/task-schedule';
 import type {
@@ -30,6 +29,11 @@ import type { JourneyTaskSlot } from '../../lib/types/journey';
 import { AlmogScreenCoach } from '@/lib/module-api/agent/components-ai-AlmogScreenCoach';
 import { AlmogAvatarChipWithNameTag } from '../journey/AlmogPresence';
 import { DayDetailPopup, type DayExecRow } from '../tasks/DayDetailPopup';
+import { LeafDivider, SectionTitle } from '../shared/SectionTitle';
+import { SectionTabs } from '@/components/shared/SectionTabs';
+import { StatTile } from '@/components/shared/StatTile';
+import { RevealList } from '../shared/RevealList';
+import { hebrewDaysLabel } from '../../lib/text/hebrew-plural';
 import { formatHebrewRelativeFromDateKey } from '../../lib/time/hebrew-relative';
 import { usePersonalGreeting } from '../../lib/time/usePersonalGreeting';
 import {
@@ -38,29 +42,6 @@ import {
   historyPageSuccessEncouragement,
   type ProfileGender,
 } from '@/lib/module-api/auth-signup/lib-profile-personalized-copy';
-
-/* ── Design tokens ───────────────────────────────────────────────── */
-const glassCard = {
-  background:
-    'linear-gradient(170deg, rgba(246,242,233,0.82) 0%, rgba(232,232,237,0.72) 55%, rgba(246,242,233,0.68) 100%)',
-  border: '1px solid rgba(207,208,214,0.55)',
-  boxShadow:
-    '0 12px 40px rgba(6,78,59,0.08), inset 0 1px 0 rgba(246,242,233,0.9)',
-  backdropFilter: 'blur(20px) saturate(1.2)',
-  WebkitBackdropFilter: 'blur(20px) saturate(1.2)',
-} as const;
-
-const glassTaskCard = {
-  background:
-    'linear-gradient(165deg, rgba(246,242,233,0.88) 0%, rgba(232,232,237,0.65) 45%, rgba(246,242,233,0.55) 100%)',
-  border: '1px solid rgba(110,231,183,0.45)',
-  boxShadow:
-    '0 18px 48px rgba(6,78,59,0.1), 0 0 0 1px rgba(207,208,214,0.35) inset, inset 0 1px 1px rgba(246,242,233,0.95)',
-  backdropFilter: 'blur(24px) saturate(1.35)',
-  WebkitBackdropFilter: 'blur(24px) saturate(1.35)',
-} as const;
-
-const hebrewFont = "'Rubik','Heebo',sans-serif";
 
 const container = {
   hidden: { opacity: 0 },
@@ -87,49 +68,49 @@ const DAY_STATUS: Record<
   done: {
     label: 'הושלם',
     dot: 'bg-primary-500',
-    bg: 'rgba(232,232,237,0.75)',
+    bg: 'rgba(16,185,129,0.14)',
     text: 'text-primary-900',
     border: 'border-primary-300/60',
   },
   in_progress: {
     label: 'בתהליך',
     dot: 'bg-secondary-400',
-    bg: 'rgba(224,242,254,0.8)',
+    bg: 'rgba(14,165,233,0.12)',
     text: 'text-secondary-900',
     border: 'border-secondary-300/60',
   },
   partial: {
     label: 'חלקי',
     dot: 'bg-accent-500',
-    bg: 'rgba(246,242,233,0.8)',
+    bg: 'rgba(245,158,11,0.14)',
     text: 'text-accent-900',
     border: 'border-accent-300/60',
   },
   pending: {
     label: 'פתוח',
     dot: 'bg-secondary-300',
-    bg: 'rgba(224,242,254,0.55)',
+    bg: 'rgba(14,165,233,0.08)',
     text: 'text-secondary-800',
     border: 'border-secondary-200/50',
   },
   missed: {
     label: 'פספוס',
     dot: 'bg-coral-300/90',
-    bg: 'rgba(255,228,230,0.55)',
+    bg: 'rgba(244,63,94,0.09)',
     text: 'text-coral-800/90',
     border: 'border-coral-200/50',
   },
   off: {
     label: 'לא פעיל',
     dot: 'bg-ink-200/80',
-    bg: 'rgba(241,245,249,0.5)',
+    bg: 'rgba(158,187,193,0.2)',
     text: 'text-ink-500',
     border: 'border-ink-200/40',
   },
   before_accept: {
     label: 'לפני קבלה',
     dot: 'bg-ink-100',
-    bg: 'rgba(248,250,252,0.4)',
+    bg: 'rgba(158,187,193,0.14)',
     text: 'text-ink-500',
     border: 'border-ink-100/40',
   },
@@ -197,116 +178,6 @@ const AGG_DOT: Record<AggStatus, string> = {
   off: 'bg-ink-200/70',
 };
 
-/* ── Section header — matches ProgressPageClient style ──────────── */
-type StripeTone = 'teal' | 'indigo' | 'emerald' | 'amber';
-
-function HistorySectionHeader({
-  title,
-  subtitle,
-  tone,
-  icon: Icon,
-}: {
-  title: string;
-  subtitle?: string;
-  tone: StripeTone;
-  icon?: React.ElementType;
-}) {
-  const iconBg: Record<StripeTone, string> = {
-    teal: 'rgba(20,184,166,0.12)',
-    indigo: 'rgba(99,102,241,0.10)',
-    emerald: 'rgba(16,185,129,0.10)',
-    amber: 'rgba(245,158,11,0.12)',
-  };
-  const iconColor: Record<StripeTone, string> = {
-    teal: '#0f766e',
-    indigo: '#6366f1',
-    emerald: '#059669',
-    amber: '#d97706',
-  };
-  return (
-    <div className="progress-section-header">
-      <span className={`progress-section-stripe progress-section-stripe-${tone}`} aria-hidden />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          {Icon ? (
-            <span
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
-              style={{ background: iconBg[tone] }}
-            >
-              <Icon
-                className="h-3.5 w-3.5"
-                strokeWidth={2.2}
-                style={{ color: iconColor[tone] }}
-              />
-            </span>
-          ) : null}
-          <h2
-            className="text-[15px] font-black text-[#1A1730] leading-tight"
-            style={{ fontFamily: hebrewFont }}
-          >
-            {title}
-          </h2>
-        </div>
-        {subtitle ? (
-          <p className="mt-0.5 text-xs font-medium text-ink-faint leading-relaxed">{subtitle}</p>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
-const DIVIDER_COLORS: Record<StripeTone, { lineStrong: string; lineSoft: string; dot: string }> = {
-  teal: { lineStrong: 'rgba(20,184,166,0.28)', lineSoft: 'rgba(4,120,87,0.10)', dot: '#14b8a6' },
-  indigo: { lineStrong: 'rgba(99,102,241,0.26)', lineSoft: 'rgba(129,140,248,0.10)', dot: '#818cf8' },
-  emerald: { lineStrong: 'rgba(16,185,129,0.28)', lineSoft: 'rgba(52,211,153,0.10)', dot: '#34d399' },
-  amber: { lineStrong: 'rgba(245,158,11,0.30)', lineSoft: 'rgba(251,191,36,0.12)', dot: '#fbbf24' },
-};
-
-const DIVIDER_TEXT: Record<StripeTone, { title: string; subtitle: string }> = {
-  teal: { title: 'var(--color-secondary-800)', subtitle: 'var(--color-ink-faint)' },
-  indigo: { title: 'var(--color-iris-800)', subtitle: 'var(--color-ink-faint)' },
-  emerald: { title: 'var(--color-primary-800)', subtitle: 'var(--color-ink-faint)' },
-  amber: { title: 'var(--color-accent-800)', subtitle: 'var(--color-ink-faint)' },
-};
-
-function HistorySectionDivider({
-  tone,
-  title,
-  subtitle,
-}: {
-  tone: StripeTone;
-  title?: string;
-  subtitle?: string;
-}) {
-  const c = DIVIDER_COLORS[tone];
-  const tc = DIVIDER_TEXT[tone];
-  if (!title) {
-    return (
-      <div dir="rtl" className="py-1.5" role="presentation" aria-hidden>
-        <div className="flex items-center gap-3">
-          <div className="h-px flex-1" style={{ background: `linear-gradient(90deg, transparent, ${c.lineStrong} 40%, ${c.lineSoft})` }} />
-          <div className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: c.dot, boxShadow: `0 0 10px ${c.dot}55` }} />
-          <div className="h-px flex-1" style={{ background: `linear-gradient(270deg, transparent, ${c.lineStrong} 40%, ${c.lineSoft})` }} />
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div dir="rtl" className="py-1.5" role="separator" aria-label={title}>
-      <div className="flex items-center gap-3">
-        <div className="h-px flex-1" style={{ background: `linear-gradient(90deg, transparent, ${c.lineStrong} 50%, ${c.lineSoft})` }} />
-        <div className="shrink-0 px-1 text-center">
-          <p className="text-xs font-black tracking-wide" style={{ color: tc.title, fontFamily: hebrewFont }}>{title}</p>
-          {subtitle ? (
-            <p className="mt-0.5 text-xs font-semibold leading-relaxed" style={{ color: tc.subtitle }}>{subtitle}</p>
-          ) : null}
-        </div>
-        <div className="h-px flex-1" style={{ background: `linear-gradient(270deg, transparent, ${c.lineStrong} 50%, ${c.lineSoft})` }} />
-      </div>
-    </div>
-  );
-}
-
 /* ── Period timeline strip (week/month/year) ────────────────────── */
 function PeriodTimeline({
   tasks,
@@ -334,11 +205,11 @@ function PeriodTimeline({
   if (dateKeys.length === 0) return null;
 
   return (
-    <div className="rounded-2xl p-3" style={{ background: 'rgba(232,232,237,0.45)', border: '1px solid rgba(207,208,214,0.45)' }}>
-      <p className="text-xs font-bold text-primary-900/75 mb-2 text-start">
-        ציר זמן · {dateKeys.length} ימים
+    <div className="crystal-surface rounded-[22px] p-4">
+      <p className="mb-2 text-start text-sm font-bold text-ink-soft">
+        {hebrewDaysLabel(dateKeys.length)}
       </p>
-      <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-hide">
+      <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
         {dateKeys.map((dateKey) => {
           const dayRows = tasks.flatMap((t) => t.days.filter((d) => d.date_key === dateKey));
           const agg = aggregateDayStatus(dayRows);
@@ -355,7 +226,7 @@ function PeriodTimeline({
               }`}
             >
               <span className={`h-3 w-3 rounded-full ${AGG_DOT[agg]} ${isToday ? 'ring-2 ring-secondary-300/70' : ''}`} />
-              <span className="text-xs font-bold text-primary-900/80">{dateKey.slice(8)}</span>
+              <span className="text-xs font-bold text-ink-soft">{dateKey.slice(8)}</span>
               {totalExec > 0 ? (
                 <span className="text-xs font-black text-primary-800">{totalExec}</span>
               ) : null}
@@ -363,7 +234,7 @@ function PeriodTimeline({
           );
         })}
       </div>
-      <div className="flex flex-wrap gap-2 justify-end mt-2 text-xs font-semibold text-primary-900/70">
+      <div className="flex flex-wrap gap-2 justify-end mt-2 text-xs font-semibold text-ink-soft">
         <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-primary-500" />הושלם</span>
         <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-accent-500" />חלקי</span>
         <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-secondary-400" />בתהליך</span>
@@ -397,19 +268,19 @@ function DayRow({ day, todayKey }: { day: TaskHistoryDay; todayKey: string }) {
           </span>
           <span
             className={`text-xs font-semibold px-2 py-0.5 rounded-full ${st.text}`}
-            style={{ background: 'rgba(207,208,214,0.35)', border: '1px solid rgba(110,231,183,0.35)' }}
+            style={{ background: 'rgba(158,187,193,0.34)' }}
           >
             {st.label}
           </span>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           {day.was_due && day.expected_slots > 1 ? (
-            <span className="text-xs font-bold text-primary-900/75">
+            <span className="text-xs font-bold text-ink-soft">
               {day.done_slots}/{day.expected_slots}
             </span>
           ) : null}
           {hasExec ? (
-            <ChevronDown className={`w-3.5 h-3.5 text-primary-800/60 transition-transform ${open ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`w-3.5 h-3.5 text-ink-soft transition-transform ${open ? 'rotate-180' : ''}`} />
           ) : null}
         </div>
       </button>
@@ -423,14 +294,14 @@ function DayRow({ day, todayKey }: { day: TaskHistoryDay; todayKey: string }) {
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <ul className="mt-2 space-y-1.5 pt-2" style={{ borderTop: '1px solid rgba(207,208,214,0.4)' }}>
+            <ul className="mt-2 space-y-1.5 pt-2" style={{ borderTop: '1px solid rgba(11,74,92,0.14)' }}>
               {day.executions.map((ex, i) => (
                 <li key={`${ex.slot}-${ex.completed_at}-${i}`} className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-bold text-primary-800 flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3 shrink-0" />
                     {slotLabel(ex.slot as JourneyTaskSlot)}
                   </span>
-                  <span className="text-primary-900/70 font-medium tabular-nums">
+                  <span className="text-ink-soft font-medium tabular-nums">
                     {formatTimeOnly(ex.completed_at)}
                   </span>
                 </li>
@@ -446,21 +317,21 @@ function DayRow({ day, todayKey }: { day: TaskHistoryDay; todayKey: string }) {
 /* ── Task encouragement helper ──────────────────────────────────── */
 function getTaskEncouragement(task: TaskHistoryEntry, gender: ProfileGender): string | null {
   if (task.missed_days_in_range === 0 && task.active_days_in_range > 0) {
-    return '✨ הכל מתועד — כל יום שנחשב נמצא כאן';
+    return 'הכל מתועד, כל יום שנחשב נמצא כאן';
   }
   if (task.current_streak >= 3) {
-    return `🔥 ${task.current_streak} ימים ברצף — זה בדיוק איך הרגל נבנה`;
+    return `🔥 ${task.current_streak} ימים ברצף. ככה הרגל נבנה`;
   }
   if (task.partial_days_in_range > 0) {
-    return `כל צעד קטן נחשב — גם ${task.partial_days_in_range} ימים חלקיים מצביעים על תנועה`;
+    return `כל צעד קטן נחשב, גם ${task.partial_days_in_range} ימים חלקיים הם תנועה`;
   }
   if (task.pending_days_in_range > 0) {
-    return 'היום עוד פתוח — אפשר להשלים עכשיו';
+    return 'היום עוד פתוח, אפשר להשלים עכשיו';
   }
   if (task.missed_days_in_range > 0) {
     return gender === 'female'
-      ? 'אל תוותרי — כל יום חדש הוא הזדמנות חדשה'
-      : 'אל תוותר — כל יום חדש הוא הזדמנות חדשה';
+      ? 'אל תוותרי, מחר מתחיל יום חדש'
+      : 'אל תוותר, מחר מתחיל יום חדש';
   }
   return null;
 }
@@ -483,46 +354,41 @@ function TaskCard({
   const encouragement = getTaskEncouragement(task, gender);
 
   return (
-    <article className="rounded-[24px] overflow-hidden" style={glassTaskCard}>
-      <button type="button" onClick={() => setExpanded((v) => !v)} className="w-full p-4 text-start">
-        <div className="flex items-start gap-3 flex-row-reverse">
+    <article className="crystal-surface rounded-[22px] overflow-hidden">
+      <button type="button" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)} className="w-full p-4 text-start">
+        <div className="flex items-start gap-3">
           <div
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl"
-            style={{
-              background: 'linear-gradient(145deg, rgba(232,232,237,0.9), rgba(246,242,233,0.65))',
-              border: '1px solid rgba(207,208,214,0.6)',
-              boxShadow: '0 6px 20px rgba(6,78,59,0.08)',
-            }}
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl member-well"
           >
             {task.task_emoji}
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-sm font-black text-primary-950 leading-snug line-clamp-2">
+                <p className="font-display text-base font-black text-primary-950 leading-snug line-clamp-2">
                   {task.task_title}
                 </p>
-                <p className="text-xs font-semibold text-primary-900/65 mt-0.5 flex items-center gap-1 flex-wrap justify-end">
+                <p className="text-xs font-semibold text-ink-soft mt-0.5 flex items-center gap-1 flex-wrap">
                   <MapPin className="w-3 h-3 shrink-0" />
                   {task.step_number > 0 ? `צעד ${task.step_number}: ${task.step_title}` : task.step_title}
                 </p>
               </div>
               <ChevronDown
-                className={`w-4 h-4 text-primary-800/60 shrink-0 mt-1 transition-transform ${expanded ? 'rotate-180' : ''}`}
+                className={`w-4 h-4 text-ink-soft shrink-0 mt-1 transition-transform ${expanded ? 'rotate-180' : ''}`}
               />
             </div>
 
-            <div className="flex flex-wrap gap-1.5 mt-2 justify-end">
+            <div className="flex flex-wrap gap-1.5 mt-2">
               <span
                 className="text-xs font-bold px-2 py-0.5 rounded-full text-primary-900"
-                style={{ background: 'rgba(207,208,214,0.55)', border: '1px solid rgba(110,231,183,0.4)' }}
+                style={{ background: 'rgba(16,185,129,0.16)', border: '1px solid rgba(4,120,87,0.24)' }}
               >
                 {task.schedule_label}
               </span>
               {task.schedule === 'one_time' && task.execution_done ? (
                 <span
                   className="text-xs font-bold px-2 py-0.5 rounded-full text-secondary-900"
-                  style={{ background: 'rgba(207,208,214,0.55)', border: '1px solid rgba(94,234,212,0.45)' }}
+                  style={{ background: 'rgba(20,184,166,0.18)', border: '1px solid rgba(15,118,110,0.26)' }}
                 >
                   בוצע ✓
                 </span>
@@ -530,7 +396,7 @@ function TaskCard({
               {task.current_streak > 0 ? (
                 <span
                   className="text-xs font-bold px-2 py-0.5 rounded-full text-energy-900 inline-flex items-center gap-0.5"
-                  style={{ background: 'rgba(207,208,214,0.55)', border: '1px solid rgba(251,191,36,0.45)' }}
+                  style={{ background: 'rgba(245,158,11,0.18)', border: '1px solid rgba(180,83,9,0.26)' }}
                 >
                   <Flame className="w-3 h-3" />
                   רצף {task.current_streak}
@@ -540,21 +406,14 @@ function TaskCard({
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-1.5 mt-3">
-          <StatCell label="ביצועים" value={String(task.total_executions_in_range)} accent="emerald" />
-          <StatCell label="הצלחה" value={`${task.success_rate_pct}%`} accent="emerald" />
-          <StatCell label="חלקי" value={String(task.partial_days_in_range)} accent="amber" />
-          <StatCell label="פספוס" value={String(task.missed_days_in_range)} accent="rose" />
+        <div className="mt-3 flex items-center gap-3">
+          <div className="h-2 flex-1 overflow-hidden rounded-full bg-primary-900/10" aria-hidden>
+            <div className="h-full rounded-full bg-linear-to-l from-brand-700 to-primary-500" style={{ width: `${task.success_rate_pct}%` }} />
+          </div>
+          <span className="shrink-0 text-xs font-bold text-primary-900">
+            {task.success_rate_pct}% הצלחה, {task.total_executions_in_range} ביצועים
+          </span>
         </div>
-
-        {encouragement ? (
-          <p
-            className="text-xs font-semibold text-primary-900/85 mt-2.5 text-start rounded-xl px-3 py-2"
-            style={{ background: 'rgba(246,242,233,0.7)', border: '1px solid rgba(207,208,214,0.4)' }}
-          >
-            {encouragement}
-          </p>
-        ) : null}
       </button>
 
       <AnimatePresence initial={false}>
@@ -566,15 +425,24 @@ function TaskCard({
             transition={{ duration: 0.25 }}
             className="overflow-hidden"
           >
-            <div className="px-4 pb-4 space-y-3 pt-3" style={{ borderTop: '1px solid rgba(207,208,214,0.35)' }}>
+            <div className="px-4 pb-4 space-y-3 pt-3" style={{ borderTop: '1px solid rgba(11,74,92,0.14)' }}>
+              <div className="grid grid-cols-4 gap-1.5">
+                <StatCell label="ביצועים" value={String(task.total_executions_in_range)} accent="emerald" />
+                <StatCell label="הצלחה" value={`${task.success_rate_pct}%`} accent="emerald" />
+                <StatCell label="חלקי" value={String(task.partial_days_in_range)} accent="amber" />
+                <StatCell label="פספוס" value={String(task.missed_days_in_range)} accent="rose" />
+              </div>
+
+        {encouragement ? (
+          <p
+            className="text-start text-sm font-medium leading-relaxed text-ink-soft"
+          >
+            {encouragement}
+          </p>
+        ) : null}
+
               <div
-                className="rounded-2xl p-3 space-y-2"
-                style={{
-                  background: 'linear-gradient(170deg, rgba(232,232,237,0.65) 0%, rgba(246,242,233,0.45) 100%)',
-                  border: '1px solid rgba(207,208,214,0.5)',
-                  boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.85)',
-                  backdropFilter: 'blur(12px)',
-                }}
+                className="member-well rounded-2xl px-3 py-1 divide-y divide-primary-950/10"
               >
                 <MetaRow icon={<CalendarDays className="w-3.5 h-3.5" />} label="קיבלתי על עצמי" value={formatDateTime(task.accepted_at)} />
                 <MetaRow icon={<Clock className="w-3.5 h-3.5" />} label="ביצוע ראשון" value={formatDateTime(task.first_execution_at)} />
@@ -586,8 +454,7 @@ function TaskCard({
 
               {task.task_description ? (
                 <p
-                  className="text-xs text-primary-900/75 leading-relaxed rounded-xl px-3 py-2"
-                  style={{ background: 'rgba(232,232,237,0.45)', border: '1px solid rgba(207,208,214,0.4)' }}
+                  className="text-sm text-ink-soft leading-relaxed"
                 >
                   {task.task_description}
                 </p>
@@ -595,7 +462,7 @@ function TaskCard({
 
               {visibleDays.length > 0 ? (
                 <div>
-                  <p className="text-xs font-bold text-primary-900/70 mb-2">יומן לפי יום</p>
+                  <p className="text-sm font-bold text-ink-soft mb-2">יומן לפי יום</p>
                   <div className="space-y-2 max-h-[min(50vh,360px)] overflow-y-auto ps-0.5">
                     {visibleDays.map((day) => (
                       <DayRow key={day.date_key} day={day} todayKey={todayKey} />
@@ -604,8 +471,7 @@ function TaskCard({
                 </div>
               ) : (
                 <p
-                  className="text-xs text-primary-900/70 text-center py-3 rounded-xl"
-                  style={{ background: 'rgba(232,232,237,0.45)', border: '1px solid rgba(207,208,214,0.35)' }}
+                  className="text-sm text-ink-soft text-center py-3"
                 >
                   אין ביצועים מתועדים בתקופה זו
                 </p>
@@ -621,11 +487,10 @@ function TaskCard({
 function MetaRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div
-      className="flex items-center justify-between gap-2 text-xs rounded-xl px-3 py-2"
-      style={{ background: 'rgba(246,242,233,0.55)', border: '1px solid rgba(207,208,214,0.35)' }}
+      className="flex items-center justify-between gap-2 py-2.5 text-sm"
     >
       <span className="font-bold tabular-nums text-primary-900">{value}</span>
-      <span className="flex items-center gap-1.5 text-primary-900/75 font-semibold">
+      <span className="flex items-center gap-1.5 text-ink-soft font-semibold">
         {label}
         <span className="text-primary-800">{icon}</span>
       </span>
@@ -634,13 +499,13 @@ function MetaRow({ icon, label, value }: { icon: React.ReactNode; label: string;
 }
 
 function StatCell({ label, value, accent }: { label: string; value: string; accent: 'emerald' | 'amber' | 'rose' }) {
-  const bg: Record<string, string> = { emerald: 'rgba(232,232,237,0.65)', amber: 'rgba(246,242,233,0.65)', rose: 'rgba(255,228,230,0.55)' };
+  const bg: Record<string, string> = { emerald: 'rgba(16,185,129,0.13)', amber: 'rgba(245,158,11,0.16)', rose: 'rgba(244,63,94,0.10)' };
   const border: Record<string, string> = { emerald: 'rgba(110,231,183,0.4)', amber: 'rgba(251,191,36,0.4)', rose: 'rgba(251,113,133,0.35)' };
   const text: Record<string, string> = { emerald: 'text-primary-900', amber: 'text-accent-900', rose: 'text-coral-800/90' };
   return (
     <div className="rounded-xl px-1.5 py-2 text-center" style={{ background: bg[accent], border: `1px solid ${border[accent]}` }}>
-      <p className="text-xs font-bold text-primary-900/60">{label}</p>
-      <p className={`text-sm font-black ${text[accent]}`}>{value}</p>
+      <p className="text-xs font-semibold text-ink-soft">{label}</p>
+      <p className={`text-base font-black tabular-nums ${text[accent]}`}>{value}</p>
     </div>
   );
 }
@@ -777,7 +642,7 @@ export function TaskHistoryClient({
 
   return (
     <div
-      className="min-h-full bg-dashboard"
+      className="min-h-full"
       dir="rtl"
       data-ssot-history-rejected={rejected.length}
       data-ssot-history-accepted={report.total_accepted_lifetime}
@@ -787,13 +652,7 @@ export function TaskHistoryClient({
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="-mt-16 relative overflow-hidden pt-16"
-        style={{
-          background:
-            'linear-gradient(155deg, #034d3a 0%, #065f46 35%, #115e59 65%, #047857 85%, #047857 100%)',
-          boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.2)',
-          isolation: 'isolate',
-        }}
+        className="member-hero isolate -mt-16 relative overflow-hidden pt-16"
       >
         <span
           aria-hidden
@@ -811,20 +670,19 @@ export function TaskHistoryClient({
           style={{ background: 'radial-gradient(circle, rgba(45,212,191,0.45), transparent 70%)' }}
         />
 
-        <div className="relative z-10 px-5 pb-14 pt-3">
-          <div className="mb-3 flex justify-start">
+        <div className="relative z-10 mx-auto max-w-136 px-4 pb-14 pt-5">
+          <div className="mb-6 flex justify-start">
             <PageBackButton href="/progress" label="להתקדמות" />
           </div>
 
           {/* Avatar + title side-by-side (same composition as ProgressPageClient) */}
           <div className="flex items-start gap-3">
-            <div className="-mt-3 shrink-0">
+            <div className="shrink-0">
               <AlmogAvatarChipWithNameTag size={92} nameTagVariant="prominent" />
             </div>
             <div className="min-w-0 flex-1 text-start">
               <p
-                className="text-[15px] font-black text-on-dark leading-tight"
-                style={{ fontFamily: hebrewFont }}
+                className="font-display text-sm font-bold text-on-dark leading-tight"
               >
                 {historyPageGreeting(firstName)}
               </p>
@@ -849,14 +707,12 @@ export function TaskHistoryClient({
                 </p>
               )}
               <h1
-                className="mt-2 text-2xl font-black text-on-dark tracking-tight wrap-break-word leading-snug"
-                style={{ fontFamily: hebrewFont }}
+                className="mt-2 font-display text-2xl font-black text-on-dark tracking-tight wrap-break-word leading-snug"
               >
                 היסטוריית משימות
               </h1>
               <p
-                className="mt-2 text-sm font-black leading-relaxed wrap-break-word"
-                style={{ color: '#f6f2e9', fontFamily: "var(--font-rubik), var(--font-heebo), sans-serif" }}
+                className="mt-1.5 text-sm font-medium leading-relaxed text-on-dark wrap-break-word"
               >
                 {almogHeroBody}
               </p>
@@ -865,75 +721,14 @@ export function TaskHistoryClient({
         </div>
       </motion.header>
 
-      <div className="container-mobile relative z-3 -mt-8 pb-10 space-y-7">
-        {/* ─── Stats grid (4 cards — same as progress page) ─── */}
-        <section>
-          <motion.div
-            variants={container}
-            initial="hidden"
-            animate="show"
-            className="grid grid-cols-2 gap-3"
-          >
-            {statsGrid.map((s) => (
-              <motion.div
-                key={s.label}
-                variants={itemAnim}
-                className="progress-glass-stat rounded-2xl p-4 flex flex-col items-center justify-center gap-2.5 text-center"
-              >
-                <div
-                  className="flex h-9 w-9 items-center justify-center rounded-xl"
-                  style={{ background: s.iconBg }}
-                >
-                  <s.icon className="h-[18px] w-[18px]" strokeWidth={2.2} style={{ color: s.iconColor }} />
-                </div>
-                <div>
-                  <p className="text-xl font-black text-[#1A1730] leading-none tabular-nums">
-                    {s.value}
-                  </p>
-                  <p className="mt-1 text-xs font-semibold text-ink-faint">{s.label}</p>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-
-          {/* Success encouragement chip */}
-          {successEncouragement ? (
-            <motion.div
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.3 }}
-              className="mt-3 rounded-2xl px-4 py-3 text-start text-sm font-bold text-secondary-900"
-              style={{
-                background: 'linear-gradient(135deg, rgba(207,208,214,0.7), rgba(110,231,183,0.5))',
-                border: '1px solid rgba(52,211,153,0.4)',
-                boxShadow: '0 4px 16px rgba(6,78,59,0.08)',
-              }}
-            >
-              {successEncouragement}
-            </motion.div>
-          ) : null}
-        </section>
-
-        <HistorySectionDivider tone="teal" title="מבט על" subtitle="בחר תקופה לניתוח" />
-
-        {/* ─── AlmogScreenCoach ─── */}
-        <AlmogScreenCoach
-          title="אלמוג קורא את ההיסטוריה"
-          body="המספרים כאן לא נועדו לשפוט. אפשר לבקש מאלמוג לזהות דפוס, להבין איפה זה נשבר, ולהציע שינוי קטן למשימה."
-          prompt="אלמוג, תסתכל איתי על היסטוריית המשימות שלי. איזה דפוס אתה רואה ומה שינוי קטן שכדאי לעשות?"
-          cta="נתח איתי את הדפוס"
-        />
-
+      <div className="member-sheet relative z-3 -mt-7 rounded-t-[28px] border-t border-on-dark/50 px-4 pb-10 pt-4">
+        <div className="mx-auto max-w-lg space-y-6">
+        <div className="pt-2">
         {/* ─── Period tabs ─── */}
         <section>
-          <HistorySectionHeader
-            title="תקופת הצגה"
-            subtitle="בחר כמה זמן אחורה לראות"
-            tone="indigo"
-            icon={CalendarDays}
-          />
-          <div className="mt-3 crystal-surface rounded-2xl p-3">
-            <div className="flex gap-1 overflow-x-auto pb-0.5 scrollbar-hide">
+          <h2 className="sr-only">איזו תקופה להציג</h2>
+          <div className="crystal-surface rounded-[22px] p-3">
+            <div className="flex gap-2 overflow-x-auto pb-0.5 scrollbar-hide">
               {PERIOD_TABS.map((tab) => {
                 const active = range === tab.id;
                 return (
@@ -942,21 +737,10 @@ export function TaskHistoryClient({
                     type="button"
                     disabled={loading}
                     onClick={() => void loadRange(tab.id)}
-                    className={`shrink-0 min-w-[52px] px-3 py-2 rounded-xl text-xs font-black transition disabled:opacity-60 ${
-                      active ? 'text-primary-950 shadow-md' : 'text-primary-900/75'
+                    aria-pressed={active}
+                    className={`shrink-0 min-h-11 min-w-[52px] px-3 rounded-xl text-sm font-bold transition disabled:opacity-60 ${
+                      active ? 'member-hero text-on-dark shadow-md' : 'member-well text-ink-soft'
                     }`}
-                    style={
-                      active
-                        ? {
-                            background: 'linear-gradient(135deg, rgba(207,208,214,0.9), rgba(110,231,183,0.75))',
-                            border: '1px solid rgba(52,211,153,0.5)',
-                            boxShadow: '0 4px 14px rgba(6,78,59,0.15)',
-                          }
-                        : {
-                            background: 'rgba(232,232,237,0.55)',
-                            border: '1px solid rgba(207,208,214,0.4)',
-                          }
-                    }
                   >
                     {tab.label}
                   </button>
@@ -968,10 +752,10 @@ export function TaskHistoryClient({
                 </span>
               ) : null}
             </div>
-            <p className="text-xs font-semibold text-primary-900/70 text-center mt-2 px-1 flex items-center justify-center gap-1.5">
+            <p className="text-sm font-semibold text-ink-soft text-center mt-2 px-1 flex items-center justify-center gap-1.5">
               <span>
                 {meta.label}
-                {meta.range !== 'day' ? ` · ${meta.from} — ${meta.to}` : ''}
+                {meta.range !== 'day' ? `, ${meta.from} עד ${meta.to}` : ''}
               </span>
               <AnimatePresence>
                 {liveRefreshing ? (
@@ -1001,6 +785,7 @@ export function TaskHistoryClient({
             </p>
           </div>
         </section>
+        </div>
 
         {error ? (
           <div
@@ -1011,86 +796,133 @@ export function TaskHistoryClient({
           </div>
         ) : null}
 
+        <SectionTabs
+          label="אזורי ההיסטוריה"
+          tabs={[
+            {
+              id: 'overview',
+              label: 'מבט כללי',
+              panel: (
+                <>
+        {/* ─── Stats grid (4 cards — same as progress page) ─── */}
+        <section>
+          <SectionTitle title="במבט אחד" subtitle={meta.label} />
+          <motion.div
+            variants={container}
+            initial="hidden"
+            animate="show"
+            className="grid grid-cols-2 gap-3"
+          >
+            {statsGrid.map((s) => (
+              <motion.div
+                key={s.label}
+                variants={itemAnim}
+              >
+                <StatTile icon={s.icon} iconBg={s.iconBg} iconColor={s.iconColor} value={s.value} label={s.label} />
+              </motion.div>
+            ))}
+          </motion.div>
+
+          {/* Success encouragement chip */}
+          {successEncouragement ? (
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3, duration: 0.3 }}
+              className="mt-3 rounded-2xl border border-primary-600/30 bg-primary-500/20 px-4 py-3 text-start text-sm font-bold text-primary-900"
+            >
+              {successEncouragement}
+            </motion.div>
+          ) : null}
+        </section>
+
         {/* ─── Period timeline ─── */}
         {showTimeline ? (
-          <>
-            <HistorySectionDivider tone="amber" title="ציר זמן" subtitle="לפי ימים" />
+          <section>
+            <SectionTitle title="ציר זמן" subtitle="לחיצה על יום מציגה מה קרה בו" />
             <PeriodTimeline
               tasks={tasks}
               todayKey={todayKey}
               onSelectDay={setPopupDateKey}
               activeKey={popupDateKey}
             />
-          </>
+          </section>
         ) : null}
 
+        {/* ─── AlmogScreenCoach ─── */}
+        <LeafDivider />
+        <AlmogScreenCoach
+          title="אלמוג קורא את ההיסטוריה"
+          body="המספרים כאן לא נועדו לשפוט. אפשר לבקש מאלמוג לזהות דפוס, להבין איפה זה נשבר, ולהציע שינוי קטן למשימה."
+          prompt="אלמוג, תסתכל איתי על היסטוריית המשימות שלי. איזה דפוס אתה רואה ומה שינוי קטן שכדאי לעשות?"
+          cta="נתח איתי את הדפוס"
+        />
+                </>
+              ),
+            },
+            {
+              id: 'tasks',
+              label: 'משימות',
+              count: tasks.length,
+              panel: (
+                <>
         {/* ─── Task list ─── */}
         {tasks.length === 0 ? (
-          <>
-            <HistorySectionDivider tone="emerald" title="משימות" subtitle="כל המשימות שלך" />
-            <div className="rounded-[22px] text-center py-14 px-4" style={glassCard}>
+          <section>
+            <SectionTitle title="משימות" subtitle="כל המשימות שלך" />
+            <div className="crystal-surface rounded-[22px] text-center py-10 px-4">
               <div className="text-5xl mb-3">📋</div>
               <h3
-                className="text-lg font-black text-primary-950 mb-2"
-                style={{ fontFamily: hebrewFont }}
+                className="font-display text-lg font-black text-primary-950 mb-2"
               >
                 עדיין אין משימות מקובלות
               </h3>
-              <p className="text-primary-900/70 text-sm mb-6 leading-relaxed">
-                במסע, לחץ &quot;מקובל עליי&quot; על משימה — וההיסטוריה תופיע כאן אוטומטית
+              <p className="text-ink-soft text-sm mb-6 leading-relaxed">
+                במסע, לחץ &quot;מקובל עליי&quot; על משימה, וההיסטוריה תופיע כאן
               </p>
               <Link
                 href="/journey"
-                className="inline-flex items-center justify-center px-6 py-3 rounded-2xl font-bold text-primary-950"
-                style={{
-                  background: 'linear-gradient(135deg, rgba(207,208,214,0.9), rgba(110,231,183,0.8))',
-                  boxShadow: '0 8px 24px rgba(16,185,129,0.25)',
-                  border: '1px solid rgba(52,211,153,0.45)',
-                }}
+                className="inline-flex items-center justify-center px-6 py-3 rounded-2xl font-bold text-on-dark member-hero"
               >
                 למסע שלי
               </Link>
             </div>
-          </>
+          </section>
         ) : (
-          <section className="space-y-3">
-            <HistorySectionDivider tone="emerald" title="משימות" subtitle={`${tasks.length} משימות · ${meta.label}`} />
-            <HistorySectionHeader
-              title={`${tasks.length} משימות`}
-              subtitle={meta.label}
-              tone="emerald"
-              icon={Target}
-            />
-            <div className="mt-3 space-y-3">
+          <section>
+            <h2 className="sr-only">המשימות שלי</h2>
+            <RevealList limit={4} noun="משימות">
               {tasks.map((task) => (
                 <TaskCard key={task.task_id} task={task} todayKey={todayKey} gender={gender} />
               ))}
-            </div>
+            </RevealList>
           </section>
         )}
-
-        {/* ─── Rejected tasks ─── */}
-        {rejected.length > 0 ? (
+                </>
+              ),
+            },
+            ...(rejected.length > 0
+              ? [
+                  {
+                    id: 'rejected',
+                    label: 'לא לקחתי',
+                    count: rejected.length,
+                    panel: (
           <section>
-            <HistorySectionDivider tone="teal" title="לא מקובל" />
-            <div className="rounded-[22px] p-4" style={glassCard}>
-              <div className="flex items-center gap-2 mb-3">
-                <XCircle className="w-4 h-4 text-coral-600/80" />
-                <h3 className="text-sm font-black text-primary-950">לא מקובל ({rejected.length})</h3>
-              </div>
+            <h2 className="sr-only">משימות שלא לקחתי על עצמי</h2>
+            <div className="crystal-surface rounded-[22px] p-4">
               <ul className="space-y-2">
                 {rejected.map((r) => (
                   <li
                     key={`${r.source ?? 'journey'}-${r.task_id}`}
-                    className="flex items-center justify-between gap-2 text-xs pb-2 last:border-0"
-                    style={{ borderBottom: '1px solid rgba(167,243,208,0.3)' }}
+                    className="flex items-center justify-between gap-2 border-b border-primary-950/10 pb-2 text-sm last:border-0 last:pb-0"
                   >
-                    <span className="text-primary-900/60 shrink-0 tabular-nums">
-                      {r.rejected_at ? formatDateTime(r.rejected_at) : '—'}
+                    <span className="text-ink-soft shrink-0 text-xs tabular-nums">
+                      {r.rejected_at ? formatDateTime(r.rejected_at) : ''}
                     </span>
                     <span className="font-medium text-primary-950 text-start min-w-0 line-clamp-1">
                       {r.task_title}
-                      <span className="text-primary-900/55 font-normal">
+                      <span className="text-ink-soft font-normal">
                         {' '}
                         · {r.source === 'almog' ? 'מאלמוג' : `צעד ${r.step_number}`}
                       </span>
@@ -1100,7 +932,13 @@ export function TaskHistoryClient({
               </ul>
             </div>
           </section>
-        ) : null}
+                    ),
+                  },
+                ]
+              : []),
+          ]}
+        />
+        </div>
       </div>
 
       <DayDetailPopup

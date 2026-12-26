@@ -93,7 +93,6 @@ export default async function ProfilePage() {
   const isDemoAccess = await isDemoAccessActiveForUser(user.id);
 
   return (
-    <>
     <ProfilePageClient
       profile={profileForClient}
       email={user.email ?? ''}
@@ -106,8 +105,7 @@ export default async function ProfilePage() {
         meal_count: typeof profile?.meal_count === 'number' ? profile.meal_count : mealTimes.length,
         meal_times: mealTimes,
       }}
+      planCard={<CurrentPlanCard userId={user.id} appMetadata={user.app_metadata ?? null} />}
     />
-    <CurrentPlanCard userId={user.id} appMetadata={user.app_metadata ?? null} />
-    </>
   );
 }

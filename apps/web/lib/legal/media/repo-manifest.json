@@ -381,34 +381,6 @@
   "commits": 3
  },
  {
-  "asset_key": "inline:apps/web/components/plans/PlanAccordion.tsx#0",
-  "origin": "inline",
-  "kind": "icon",
-  "path": "apps/web/components/plans/PlanAccordion.tsx",
-  "title": "PlanAccordion · SVG 1",
-  "mime": "image/svg+xml",
-  "sha256": "837e23c00ad6cc2fca78f80988e149690d60e4af0370f8465b4190bdcca824b7",
-  "content_b64": "PHN2ZyBhcmlhLWhpZGRlbiB2aWV3Qm94PSIwIDAgMjAgMjAiIGNsYXNzTmFtZT0ic2l6ZS01IHNocmluay0wIHRleHQtcHJpbWFyeS04MDAgdHJhbnNpdGlvbi10cmFuc2Zvcm0gZ3JvdXAtb3Blbjpyb3RhdGUtMTgwIj4KICAgICAgICAgIDxwYXRoIGQ9Ik01IDhsNSA1IDUtNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZVdpZHRoPSIyIiBzdHJva2VMaW5lY2FwPSJyb3VuZCIgc3Ryb2tlTGluZWpvaW49InJvdW5kIiAvPgogICAgICAgIDwvc3ZnPg==",
-  "usages": [
-   "components/plans/PlanAccordion.tsx",
-   "/plans",
-   "components/plans/AlmogPlanSections.tsx"
-  ],
-  "first_commit": {
-   "sha": "f717be245ff82a8d28290a36fa634338212e294a",
-   "date": "2026-10-12T13:31:48+03:00",
-   "author": "danielsbhaucc-dot",
-   "subject": "התוכנית שלך: עיצוב מחדש (v3) — hero, פוקוס יומי, אקורדיונים (#116)"
-  },
-  "last_commit": {
-   "sha": "c8ee416ffb708f6e3b082bb9a043d0c45bddad35",
-   "date": "2026-12-12T21:06:10+02:00",
-   "author": "danielsbhaucc-dot",
-   "subject": "Member app: AA contrast pass, flat summary tiles, billing shell restored"
-  },
-  "commits": 2
- },
- {
   "asset_key": "inline:apps/web/components/plans/PlanHabitCard.tsx#0",
   "origin": "inline",
   "kind": "icon",
@@ -516,6 +488,25 @@
    "subject": "Round 2: proactive Almog, chat pipeline, security, billing, content, cream UI"
   },
   "commits": 6
+ },
+ {
+  "asset_key": "inline:apps/web/components/shared/FoldCard.tsx#0",
+  "origin": "inline",
+  "kind": "icon",
+  "path": "apps/web/components/shared/FoldCard.tsx",
+  "title": "FoldCard · SVG 1",
+  "mime": "image/svg+xml",
+  "sha256": "837e23c00ad6cc2fca78f80988e149690d60e4af0370f8465b4190bdcca824b7",
+  "content_b64": "PHN2ZyBhcmlhLWhpZGRlbiB2aWV3Qm94PSIwIDAgMjAgMjAiIGNsYXNzTmFtZT0ic2l6ZS01IHNocmluay0wIHRleHQtcHJpbWFyeS04MDAgdHJhbnNpdGlvbi10cmFuc2Zvcm0gZ3JvdXAtb3Blbjpyb3RhdGUtMTgwIj4KICAgICAgICAgIDxwYXRoIGQ9Ik01IDhsNSA1IDUtNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZVdpZHRoPSIyIiBzdHJva2VMaW5lY2FwPSJyb3VuZCIgc3Ryb2tlTGluZWpvaW49InJvdW5kIiAvPgogICAgICAgIDwvc3ZnPg==",
+  "usages": [
+   "components/shared/FoldCard.tsx",
+   "components/plans/PlanAccordion.tsx",
+   "components/settings/AlmogNudgeSettingsClient.tsx",
+   "components/summaries/SummariesPageClient.tsx"
+  ],
+  "first_commit": null,
+  "last_commit": null,
+  "commits": 0
  },
  {
   "asset_key": "library:lucide-react",

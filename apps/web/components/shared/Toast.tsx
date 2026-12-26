@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, XCircle, Info, AlertTriangle, X } from 'lucide-react';
 
@@ -169,8 +170,12 @@ interface ToastContainerProps {
 }
 
 export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
-  return (
-    <div aria-live="polite" className="fixed top-5 left-1/2 -translate-x-1/2 z-9999 flex flex-col gap-2.5 w-full px-4 max-w-[380px] pointer-events-none">
+  // The page wrapper fades in, which traps z-index under the fixed top bar. Mount on <body> so the message is always on top.
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => setHost(document.body), []);
+
+  const region = (
+    <div dir="rtl" aria-live="polite" className="fixed top-5 left-1/2 -translate-x-1/2 z-9999 flex flex-col gap-2.5 w-full px-4 max-w-[380px] pointer-events-none">
       <AnimatePresence mode="sync">
         {toasts.map((t) => (
           <div key={t.id} className="pointer-events-auto">
@@ -180,6 +185,7 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
       </AnimatePresence>
     </div>
   );
+  return host ? createPortal(region, host) : region;
 }
 
 // ---- Hook ----

@@ -48,28 +48,28 @@ export const TYPE_COLORS: Record<
   { bg: string; ring: string; text: string; icon: typeof CalendarDays; accent: string }
 > = {
   daily: {
-    bg: 'bg-primary-50',
+    bg: 'bg-primary-500/15',
     ring: 'ring-primary-200',
     text: 'text-primary-800',
     accent: 'bg-primary-700',
     icon: CalendarDays,
   },
   weekly: {
-    bg: 'bg-secondary-50',
+    bg: 'bg-secondary-500/15',
     ring: 'ring-secondary-200',
     text: 'text-secondary-800',
     accent: 'bg-secondary-700',
     icon: CalendarRange,
   },
   monthly: {
-    bg: 'bg-iris-50',
+    bg: 'bg-iris-500/15',
     ring: 'ring-iris-200',
     text: 'text-iris-700',
     accent: 'bg-iris-700',
     icon: CalendarCheck,
   },
   quarterly: {
-    bg: 'bg-accent-50',
+    bg: 'bg-accent-500/20',
     ring: 'ring-accent-200',
     text: 'text-accent-800',
     accent: 'bg-accent-700',
@@ -83,7 +83,7 @@ export const TYPE_COLORS: Record<
     icon: CalendarHeart,
   },
   annual: {
-    bg: 'bg-iris-50',
+    bg: 'bg-iris-500/15',
     ring: 'ring-iris-200',
     text: 'text-iris-700',
     accent: 'bg-iris-700',
@@ -105,10 +105,32 @@ function formatPercent(rate: number): string {
   return `${Math.round(rate * 100)}%`;
 }
 
+const MONTHS_HE = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+
+/** שם קצר לתקופה הנוכחית, לכפתורי ההכנה: "26 בדצמבר", "שבוע 52". */
+export function formatPeriodShortHe(type: SummaryType, key: string): string {
+  const [year = '', rest = '', day = ''] = key.split('-');
+  const n = Number(rest.replace(/\D/g, ''));
+  switch (type) {
+    case 'daily':
+      return MONTHS_HE[n - 1] && day ? `${Number(day)} ב${MONTHS_HE[n - 1]}` : key;
+    case 'weekly':
+      return n ? `שבוע ${n}` : key;
+    case 'monthly':
+      return MONTHS_HE[n - 1] ?? key;
+    case 'quarterly':
+      return n ? `רבעון ${n}` : key;
+    case 'semi_annual':
+      return n === 1 ? 'מחצית ראשונה' : n === 2 ? 'מחצית שנייה' : key;
+    case 'annual':
+      return year;
+  }
+}
+
 function formatPeriodKeyHe(type: SummaryType, key: string): string {
   switch (type) {
     case 'daily':
-      return key; // 2026-05-29 — ברור גם בעברית
+      return `${formatPeriodShortHe(type, key)} ${key.slice(0, 4)}`;
     case 'weekly': {
       const m = key.match(/^(\d{4})-W(\d{2})$/);
       return m ? `שבוע ${Number(m[2])} ב-${m[1]}` : key;
@@ -116,8 +138,7 @@ function formatPeriodKeyHe(type: SummaryType, key: string): string {
     case 'monthly': {
       const m = key.match(/^(\d{4})-M(\d{2})$/);
       if (!m) return key;
-      const months = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
-      return `${months[Number(m[2]) - 1] ?? m[2]} ${m[1]}`;
+      return `${MONTHS_HE[Number(m[2]) - 1] ?? m[2]} ${m[1]}`;
     }
     case 'quarterly': {
       const m = key.match(/^(\d{4})-Q([1-4])$/);
@@ -144,7 +165,7 @@ export function SummaryCard({ summary }: { summary: PeriodicSummaryRow }) {
 
   return (
     <article
-      className="glass-card p-5 transition-shadow hover:shadow-lg"
+      className="glass-card p-4 transition-shadow"
       dir="rtl"
       aria-label={`סיכום ${TYPE_LABEL_HE[summary.type]} ${summary.period_key}`}
     >
@@ -157,22 +178,22 @@ export function SummaryCard({ summary }: { summary: PeriodicSummaryRow }) {
             <Icon className={`w-5 h-5 ${colors.text}`} strokeWidth={2.2} />
           </div>
           <div className="min-w-0">
-            <p className={`text-xs font-bold uppercase tracking-wide ${colors.text}`}>
+            <p className={`text-xs font-bold ${colors.text}`}>
               סיכום {TYPE_LABEL_HE[summary.type]}
             </p>
-            <h3 className="text-base font-extrabold text-ink-900 leading-tight truncate">
+            <h3 className="font-display text-base font-black text-ink leading-tight truncate">
               {formatPeriodKeyHe(summary.type, summary.period_key)}
             </h3>
           </div>
         </div>
-        <span className="shrink-0 text-xs text-ink-500 mt-1">
+        <span className="shrink-0 text-xs text-ink-soft mt-1">
           {formatHebrewRelative(summary.created_at)}
         </span>
       </header>
 
       {/* AI insight — הכי בולט */}
       {summary.ai_insight && (
-        <p className="text-[15px] leading-relaxed text-ink-800 whitespace-pre-line mb-4">
+        <p className="text-base leading-relaxed text-ink whitespace-pre-line mb-4">
           {summary.ai_insight}
         </p>
       )}
@@ -209,11 +230,11 @@ interface ChipProps {
 }
 
 const CHIP_TONES: Record<ChipProps['tone'], { bg: string; text: string }> = {
-  emerald: { bg: 'bg-primary-50', text: 'text-primary-800' },
-  sky: { bg: 'bg-secondary-50', text: 'text-secondary-800' },
-  amber: { bg: 'bg-accent-50', text: 'text-accent-800' },
+  emerald: { bg: 'bg-primary-500/15', text: 'text-primary-800' },
+  sky: { bg: 'bg-secondary-500/15', text: 'text-secondary-800' },
+  amber: { bg: 'bg-accent-500/20', text: 'text-accent-800' },
   rose: { bg: 'bg-coral-50', text: 'text-coral-700' },
-  violet: { bg: 'bg-iris-50', text: 'text-iris-700' },
+  violet: { bg: 'bg-iris-500/15', text: 'text-iris-700' },
 };
 
 function Chip({ icon: Icon, label, tone }: ChipProps) {

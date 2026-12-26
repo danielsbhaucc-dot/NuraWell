@@ -19,21 +19,17 @@ const toneMap = {
     bg: 'linear-gradient(145deg, #047857, #10b981)',
     soft: 'rgba(16,185,129,0.10)',
     border: 'rgba(16,185,129,0.28)',
-    text: '#047857',
-    title: '#1A1730',
-    body: '#3A3654',
-    cardBg:
-      'linear-gradient(170deg, rgba(246,242,233,0.88) 0%, rgba(232,232,237,0.76) 55%, rgba(246,242,233,0.72) 100%)',
+    text: '#065f46',
+    title: 'var(--color-ink)',
+    body: 'var(--color-ink-soft)',
   },
   amber: {
     bg: 'linear-gradient(145deg, #b45309, #f59e0b)',
     soft: 'rgba(245,158,11,0.12)',
     border: 'rgba(245,158,11,0.28)',
-    text: '#b45309',
+    text: '#78350f',
     title: '#451a03',
-    body: '#57534e',
-    cardBg:
-      'linear-gradient(170deg, rgba(246,242,233,0.92) 0%, rgba(246,242,233,0.78) 55%, rgba(246,242,233,0.88) 100%)',
+    body: 'var(--color-ink-soft)',
   },
   violet: {
     bg: 'linear-gradient(145deg, #6d28d9, #a855f7)',
@@ -42,22 +38,18 @@ const toneMap = {
     text: '#6d28d9',
     title: '#3b0764',
     body: '#4c1d95',
-    cardBg:
-      'linear-gradient(170deg, rgba(246,242,233,0.92) 0%, rgba(237,233,254,0.78) 55%, rgba(246,242,233,0.72) 100%)',
   },
   teal: {
     bg: 'linear-gradient(145deg, #0f766e, #14b8a6)',
     soft: 'rgba(20,184,166,0.12)',
     border: 'rgba(20,184,166,0.30)',
-    text: '#0f766e',
+    text: '#115e59',
     title: '#134e4a',
-    body: '#3A3654',
-    cardBg:
-      'linear-gradient(170deg, rgba(246,242,233,0.92) 0%, rgba(232,232,237,0.76) 55%, rgba(246,242,233,0.80) 100%)',
+    body: 'var(--color-ink-soft)',
   },
 } as const;
 
-const hebrewFont = "'Rubik','Heebo',sans-serif";
+const hebrewFont = "var(--font-rubik),var(--font-heebo),sans-serif";
 
 export function AlmogScreenCoach({
   title,
@@ -80,38 +72,27 @@ export function AlmogScreenCoach({
   return (
     <section
       dir="rtl"
-      className="relative overflow-hidden p-4"
-      style={{
-        borderRadius: 22,
-        background: palette.cardBg,
-        border: `1px solid ${palette.border}`,
-        boxShadow: '0 12px 34px rgba(6,78,59,0.10), inset 0 1px 0 rgba(246,242,233,0.72)',
-      }}
+      className="glass-surface relative overflow-hidden rounded-[22px] p-4"
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-4 top-px h-px"
-        style={{ background: 'linear-gradient(90deg, transparent, rgba(246,242,233,0.9), transparent)' }}
-      />
       <div className="flex items-start gap-3">
         <AlmogAvatarChipWithNameTag size={48} />
         <div className="min-w-0 flex-1 text-start">
           <h3
-            className="text-[15px] font-black leading-snug"
+            className="text-base font-black leading-snug"
             style={{ fontFamily: hebrewFont, color: palette.title, letterSpacing: '-0.01em' }}
           >
             {title}
           </h3>
           <p
-            className="mt-1.5 text-[13px] leading-[1.65]"
-            style={{ fontFamily: hebrewFont, color: palette.body }}
+            className="mt-1.5 text-sm leading-[1.65]"
+            style={{ color: palette.body }}
           >
             {body}
           </p>
           <button
             type="button"
             onClick={openChat}
-            className="mt-3 inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-bold transition active:scale-[0.98]"
+            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold transition active:scale-[0.98]"
             style={{ background: palette.soft, border: `1px solid ${palette.border}`, color: palette.text }}
           >
             <MessageCircle className="h-4 w-4" />

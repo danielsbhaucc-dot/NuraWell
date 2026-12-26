@@ -17,12 +17,12 @@ export async function CurrentPlanCard({ userId, appMetadata }: { userId: string;
     name = getPlan(null).name;
   }
   return (
-    <section dir="rtl" aria-label="המנוי שלי" className="mx-auto mb-28 mt-2 flex w-full max-w-xl items-center justify-between gap-3 rounded-3xl border border-[#d3cec6] bg-[#faf7ef] px-5 py-4">
+    <section dir="rtl" aria-label="המנוי שלי" className="crystal-surface flex w-full items-center justify-between gap-3 rounded-[22px] p-4">
       <div className="flex flex-col">
-        <span className="text-xs font-bold text-[#15803d]">המנוי שלי</span>
-        <span className="text-lg font-black text-[#14532d]">{name}</span>
+        <span className="text-xs font-bold text-ink-soft">המנוי שלי</span>
+        <span className="font-display text-base font-black text-ink">{name}</span>
       </div>
-      <Link href="/pricing" className="min-h-11 rounded-full bg-[#ece8e0] px-4 py-2.5 text-sm font-bold text-[#14532d]">כל המסלולים</Link>
+      <Link href="/pricing" className="member-well inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-secondary-900">כל המסלולים</Link>
     </section>
   );
 }

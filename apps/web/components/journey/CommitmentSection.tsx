@@ -60,11 +60,11 @@ export function CommitmentSection({
           <Heart className="w-4 h-4 text-accent-600" />
           <span className="text-sm font-bold text-accent-800">התחייבות</span>
         </div>
-        <h2 className="text-2xl font-black" style={{ color: '#1A1730', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}>
+        <h2 className="text-2xl font-black" style={{ color: 'var(--color-ink)', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}>
           {lessonCopy.commitmentLetsTalk}
         </h2>
         <p className="text-sm text-accent-900/75 mt-2 max-w-xs mx-auto font-medium leading-relaxed">
-          אני יודע שזה לא תמיד קל — אבל התחייבות קטנה וברורה יכולה לשנות הכל.
+          אני יודע שזה לא תמיד קל, אבל התחייבות קטנה וברורה יכולה לשנות הכל.
         </p>
       </div>
 
@@ -100,7 +100,7 @@ export function CommitmentSection({
                 style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.3)' }}
               >
                 <CheckCircle2 className="w-5 h-5 text-primary-600" />
-                <span className="text-primary-800 font-bold">קיבלת על עצמך! 🌟</span>
+                <span className="text-primary-800 font-bold">קיבלת על עצמך!</span>
               </motion.div>
               <AlmogLessonFeedback
                 isCorrect
@@ -110,7 +110,7 @@ export function CommitmentSection({
                 stepId={stepId}
                 fallback={
                   <span className="text-sm text-ink-600">
-                    התחייבות חזקה — צעד קטן היום מספיק לנעוץ את זה.
+                    התחייבות חזקה, צעד קטן היום מספיק לנעוץ את זה.
                   </span>
                 }
               />
@@ -154,7 +154,7 @@ export function CommitmentSection({
             onClick={handleUndoCommitment}
             className="text-sm text-ink-500 hover:text-ink-700 transition-colors underline underline-offset-2"
           >
-            התחרטתי — ביטול התחייבות
+            התחרטתי, ביטול התחייבות
           </button>
         </motion.div>
       )}

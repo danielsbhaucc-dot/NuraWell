@@ -92,10 +92,10 @@ export function WeightTrendInsightCard() {
           >
             <LineChart className="w-4 h-4 text-iris-500" />
           </div>
-          <span className="text-sm font-black text-[#1A1730]">מעקב משקל</span>
+          <span className="text-sm font-black text-ink">מעקב משקל</span>
         </div>
-        <p className="text-[13px] text-ink-faint leading-relaxed mb-3 text-center">
-          עוד אין מספיק מדידות לניתוח מגמה. אפשר פשוט לכתוב לאלמוג את המשקל — בלי טפסים.
+        <p className="text-sm text-ink-faint leading-relaxed mb-3 text-center">
+          עוד אין מספיק מדידות לניתוח מגמה. אפשר פשוט לכתוב לאלמוג את המשקל, בלי טפסים.
         </p>
         <div className="flex justify-center">
           <ChatButton label="ספר לאלמוג את המשקל" prefill="אלמוג, אני שוקל היום " />
@@ -122,21 +122,21 @@ export function WeightTrendInsightCard() {
           >
             <ToneIcon className="w-4 h-4" style={{ color: style.iconColor }} strokeWidth={2.4} />
           </div>
-          <span className="text-sm font-black text-[#1A1730]">תובנת משקל מאלמוג</span>
+          <span className="text-sm font-black text-ink">תובנת משקל מאלמוג</span>
         </div>
         {stats?.latestKg != null ? (
-          <span className="text-[12px] font-bold text-ink-faint tabular-nums">
+          <span className="text-xs font-bold text-ink-faint tabular-nums">
             {stats.latestKg} ק&quot;ג
           </span>
         ) : null}
       </div>
 
-      <p className="text-[13.5px] text-[#1A1730]/80 leading-relaxed mb-3">{insight.summary}</p>
+      <p className="text-sm text-ink/80 leading-relaxed mb-3">{insight.summary}</p>
 
       {insight.checklist.length > 0 ? (
         <ul className="space-y-1.5 mb-3">
           {insight.checklist.map((c, i) => (
-            <li key={i} className="flex items-start gap-2 text-[12.5px] text-ink-faint">
+            <li key={i} className="flex items-start gap-2 text-sm text-ink-faint">
               <Check className="w-3.5 h-3.5 text-secondary-600 shrink-0 mt-0.5" strokeWidth={3} />
               <span className="leading-snug">{c}</span>
             </li>

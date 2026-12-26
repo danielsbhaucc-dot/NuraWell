@@ -15,8 +15,8 @@ export function GlassCard({ tone = 'light', accent, className, ...rest }: GlassC
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-[28px] backdrop-blur-xl backdrop-saturate-150',
-        tone === 'light' ? cn('bg-glass/80 ring-1 ring-hairline/70', HIGHLIGHT) : 'bg-forest-900/55 text-on-dark ring-1 ring-on-dark/10 shadow-[inset_0_1px_0_rgba(238,244,234,0.08),0_18px_48px_-12px_rgba(4,20,14,0.5)]',
+        'relative overflow-hidden rounded-[22px] backdrop-blur-xl backdrop-saturate-150',
+        tone === 'light' ? cn('member-card bg-glass/80 ring-1 ring-hairline/70', HIGHLIGHT) : 'bg-forest-900/55 text-on-dark ring-1 ring-on-dark/10 shadow-[inset_0_1px_0_rgba(238,244,234,0.08),0_18px_48px_-12px_rgba(4,20,14,0.5)]',
         accent && 'before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-linear-to-l before:from-glow before:to-glow-teal',
         className,
       )}

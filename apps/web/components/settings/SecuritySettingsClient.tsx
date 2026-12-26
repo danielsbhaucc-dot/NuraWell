@@ -7,6 +7,7 @@ import { AnimatedDialog } from '@/components/shared/AnimatedDialog';
 import { ToastContainer, useToast } from '@/components/shared/Toast';
 import { createClient } from '@/lib/supabase/client';
 import { StepUpDialog } from '@/components/admin/StepUpDialog';
+import { MemberPage, MemberPageHeader } from '@/components/shared/MemberPage';
 
 type Passkey = { id: string; label: string; device_type: string; backed_up: boolean; created_at: string; last_used_at: string | null };
 type State = { passkeys: Passkey[]; backup_codes_left: number; backup_codes_enabled?: boolean; fresh: boolean; device_ok: boolean };
@@ -151,25 +152,18 @@ export function SecuritySettingsClient() {
   };
 
   return (
-    <div className="container-mobile py-6 pt-6 md:pt-16 pb-10 space-y-5" dir="rtl">
+    <MemberPage>
       <ToastContainer toasts={toast.toasts} onDismiss={toast.dismiss} />
 
-      <header className="relative overflow-hidden rounded-3xl p-6 text-on-dark shadow-[0_18px_50px_rgba(4,120,87,0.28)] bg-linear-to-br from-primary-700 via-secondary-600 to-primary-500">
-        <div aria-hidden className="absolute -left-10 -top-10 h-40 w-40 rounded-full bg-accent-300/30 blur-3xl" />
-        <div aria-hidden className="absolute -bottom-12 right-6 h-36 w-36 rounded-full bg-secondary-200/30 blur-3xl" />
-        <div className="relative flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-on-dark/15 ring-1 ring-accent-200/60 backdrop-blur">
-            <ShieldCheck className="h-6 w-6 text-accent-200" aria-hidden />
-          </div>
-          <div>
-            <h1 className="text-2xl font-black" style={{ fontFamily: 'var(--font-rubik), var(--font-heebo), sans-serif' }}>כניסה ואבטחה</h1>
-            <p className="text-sm text-primary-50/90">כניסה מהירה עם הפנים או האצבע, וקודי גיבוי לשעת הצורך</p>
-          </div>
-        </div>
-      </header>
+      <MemberPageHeader
+        title="כניסה ואבטחה"
+        subtitle="כניסה מהירה עם הפנים או האצבע, וקודי גיבוי לשעת הצורך"
+        icon={<ShieldCheck className="h-6 w-6 text-accent-200" />}
+        back={{ href: '/profile', label: 'לפרופיל', ariaLabel: 'חזרה לפרופיל' }}
+      />
 
       {blocked ? (
-        <section role="alert" className="crystal-surface rounded-2xl border border-accent-300/70 p-5 space-y-3">
+        <section role="alert" className="crystal-surface rounded-[22px] border border-accent-300/70 p-4 space-y-3">
           <h2 className="flex items-center gap-2 font-bold text-ink">
             <TriangleAlert className="h-4 w-4 text-accent-600" aria-hidden />
             {blocked === 'reauth' ? 'צריך להתחבר שוב' : 'צריך מכשיר מאושר'}
@@ -195,7 +189,7 @@ export function SecuritySettingsClient() {
       ) : null}
 
       {loadError ? (
-        <section className="crystal-surface rounded-2xl p-5 text-sm font-semibold text-coral-600">
+        <section className="crystal-surface rounded-[22px] p-4 text-sm font-semibold text-coral-600">
           לא הצלחנו לטעון את ההגדרות.{' '}
           <button type="button" className="underline" onClick={() => void load()}>
             לנסות שוב
@@ -207,13 +201,13 @@ export function SecuritySettingsClient() {
         </div>
       ) : (
         <>
-          <section className="crystal-surface rounded-2xl p-5 space-y-4" aria-labelledby="pk-h">
+          <section className="crystal-surface rounded-[22px] p-4 space-y-4" aria-labelledby="pk-h">
             <div className="flex items-start gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-primary-100 to-accent-100 ring-1 ring-accent-300/60">
                 <Fingerprint className="h-5 w-5 text-primary-800" aria-hidden />
               </div>
               <div>
-                <h2 id="pk-h" className="font-black text-ink" style={{ fontFamily: 'var(--font-rubik), var(--font-heebo), sans-serif' }}>
+                <h2 id="pk-h" className="font-display text-base font-black text-ink">
                   Face ID וטביעת אצבע
                 </h2>
                 <p className="text-sm leading-relaxed text-ink-soft">
@@ -223,11 +217,11 @@ export function SecuritySettingsClient() {
             </div>
             <Divider />
             {state.passkeys.length === 0 ? (
-              <p className="rounded-xl bg-primary-50/70 p-3 text-sm text-primary-900">עוד אין מפתחות גישה בחשבון.</p>
+              <p className="rounded-xl bg-primary-500/15 p-3 text-sm text-primary-900">עוד אין מפתחות גישה בחשבון.</p>
             ) : (
               <ul className="space-y-2">
                 {state.passkeys.map((p) => (
-                  <li key={p.id} className="flex items-center gap-3 rounded-xl border border-[#d3cec6] bg-glass/70 backdrop-blur-md p-3">
+                  <li key={p.id} className="flex items-center gap-3 rounded-xl border border-hairline bg-glass/70 backdrop-blur-md p-3">
                     <Smartphone className="h-5 w-5 shrink-0 text-secondary-600" aria-hidden />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold text-ink">{p.label}</p>
@@ -258,18 +252,18 @@ export function SecuritySettingsClient() {
                 הוספת מפתח גישה במכשיר הזה
               </button>
             ) : (
-              <p className="rounded-xl bg-accent-50 p-3 text-sm text-accent-900">הדפדפן הזה לא תומך במפתחות גישה. אפשר להוסיף מטלפון או ממחשב עדכני.</p>
+              <p className="rounded-xl bg-accent-500/20 p-3 text-sm text-accent-900">הדפדפן הזה לא תומך במפתחות גישה. אפשר להוסיף מטלפון או ממחשב עדכני.</p>
             )}
           </section>
 
           {state.backup_codes_enabled ? (
-          <section className="crystal-surface rounded-2xl p-5 space-y-4" aria-labelledby="bc-h">
+          <section className="crystal-surface rounded-[22px] p-4 space-y-4" aria-labelledby="bc-h">
             <div className="flex items-start gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-accent-100 to-secondary-100 ring-1 ring-accent-300/60">
                 <KeyRound className="h-5 w-5 text-accent-800" aria-hidden />
               </div>
               <div>
-                <h2 id="bc-h" className="font-black text-ink" style={{ fontFamily: 'var(--font-rubik), var(--font-heebo), sans-serif' }}>
+                <h2 id="bc-h" className="font-display text-base font-black text-ink">
                   קודי גיבוי
                 </h2>
                 <p className="text-sm leading-relaxed text-ink-soft">
@@ -278,7 +272,7 @@ export function SecuritySettingsClient() {
               </div>
             </div>
             <Divider />
-            <div className="flex items-center justify-between rounded-xl border border-[#d3cec6] bg-glass-hi/80 p-3">
+            <div className="flex items-center justify-between rounded-xl border border-hairline bg-glass-hi/80 p-3">
               <span className="text-sm font-bold text-ink">קודים שנשארו</span>
               <span className={`text-lg font-black ${state.backup_codes_left <= 2 ? 'text-coral-600' : 'text-primary-800'}`}>
                 {state.backup_codes_left} / 10
@@ -298,7 +292,7 @@ export function SecuritySettingsClient() {
         </>
       )}
 
-      <AnimatedDialog open={removeId !== null} onClose={() => busy === null && setRemoveId(null)} variant="sheet" mobileChromePadding aria-labelledby="rm-h" backdropClassName="absolute inset-0 bg-ink-900/45" panelClassName="crystal-surface max-w-md rounded-2xl p-5 shadow-2xl sm:rounded-2xl">
+      <AnimatedDialog open={removeId !== null} onClose={() => busy === null && setRemoveId(null)} variant="sheet" mobileChromePadding aria-labelledby="rm-h" backdropClassName="absolute inset-0 bg-ink-900/45" panelClassName="crystal-surface max-w-md rounded-2xl p-4 shadow-2xl sm:rounded-2xl">
         <h3 id="rm-h" className="text-lg font-black text-ink">להסיר את מפתח הגישה?</h3>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">אחרי ההסרה לא יהיה אפשר להיכנס איתו. תמיד אפשר להוסיף אותו שוב.</p>
         <div className="mt-5 flex gap-2">
@@ -312,7 +306,7 @@ export function SecuritySettingsClient() {
         </div>
       </AnimatedDialog>
 
-      <AnimatedDialog open={regenOpen} onClose={() => busy === null && setRegenOpen(false)} variant="sheet" mobileChromePadding aria-labelledby="rg-h" backdropClassName="absolute inset-0 bg-ink-900/45" panelClassName="crystal-surface max-w-md rounded-2xl p-5 shadow-2xl sm:rounded-2xl">
+      <AnimatedDialog open={regenOpen} onClose={() => busy === null && setRegenOpen(false)} variant="sheet" mobileChromePadding aria-labelledby="rg-h" backdropClassName="absolute inset-0 bg-ink-900/45" panelClassName="crystal-surface max-w-md rounded-2xl p-4 shadow-2xl sm:rounded-2xl">
         <h3 id="rg-h" className="text-lg font-black text-ink">ליצור קודים חדשים?</h3>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">כל הקודים הקודמים יפסיקו לעבוד מיד, ויוצגו 10 קודים חדשים פעם אחת בלבד.</p>
         <div className="mt-5 flex gap-2">
@@ -337,7 +331,7 @@ export function SecuritySettingsClient() {
         <div className="my-4 h-px bg-linear-to-l from-transparent via-accent-300/80 to-transparent" aria-hidden />
         <ol dir="ltr" className="grid grid-cols-2 gap-2">
           {(codes ?? []).map((c) => (
-            <li key={c} className="rounded-xl border border-[#d3cec6] bg-glass/85 backdrop-blur-md py-2 text-center font-mono text-[15px] font-bold tracking-wider text-ink">
+            <li key={c} className="rounded-xl border border-hairline bg-glass/85 backdrop-blur-md py-2 text-center font-mono text-base font-bold tracking-wider text-ink">
               {c}
             </li>
           ))}
@@ -360,6 +354,6 @@ export function SecuritySettingsClient() {
           סיום
         </button>
       </AnimatedDialog>
-    </div>
+    </MemberPage>
   );
 }

@@ -1,14 +1,17 @@
 'use client';
-import { PageBackButton } from '../shared/PageBackButton';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Bell, ChevronRight, Loader2, MessageCircle, Scale, Send, Shield, Sparkles } from 'lucide-react';
+import { Bell, BellOff, CheckCircle2, Loader2, MessageCircle, Scale, Send, Shield } from 'lucide-react';
 import type { AlmogCoachingStyle } from '@/lib/module-api/agent/lib-ai-almog-coaching-style';
 import { cn } from '../../lib/cn';
 import { AlmogAgentPanel } from './AlmogAgentPanel';
+import { MemberPage, MemberPageHeader } from '@/components/shared/MemberPage';
+import { LeafDivider } from '@/components/shared/SectionTitle';
+import { SectionTabs } from '@/components/shared/SectionTabs';
+import { FoldCard } from '@/components/shared/FoldCard';
 
 const COACHING_OPTIONS: { id: AlmogCoachingStyle; label: string; hint: string }[] = [
   { id: 'warm_friend', label: 'חבר קרוב', hint: 'חם, סקרני, בלי אשמה' },
@@ -49,6 +52,42 @@ type TestNotifResult =
     }
   | { kind: 'blocked'; reason: string; hint?: string }
   | { kind: 'error'; message: string };
+
+function SettingSwitch({
+  checked,
+  onToggle,
+  label,
+  onClass,
+  disabled = false,
+}: {
+  checked: boolean;
+  onToggle: () => void;
+  label: string;
+  onClass: string;
+  disabled?: boolean;
+}) {
+  return (
+    // design-lint-allow: role=switch, there is no switch primitive in components/ui
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onToggle}
+      className="flex min-h-11 shrink-0 items-center disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      <span className={cn('relative h-8 w-14 rounded-full transition-colors', checked ? onClass : 'bg-ink-400')}>
+        <span
+          className={cn(
+            'absolute top-1 h-6 w-6 rounded-full bg-background-card shadow-md transition-[inset-inline-start]',
+            checked ? 'inset-s-1' : 'inset-e-1'
+          )}
+        />
+      </span>
+    </button>
+  );
+}
 
 export function AlmogNudgeSettingsClient({
   initialAvoidPush,
@@ -104,7 +143,7 @@ export function AlmogNudgeSettingsClient({
       router.refresh();
     } catch {
       setGuardianOptedIn(prev);
-      setGuardianError('לא הצלחנו לשמור — תנסה שוב.');
+      setGuardianError('לא הצלחנו לשמור, תנסה שוב.');
     } finally {
       setGuardianSaving(false);
     }
@@ -128,7 +167,7 @@ export function AlmogNudgeSettingsClient({
       setSavedAt(Date.now());
       router.refresh();
     } catch {
-      setError('לא הצלחנו לשמור — תנסה שוב בעוד רגע.');
+      setError('לא הצלחנו לשמור, תנסה שוב בעוד רגע.');
     } finally {
       setSaving(false);
     }
@@ -205,53 +244,122 @@ export function AlmogNudgeSettingsClient({
     }
   }
 
+  // אותו כפתור שמירה בשתי הלשוניות שיש בהן מה לשנות
+  const saveBar = (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.15 }}
+      className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <button
+        type="button"
+        disabled={saving || !dirty}
+        onClick={() => void save()}
+        className="inline-flex items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-primary-700 to-secondary-700 px-6 py-3.5 text-base font-bold text-on-dark shadow-lg shadow-primary-600/25 transition hover:brightness-105 disabled:opacity-45"
+      >
+        <Bell className="h-5 w-5" aria-hidden />
+        {saving ? 'שומרים…' : 'שמירת העדפות'}
+      </button>
+      {savedAt && !dirty ? (
+        <p className="text-center text-sm font-medium text-primary-800 sm:text-start">נשמר בהצלחה</p>
+      ) : null}
+      {error ? (
+        <p className="text-center text-sm font-medium text-coral-600 sm:text-start" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </motion.div>
+  );
+
   return (
-    <div className="min-h-screen bg-linear-to-b from-[#f6f2e9] via-[#f6f2e9] to-background-card">
-      <div className="container-mobile py-6 pb-10 space-y-5">
-        <motion.div
-          initial={{ opacity: 0, y: -6 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-center gap-2 text-sm text-ink-faint"
-        >
-          <PageBackButton href="/profile" label="לפרופיל" ariaLabel="חזרה לפרופיל" variant="onLight" />
-          <span className="text-ink-soft">התראות מאלמוג</span>
-        </motion.div>
+    <MemberPage>
+        <MemberPageHeader
+          title="התראות מאלמוג"
+          subtitle="עדכונים קצרים מאלמוג מחוץ לצ׳אט: כשמפספסים יום במסע, כשיש רצף ימים או כשחסר עדכון משקל. כאן בוחרים כמה ואיך."
+          icon={<Bell className="h-6 w-6" />}
+          back={{ href: '/profile', label: 'לפרופיל', ariaLabel: 'חזרה לפרופיל' }}
+        />
 
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-2xl font-black text-ink">איך אלמוג נוגע בך מחוץ לצ׳אט</h1>
-          <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
-            אלמוג יכול לשלוח עדכונים קצרים באפליקציה — כשמפספסים יום במסע, כשנותנים רצף ימים,
-            או כשחסר עדכון משקל. כאן אפשר להרגיע או לכוון בלי מילים טכניות.
-          </p>
-        </motion.div>
-
-        <AlmogAgentPanel />
-
-        <motion.section
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
-          className="rounded-3xl border-2 border-accent-400 bg-linear-to-br from-accent-50 via-energy-50 to-accent-50 p-5 shadow-[0_10px_30px_rgba(217,119,6,0.15)] space-y-3"
-        >
-          <div className="flex gap-3">
-            <div
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-on-dark"
-              style={{
-                background: 'linear-gradient(145deg, #f59e0b, #f97316)',
-                boxShadow: '0 6px 18px rgba(217,119,6,0.32)',
-              }}
-            >
-              <Send className="h-5 w-5" aria-hidden />
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-base font-black text-ink">בדיקת התראה עכשיו</h2>
-              <p className="mt-1 text-sm text-ink-soft leading-relaxed">
-                לחיצה כאן שולחת מיד התראה אמיתית מאלמוג לפעמון שלך — בלי להמתין לתזמון.
-                מתאים לוודא שהזרימה עובדת אחרי שינוי או בדיקה ראשונה.
-              </p>
+        <SectionTabs
+          label="אזורי ההתראות"
+          tabs={[
+            {
+              id: 'messages',
+              label: 'הודעות',
+              panel: (
+                <>
+        <section>
+        <h2 className="sr-only">אילו הודעות לקבל</h2>
+          <div className="crystal-surface divide-y divide-primary-950/10 rounded-[22px]">
+          <div className={cn('p-4')}>
+            <div className="flex items-start gap-3">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-500/20 text-primary-900">
+                <BellOff className="size-5" aria-hidden />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="font-display text-base font-black text-ink">פחות הודעות מעודדות</h3>
+                <p className="mt-1 text-sm leading-relaxed text-ink-soft">
+                  בלי תזכורות חיצוניות: חגיגות רצף, חזרה למסע וניצחונות קטנים. הצ׳אט עם אלמוג נשאר זמין תמיד.
+                </p>
+              </div>
+              <SettingSwitch checked={avoidPush} onToggle={() => setAvoidPush((v) => !v)} label="להפחית תזכורות מאלמוג" onClass="bg-primary-500" />
             </div>
           </div>
+          <div className={cn('p-4', avoidPush && 'opacity-75')}>
+            <div className="flex items-start gap-3">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-secondary-500/20 text-secondary-900">
+                <Scale className="size-5" aria-hidden />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="font-display text-base font-black text-ink">תזכורות לעדכון משקל</h3>
+                <p className="mt-1 text-sm leading-relaxed text-ink-soft">
+                  תזכורת עדינה אחרי כמה ימים בלי דיווח, רק אם זה רלוונטי למסע שלך.
+                </p>
+              </div>
+              <SettingSwitch checked={weightReminders} onToggle={() => setWeightReminders((v) => !v)} disabled={avoidPush} label="לאפשר תזכורות משקל" onClass="bg-secondary-500" />
+            </div>
+            {avoidPush ? (
+              <p className="mt-2 text-xs text-ink-soft">
+                כש&quot;פחות הודעות&quot; דלוק, כל סוגי ההתראות האלה כבויות, כולל משקל.
+              </p>
+            ) : null}
+          </div>
+          <div className={cn('p-4')}>
+            <div className="flex items-start gap-3">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-500/20 text-primary-900">
+                <Shield className="size-5" aria-hidden />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="font-display text-base font-black text-ink">רגע לפני: מגע עדין מראש</h3>
+                <p className="mt-1 text-sm leading-relaxed text-ink-soft">
+                  אלמוג יכול לשלוח הודעה קטנה <strong>לפני</strong> זמנים שקשה לך, לא במקום SOS, אלא כדי לעזור לעצור רגע לפני ש&quot;בורחים&quot;. רק אם אתה מאשר, ובלי יותר מ-3 בשבוע.
+                </p>
+              </div>
+              <SettingSwitch checked={guardianOptedIn} onToggle={() => void saveGuardianOptIn(!guardianOptedIn)} disabled={guardianSaving} label="לאפשר מגע רגע לפני" onClass="bg-primary-500" />
+            </div>
+            {guardianSaving ? <p className="mt-2 text-xs text-ink-soft">שומר…</p> : null}
+            {guardianError ? (
+              <p className="mt-2 text-xs font-medium text-coral-700" role="alert">
+                {guardianError}
+              </p>
+            ) : null}
+            <p className="mt-2 text-xs leading-relaxed text-ink-soft">
+              SOS (&quot;רגע… קשה לי&quot;) תמיד זמין, גם כשהמגע היזום כבוי. אפשר גם להפעיל אחרי SOS ראשון מהפופאפ.
+            </p>
+          </div>
+          </div>
+        </section>
 
+        {saveBar}
+
+        <LeafDivider />
+
+        <section aria-label="בדיקת התראות">
+          <FoldCard icon={<Send className="size-4" />} title="שליחת התראת בדיקה" meta="לוודא שההודעות מגיעות לפעמון">
+          <p className="text-sm leading-relaxed text-ink-soft">
+            לחיצה שולחת מיד התראה אמיתית מאלמוג לפעמון שלך, בלי להמתין לתזמון.
+          </p>
           <button
             type="button"
             disabled={testing}
@@ -259,8 +367,8 @@ export function AlmogNudgeSettingsClient({
             className={cn(
               'inline-flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-black text-on-dark transition',
               testing
-                ? 'bg-accent-400/70 cursor-wait'
-                : 'bg-linear-to-l from-accent-500 to-energy-500 hover:brightness-105 shadow-lg shadow-accent-500/30 active:scale-[0.98]'
+                ? 'bg-primary-700/70 cursor-wait'
+                : 'bg-linear-to-l from-primary-700 to-secondary-700 hover:brightness-105 shadow-lg shadow-primary-600/25 active:scale-[0.98]'
             )}
           >
             {testing ? (
@@ -277,7 +385,7 @@ export function AlmogNudgeSettingsClient({
           </button>
 
           {avoidPush ? (
-            <p className="text-xs text-accent-800 bg-accent-100/70 rounded-xl px-3 py-2">
+            <p className="text-xs text-accent-800 bg-accent-400/20 rounded-xl px-3 py-2">
               שימו לב: ההעדפה &quot;פחות הודעות מעודדות&quot; דלוקה, ולכן ה-CRON האוטומטי
               מדלג עליכם. הבדיקה הידנית כאן עוקפת את ההעדפה כדי לוודא שהזרימה עובדת.
             </p>
@@ -298,20 +406,20 @@ export function AlmogNudgeSettingsClient({
                   ? `${testResult.eligibleHabitsCount} הרגלים`
                   : 'אין הרגלים תואמים'}
               </p>
-              <p className="text-[13px] leading-relaxed text-ink whitespace-pre-wrap pt-1 border-t border-primary-100 pt-2">
+              <p className="text-sm leading-relaxed text-ink whitespace-pre-wrap pt-1 border-t border-primary-100 pt-2">
                 {testResult.body}
               </p>
 
               <div className="mt-3 pt-3 border-t border-primary-100 space-y-1.5">
                 <p className="text-xs font-black text-ink-soft">
-                  בדיקה — מה ב-DB עכשיו (admin, עוקף RLS):
+                  בדיקה: מה ב-DB עכשיו (admin, עוקף RLS):
                 </p>
                 <p className="text-xs text-ink-soft font-mono break-all">
                   inserted_id: {testResult.insertedId ?? '(לא הוחזר)'}
                 </p>
                 {testResult.insertedArchivedAt ? (
                   <p className="text-xs font-bold text-coral-600">
-                    ⚠️ ההתראה נוצרה עם archived_at — לא תופיע בפעמון!
+                    ⚠️ ההתראה נוצרה עם archived_at, לא תופיע בפעמון!
                   </p>
                 ) : null}
                 <p className="text-xs text-ink-soft">
@@ -347,18 +455,18 @@ export function AlmogNudgeSettingsClient({
               </div>
 
               <p className="text-xs text-primary-800 pt-2 font-bold">
-                פתחו את הפעמון עכשיו — אמורה להופיע ההתראה האחרונה.
+                פתחו את הפעמון עכשיו. ההתראה האחרונה אמורה להופיע שם.
               </p>
             </div>
           ) : null}
 
           {testResult?.kind === 'blocked' ? (
-            <div className="rounded-2xl border border-accent-300 bg-accent-50/90 px-4 py-3 text-start">
+            <div className="rounded-2xl border border-accent-300 bg-accent-500/20 px-4 py-3 text-start">
               <p className="text-xs font-bold text-accent-800">
                 נחסם על-ידי gate ({testResult.reason})
               </p>
               {testResult.hint ? (
-                <p className="mt-1.5 text-[13px] leading-relaxed text-accent-900">
+                <p className="mt-1.5 text-sm leading-relaxed text-accent-900">
                   {testResult.hint}
                 </p>
               ) : null}
@@ -375,13 +483,28 @@ export function AlmogNudgeSettingsClient({
               </p>
             </div>
           ) : null}
-        </motion.section>
+          </FoldCard>
+        </section>
 
+        <p className="text-xs leading-relaxed text-ink-faint px-1">
+          שינויים נכנסים לתוקף בתזמון הריצה היומית של המערכת ובהתאם לפעילות האחרונה שלך.
+          אין להתראות האלה השפעה על שיעורים, מסע או צ׳אט ישיר עם אלמוג.
+        </p>
+                </>
+              ),
+            },
+            {
+              id: 'tone',
+              label: 'סגנון השיחה',
+              panel: (
+                <>
+        <section>
+        <h2 className="sr-only">סגנון השיחה</h2>
         <motion.section
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.04 }}
-          className="rounded-3xl border border-iris-100 bg-background-card p-5 shadow-[0_10px_30px_rgba(139,92,246,0.08)] space-y-4"
+          className="crystal-surface rounded-[22px] p-4 space-y-4"
         >
           <div className="flex gap-3">
             <motion.div
@@ -394,13 +517,13 @@ export function AlmogNudgeSettingsClient({
               <MessageCircle className="h-5 w-5" aria-hidden />
             </motion.div>
             <div className="min-w-0">
-              <h2 className="font-bold text-ink">איך אלמוג מדבר איתכם</h2>
+              <h3 className="font-display text-base font-black text-ink">איך אלמוג מדבר איתכם</h3>
               <p className="mt-1 text-sm text-ink-soft leading-relaxed">
-                בוחרים טון — חבר, עדין, או ישיר. משפיע על התראות ועל הצ׳אט.
+                בוחרים טון: חבר, עדין או ישיר. משפיע על התראות ועל הצ׳אט.
               </p>
               <details className="group mt-2 text-xs text-ink-soft" data-testid="quality-check-info">
                 <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 rounded-lg text-iris-700 hover:text-iris-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-iris-400">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden />
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
                   חלק מההתראות ומהתשובות עוברות בקרת איכות אוטומטית
                   <span className="text-ink-400 group-open:hidden" aria-hidden>ⓘ</span>
                 </summary>
@@ -425,8 +548,8 @@ export function AlmogNudgeSettingsClient({
                 className={cn(
                   'rounded-2xl border px-3 py-3 text-start transition',
                   coachingStyle === opt.id
-                    ? 'border-iris-400 bg-iris-50 ring-2 ring-iris-300/60'
-                    : 'border-hairline bg-surface-sunken/80 hover:border-iris-200'
+                    ? 'border-iris-500 bg-iris-500/15 ring-2 ring-iris-400/50'
+                    : 'border-primary-950/10 bg-surface-sunken/60 hover:border-iris-200'
                 )}
               >
                 <span className="block text-sm font-bold text-ink">{opt.label}</span>
@@ -448,212 +571,23 @@ export function AlmogNudgeSettingsClient({
             />
           </label>
         </motion.section>
+        </section>
 
-        <motion.section
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
-          className="rounded-3xl border border-primary-100 bg-background-card p-5 shadow-[0_10px_30px_rgba(16,185,129,0.08)] space-y-4"
-        >
-          <div className="flex gap-3">
-            <div
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-on-dark"
-              style={{
-                background: 'linear-gradient(145deg, #059669, #14b8a6)',
-                boxShadow: '0 6px 18px rgba(5,150,105,0.35)',
-              }}
-            >
-              <Sparkles className="h-5 w-5" aria-hidden />
-            </div>
-            <div>
-              <h2 className="font-bold text-ink">פחות הודעות מעודדות</h2>
-              <p className="mt-1 text-sm text-ink-soft leading-relaxed">
-                כשמופעל — אלמוג לא ישלח תזכורות חיצוניות (חגיגות רצף, בדיקת חזרה למסע, ניצחון קטן).
-                הצ׳אט עם אלמוג נשאר זמין תמיד.
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            role="switch"
-            aria-checked={avoidPush}
-            onClick={() => setAvoidPush((v) => !v)}
-            className={cn(
-              'flex w-full items-center justify-between rounded-2xl border px-4 py-3.5 text-start transition-colors',
-              avoidPush
-                ? 'border-primary-300 bg-primary-50/80'
-                : 'border-hairline bg-surface-sunken/80 hover:bg-surface-sunken'
-            )}
-          >
-            <span className="text-sm font-semibold text-ink">להפחית תזכורות מאלמוג</span>
-            <span
-              className={cn(
-                'relative h-8 w-14 shrink-0 rounded-full transition-colors',
-                avoidPush ? 'bg-primary-500' : 'bg-ink-300'
-              )}
-            >
-              <span
-                className={cn(
-                  'absolute top-1 h-6 w-6 rounded-full bg-background-card shadow-md transition-[inset-inline-start]',
-                  avoidPush ? 'inset-s-1' : 'inset-e-1'
-                )}
-              />
-            </span>
-          </button>
-        </motion.section>
-
-        <motion.section
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className={cn(
-            'rounded-3xl border p-5 shadow-[0_10px_30px_rgba(16,185,129,0.06)] space-y-4',
-            avoidPush ? 'border-hairline bg-surface-sunken/60 opacity-75' : 'border-secondary-100 bg-background-card'
-          )}
-        >
-          <div className="flex gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-secondary-100 text-secondary-800">
-              <Scale className="h-5 w-5" aria-hidden />
-            </div>
-            <div>
-              <h2 className="font-bold text-ink">תזכורות לעדכון משקל</h2>
-              <p className="mt-1 text-sm text-ink-soft leading-relaxed">
-                לפעמים אלמוג מזכיר בעדינות לעדכן משקל אחרי כמה ימים בלי דיווח — רק אם זה רלוונטי למסע שלך.
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            role="switch"
-            aria-checked={weightReminders}
-            disabled={avoidPush}
-            onClick={() => setWeightReminders((v) => !v)}
-            className={cn(
-              'flex w-full items-center justify-between rounded-2xl border px-4 py-3.5 text-start transition-colors',
-              avoidPush && 'cursor-not-allowed opacity-60',
-              !avoidPush &&
-                (weightReminders
-                  ? 'border-secondary-200 bg-secondary-50/70'
-                  : 'border-hairline bg-surface-sunken/80 hover:bg-surface-sunken')
-            )}
-          >
-            <span className="text-sm font-semibold text-ink">לאפשר תזכורות משקל</span>
-            <span
-              className={cn(
-                'relative h-8 w-14 shrink-0 rounded-full transition-colors',
-                weightReminders ? 'bg-secondary-500' : 'bg-ink-300'
-              )}
-            >
-              <span
-                className={cn(
-                  'absolute top-1 h-6 w-6 rounded-full bg-background-card shadow-md transition-[inset-inline-start]',
-                  weightReminders ? 'inset-s-1' : 'inset-e-1'
-                )}
-              />
-            </span>
-          </button>
-          {avoidPush ? (
-            <p className="text-xs text-ink-faint">
-              כש&quot;פחות הודעות&quot; דלוק — כל סוגי ההתראות האלה כבויות, כולל משקל.
-            </p>
-          ) : null}
-        </motion.section>
-
-        <motion.section
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.12 }}
-          className="rounded-3xl border border-primary-100 bg-background-card p-5 shadow-[0_10px_30px_rgba(16,185,129,0.06)] space-y-4"
-        >
-          <div className="flex gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary-100 text-primary-800">
-              <Shield className="h-5 w-5" aria-hidden />
-            </div>
-            <div>
-              <h2 className="font-bold text-ink">רגע לפני — מגע עדין מראש</h2>
-              <p className="mt-1 text-sm text-ink-soft leading-relaxed">
-                אלמוג יכול לשלוח הודעה קטנה <strong>לפני</strong> חלונות שקשה לך — לא במקום SOS,
-                אלא כדי לעזור לעצור רגע לפני ש&quot;בורחים&quot;. רק אם אתה מאשר, ובלי יותר מ-3 בשבוע.
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            role="switch"
-            aria-checked={guardianOptedIn}
-            disabled={guardianSaving}
-            onClick={() => void saveGuardianOptIn(!guardianOptedIn)}
-            className={cn(
-              'flex w-full items-center justify-between rounded-2xl border px-4 py-3.5 text-start transition-colors',
-              guardianOptedIn
-                ? 'border-primary-300 bg-primary-50/80'
-                : 'border-hairline bg-surface-sunken/80 hover:bg-surface-sunken',
-              guardianSaving && 'opacity-70'
-            )}
-          >
-            <span className="text-sm font-semibold text-ink">
-              {guardianSaving ? 'שומר…' : 'לאפשר מגע &quot;רגע לפני&quot;'}
-            </span>
-            <span
-              className={cn(
-                'relative h-8 w-14 shrink-0 rounded-full transition-colors',
-                guardianOptedIn ? 'bg-primary-500' : 'bg-ink-300'
-              )}
-            >
-              <span
-                className={cn(
-                  'absolute top-1 h-6 w-6 rounded-full bg-background-card shadow-md transition-[inset-inline-start]',
-                  guardianOptedIn ? 'inset-s-1' : 'inset-e-1'
-                )}
-              />
-            </span>
-          </button>
-
-          {guardianError ? (
-            <p className="text-xs font-medium text-coral-600" role="alert">
-              {guardianError}
-            </p>
-          ) : null}
-
-          <p className="text-xs text-ink-faint leading-relaxed">
-            SOS (&quot;רגע… קשה לי&quot;) תמיד זמין — גם כשהמגע היזום כבוי. אפשר גם להפעיל אחרי SOS ראשון
-            מהפופאפ.
-          </p>
-        </motion.section>
-
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <button
-            type="button"
-            disabled={saving || !dirty}
-            onClick={() => void save()}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-primary-600 to-secondary-600 px-6 py-3.5 text-base font-bold text-on-dark shadow-lg shadow-primary-600/25 transition hover:brightness-105 disabled:opacity-45"
-          >
-            <Bell className="h-5 w-5" aria-hidden />
-            {saving ? 'שומרים…' : 'שמירת העדפות'}
-          </button>
-          {savedAt && !dirty ? (
-            <p className="text-center text-sm font-medium text-primary-800 sm:text-start">נשמר בהצלחה</p>
-          ) : null}
-          {error ? (
-            <p className="text-center text-sm font-medium text-coral-600 sm:text-start" role="alert">
-              {error}
-            </p>
-          ) : null}
-        </motion.div>
-
-        <p className="text-xs leading-relaxed text-ink-faint px-1">
-          שינויים נכנסים לתוקף בתזמון הריצה היומית של המערכת ובהתאם לפעילות האחרונה שלך.
-          אין להתראות האלה השפעה על שיעורים, מסע או צ׳אט ישיר עם אלמוג.
-        </p>
-      </div>
-    </div>
+        {saveBar}
+                </>
+              ),
+            },
+            {
+              id: 'done',
+              label: 'מה עשיתי',
+              panel: (
+                <>
+        <AlmogAgentPanel />
+                </>
+              ),
+            },
+          ]}
+        />
+    </MemberPage>
   );
 }

@@ -287,10 +287,10 @@ export function VideoSection({
           <Play className="w-4 h-4 text-primary-600" />
           <span className="text-sm font-bold text-primary-800">{copy.letsStartTogether}</span>
         </div>
-        <h2 className="text-2xl font-black" style={{ color: '#1A1730', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}>
+        <h2 className="text-2xl font-black" style={{ color: 'var(--color-ink)', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}>
           {title}
         </h2>
-        <p className="text-sm text-primary-800/80 font-semibold mt-2 max-w-sm mx-auto leading-relaxed">
+        <p className="text-sm text-ink-soft font-semibold mt-2 max-w-sm mx-auto leading-relaxed">
           {copy.videoIntro}
         </p>
       </div>

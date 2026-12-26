@@ -17,6 +17,9 @@ import { signOutClient } from '@/lib/auth/sign-out-client';
 import { LegalLinksRow } from '@/lib/module-api/legal/components-legal-LegalLinksRow';
 import { HealthConsentSection } from '@/components/settings/HealthConsentSection';
 import { RetentionChoiceSection } from '@/components/settings/RetentionChoiceSection';
+import { MemberPage, MemberPageHeader } from '@/components/shared/MemberPage';
+import { CardSeam } from '@/components/shared/SectionTitle';
+import { SectionTabs } from '@/components/shared/SectionTabs';
 
 type PrivacySettingsClientProps = {
   email: string;
@@ -118,7 +121,7 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
       toast.success(
         granted ? 'הסכמה גלובלית אושרה' : 'הסכמה גלובלית בוטלה',
         granted
-          ? 'צוות NuraWell יכול לצפות בתמלילים — פרטים בטבלת השקיפות.'
+          ? 'צוות NuraWell יכול לצפות בתמלילים. פרטים בטבלת השקיפות.'
           : 'גישת הצוות הוגבלה מחדש.',
       );
       await reloadTranscriptState();
@@ -230,33 +233,38 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
   };
 
   return (
-    <div className="container-mobile py-6 pt-6 md:pt-16 pb-10 space-y-5" dir="rtl">
+    <MemberPage>
       <ToastContainer toasts={toast.toasts} onDismiss={toast.dismiss} />
-      <div className="crystal-surface rounded-2xl p-5">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="crystal-pill w-10 h-10 rounded-xl flex items-center justify-center">
-            <Shield className="w-5 h-5 text-primary-800" />
-          </div>
-          <div>
-            <h1 className="text-xl font-black text-ink">פרטיות ונתונים</h1>
-            <p className="text-sm text-ink-soft">מימוש זכויותיך לפי חוק הגנה הפרטיות (תיקון 13)</p>
-          </div>
-        </div>
-        <p className="text-sm text-ink-soft leading-relaxed mt-3">
-          כאן אפשר לייצא עותק של הנתונים השמורים עליך, או לבקש מחיקת חשבון. לשאלות נוספות:{' '}
-          <a href="mailto:privacy@nurawell.ai" className="font-semibold text-primary-800 underline">
-            privacy@nurawell.ai
-          </a>
-        </p>
-      </div>
+      <MemberPageHeader
+        title="פרטיות ונתונים"
+        subtitle={
+          <>
+            כאן אפשר לייצא עותק של הנתונים השמורים עליך, או לבקש מחיקת חשבון, לפי חוק הגנת הפרטיות (תיקון 13). לשאלות נוספות:{' '}
+            <a href="mailto:privacy@nurawell.ai" className="font-bold underline">
+              privacy@nurawell.ai
+            </a>
+          </>
+        }
+        icon={<Shield className="h-6 w-6" />}
+        back={{ href: '/profile', label: 'לפרופיל', ariaLabel: 'חזרה לפרופיל' }}
+      />
 
-      <ParentAccountNotice />
-
-      <section className="crystal-surface rounded-2xl p-5 space-y-3">
-        <h2 className="font-bold text-ink flex items-center gap-2">
+        <SectionTabs
+          label="אזורי הפרטיות"
+          openTab={highlightedRequest ? 'sharing' : null}
+          tabs={[
+            {
+              id: 'my-data',
+              label: 'הנתונים שלי',
+              panel: (
+                <>
+      <section>
+        <h2 className="sr-only">הנתונים שלי</h2>
+      <section className="crystal-surface rounded-[22px] p-4 space-y-3">
+        <h3 className="font-display text-base font-black text-ink flex items-center gap-2">
           <Download className="w-4 h-4 text-primary-600" />
           ייצוא נתונים (ניידות)
-        </h2>
+        </h3>
         <p className="text-sm text-ink-soft">
           הורדת קובץ JSON עם הפרופיל, ההסכמות, ההתקדמות, השיחות והנתונים הקשורים לחשבונך.
         </p>
@@ -272,18 +280,37 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
         {exportError ? <p className="text-sm font-semibold text-coral-600">{exportError}</p> : null}
       </section>
 
+      <CardSeam />
+
       <HealthConsentSection
         gender={gender}
         onToast={(msg, kind) => (kind === 'success' ? toast.success(msg) : toast.error(msg))}
       />
 
+      <CardSeam />
+
+      <ParentAccountNotice />
+      </section>
+                </>
+              ),
+            },
+            {
+              id: 'sharing',
+              label: 'שמירה ושיתוף',
+              count: pendingRequests.length,
+              panel: (
+                <>
+      <section>
+        <h2 className="sr-only">שמירה ושיתוף</h2>
       <RetentionChoiceSection onToast={(msg, kind) => (kind === 'success' ? toast.success(msg) : toast.error(msg))} />
 
-      <section className="crystal-surface rounded-2xl p-5 space-y-3">
-        <h2 className="font-bold text-ink flex items-center gap-2">
+      <CardSeam />
+
+      <section className="crystal-surface rounded-[22px] p-4 space-y-3">
+        <h3 className="font-display text-base font-black text-ink flex items-center gap-2">
           <Lock className="w-4 h-4 text-iris-600" />
           גישת צוות לתמלילי שיחה
-        </h2>
+        </h3>
         <p className="text-sm text-ink-soft leading-relaxed">
           כברירת מחדל, צוות התמיכה <strong>לא</strong> יכול לצפות בתמלילי השיחות שלך. ניתן לאשר גישה
           גלובלית (למקרי תמיכה), או לאשר/לדחות בקשות ספציפיות.
@@ -294,19 +321,19 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
           </div>
         ) : (
           <>
-            <label className="flex items-start gap-3 rounded-xl border border-[#d3cec6] bg-glass-hi/80 p-3 cursor-pointer">
+            <label className="flex items-start gap-3 rounded-xl border border-hairline bg-glass-hi/80 p-3 cursor-pointer">
               <input
                 type="checkbox"
                 checked={transcriptConsent === true}
                 disabled={transcriptSaving}
                 onChange={(e) => void handleTranscriptConsentToggle(e.target.checked)}
-                className="mt-1 h-4 w-4 rounded border-[#D4C4A8]"
+                className="mt-1 h-4 w-4 rounded border-hairline"
               />
               <span className="min-w-0 flex-1 text-sm text-ink-soft">
                 <span className="font-bold text-ink block mb-0.5">
                   אישרתי לצוות NuraWell לצפות בתמלילי השיחות שלי
                 </span>
-                ניתן לבטל בכל עת — הצוות יקבל התראה על ביטול. כל גישה נרשמת ביומן audit פנימי.
+                ניתן לבטל בכל עת. הצוות יקבל התראה על ביטול. כל גישה נרשמת ביומן audit פנימי.
               </span>
               <Lock className="mt-0.5 h-5 w-5 shrink-0 text-accent-800/70" aria-hidden />
             </label>
@@ -334,8 +361,8 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
                     key={req.id}
                     className={`flex items-start gap-3 rounded-xl border p-3 ${
                       highlightedRequest === req.id
-                        ? 'border-iris-300 bg-[#f6f2e9]'
-                        : 'border-[#d3cec6] bg-glass-hi/80'
+                        ? 'border-iris-300 bg-glass-hi'
+                        : 'border-hairline bg-glass-hi/80'
                     }`}
                   >
                     <div className="min-w-0 flex-1">
@@ -352,7 +379,7 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
                             value={denyReason}
                             onChange={(e) => setDenyReason(e.target.value)}
                             rows={2}
-                            className="w-full rounded-lg border border-[#d3cec6] bg-glass/80 px-2 py-1.5 text-sm text-ink-800"
+                            className="w-full rounded-lg border border-hairline bg-glass/80 px-2 py-1.5 text-sm text-ink-800"
                             placeholder="למשל: עדיף לי לא לשתף את השיחה הזו"
                           />
                           <div className="flex flex-wrap gap-2">
@@ -429,12 +456,22 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
           </>
         )}
       </section>
-
-      <section className="rounded-2xl p-5 border border-coral-200/80 bg-coral-50/60">
-        <h2 className="font-bold text-coral-900 flex items-center gap-2">
+      </section>
+                </>
+              ),
+            },
+            {
+              id: 'delete-account',
+              label: 'מחיקת חשבון',
+              panel: (
+                <>
+      <section>
+        <h2 className="sr-only">סגירת החשבון</h2>
+      <section className="rounded-[22px] p-5 border border-coral-300/70 bg-coral-500/10">
+        <h3 className="font-bold text-coral-900 flex items-center gap-2">
           <Trash2 className="w-4 h-4" />
           מחיקת חשבון
-        </h2>
+        </h3>
         <p className="text-sm text-coral-900/80 mt-2 leading-relaxed">
           פעולה זו <strong>בלתי הפיכה</strong>. יימחקו החשבון, הפרופיל, המסע, השיחות, ההתראות וכל
           הנתונים האישיים, למעט מה שאנו מחויבים לשמור על-פי דין. פרטים ב{' '}
@@ -455,6 +492,12 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
           מחיקת החשבון שלי
         </button>
       </section>
+      </section>
+                </>
+              ),
+            },
+          ]}
+        />
 
       <LegalLinksRow tone="light" />
 
@@ -569,6 +612,6 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
               </button>
             </div>
       </AnimatedDialog>
-    </div>
+    </MemberPage>
   );
 }

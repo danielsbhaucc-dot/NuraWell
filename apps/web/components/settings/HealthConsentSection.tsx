@@ -45,11 +45,11 @@ export function HealthConsentSection({
   const active = state?.active === true;
 
   return (
-    <section className="crystal-surface rounded-2xl p-5 space-y-3" aria-labelledby="health-consent-h">
-      <h2 id="health-consent-h" className="font-bold text-ink flex items-center gap-2">
+    <section className="crystal-surface rounded-[22px] p-4 space-y-3" aria-labelledby="health-consent-h">
+      <h3 id="health-consent-h" className="font-display text-base font-black text-ink flex items-center gap-2">
         <HeartPulse className="w-4 h-4 text-coral-500" aria-hidden />
         הסכמה למידע בריאותי
-      </h2>
+      </h3>
       <p className="text-sm text-ink-soft leading-relaxed">
         משקל, גובה, יעד, העדפות תזונה, רמת פעילות ומצבים בריאותיים נחשבים מידע רגיש. אנחנו משתמשים בהם רק
         בהסכמתך, כדי להתאים את הליווי אליך. המידע שמור מוצפן.
@@ -62,7 +62,7 @@ export function HealthConsentSection({
           <Loader2 className="w-5 h-5 animate-spin text-ink-faint" aria-label="טוען" />
         </div>
       ) : (
-        <div className="flex items-center gap-3 rounded-xl border border-[#d3cec6] bg-glass-hi/80 p-3">
+        <div className="flex items-center gap-3 rounded-xl border border-hairline bg-glass-hi/80 p-3">
           <div className="min-w-0 flex-1">
             <p id="health-consent-label" className="font-bold text-ink text-sm">
               {active ? 'ההסכמה פעילה' : 'ההסכמה בוטלה'}
@@ -89,7 +89,7 @@ export function HealthConsentSection({
         </div>
       )}
 
-      <p className="text-xs text-primary-900/80 font-medium">{ex.line}</p>
+      <p className="text-xs text-ink-soft font-medium">{ex.line}</p>
 
       <div className="rounded-xl border border-primary-900/10 bg-glass/50 backdrop-blur-sm">
         <h3 className="m-0">

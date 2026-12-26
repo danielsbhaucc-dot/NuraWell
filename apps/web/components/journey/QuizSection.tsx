@@ -72,7 +72,7 @@ export function QuizSection({
     return (
       <div className="text-center py-8">
         <AlmogCompletionHero subtitle={copy.quizContinueTogether} />
-        <h2 className="text-2xl font-black mb-2" style={{ color: '#1A1730' }}>כל הכבוד! סיימת את השאלות 🎉</h2>
+        <h2 className="text-2xl font-black mb-2" style={{ color: 'var(--color-ink)' }}>כל הכבוד! סיימת את השאלות 🎉</h2>
         <p className="text-ink-600 text-lg mb-2 leading-relaxed max-w-sm mx-auto">
           {copy.quizAnsweredCorrect(score, questions.length)}
         </p>
@@ -157,7 +157,7 @@ export function QuizSection({
           <HelpCircle className="w-4 h-4 text-primary-600" />
           <span className="text-sm font-bold text-primary-800">{copy.quizLetsCheck}</span>
         </div>
-        <p className="text-sm text-primary-800/75 font-medium">שאלה {currentQ + 1} מתוך {questions.length} · אני איתך שלב שלב</p>
+        <p className="text-sm text-ink-soft font-medium">שאלה {currentQ + 1} מתוך {questions.length} · אני איתך שלב שלב</p>
         <QuestionTtsPlayer
           className="mt-3"
           audioUrl={question?.tts?.status === 'ready' ? question.tts.url : null}
@@ -170,7 +170,7 @@ export function QuizSection({
         {questions.map((_, i) => (
           <div key={i} className="w-2.5 h-2.5 rounded-full transition-all"
             style={{
-              background: i < currentQ ? '#10b981' : i === currentQ ? '#047857' : '#d1d5db',
+              background: i < currentQ ? '#10b981' : i === currentQ ? '#047857' : 'rgba(11,74,92,0.28)',
               transform: i === currentQ ? 'scale(1.3)' : 'scale(1)',
             }} />
         ))}
@@ -207,7 +207,7 @@ export function QuizSection({
                     whileTap={{ scale: 0.98 }}
                     onClick={() => handleSelect(i)}
                     disabled={isAnswered}
-                    className="w-full text-start p-4 rounded-xl font-medium text-[15px] transition-all flex items-center gap-3"
+                    className="w-full text-start p-4 rounded-xl font-medium text-base transition-all flex items-center gap-3"
                     style={{
                       background: showResult && isCorrectAnswer
                         ? 'rgba(16,185,129,0.1)'
@@ -221,7 +221,7 @@ export function QuizSection({
                         : showResult && isSelected && !isCorrectAnswer
                           ? '1.5px solid rgba(239,68,68,0.3)'
                           : '1.5px solid rgba(0,0,0,0.06)',
-                      color: '#1A1730',
+                      color: 'var(--color-ink)',
                     }}
                   >
                     <span className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0"

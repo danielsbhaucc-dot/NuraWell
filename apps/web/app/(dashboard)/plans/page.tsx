@@ -10,7 +10,9 @@ import { PlanMap, type MapStation } from '@/components/plans/PlanMap';
 import { buildMapStations } from '@/lib/module-api/journey/lib-journey-map-stations';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SosButton } from '@/lib/module-api/agent/components-ai-SosButton';
-import { AlmogPlanSections, SectionHead } from '@/components/plans/AlmogPlanSections';
+import { AlmogPlanSections } from '@/components/plans/AlmogPlanSections';
+import { LeafDivider } from '@/components/shared/SectionTitle';
+import { RevealList } from '@/components/shared/RevealList';
 import { PlanAccordion } from '@/components/plans/PlanAccordion';
 import { PlanProgressRing } from '@/components/plans/PlanProgressRing';
 import { PlanTaskFocus } from '@/components/plans/PlanTaskFocus';
@@ -85,19 +87,21 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
   const allDone = habits.length > 0 && !today;
   const you = (f: string, m: string, n: string) => (gender === 'female' ? f : gender === 'male' ? m : n);
 
+  const hasMain = habits.some((h) => h.isMain);
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-6 bg-cream px-4 pb-28 pt-4">
+    <div className="member-sheet -mt-16 px-4 pb-10 pt-20">
+      <div className="mx-auto w-full max-w-lg space-y-6">
       <PlanTaskFocus taskId={focusTaskId} />
 
-      <header className="relative overflow-hidden rounded-[30px] bg-linear-to-br from-[#022c22] via-[#04503a] to-brand-700 p-5 text-cream shadow-[0_18px_44px_rgba(2,44,34,0.32)]">
+      <header className="relative overflow-hidden member-hero rounded-[28px] p-5 text-cream">
         <span aria-hidden className="pointer-events-none absolute -top-20 -left-16 size-56 rounded-full bg-primary-300/20 blur-3xl" />
         <span aria-hidden className="pointer-events-none absolute -bottom-24 -right-10 size-56 rounded-full bg-primary-500/15 blur-3xl" />
-        <p className="relative text-xs font-bold tracking-[0.12em] text-primary-100/75">תוכנית אישית · אלמוג כותב ומעדכן</p>
+        <p className="relative text-xs font-bold text-on-dark">תוכנית אישית, אלמוג כותב ומעדכן</p>
         <div className="relative mt-2 flex items-center gap-4">
           <div className="min-w-0 flex-1">
-            <h1 className="text-[27px] font-black leading-[1.15]">{firstName ? `התוכנית של ${firstName}` : 'התוכנית שלך'}</h1>
-            <p className="mt-2 text-[14px] font-semibold leading-snug text-cream/95">{planGoalLine(prof.main_goal)}</p>
-            {obstacle ? <p className="mt-1.5 text-[13px] leading-snug text-primary-100/80">למה ככה: התוכנית בנויה סביב {obstacle}</p> : null}
+            <h1 className="font-display text-2xl font-black leading-[1.15]">{firstName ? `התוכנית של ${firstName}` : 'התוכנית שלך'}</h1>
+            <p className="mt-2 text-sm font-semibold leading-snug text-cream/95">{planGoalLine(prof.main_goal)}</p>
+            {obstacle ? <p className="mt-1.5 text-sm leading-snug text-on-dark">למה ככה: התוכנית בנויה סביב {obstacle}</p> : null}
           </div>
           <PlanProgressRing pct={pct} label="מהמסע" />
         </div>
@@ -105,28 +109,28 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
           <div className="relative mt-4 flex items-center gap-3 rounded-2xl bg-hero-row px-3.5 py-2.5 border border-hero-row-line shadow-lg">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-300 text-xs font-black text-[#022c22]">{currentIdx + 1}</span>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-primary-100/70">השלב הנוכחי · {currentIdx + 1} מתוך {mapStations.length}</p>
-              <p className="truncate text-[14px] font-bold">{curStation.title}</p>
+              <p className="text-xs font-semibold text-primary-100">השלב הנוכחי · {currentIdx + 1} מתוך {mapStations.length}</p>
+              <p className="truncate text-sm font-bold">{curStation.title}</p>
             </div>
-            <span className="shrink-0 text-xs font-semibold text-primary-100/80">{curStation.done}/{curStation.total} שיעורים</span>
+            <span className="shrink-0 text-xs font-semibold text-primary-100">{curStation.done}/{curStation.total} שיעורים</span>
           </div>
         ) : null}
 
         <div className="relative mt-3 rounded-[22px] bg-hero-card border border-hero-card-line p-4 text-brand shadow-xl">
-          <p className="text-xs font-bold tracking-[0.08em] text-primary-800">{allDone ? 'היום' : 'הפוקוס של היום'}</p>
+          <p className="text-sm font-bold text-primary-800">{allDone ? 'היום' : 'הפוקוס של היום'}</p>
           {today ? (
             <a href={`#task-${today.id}`} className="mt-1 flex items-center gap-3">
               <span className="text-3xl" aria-hidden>{today.emoji}</span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[17px] font-extrabold leading-snug">{today.currentStep}</span>
-                <span className="mt-0.5 block text-xs text-primary-800/70">
+                <span className="block text-lg font-extrabold leading-snug">{today.currentStep}</span>
+                <span className="mt-0.5 block text-xs font-medium text-ink-soft">
                   {today.doneToday}/{today.targetToday} היום{today.streakDays > 0 ? ` · ${today.streakDays} ${today.streakDays === 1 ? 'יום' : 'ימים'} ברצף` : ''}
                 </span>
               </span>
               <span aria-hidden className="text-lg text-primary-800">←</span>
             </a>
           ) : (
-            <p className="mt-1 text-[15px] font-bold leading-snug">
+            <p className="mt-1 text-base font-bold leading-snug">
               {allDone ? you('סגרת את כל ההרגלים של היום. כל הכבוד, את בדרך הנכונה.', 'סגרת את כל ההרגלים של היום. כל הכבוד, אתה בדרך הנכונה.', 'כל ההרגלים של היום הושלמו. כל הכבוד.') : 'השיעור הבא במסע יפתח את ההרגל הראשון שלך.'}
             </p>
           )}
@@ -137,44 +141,67 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
         <div className="size-10 shrink-0">
           <AlmogAvatarChip size={40} />
         </div>
-        <p className="min-w-0 text-[14px] leading-[1.7] text-primary-900/90">
+        <p className="min-w-0 text-sm leading-[1.7] text-primary-900/90">
           <span className="font-bold text-primary-800">אלמוג: </span>
           {summary}
         </p>
       </section>
 
-      <section aria-labelledby="plan-habits" className="flex flex-col gap-3">
-        <SectionHead id="plan-habits" kicker={`${habits.length} ${habits.length === 1 ? 'הרגל פעיל' : 'הרגלים פעילים'}`} title="ההרגלים שלי" />
-        {offers.map((o) => (
-          <OfferCard key={o.id} definitionId={o.definition_id} title={o.definition.title} emoji={o.definition.emoji} description={o.definition.description} />
-        ))}
-        {habits.length ? (
-          habits.map((h, i) => <PlanHabitCard key={h.id} habit={h} canStepDown={active[i]!.canStepDown} canStepUp={active[i]!.canStepUp} highlighted={focusTaskId === h.id} />)
-        ) : (
-          <EmptyState
-            title="עוד אין הרגלים בתוכנית"
-            description="כל שיעור במסע מציע הרגל אחד קטן. כשבוחרים אותו, הוא נכנס לכאן ואני בונה סביבו את הצעדים."
-            action={
-              <Link href="/journey" className="font-bold text-primary-800 underline">
-                לשיעור הבא
+      <AlmogPlanSections
+        habitCount={habits.length}
+        habits={
+          <section aria-labelledby="plan-habits" className="space-y-6">
+            <h2 id="plan-habits" className="sr-only">ההרגלים שלי</h2>
+            {offers.map((o) => (
+              <OfferCard key={o.id} definitionId={o.definition_id} title={o.definition.title} emoji={o.definition.emoji} description={o.definition.description} />
+            ))}
+            {offers.length && habits.length ? <LeafDivider /> : null}
+            {habits.length ? (
+              <div>
+                <RevealList limit={3} noun="הרגלים">
+                  {habits.map((h, i) => <PlanHabitCard key={h.id} habit={h} canStepDown={active[i]!.canStepDown} canStepUp={active[i]!.canStepUp} highlighted={focusTaskId === h.id} compact={habits.length > 1 && (hasMain ? !h.isMain : i > 0)} />)}
+                </RevealList>
+              </div>
+            ) : (
+              <EmptyState
+                title="עוד אין הרגלים בתוכנית"
+                description="כל שיעור במסע מציע הרגל אחד קטן. כשבוחרים אותו, הוא נכנס לכאן ואני בונה סביבו את הצעדים."
+                action={
+                  <Link href="/journey" className="font-bold text-primary-800 underline">
+                    לשיעור הבא
+                  </Link>
+                }
+              />
+            )}
+            {habits.length ? <LeafDivider /> : null}
+            {habits.length ? <SosButton firstName={firstName} focusTasks={active.map((t) => ({ id: t.id, title: t.level.title, emoji: t.definition.emoji ?? undefined }))} /> : null}
+          </section>
+        }
+        footer={
+          <>
+            <div className="leaf-before">
+              <PatternInsightsCard userId={user.id} max={2} />
+            </div>
+
+            <div className="flex items-center justify-center gap-5 text-sm font-semibold">
+              <Link href="/progress" className="text-primary-800 underline-offset-4 hover:underline">
+                ההתקדמות שלי
               </Link>
-            }
-          />
-        )}
-        {habits.length ? <SosButton firstName={firstName} focusTasks={active.map((t) => ({ id: t.id, title: t.level.title, emoji: t.definition.emoji ?? undefined }))} /> : null}
-      </section>
-
-      <AlmogPlanSections />
-
-      <section aria-label="עוד בתוכנית" className="flex flex-col gap-2.5">
+              <Link href="/progress/history" className="text-primary-800 underline-offset-4 hover:underline">
+                היסטוריה מלאה
+              </Link>
+            </div>
+          </>
+        }
+      >
         {mapStations.length ? (
           <PlanAccordion icon="🗺️" title="המסלול המלא" meta={`${mapStations.length} שלבים · ${journeySummary.done}/${journeySummary.total} צעדים`}>
             {principles.length ? (
-              <div className="rounded-2xl bg-cream p-3.5">
+              <div className="member-well rounded-2xl p-3.5">
                 <p className="text-xs font-bold text-primary-800">העקרונות שלמדנו עד עכשיו</p>
                 <ul className="mt-1.5 flex flex-col gap-1.5">
                   {principles.map((p) => (
-                    <li key={p.title} className="text-[13px] leading-relaxed text-primary-900">
+                    <li key={p.title} className="text-sm leading-relaxed text-primary-900">
                       <span className="font-bold">{p.title}: </span>
                       {p.text}
                     </li>
@@ -189,29 +216,19 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
           <PlanAccordion icon="📝" title="השינויים שאלמוג עשה" meta={`${log.length} התאמות · אחרונה ${formatPlanDate(log[0]!.note.at)}`}>
             <ol className="flex flex-col gap-2">
               {log.map((e) => (
-                <li key={e.id} className="rounded-xl bg-cream px-3 py-2.5">
+                <li key={e.id} className="member-well rounded-xl px-3 py-2.5">
                   <p className="text-xs font-bold text-primary-800">
                     {e.note.direction === 'down' ? '↓' : e.note.direction === 'up' ? '↑' : '•'} {formatPlanDate(e.note.at)} · {e.habit}
                   </p>
-                  <p className="mt-0.5 text-[13px] leading-relaxed text-primary-900">{e.note.text}</p>
-                  {e.note.quote ? <p className="mt-0.5 text-xs italic text-primary-800/75">״{e.note.quote}״</p> : null}
+                  <p className="mt-0.5 text-sm leading-relaxed text-primary-900">{e.note.text}</p>
+                  {e.note.quote ? <p className="mt-0.5 text-xs italic text-ink-soft">״{e.note.quote}״</p> : null}
                 </li>
               ))}
             </ol>
           </PlanAccordion>
         ) : null}
-      </section>
-
-      <PatternInsightsCard userId={user.id} max={2} />
-
-      <div className="flex items-center justify-center gap-5 text-sm font-semibold">
-        <Link href="/progress" className="text-primary-800 underline-offset-4 hover:underline">
-          ההתקדמות שלי
-        </Link>
-        <Link href="/progress/history" className="text-primary-800 underline-offset-4 hover:underline">
-          היסטוריה מלאה
-        </Link>
+      </AlmogPlanSections>
       </div>
-    </main>
+    </div>
   );
 }

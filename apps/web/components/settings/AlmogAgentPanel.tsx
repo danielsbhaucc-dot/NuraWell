@@ -87,18 +87,18 @@ export function AlmogAgentPanel() {
     <section
       id="agent-actions"
       aria-labelledby="almog-agent-title"
-      className="overflow-hidden rounded-3xl border border-ink-300 bg-cream-300 shadow-float"
+      className="crystal-surface overflow-hidden rounded-[22px]"
     >
       {/* header band */}
-      <div className="flex items-center gap-3 bg-linear-to-l from-primary-800 to-primary-700 px-5 py-4 text-on-dark">
+      <div className="flex items-center gap-3 member-hero px-4 py-3.5 text-on-dark">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary-900/50 ring-1 ring-on-dark/25">
           <HeartHandshake className="h-5 w-5" aria-hidden />
         </span>
         <div className="min-w-0">
-          <h2 id="almog-agent-title" className="text-lg font-black leading-tight">
+          <h2 id="almog-agent-title" className="font-display text-base font-black leading-tight">
             מה עשיתי בשבילך
           </h2>
-          <p className="mt-0.5 text-sm text-on-dark/85">אלמוג · משהו לא מתאים? אפשר להחזיר אותו בלחיצה</p>
+          <p className="mt-0.5 text-sm text-on-dark">משהו לא מתאים? אפשר להחזיר אותו בלחיצה</p>
         </div>
       </div>
 
@@ -107,10 +107,10 @@ export function AlmogAgentPanel() {
           <p className="py-6 text-center text-sm font-semibold text-ink-soft">רגע…</p>
         ) : actions.length === 0 ? (
           <p className="py-6 text-center text-sm leading-relaxed text-ink-soft">
-            עוד לא סידרתי לך כלום. כשאכניס משהו לתוכנית, אקבע תזכורת או אשנה משימה — זה יופיע כאן.
+            עוד לא סידרתי לך כלום. כשאכניס משהו לתוכנית, אקבע תזכורת או אשנה משימה, זה יופיע כאן.
           </p>
         ) : (
-          <ol className="max-h-[28rem] divide-y-2 divide-ink-300/70 overflow-y-auto overscroll-contain">
+          <ol className="max-h-[28rem] divide-y-2 divide-primary-950/10 overflow-y-auto overscroll-contain">
             {actions.map((a) => {
               const meta = KIND_META[a.kind];
               const undone = a.status === 'undone';

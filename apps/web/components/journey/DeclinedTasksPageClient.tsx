@@ -9,6 +9,8 @@ import {
   type DeclinedTaskRow,
   type JourneyReportStepShape,
 } from '../../lib/journey/journey-report-parse';
+import { SectionTitle } from '@/components/shared/SectionTitle';
+import { RevealList } from '@/components/shared/RevealList';
 
 type JourneyReportResponse = { steps: JourneyReportStepShape[] };
 
@@ -41,7 +43,7 @@ export function DeclinedTasksPageClient() {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-primary-800">
         <Loader2 className="h-9 w-9 animate-spin" />
-        <p className="mt-3 text-sm font-semibold text-primary-900/75">טוען משימות…</p>
+        <p className="mt-3 text-sm font-semibold text-ink-soft">טוען משימות…</p>
       </div>
     );
   }
@@ -63,19 +65,19 @@ export function DeclinedTasksPageClient() {
 
   if (!rows?.length) {
     return (
-      <div className="max-w-lg mx-auto px-4 py-10 text-center space-y-4">
+      <div className="crystal-surface rounded-[22px] px-4 py-10 text-center space-y-4">
         <div
           className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl"
           style={{
-            background: 'linear-gradient(145deg, rgba(246,242,233,0.9), rgba(207,208,214,0.45))',
+            background: 'var(--member-glass)',
             border: '1px solid rgba(16,185,129,0.25)',
           }}
         >
           <UserX className="h-8 w-8 text-primary-800" strokeWidth={2} />
         </div>
-        <p className="text-[15px] font-black text-[#1A1730]">אין משימות שלא לקחת על עצמך</p>
+        <p className="text-base font-black text-ink">אין משימות שלא לקחת על עצמך</p>
         <p className="text-sm text-ink-600 leading-relaxed">
-          אם סימנת &quot;לא מקובל&quot; בסיכום צעד — המשימות יופיעו כאן. אפשר לחזור לצעד במסע ולעדכן את הבחירה.
+          אם סימנת &quot;לא מקובל&quot; בסיכום צעד, המשימה תופיע כאן. אפשר לחזור לצעד במסע ולעדכן את הבחירה.
         </p>
         <Link
           href="/journey"
@@ -93,7 +95,7 @@ export function DeclinedTasksPageClient() {
   }
 
   return (
-    <div className="max-w-lg mx-auto w-full min-w-0 px-4 py-4 space-y-4 pb-8">
+    <div className="min-w-0 space-y-6">
       <AlmogScreenCoach
         title="לא לקחת משימה? זה מידע, לא כישלון"
         body="אלמוג יכול לעזור להבין למה משימה נדחתה ולהציע גרסה קטנה וריאלית יותר, בלי לחץ ובלי אשמה."
@@ -102,42 +104,27 @@ export function DeclinedTasksPageClient() {
         tone="amber"
       />
 
-      <p className="text-xs font-semibold text-primary-900/75 text-start leading-relaxed">
-        רשימה דינמית לפי מה שסימנת במסע. לחיצה על צעד פותחת את השיעור לעדכון.
-      </p>
-      <ul className="space-y-3">
+      <section>
+      <SectionTitle title="מה סימנת" subtitle="לחיצה על משימה פותחת את השיעור לעדכון" />
+      <RevealList limit={5} noun="משימות">
         {rows.map((row) => (
-          <li key={`${row.stepId}-${row.taskId}`}>
+          <div key={`${row.stepId}-${row.taskId}`}>
             <Link
               href={`/journey/${row.stepId}`}
-              className="block rounded-[22px] p-px transition active:scale-[0.99]"
-              style={{
-                background:
-                  'linear-gradient(135deg, rgba(251,113,133,0.4), rgba(254,215,170,0.3), rgba(248,251,246,0.55))',
-                boxShadow: '0 10px 32px rgba(6,78,59,0.08)',
-              }}
+              className="crystal-surface block rounded-[22px] p-4 text-start transition active:scale-[0.99]"
             >
-              <div
-                className="rounded-[21px] px-4 py-3.5 text-start"
-                style={{
-                  background: 'linear-gradient(180deg, rgba(246,242,233,0.78) 0%, rgba(255,241,242,0.38) 100%)',
-                  border: '1px solid rgba(246,242,233,0.65)',
-                  boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.88)',
-                  backdropFilter: 'blur(12px)',
-                }}
-              >
-                <p className="text-xs font-bold text-coral-800/85 mb-1">
+                <p className="text-xs font-bold text-coral-800 mb-1">
                   צעד {row.stepNumber}: {row.stepTitle}
                 </p>
-                <p className="text-[15px] font-black text-[#1A1730] leading-snug wrap-anywhere wrap-break-word">
+                <p className="text-base font-display font-black text-ink leading-snug wrap-anywhere wrap-break-word">
                   {row.taskTitle}
                 </p>
-                <p className="text-xs font-semibold text-primary-800/70 mt-2">פתיחת השיעור ←</p>
-              </div>
+                <p className="text-sm font-bold text-primary-800 mt-2">לפתיחת השיעור</p>
             </Link>
-          </li>
+          </div>
         ))}
-      </ul>
+      </RevealList>
+      </section>
     </div>
   );
 }

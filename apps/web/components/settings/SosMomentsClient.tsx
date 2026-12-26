@@ -1,5 +1,6 @@
 'use client';
 import { PageBackButton } from '../shared/PageBackButton';
+import { SectionTabs } from '@/components/shared/SectionTabs';
 
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
@@ -17,9 +18,6 @@ import { MomentsHeroAvatar } from '@/lib/module-api/journey/components-journey-A
 const HEBREW_HEAD: CSSProperties = {
   fontFamily: 'var(--font-rubik), var(--font-heebo), Arial, sans-serif',
 };
-
-const HEADER_GRADIENT =
-  'linear-gradient(155deg, #034d3a 0%, #065f46 45%, #047857 85%)';
 
 /** טקסטים בהירים על הירוק — לא לבן חד */
 const HEADER_TEXT = {
@@ -52,9 +50,9 @@ const DIVIDER_COLORS = [
 ] as const;
 
 const MEMORY_CARD_STYLES = [
-  'border-iris-200/60 bg-linear-to-br from-iris-50/95 to-background-card',
-  'border-secondary-200/60 bg-linear-to-br from-secondary-50/95 to-background-card',
-  'border-accent-200/60 bg-linear-to-br from-accent-50/95 to-background-card',
+  'border-iris-200/60 bg-linear-to-br from-iris-500/15 to-transparent',
+  'border-secondary-200/60 bg-linear-to-br from-secondary-500/15 to-transparent',
+  'border-accent-200/60 bg-linear-to-br from-accent-400/20 to-transparent',
 ] as const;
 
 const EVENT_CARD_STYLES = [
@@ -117,7 +115,7 @@ function outcomeBadge(outcome: string, gender: OnboardingGender | ''): OutcomeBa
   if (outcome === 'unknown') {
     return {
       label: 'מחכה שתספר',
-      hint: `אחרי רגע קשה אני שואל אם הצעה עזרה. אם לא ענית — זה נשאר פתוח. בפעם הבאה ${pressHint} על "רגע, קשה לי" אפשר לספר לי איך היה.`,
+      hint: `אחרי רגע קשה אני שואל אם ההצעה עזרה. אם לא ענית, זה נשאר פתוח. בפעם הבאה ${pressHint} על "רגע, קשה לי" אפשר לספר לי איך היה.`,
       bg: 'linear-gradient(135deg, #e0e7ff, #c7d2fe)',
       text: '#3730a3',
       border: 'rgba(99,102,241,0.35)',
@@ -215,11 +213,11 @@ function DayHeading({ day }: { day: string }) {
   return (
     <div className="py-1.5">
       <p
-        className="mx-auto max-w-sm rounded-2xl px-4 py-2 text-center text-[15px] font-black tracking-wide"
+        className="mx-auto max-w-sm rounded-2xl px-4 py-2 text-center text-base font-black tracking-wide"
         style={{
           ...HEBREW_HEAD,
           color: '#065f46',
-          background: 'linear-gradient(135deg, rgba(232,232,237,0.95), rgba(207,208,214,0.85))',
+          background: 'var(--member-glass)',
           border: '1px solid rgba(16,185,129,0.28)',
           boxShadow: '0 4px 14px rgba(4,120,87,0.1)',
         }}
@@ -293,7 +291,7 @@ function SummaryLine({
 
   return (
     <p
-      className="mt-4 max-w-sm text-[15px] font-bold leading-relaxed"
+      className="mt-4 max-w-sm text-base font-bold leading-relaxed"
       style={{ ...HEBREW_HEAD, color: HEADER_TEXT.accent }}
     >
       {firstName}, {parts.join(' ')}. אני שומר את זה כדי שבפעם הבאה אדע מה מתאים לך.
@@ -323,7 +321,7 @@ function MomentsPageSkeleton() {
       <div className="glass-surface-home animate-pulse space-y-3 rounded-[22px] p-5">
         <div className="mx-auto h-5 w-28 rounded-lg bg-primary-900/10" />
         {[0, 1].map((i) => (
-          <div key={i} className="rounded-2xl border border-primary-200/40 bg-primary-50/50 px-4 py-3">
+          <div key={i} className="rounded-2xl border border-primary-200/40 bg-primary-500/10 px-4 py-3">
             <div className="flex justify-between gap-3">
               <div className="h-5 w-20 rounded-full bg-primary-200/60" />
               <div className="h-3 w-14 rounded-md" />
@@ -371,7 +369,7 @@ export function SosMomentsClient({ firstName, gender = '' }: SosMomentsClientPro
       setEventsPage(0);
       setExpandedDays({});
     } catch {
-      setError('לא הצלחתי לזכור עכשיו — אפשר לנסות שוב בעוד רגע.');
+      setError('לא הצלחתי לזכור עכשיו, אפשר לנסות שוב בעוד רגע.');
     } finally {
       setLoading(false);
     }
@@ -404,10 +402,9 @@ export function SosMomentsClient({ firstName, gender = '' }: SosMomentsClientPro
   const visibleEventDays = paginate(groupedEvents, eventsPage, EVENT_DAYS_PAGE_SIZE);
 
   return (
-    <div className="touch-manipulation min-h-screen bg-linear-to-b from-primary-50 via-[#f6f2e9] to-[#f6f2e9]">
+    <div className="touch-manipulation">
       <div
-        className="relative overflow-hidden px-4 pb-10 pt-4"
-        style={{ background: HEADER_GRADIENT }}
+        className="member-hero relative -mt-16 overflow-hidden px-4 pb-14 pt-20"
       >
         <span
           aria-hidden
@@ -417,7 +414,7 @@ export function SosMomentsClient({ firstName, gender = '' }: SosMomentsClientPro
           }}
         />
 
-        <div className="absolute inset-s-4 top-4 z-10">
+        <div className="absolute inset-s-4 top-20 z-10">
           <PageBackButton href={APP_HOME_PATH} label="לבית" ariaLabel="חזרה לבית" />
         </div>
 
@@ -431,16 +428,16 @@ export function SosMomentsClient({ firstName, gender = '' }: SosMomentsClientPro
               היי {firstName},
             </p>
             <h1
-              className="mt-1 text-[1.85rem] font-black leading-tight"
+              className="mt-1 text-2xl font-black leading-tight"
               style={{ ...HEBREW_HEAD, color: HEADER_TEXT.title }}
             >
               הרגעים שלך
             </h1>
             <p
-              className="mt-3 max-w-sm text-[15px] font-bold leading-relaxed"
+              className="mt-3 max-w-sm text-base font-bold leading-relaxed"
               style={{ ...HEBREW_HEAD, color: HEADER_TEXT.body }}
             >
-              כל פעם שעצרת כשהיה קשה — אני זוכר מה עזר ומה פחות, כדי שבפעם הבאה אדע מה מתאים לך.
+              כל פעם שעצרת כשהיה קשה, אני זוכר מה עזר ומה פחות, כדי שבפעם הבאה אדע מה מתאים לך.
             </p>
 
             {!loading && !error && events.length > 0 ? (
@@ -459,7 +456,8 @@ export function SosMomentsClient({ firstName, gender = '' }: SosMomentsClientPro
         </div>
       </div>
 
-      <div className="relative z-2 mx-auto max-w-lg space-y-5 px-4 pb-28 -mt-5">
+      <div className="member-sheet relative z-3 -mt-7 min-h-[50vh] rounded-t-[28px] border-t border-on-dark/50 px-4 pb-10 pt-6">
+        <div className="mx-auto max-w-lg space-y-6">
         {loading ? (
           <MomentsPageSkeleton />
         ) : error ? (
@@ -480,7 +478,7 @@ export function SosMomentsClient({ firstName, gender = '' }: SosMomentsClientPro
               {firstName}, עדיין אין כאן רגעים שמורים
             </p>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-              כשיהיה רגע קשה — {gc.press} על &quot;רגע, קשה לי עכשיו&quot; מהבית. אני אהיה שם, ומה שיעזור יופיע כאן.
+              כשיהיה רגע קשה, {gc.press} על &quot;רגע, קשה לי עכשיו&quot; מהבית. אני אהיה שם, ומה שיעזור יופיע כאן.
             </p>
             <Link
               href={APP_HOME_PATH}
@@ -494,9 +492,18 @@ export function SosMomentsClient({ firstName, gender = '' }: SosMomentsClientPro
             </Link>
           </div>
         ) : (
-          <>
+          <SectionTabs
+            label="אזורי הרגעים"
+            tabs={[
+              ...(memory.length > 0
+                ? [
+                    {
+                      id: 'helped',
+                      label: 'מה עזר ומה פחות',
+                      panel: (
+                        <>
             {helpedMemory.length > 0 ? (
-              <section dir="rtl" className="glass-surface-home space-y-4 rounded-[22px] p-5">
+              <section dir="rtl" className="glass-surface-home space-y-4 rounded-[22px] p-4">
                 <div className="text-center">
                   <h2 className="text-lg font-black text-ink" style={HEBREW_HEAD}>
                     מה עזר לך
@@ -528,7 +535,7 @@ export function SosMomentsClient({ firstName, gender = '' }: SosMomentsClientPro
                   page={helpedPage}
                   total={helpedPages}
                   onPageChange={setHelpedPage}
-                  label="עימוד — מה עזר לך"
+                  label="עימוד: מה עזר לך"
                 />
               </section>
             ) : null}
@@ -538,12 +545,12 @@ export function SosMomentsClient({ firstName, gender = '' }: SosMomentsClientPro
             ) : null}
 
             {failedMemory.length > 0 ? (
-              <section dir="rtl" className="glass-surface-home space-y-4 rounded-[22px] p-5">
+              <section dir="rtl" className="glass-surface-home space-y-4 rounded-[22px] p-4">
                 <div className="text-center">
                   <h2 className="text-lg font-black text-accent-950" style={HEBREW_HEAD}>
                     מה שפחות התאים
                   </h2>
-                  <p className="mt-1 text-xs text-accent-900/70">כדי שנדע מה לא לחזור עליו</p>
+                  <p className="mt-1 text-xs text-accent-900">כדי שנדע מה לא לחזור עליו</p>
                 </div>
                 <ul className="space-y-0">
                   {visibleFailed.map((m, i) => {
@@ -557,16 +564,16 @@ export function SosMomentsClient({ firstName, gender = '' }: SosMomentsClientPro
                           className="rounded-2xl border border-accent-200/50 px-4 py-3 text-sm text-accent-950"
                           style={{
                             background:
-                              'linear-gradient(135deg, rgba(246,242,233,0.85), rgba(207,208,214,0.5))',
+                              'var(--member-glass)',
                           }}
                         >
                           <p className="font-bold leading-snug wrap-break-word">{m.strategy}</p>
                           {m.task_title ? (
-                            <p className="mt-1 text-xs text-accent-900/70 wrap-break-word">
+                            <p className="mt-1 text-xs text-accent-900 wrap-break-word">
                               בקשר ל: {m.task_title}
                             </p>
                           ) : null}
-                          <p className="mt-1.5 text-xs text-accent-900/55">
+                          <p className="mt-1.5 text-xs text-accent-900/85">
                             {formatHebrewRelative(m.created_at)}
                           </p>
                         </div>
@@ -578,17 +585,23 @@ export function SosMomentsClient({ firstName, gender = '' }: SosMomentsClientPro
                   page={failedPage}
                   total={failedPages}
                   onPageChange={setFailedPage}
-                  label="עימוד — מה שפחות התאים"
+                  label="עימוד: מה שפחות התאים"
                 />
               </section>
             ) : null}
-
-            {(helpedMemory.length > 0 || failedMemory.length > 0) && groupedEvents.length > 0 ? (
-              <MomentsColorDivider index={0} />
-            ) : null}
-
-            {groupedEvents.length > 0 ? (
-              <section dir="rtl" className="glass-surface-home space-y-4 rounded-[22px] p-5">
+                        </>
+                      ),
+                    },
+                  ]
+                : []),
+              ...(groupedEvents.length > 0
+                ? [
+                    {
+                      id: 'moments',
+                      label: 'מתי זה קרה',
+                      count: events.length,
+                      panel: (
+              <section dir="rtl" className="glass-surface-home space-y-4 rounded-[22px] p-4">
                 <div className="px-1 text-center">
                   <h2 className="text-lg font-black text-ink" style={HEBREW_HEAD}>
                     מתי זה קרה
@@ -623,7 +636,7 @@ export function SosMomentsClient({ firstName, gender = '' }: SosMomentsClientPro
                             <article className={`rounded-2xl border px-4 py-3 ${cardStyle}`}>
                               <div className="flex flex-wrap items-start justify-between gap-2">
                                 <OutcomeStatus outcome={ev.outcome} gender={gender} />
-                                <span className="shrink-0 text-xs font-semibold text-primary-800/65">
+                                <span className="shrink-0 text-xs font-semibold text-ink-soft">
                                   {formatHebrewRelative(ev.created_at)}
                                 </span>
                               </div>
@@ -646,7 +659,7 @@ export function SosMomentsClient({ firstName, gender = '' }: SosMomentsClientPro
                           onClick={() =>
                             setExpandedDays((prev) => ({ ...prev, [day]: true }))
                           }
-                          className="w-full rounded-xl border border-primary-200/60 bg-primary-50/70 px-3 py-2 text-xs font-bold text-primary-900"
+                          className="w-full rounded-xl border border-primary-200/60 bg-primary-500/15 px-3 py-2 text-xs font-bold text-primary-900"
                         >
                           עוד {hiddenInDay} רגעים באותו יום
                         </button>
@@ -659,12 +672,17 @@ export function SosMomentsClient({ firstName, gender = '' }: SosMomentsClientPro
                   page={eventsPage}
                   total={eventsDayPages}
                   onPageChange={setEventsPage}
-                  label="עימוד — מתי זה קרה"
+                  label="עימוד: מתי זה קרה"
                 />
               </section>
-            ) : null}
-          </>
+                      ),
+                    },
+                  ]
+                : []),
+            ]}
+          />
         )}
+        </div>
       </div>
     </div>
   );

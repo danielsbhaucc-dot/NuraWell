@@ -26,7 +26,7 @@ export function OfferCard({ definitionId, title, emoji, description }: { definit
         <div className="min-w-0 flex-1">
           <span className="text-xs font-bold text-accent-800">הצעה מאלמוג</span>
           <h3 className="text-base font-bold text-primary-900">{title}</h3>
-          {description ? <p className="text-sm text-primary-800/80">{description}</p> : null}
+          {description ? <p className="text-sm text-ink-soft">{description}</p> : null}
         </div>
       </div>
       <div className="flex gap-2">

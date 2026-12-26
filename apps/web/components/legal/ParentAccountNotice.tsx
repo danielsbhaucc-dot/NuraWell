@@ -11,7 +11,7 @@ export function ParentAccountNotice({ className = '' }: { className?: string }) 
     <aside
       aria-label="על החשבון המרכזי"
       data-testid="parent-account-notice"
-      className={`flex items-start gap-3 rounded-2xl border border-primary-100 bg-primary-50/60 p-4 text-sm leading-relaxed text-ink-soft ${className}`}
+      className={`flex items-start gap-3 member-card rounded-[22px] border border-primary-100 bg-primary-50/60 p-4 text-sm leading-relaxed text-ink-soft ${className}`}
     >
       <Building2 className="mt-0.5 size-4 shrink-0 text-primary-800" aria-hidden />
       <p>

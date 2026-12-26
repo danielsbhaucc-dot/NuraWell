@@ -3,13 +3,14 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { SectionTitle } from '@/components/shared/SectionTitle';
 import {
   Check,
   CheckCircle2,
   ChevronDown,
   Clock,
   Repeat,
-  Sparkles,
+  Sprout,
   Snowflake,
   X,
 } from 'lucide-react';
@@ -73,19 +74,19 @@ function buildDynamicHeadline(
       title: 'בוא נתמקד רק במה שחשוב עכשיו',
       subtitle: focus.reason
         ? `אני מרכז אותך ב${focus.reason}`
-        : 'שאר המשימות מחכות בצד — בלי לחץ',
+        : 'שאר המשימות מחכות בצד, בלי לחץ',
     };
   }
   if (focus?.status === 'proposed') {
     return {
-      title: 'יש לי רעיון — בוא נוריד רעש',
+      title: 'יש לי רעיון, בוא נוריד רעש',
       subtitle: 'אפשר לעצור תזכורות על שאר המשימות לרגע',
     };
   }
   if (visible.length === 1) {
     return {
       title: 'דיברנו על משימה אחת',
-      subtitle: 'תסמן לי כשעשית — אני איתך',
+      subtitle: 'תסמן לי כשעשית, אני איתך',
     };
   }
   if (visible.length > 1) {
@@ -172,20 +173,10 @@ export function AlmogCompletedSection() {
 
   return (
     <div className="mt-6">
-      <div className="mb-2.5 flex items-center gap-2.5 px-1">
-        <AlmogAvatarChip size={28} />
-        <div className="text-start">
-          <p
-            className="text-[14px] font-black leading-snug"
-            style={{ color: '#1A1730', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
-          >
-            {completed.length === 1
-              ? 'סגרנו משימה אחת ביחד'
-              : `סגרנו ${completed.length} משימות ביחד`}
-          </p>
-          <p className="text-xs text-primary-800/65">זה מה שכבר עשית — שווה לזכור</p>
-        </div>
-      </div>
+      <SectionTitle
+        title="מה שכבר עשינו יחד"
+        subtitle={completed.length === 1 ? 'משימה אחת, שווה לזכור' : `${completed.length} משימות, שווה לזכור`}
+      />
       <CompletedList items={completed} compact />
     </div>
   );
@@ -217,18 +208,11 @@ export function AlmogAssignmentsSection() {
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] as const }}
-      className="mt-7"
+      className="mb-6"
     >
+      <SectionTitle title="המשימות מאלמוג" subtitle="לחיצה פותחת את הרשימה" />
       <div
-        className="overflow-hidden rounded-[24px]"
-        style={{
-          background:
-            'linear-gradient(135deg, rgba(246,242,233,0.92) 0%, rgba(232,232,237,0.72) 100%)',
-          backdropFilter: 'blur(14px) saturate(160%)',
-          WebkitBackdropFilter: 'blur(14px) saturate(160%)',
-          border: '1px solid rgba(110,231,183,0.45)',
-          boxShadow: '0 8px 22px rgba(6,78,59,0.10), inset 0 1px 0 rgba(248,251,246,0.55)',
-        }}
+        className="glass-surface overflow-hidden rounded-[22px]"
       >
         {/* כותרת אקורדיון */}
         <button
@@ -240,12 +224,12 @@ export function AlmogAssignmentsSection() {
           <AlmogAvatarChip size={40} />
           <div className="min-w-0 flex-1">
             <p
-              className="text-[15px] font-black leading-snug"
-              style={{ color: '#1A1730', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
+              className="text-base font-black leading-snug"
+              style={{ color: 'var(--color-ink)', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
             >
               {headline.title}
             </p>
-            <p className="mt-0.5 text-xs text-primary-800/70">{headline.subtitle}</p>
+            <p className="mt-0.5 text-xs text-ink-soft">{headline.subtitle}</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {summaryCount > 0 ? (
@@ -273,14 +257,14 @@ export function AlmogAssignmentsSection() {
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] as const }}
               className="overflow-hidden"
             >
-              <div className="border-t border-primary-200/50 px-4 pb-4 pt-3">
+              <div className="border-t border-primary-950/10 px-4 pb-4 pt-3">
                 <div className="mb-3 flex justify-end">
                   <Link
                     href="/plans"
                     prefetch
                     className="shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold text-primary-900 no-tap-highlight"
                     style={{
-                      background: 'rgba(207,208,214,0.55)',
+                      background: 'var(--member-well)',
                       border: '1px solid rgba(52,211,153,0.45)',
                     }}
                   >
@@ -308,8 +292,8 @@ export function AlmogAssignmentsSection() {
 
                 {proposed.length > 0 ? (
                   <div className="mb-3 space-y-2">
-                    <p className="text-xs font-bold text-accent-900/85 px-0.5">
-                      משימות דומות — ממתינות לאישור
+                    <p className="text-xs font-bold text-accent-900 px-0.5">
+                      משימות דומות, ממתינות לאישור
                     </p>
                     {proposed.map((a) => (
                       <ProposedAssignmentCard
@@ -345,7 +329,7 @@ export function AlmogAssignmentsSection() {
                   <button
                     type="button"
                     onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
-                    className="mt-3 w-full rounded-xl py-2.5 text-[13px] font-bold text-primary-800 transition active:scale-[0.98]"
+                    className="mt-3 w-full rounded-xl py-2.5 text-sm font-bold text-primary-800 transition active:scale-[0.98]"
                     style={{
                       background: 'rgba(16,185,129,0.12)',
                       border: '1px solid rgba(110,231,183,0.35)',
@@ -356,8 +340,8 @@ export function AlmogAssignmentsSection() {
                 ) : null}
 
                 {visible.length === 0 && !focus && completed.length > 0 ? (
-                  <p className="py-2 text-center text-[13px] text-primary-800/70">
-                    אין כרגע משימות פתוחות — כל הכבוד על מה שסיימת 🙌
+                  <p className="py-2 text-center text-sm text-ink-soft">
+                    אין כרגע משימות פתוחות, כל הכבוד על מה שסיימת 🙌
                   </p>
                 ) : null}
               </div>
@@ -397,11 +381,11 @@ function CompletedList({
               border: '1px solid rgba(110,231,183,0.32)',
             }}
           >
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" />
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary-800" />
             <div className="min-w-0 flex-1 text-start">
               <p
                 className={[
-                  'text-[13px] font-bold text-primary-900/85 line-through decoration-primary-700/40',
+                  'text-sm font-bold text-primary-900/85 line-through decoration-primary-700/40',
                   expanded ? 'whitespace-normal wrap-break-word' : 'truncate',
                 ].join(' ')}
               >
@@ -421,7 +405,7 @@ function CompletedList({
               ) : null}
             </div>
             {when ? (
-              <span className="shrink-0 pt-0.5 text-xs font-semibold text-primary-800/60">
+              <span className="shrink-0 pt-0.5 text-xs font-semibold text-ink-soft">
                 {when}
               </span>
             ) : null}
@@ -459,7 +443,7 @@ function FocusBanner({
       className="relative mb-3 overflow-hidden rounded-[22px]"
       style={{
         background:
-          'linear-gradient(135deg, rgba(246,242,233,0.92) 0%, rgba(246,242,233,0.88) 55%, rgba(232,232,237,0.82) 100%)',
+          'var(--member-glass)',
         backdropFilter: 'blur(14px) saturate(150%)',
         WebkitBackdropFilter: 'blur(14px) saturate(150%)',
         border: '1px solid rgba(52,211,153,0.42)',
@@ -490,20 +474,20 @@ function FocusBanner({
               {isProposed ? 'הצעה שלי: מצב פוקוס' : 'אנחנו במצב פוקוס'}
             </p>
             <p
-              className="mt-1 text-[14px] font-bold leading-relaxed text-primary-950"
+              className="mt-1 text-sm font-bold leading-relaxed text-primary-950"
               style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
             >
               {isProposed
                 ? `אני מציע שנוריד רגע את שאר המשימות מהמסך${focus.reason ? ` ונתמקד ב${focus.reason}` : ''}.`
-                : `אנחנו במצב פוקוס${until ? ` עד ${until}` : ''}${focus.reason ? ` — ${focus.reason}` : ''}.`}
+                : `אנחנו במצב פוקוס${until ? ` עד ${until}` : ''}${focus.reason ? `, ${focus.reason}` : ''}.`}
             </p>
-            <ul className="mt-2.5 space-y-1.5 text-[12.5px] leading-relaxed text-primary-900/80">
+            <ul className="mt-2.5 space-y-1.5 text-sm leading-relaxed text-ink-soft">
               {pausesReminders ? (
-                <li>· אעצור תזכורות על משימות אחרות — פחות רעש בפעמון</li>
+                <li>· אעצור תזכורות על משימות אחרות, פחות רעש בפעמון</li>
               ) : null}
               <li>· ההתקדמות שלך נשמרת, שום דבר לא נמחק</li>
               <li>· הרגלים יומיים (כמו מים) ממשיכים להיספר אם סימנת</li>
-              <li>· כשתרגיש מוכן — תלחץ &quot;חזרתי לשגרה&quot; ואחזיר הכל</li>
+              <li>· כשתרגיש מוכן, תלחץ &quot;חזרתי לשגרה&quot; ואחזיר הכל</li>
             </ul>
           </div>
         </div>
@@ -514,7 +498,7 @@ function FocusBanner({
               type="button"
               disabled={busy}
               onClick={onConfirm}
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-[13.5px] font-black text-on-dark transition-transform active:scale-95 disabled:opacity-60"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-black text-on-dark transition-transform active:scale-95 disabled:opacity-60"
               style={{
                 background: 'linear-gradient(135deg, #047857, #10b981)',
                 boxShadow: '0 4px 12px rgba(16,185,129,0.28)',
@@ -527,8 +511,8 @@ function FocusBanner({
               type="button"
               disabled={busy}
               onClick={onDecline}
-              className="flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-[13px] font-bold text-primary-800 transition-transform active:scale-95 disabled:opacity-60"
-              style={{ background: 'rgba(246,242,233,0.85)', border: '1px solid rgba(52,211,153,0.35)' }}
+              className="flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold text-primary-800 transition-transform active:scale-95 disabled:opacity-60"
+              style={{ background: 'var(--member-well)', border: '1px solid rgba(52,211,153,0.35)' }}
             >
               לא עכשיו
             </button>
@@ -539,8 +523,8 @@ function FocusBanner({
               type="button"
               disabled={busy}
               onClick={onEnd}
-              className="w-full rounded-xl px-3 py-2.5 text-[13px] font-bold text-primary-800 transition-transform active:scale-95 disabled:opacity-60"
-              style={{ background: 'rgba(246,242,233,0.85)', border: '1px solid rgba(52,211,153,0.35)' }}
+              className="w-full rounded-xl px-3 py-2.5 text-sm font-bold text-primary-800 transition-transform active:scale-95 disabled:opacity-60"
+              style={{ background: 'var(--member-well)', border: '1px solid rgba(52,211,153,0.35)' }}
             >
               חזרתי לשגרה
             </button>
@@ -567,26 +551,26 @@ function ProposedAssignmentCard({
       dir="rtl"
       className="rounded-[18px] px-3.5 py-3"
       style={{
-        background: 'linear-gradient(135deg, rgba(246,242,233,0.9) 0%, rgba(246,242,233,0.55) 100%)',
+        background: 'var(--member-glass)',
         border: '1px solid rgba(245,158,11,0.35)',
       }}
     >
-      <p className="text-xs font-bold text-accent-900/80 mb-1">דומה למשימה שכבר יש לך</p>
+      <p className="text-xs font-bold text-accent-900 mb-1">דומה למשימה שכבר יש לך</p>
       <p
-        className="text-[14px] font-black leading-snug text-accent-950"
+        className="text-sm font-black leading-snug text-accent-950"
         style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
       >
         {assignment.title}
       </p>
       {assignment.reason ? (
-        <p className="mt-1 text-[12px] leading-relaxed text-accent-950/75">{assignment.reason}</p>
+        <p className="mt-1 text-xs leading-relaxed text-accent-950">{assignment.reason}</p>
       ) : null}
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button
           type="button"
           disabled={busy}
           onClick={onApprove}
-          className="rounded-xl py-2 text-[12px] font-black text-on-dark disabled:opacity-60"
+          className="rounded-xl py-2 text-xs font-black text-on-dark disabled:opacity-60"
           style={{ background: 'linear-gradient(145deg, #047857, #10b981)' }}
         >
           אשר
@@ -595,9 +579,9 @@ function ProposedAssignmentCard({
           type="button"
           disabled={busy}
           onClick={onDecline}
-          className="rounded-xl py-2 text-[12px] font-black text-accent-950 disabled:opacity-60"
+          className="rounded-xl py-2 text-xs font-black text-accent-950 disabled:opacity-60"
           style={{
-            background: 'rgba(246,242,233,0.75)',
+            background: 'var(--member-well)',
             border: '1px solid rgba(245,158,11,0.35)',
           }}
         >
@@ -634,7 +618,7 @@ function AssignmentCard({
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] as const }}
       className="relative overflow-hidden rounded-[20px]"
       style={{
-        background: 'linear-gradient(135deg, rgba(246,242,233,0.72) 0%, rgba(246,242,233,0.55) 100%)',
+        background: 'var(--member-glass)',
         backdropFilter: 'blur(14px) saturate(160%)',
         WebkitBackdropFilter: 'blur(14px) saturate(160%)',
         border: '1px solid rgba(110,231,183,0.4)',
@@ -647,37 +631,37 @@ function AssignmentCard({
             className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold"
             style={{ background: 'rgba(16,185,129,0.14)', color: '#047857' }}
           >
-            {isRecurring ? <Repeat className="h-3 w-3" /> : <Sparkles className="h-3 w-3" />}
+            {isRecurring ? <Repeat className="h-3 w-3" /> : <Sprout className="h-3 w-3" />}
             {SCHEDULE_LABEL[assignment.schedule]}
           </span>
           {given ? (
-            <span className="flex items-center gap-1 text-xs text-primary-800/70">
+            <span className="flex items-center gap-1 text-xs text-ink-soft">
               <Clock className="h-3 w-3" />
               נתתי לך {given}
             </span>
           ) : null}
           {assignment.done_count > 0 ? (
-            <span className="ms-auto text-xs font-bold text-primary-600">
+            <span className="ms-auto text-xs font-bold text-primary-800">
               עשית {assignment.done_count}×
             </span>
           ) : null}
         </div>
 
         <h3
-          className="text-[16px] font-black leading-snug"
+          className="text-base font-black leading-snug"
           style={{ color: '#0f3d2e', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
         >
           {assignment.title}
         </h3>
 
         {assignment.reason ? (
-          <p className="mt-1.5 text-[13px] leading-relaxed text-primary-900/75">
+          <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
             <span className="font-bold text-primary-800">למה בחרתי בזה: </span>
             {assignment.reason}
           </p>
         ) : null}
         {assignment.detail ? (
-          <p className="mt-1 text-[12.5px] leading-relaxed text-primary-900/60">{assignment.detail}</p>
+          <p className="mt-1 text-sm leading-relaxed text-ink-soft">{assignment.detail}</p>
         ) : null}
 
         <div className="mt-3.5 flex items-center gap-2">
@@ -685,7 +669,7 @@ function AssignmentCard({
             type="button"
             disabled={busy || doneToday}
             onClick={onDone}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-[13.5px] font-black text-on-dark transition-transform active:scale-95 disabled:opacity-60"
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-black text-on-dark transition-transform active:scale-95 disabled:opacity-60"
             style={{
               background: doneToday
                 ? 'linear-gradient(135deg, #34d399, #059669)'
