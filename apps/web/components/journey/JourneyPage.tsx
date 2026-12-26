@@ -34,7 +34,6 @@ import { AlmogAssignmentsSection, AlmogCompletedSection } from './AlmogAssignmen
 import { stationCoverAlt } from '@/lib/module-api/a11y/lib-a11y-alt-text';
 import { getIsraelTimeOfDay } from '../../lib/time/greeting';
 import { palette as tokens } from '../../lib/theme/tokens';
-import { Button } from '../ui';
 import { LeafDivider, SectionTitle } from '@/components/shared/SectionTitle';
 import { SectionTabs } from '@/components/shared/SectionTabs';
 import { Carousel } from '@/components/shared/Carousel';

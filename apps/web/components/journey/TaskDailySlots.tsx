@@ -568,9 +568,9 @@ export function TaskDailySlots({
                 }
                 aria-label={
                   isCompleted
-                    ? `סלוט בוצע, לחץ לביטול`
+                    ? 'סלוט בוצע, לחץ לביטול'
                     : isFailed
-                      ? `סימנת ניסיון שלא הסתדר, לחץ לסימון "בוצע"`
+                      ? 'סימנת ניסיון שלא הסתדר, לחץ לסימון "בוצע"'
                       : `סמן בוצע: ${slotLabel(slot, schedule === 'per_meal' ? meal_timing : undefined)}`
                 }
               >
