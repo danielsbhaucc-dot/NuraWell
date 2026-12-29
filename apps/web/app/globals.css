@@ -7645,23 +7645,23 @@ html[data-a11y-reduce-motion] .nw-chat-receive {
   }
 }
 
-/* ── Ops console (פאנל ניהול): NuraWell's own green on the parent company's console structure (Ofek) ──────────
-   A quiet forest frame (rail and band, one flat green each) around one calm sheet. Colour carries meaning, never decoration: gold is the one main action, green is a regular action, violet is an action
+/* ── Ops console (פאנל ניהול): clear Mac grey on the parent company's console structure (Ofek) ──────────
+   Clean grey with green light in it. Rail, top bar and cards are glass that floats on it; the page header is the one emerald piece. Colour carries meaning, never decoration: gold is the one main action, green is a regular action, emerald marks where you are, violet is an action
    that AI performs, amber waits, red needs someone. "Healthy" is always said in words or with a dot, never by green alone.
    The tokens are swapped for the whole page (:has), so dialogs and toasts that render outside the shell match too.
    A full-page preview of a member screen ([data-member-preview]) keeps the member colours; the frame does not change. */
 html:has(.ops-canvas):not(:has([data-member-preview])) {
-  --color-canvas: #c9d2d1; --color-gc-canvas: #c9d2d1; --color-background: #c9d2d1; --color-background-soft: #cfd7d6;
-  --color-surface: #dfe6e5; --color-surface-elevated: #e6ebeb; --color-surface-sunken: #cfd7d6;
-  --color-background-card: #dfe6e5; --color-glass: #dfe6e5; --color-glass-hi: #e6ebeb; --color-glass-rose: #dccfd8;
-  --color-gc: #dfe6e5; --color-gc-hi: #e6ebeb; --color-nav: #dfe6e5; --color-input: #d2dad9;
-  --color-cream: #e6ebeb; --color-cream-50: #e6ebeb; --color-cream-100: #dfe6e5; --color-cream-200: #d3dbda; --color-cream-300: #cfd7d6; --color-cream-400: #b6c2bf;
-  --color-cream-tint: #dfe6e5; --color-cream-deep: #c9d2d1; --color-hero-card: #cfd7d6; --color-hero-card-line: #a3b2ae;
-  --color-hairline: #a3b2ae; --color-border: #a3b2ae;
-  --color-ink: #0b211a; --color-ink-soft: #213a31; --color-ink-faint: #2f483f;
-  --color-ink-50: #dfe6e5; --color-ink-100: #cfd7d6; --color-ink-200: #a3b2ae; --color-ink-300: #82968f; --color-ink-400: #557168; --color-ink-500: #2f483f;
-  --color-ink-600: #294239; --color-ink-700: #213a31; --color-ink-800: #152d24; --color-ink-900: #0b211a; --color-ink-950: #061510;
-  --color-text-primary: #0b211a; --color-text-secondary: #213a31; --color-text-muted: #2f483f;
+  --color-canvas: #d5d7dc; --color-gc-canvas: #d5d7dc; --color-background: #d5d7dc; --color-background-soft: #dcdde2;
+  --color-surface: #e8e8ed; --color-surface-elevated: #efeff2; --color-surface-sunken: #d8d9df;
+  --color-background-card: #e8e8ed; --color-glass: #e8e8ed; --color-glass-hi: #efeff2; --color-glass-rose: #dccfd8;
+  --color-gc: #e8e8ed; --color-gc-hi: #efeff2; --color-nav: #e8e8ed; --color-input: #dcdde2;
+  --color-cream: #efeff2; --color-cream-50: #efeff2; --color-cream-100: #e8e8ed; --color-cream-200: #dedee3; --color-cream-300: #d6d7dc; --color-cream-400: #bcbec6;
+  --color-cream-tint: #e8e8ed; --color-cream-deep: #cfd0d6; --color-hero-card: #d8d9df; --color-hero-card-line: #adb0b9;
+  --color-hairline: #adb0b9; --color-border: #adb0b9;
+  --color-ink: #17191d; --color-ink-soft: #31343b; --color-ink-faint: #42464e;
+  --color-ink-50: #e8e8ed; --color-ink-100: #d8d9df; --color-ink-200: #adb0b9; --color-ink-300: #8d919b; --color-ink-400: #62666f; --color-ink-500: #42464e;
+  --color-ink-600: #3a3d45; --color-ink-700: #31343b; --color-ink-800: #23262b; --color-ink-900: #17191d; --color-ink-950: #0e0f12;
+  --color-text-primary: #17191d; --color-text-secondary: #31343b; --color-text-muted: #42464e;
   /* action */
   --color-primary-50: #c6d8d5; --color-primary-100: #a9cabf; --color-primary-200: #8fc6b2; --color-primary-300: #5fd0a5; --color-primary-400: #2bb985; --color-primary-500: #0f9468;
   --color-primary-600: #0a7853; --color-primary-700: #096344; --color-primary-800: #085037; --color-primary-900: #0a3f2d; --color-primary-950: #06291d;
@@ -7680,93 +7680,100 @@ html:has(.ops-canvas):not(:has([data-member-preview])) {
   --color-iris-600: #6339b0; --color-iris-700: #532e97; --color-iris-800: #45267f; --color-iris-900: #361d64; --color-iris-950: #211140;
   --color-ok: #17734a; --color-ok-ink: #0f5535; --color-success: #17734a; --color-success-light: #a9ccbb; --color-success-dark: #0f5535; --color-warning: #c0851a; --color-warning-light: #e0cf92; --color-warning-dark: #703c07;
   /* the frame colours, for dark panels inside the sheet */
-  --color-forest-950: #071d15; --color-forest-900: #0a2a1f; --color-forest-800: #0d3528; --color-forest-700: #154b3a; --color-forest-600: #1c5c47;
-  --color-header-from: #104636; --color-header-to: #104636; --color-panel-dark: #0f4634; --color-panel-dark-line: #3d7a64; --color-panel-dark-input: #072219;
-  --color-on-dark: #edf3f2; --color-on-dark-soft: #c7d6d3; --color-glow: #f2d061; --color-glow-teal: #3fdca4;
-  --shadow-float: inset 0 1px 0 rgba(232, 243, 241, 0.7), 0 1px 2px rgba(6, 38, 28, 0.06), 0 16px 34px -24px rgba(6, 38, 28, 0.35);
+  --color-forest-950: #17181b; --color-forest-900: #1f2125; --color-forest-800: #282a30; --color-forest-700: #3a3d45; --color-forest-600: #4b4f59;
+  --color-header-from: #0a4a3b; --color-header-to: #0b5f4b; --color-panel-dark: #2c2e34; --color-panel-dark-line: #5a5e69; --color-panel-dark-input: #1b1c20;
+  --color-on-dark: #eae4dd; --color-on-dark-soft: #cfc9c2; --color-glow: #f2d061; --color-glow-teal: #3fdca4;
+  --shadow-float: inset 0 1px 0 rgba(242, 242, 246, 0.9), 0 1px 2px rgba(24, 26, 32, 0.08), 0 14px 28px -18px rgba(24, 26, 32, 0.4);
   --shadow-lift: 0 40px 90px -30px rgba(3, 18, 13, 0.6), 0 2px 10px rgba(3, 18, 13, 0.18);
   --shadow-btn: inset 0 1px 0 rgba(232, 243, 241, 0.2), 0 8px 18px -10px rgba(6, 38, 28, 0.6);
   --brand-fill: linear-gradient(145deg, var(--color-primary-800), var(--color-primary-700));
   --brand-band: linear-gradient(145deg, var(--color-header-from), var(--color-header-to));
   /* controls are crisper than in the member app */
   --radius-md: 0.5rem; --radius-lg: 0.625rem; --radius-xl: 0.75rem; --radius-2xl: 0.875rem; --radius-3xl: 1.125rem;
-  background-color: #104636;
+  background-color: #d5d7dc;
 }
 .ops-canvas {
-  --ops-on: #edf3f2;
-  --ops-on-2: #c7d6d3;
+  --ops-on: #eae4dd;
+  --ops-on-2: #cfc9c2;
   --ops-gold: #f2d061;
-  --ops-line: #2b5545;
+  --ops-line: rgba(40, 43, 52, 0.16);
   --ops-pad: 1.25rem;
-  --ops-main-w: calc(100vw + 4px);
-  /* rail, top bar, page band and the margin around them are one continuous green; the light sheet lies on it */
-  --ops-wash: #104636;
-  background: var(--ops-wash);
+  /* the one emerald piece of a page; every stop stays dark enough for the cream text on it */
+  --ops-emerald: radial-gradient(70% 150% at 0 0, rgba(20, 148, 108, 0.34), transparent 62%), radial-gradient(60% 130% at 38% 120%, rgba(12, 122, 128, 0.42), transparent 66%), linear-gradient(115deg, #0a4f4f, #0a5a46 55%, #0a4a3b);
+  --ops-here: linear-gradient(180deg, #0c7355, #0a5f47);
+  --ops-petrol: linear-gradient(155deg, #0b4a5c, #0a6a70);
+  --ops-pane: linear-gradient(180deg, rgba(240, 240, 244, 0.82), rgba(230, 231, 237, 0.64));
+  --ops-pane-edge: inset 0 1px 0 rgba(242, 242, 246, 1), inset 0 0 0 1px rgba(242, 242, 246, 0.62), 0 0 0 1px rgba(40, 43, 52, 0.1), 0 24px 44px -26px rgba(16, 40, 34, 0.55);
+  background:
+    radial-gradient(46rem 30rem at 34% 4rem, rgba(120, 216, 184, 0.62), transparent 72%),
+    radial-gradient(40rem 34rem at 104% 78%, rgba(120, 216, 184, 0.54), transparent 72%),
+    radial-gradient(38rem 30rem at -6% 92%, rgba(120, 214, 194, 0.48), transparent 72%),
+    #d5d7dc;
+  background-attachment: fixed;
 }
-.ops-band :is([aria-pressed="true"], [aria-selected="true"]) { background: rgba(127, 214, 178, 0.18) !important; color: var(--ops-on) !important; box-shadow: inset 0 0 0 1.5px rgba(127, 214, 178, 0.6) !important; }
-.ops-main { background: var(--color-canvas); overflow-x: clip; }
-/* green behind the band as well, so no light hairline shows at its edges */
-.ops-main:has(.ops-band) { background: linear-gradient(var(--color-canvas), var(--color-canvas)) 0 9.5rem / 100% 100% no-repeat var(--ops-wash); }
+/* rail, top bar and tab bar are light glass, so the words made for the dark frame turn dark on them; not inside what opens
+   from them, and not on a small mark that has its own dark fill */
+:is(.ops-rail, .ops-topbar, .ops-tabbar) { --color-on-dark: #17191d; --color-on-dark-soft: #31343b; --color-glow: #0a6a4d; color: #17191d; }
+:is(.ops-rail, .ops-topbar) :is(.fixed, [role="dialog"], .bg-forest-800, [class*="bg-secondary-"], [class*="bg-primary-"]) { --color-on-dark: #eae4dd; --color-on-dark-soft: #cfc9c2; }
+.ops-band :is([aria-pressed="true"], [aria-selected="true"]) { background: #eae4dd !important; color: #0a4a3b !important; box-shadow: 0 8px 16px -8px rgba(4, 40, 30, 0.7) !important; }
+.ops-main { overflow-x: clip; }
 /* Three levels of card. Regular: glass, a step lighter than the sheet. .ops-lead: the one place on a screen where the work
-   is done, raised and outlined in green. .ops-quiet: supporting information, flat on the sheet with a line around it. */
+   is done, raised and outlined in emerald. .ops-quiet: supporting information, clearer glass that sits closer to the sheet. */
 .ops-main :is(.bg-surface, .bg-surface\/85):is(.rounded-2xl, .rounded-3xl):not(button, .backdrop-blur-md, .ops-band *, [role="dialog"], [aria-modal="true"], :is(.fixed, [role="dialog"], [aria-modal="true"]) *, [data-member-preview] *) {
-  background: linear-gradient(180deg, rgba(232, 237, 237, 0.92), rgba(222, 229, 228, 0.82));
-  box-shadow: inset 0 1px 0 rgba(240, 244, 244, 0.85), 0 0 0 1px rgba(12, 60, 45, 0.13), 0 10px 22px -18px rgba(8, 40, 30, 0.5);
+  background: linear-gradient(170deg, rgba(241, 241, 245, 0.94), rgba(230, 230, 236, 0.74));
+  box-shadow: inset 0 1px 0 rgba(242, 242, 246, 0.98), inset 0 0 0 1px rgba(242, 242, 246, 0.6), 0 0 0 1px rgba(40, 43, 52, 0.12), 0 20px 34px -22px rgba(24, 26, 32, 0.55), 0 3px 8px -3px rgba(24, 26, 32, 0.18);
 }
 .ops-main .ops-lead.ops-lead:is(.rounded-2xl, .rounded-3xl) {
-  background: linear-gradient(180deg, #e9eeee, #e2e8e8);
-  box-shadow: inset 0 1px 0 rgba(240, 244, 244, 0.9), 0 0 0 1.5px rgba(10, 99, 69, 0.55), 0 24px 40px -26px rgba(8, 40, 30, 0.6);
+  background: linear-gradient(170deg, #f1f1f5, #e8e8ed);
+  box-shadow: inset 0 1px 0 rgba(242, 242, 246, 1), 0 0 0 1.5px rgba(12, 115, 85, 0.6), 0 30px 48px -26px rgba(24, 26, 32, 0.7), 0 4px 10px -3px rgba(24, 26, 32, 0.2);
 }
-.ops-main .ops-quiet.ops-quiet:is(.rounded-2xl, .rounded-3xl) { background: rgba(232, 237, 237, 0.34); box-shadow: inset 0 0 0 1px rgba(12, 60, 45, 0.2); }
+.ops-main .ops-quiet.ops-quiet:is(.rounded-2xl, .rounded-3xl) { background: linear-gradient(170deg, rgba(240, 240, 244, 0.72), rgba(230, 230, 236, 0.42)); box-shadow: inset 0 1px 0 rgba(242, 242, 246, 0.9), 0 0 0 1px rgba(40, 43, 52, 0.13), 0 10px 18px -14px rgba(24, 26, 32, 0.45); }
 /* Levels. 1: h1 on the band. 2: an area, with a line across the sheet above it (.ops-area). 3: a title inside a card, with
    a hairline under it. 4: h3, a sub-title. */
 .ops-area { position: relative; }
-.ops-main :is(* + .ops-area):not(.ops-band + .ops-area) { margin-block-start: 0.75rem; padding-block-start: 2rem; border-block-start: 1px solid rgba(12, 60, 45, 0.3); }
-.ops-main :is(* + .ops-area):not(.ops-band + .ops-area)::before { content: ""; position: absolute; inset-block-start: -2px; inset-inline-start: 0; inline-size: 3.5rem; block-size: 3px; border-radius: 2px; background: var(--color-primary-700); }
+.ops-main :is(* + .ops-area):not(.ops-band + .ops-area) { margin-block-start: 0.75rem; padding-block-start: 2rem; border-block-start: 1px solid rgba(40, 43, 52, 0.3); }
+.ops-main :is(* + .ops-area):not(.ops-band + .ops-area)::before { content: ""; position: absolute; inset-block-start: -2px; inset-inline-start: 0; inline-size: 3.5rem; block-size: 3px; border-radius: 2px; background: #0c7355; }
 .ops-main h2.ops-area-title { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.25; font-weight: 800; color: var(--color-ink); text-wrap: balance; }
 .ops-main h2:not(.sr-only, .ops-area-title, .ops-hero *, :is(.fixed, [role="dialog"], [aria-modal="true"], [data-member-preview]) *) { font-family: var(--font-display); font-size: 1.125rem; line-height: 1.35; font-weight: 700; color: var(--color-ink); letter-spacing: 0; }
 .ops-main h3:not(.sr-only, .ops-hero *, :is(.fixed, [role="dialog"], [aria-modal="true"], [data-member-preview]) *) { font-size: 1rem; line-height: 1.4; font-weight: 700; color: var(--color-ink-soft); }
-.ops-main :is(.bg-surface, .bg-surface\/85) > h2:first-child:not(.sr-only, .truncate, :has(+ p), :is(.fixed, [role="dialog"], [aria-modal="true"], [data-member-preview]) *) { padding-block-end: 0.75rem; margin-block-end: 1rem; border-block-end: 1px solid rgba(12, 60, 45, 0.16); }
-/* A regular action on the sheet is tinted green, so it reads as a button and not as one more pale card. */
-.ops-main :is(a, button).bg-surface\/85:is(.text-primary-800, .ops-btn):not(.ops-band *) { background: rgba(9, 99, 68, 0.1); color: var(--color-primary-900); box-shadow: inset 0 0 0 1px rgba(9, 99, 68, 0.34); backdrop-filter: none; }
-.ops-main :is(a, button).bg-surface\/85:is(.text-primary-800, .ops-btn):not(.ops-band *):hover { background: rgba(9, 99, 68, 0.17); }
+.ops-main :is(.bg-surface, .bg-surface\/85) > h2:first-child:not(.sr-only, .truncate, :has(+ p), :is(.fixed, [role="dialog"], [aria-modal="true"], [data-member-preview]) *) { padding-block-end: 0.75rem; margin-block-end: 1rem; border-block-end: 1px solid rgba(40, 43, 52, 0.16); }
+/* A regular action on the sheet has a green edge and green words, so it reads as a button and not as one more pale card. */
+.ops-main :is(a, button).bg-surface\/85:is(.text-primary-800, .ops-btn):not(.ops-band *) { background: linear-gradient(180deg, #f0f0f4, #e4e4ea); color: var(--color-primary-900); box-shadow: inset 0 0 0 1.5px rgba(9, 99, 68, 0.5), 0 6px 12px -8px rgba(24, 26, 32, 0.5); backdrop-filter: none; }
+.ops-main :is(a, button).bg-surface\/85:is(.text-primary-800, .ops-btn):not(.ops-band *):hover { background: #dcdde3; }
 /* Not available yet: a plain grey button with readable words, never a washed-out version of the coloured one. */
-html:has(.ops-canvas):not(:has([data-member-preview])) :is(.ops-main, dialog, [role="dialog"]) button[class*="font-bold"]:disabled:not([role="switch"], [aria-busy="true"], .ops-band *) { opacity: 1; background: rgba(12, 45, 35, 0.09); color: #3f564d; box-shadow: inset 0 0 0 1px rgba(12, 45, 35, 0.2); filter: none; }
+html:has(.ops-canvas):not(:has([data-member-preview])) :is(.ops-main, dialog, [role="dialog"]) button[class*="font-bold"]:disabled:not([role="switch"], [aria-busy="true"], .ops-band *) { opacity: 1; background: rgba(40, 43, 52, 0.1); color: #494d56; box-shadow: inset 0 0 0 1px rgba(40, 43, 52, 0.2); filter: none; }
 /* Main action of a sheet or a dialog: the same gold as on the band. Small buttons (min-h-9: rows, toolbars) and a chosen
    tab or filter are not the main action, so they stay green and a screen does not fill up with gold. */
 html:has(.ops-canvas):not(:has([data-member-preview])) :is(a, button)[class*="from-primary-800"][class*="to-primary-700"]:not(.min-h-9, [aria-pressed="true"], [aria-selected="true"], [aria-expanded="true"]) { background: linear-gradient(180deg, #f6dc78, #e9c24c); color: #2b2016; box-shadow: inset 0 1px 0 #f0cf63, inset 0 0 0 1px rgba(150, 108, 20, 0.45), 0 12px 24px -12px rgba(120, 84, 10, 0.6); }
-.ops-rail { background: var(--ops-wash); color: var(--ops-on); }
-.ops-canvas :is(.ops-rail, .ops-topbar, .ops-band, .ops-tabbar) :focus-visible { outline-color: var(--ops-gold); }
-.ops-rail-scroll { scrollbar-width: thin; scrollbar-color: #3d7a64 transparent; }
-html:has(.ops-canvas) { scrollbar-color: #4f8f78 #104636; }
-html:has(.ops-canvas)::-webkit-scrollbar-track { background: #104636; }
-html:has(.ops-canvas)::-webkit-scrollbar-thumb { background: #3d7a64; }
-.ops-here { color: var(--ops-on); background: rgba(127, 214, 178, 0.18); box-shadow: inset 0 0 0 1px rgba(127, 214, 178, 0.34); }
-.ops-topbar { background: var(--ops-wash); color: var(--ops-on); }
-.ops-band { position: relative; isolation: isolate; background-color: #104636; padding-block-end: 1.5rem; color: var(--ops-on); }
-.ops-band::before { content: ""; position: absolute; z-index: -1; inset-inline-start: 50%; inline-size: var(--ops-main-w); transform: translateX(50%); pointer-events: none; }
-.ops-band::before {
-  inset-block: calc(-1 * var(--ops-pad)) 0;
-  background: var(--ops-wash);
-}
-/* the sheet's rounded top corners */
-.ops-band::after {
-  content: ""; position: absolute; inset-block-start: 100%; inset-inline-start: 50%; inline-size: var(--ops-main-w); block-size: 1.25rem; transform: translateX(50%); pointer-events: none;
-  background: radial-gradient(circle at 0 100%, transparent 1.2rem, var(--ops-wash) 1.25rem) right top / 1.25rem 1.25rem no-repeat, radial-gradient(circle at 100% 100%, transparent 1.2rem, var(--ops-wash) 1.25rem) left top / 1.25rem 1.25rem no-repeat;
-}
+.ops-rail { background: #dfe0e5; }
+.ops-canvas :is(.ops-rail, .ops-topbar, .ops-tabbar) :focus-visible { outline-color: var(--color-primary-700); }
+.ops-band :focus-visible { outline-color: var(--ops-gold); }
+.ops-rail-scroll { scrollbar-width: thin; scrollbar-color: #a3a7b1 transparent; }
+html:has(.ops-canvas) { scrollbar-color: #9ea2ac #d5d7dc; }
+html:has(.ops-canvas)::-webkit-scrollbar-track { background: #d5d7dc; }
+html:has(.ops-canvas)::-webkit-scrollbar-thumb { background: #9ea2ac; }
+.ops-here { color: var(--ops-on); background: var(--ops-here); box-shadow: inset 0 1px 0 rgba(234, 228, 221, 0.28), 0 10px 18px -10px rgba(8, 84, 62, 0.8); }
+/* The bar is real glass: what scrolls under it shows through. The blur sits on its own layer, because a blurred bar would
+   trap the dialogs that open from it. */
+.ops-topbar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ops-pane); box-shadow: var(--ops-pane-edge); backdrop-filter: blur(22px) saturate(1.7); }
+.ops-band { position: relative; isolation: isolate; overflow: clip; padding: 1.25rem; border-radius: 1.375rem; color: var(--ops-on); --color-on-dark-soft: #dcd7d0; background: var(--ops-emerald); box-shadow: inset 0 1px 0 rgba(234, 228, 221, 0.3), 0 30px 50px -28px rgba(8, 84, 62, 0.85), 0 4px 10px -4px rgba(8, 60, 46, 0.4); }
 /* tools on the band are clear glass; the one main action is gold */
-.ops-band-tools :is(a, button):not([class*="from-energy"]) { background: rgba(232, 243, 241, 0.08); color: var(--ops-on); box-shadow: inset 0 0 0 1px rgba(232, 243, 241, 0.22); backdrop-filter: none; }
-.ops-band-tools :is(a, button):not([class*="from-energy"]):hover { background: rgba(232, 243, 241, 0.16); }
+.ops-band-tools :is(a, button):not([class*="from-energy"]) { background: rgba(234, 228, 221, 0.09); color: var(--ops-on); box-shadow: inset 0 0 0 1px rgba(234, 228, 221, 0.24); backdrop-filter: none; }
+.ops-band-tools :is(a, button):not([class*="from-energy"]):hover { background: rgba(234, 228, 221, 0.17); }
 .ops-band-tools :is(a, button)[class*="from-primary-"] { background: linear-gradient(180deg, #f6dc78, #e9c24c); color: #2b2016; box-shadow: inset 0 1px 0 #f0cf63, 0 10px 24px -12px rgba(242, 208, 97, 0.6); }
 .ops-band-tools :is(a, button)[class*="from-primary-"]:hover { background: linear-gradient(180deg, #f0cf63, #efcb5b); }
-.ops-tabbar { background: rgba(11, 48, 36, 0.88); backdrop-filter: blur(18px) saturate(1.4); color: var(--ops-on-2); border-block-start: 1px solid var(--ops-line); }
+.ops-tabbar { background: rgba(232, 233, 238, 0.86); backdrop-filter: blur(20px) saturate(1.6); border-block-start: 1px solid var(--ops-line); }
 /* a dark panel inside the sheet: the one place on a screen that asks to be seen first */
-.ops-hero { color: var(--ops-on); background: linear-gradient(180deg, #14523f, #104636); }
+.ops-hero { color: var(--ops-on); background: var(--ops-petrol); box-shadow: inset 0 1px 0 rgba(234, 228, 221, 0.22), 0 26px 40px -24px rgba(6, 44, 56, 0.8); }
 @media (min-width: 1024px) {
-  .ops-canvas { --ops-pad: 1.75rem; --ops-rail-w: 15.5rem; --ops-main-w: calc(100vw - 2rem - var(--ops-rail-w)); padding: 1rem; }
+  .ops-canvas { --ops-pad: 1.25rem; --ops-rail-w: 15.5rem; padding: 1rem; }
+  .ops-band { padding: 1.5rem 1.75rem; }
   .ops-canvas[data-rail="slim"] { --ops-rail-w: 4.5rem; }
-  .ops-window { display: flex; min-block-size: calc(100dvh - 2rem); border-radius: 1.25rem; overflow: clip; }
-  .ops-rail { inline-size: var(--ops-rail-w); }
+  .ops-window { display: flex; min-block-size: calc(100dvh - 2rem); }
+  .ops-rail { inline-size: var(--ops-rail-w); background: none; }
+  .ops-rail > div { inset-block-start: 1rem; block-size: calc(100dvh - 2rem); border-radius: 1.375rem; background: var(--ops-pane); box-shadow: var(--ops-pane-edge); }
+  .ops-topbar { inset-block-start: 0.5rem; inline-size: calc(100% - 3rem); max-inline-size: 69rem; margin-inline: auto; }
+  .ops-topbar::before { border-radius: 1.125rem; }
   .ops-main { flex: 1 1 0; min-inline-size: 0; }
   /* The a11y launcher avoids pinned obstacles; here the start edge is the rail, so it is parked on the free (end) side. */
   html[data-ops-shell] #ca11y-root .ca11y-fab { inset-inline-start: auto !important; inset-inline-end: 0.125rem !important; inline-size: 2.75rem !important; block-size: 2.75rem !important; }

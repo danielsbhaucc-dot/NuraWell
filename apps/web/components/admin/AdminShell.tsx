@@ -297,7 +297,7 @@ export function AdminShell({
                 <img src="/brand/nurawell-symbol.svg" alt="NuraWell" width={26} height={26} className="size-6.5" draggable={false} />
               </span>
               <span className={cn('flex min-w-0 flex-col gap-0.5', sidebarCollapsed && 'lg:hidden')}>
-                <NuraWellLogo tone="dark" size="sm" accessibleLabel="NuraWell" />
+                <NuraWellLogo tone="light" size="sm" accessibleLabel="NuraWell" />
                 <span className="text-[13px] font-semibold text-on-dark-soft">לוח הניהול</span>
               </span>
             </Link>
