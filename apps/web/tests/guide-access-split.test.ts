@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { splitGuideEnrollments, type GuideAccessType } from '../lib/guides/access';
+import { openChapters, splitGuideEnrollments, type GuideAccessType } from '../lib/guides/access';
 
 const day = 86_400_000;
 const at = (ms: number) => new Date(Date.now() + ms).toISOString();
@@ -26,6 +26,10 @@ describe('which guides a member has', () => {
     expect(count(row({ course: course({ is_published: false }) }))).toEqual([0, 0]);
     expect(count(row({ course: course({ unlock_at: at(day) }) }))).toEqual([0, 0]);
     expect(count(row({ course: null }))).toEqual([0, 0]);
+  });
+  it('a chapter still in work is not counted', () => {
+    expect(openChapters([{ id: 'a', is_published: true }, { id: 'b', is_published: false }, { id: 'c', is_published: null }]).map((l) => l.id)).toEqual(['a', 'c']);
+    expect(openChapters(null)).toEqual([]);
   });
   it('accepts the joined course as an array, and no rows', () => {
     expect(count(row({ course: [course()] }))).toEqual([1, 0]);

@@ -52,6 +52,10 @@ export function canAccessGuide(
   return isEnrollmentActive(enrollment);
 }
 
+/** The chapters a member can open. Every count and percentage uses this list, so a chapter still in work never changes one. */
+export const openChapters = <L extends { is_published?: boolean | null }>(lessons: readonly L[] | null | undefined): L[] =>
+  (lessons ?? []).filter((l) => l.is_published !== false);
+
 type WithCourse<C> = GuideEnrollmentRow & { course: C | C[] | null };
 
 /**

@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Role } from '@platform/content-engine';
 import { aiFeatureLabel } from '@/lib/admin/cost-model';
 import { meteredFetch, withAiUsage, withDefaultAiFeature } from '@/lib/ai/usage-meter';
 
@@ -33,6 +34,11 @@ describe('AI spending names', () => {
     const names = recordedNames();
     expect(names.length).toBeGreaterThan(30);
     expect(names.filter((n) => !/[א-ת]/.test(aiFeatureLabel(n)))).toEqual([]);
+  });
+
+  it('names every role of the lesson engine', () => {
+    const roles = Object.keys({ researcher: 1, writer: 1, grounding: 1, second: 1, clarity: 1, editor: 1, judge: 1, auditor: 1 } satisfies Record<Role, 1>);
+    expect(roles.filter((r) => !/[א-ת]/.test(aiFeatureLabel(`content-engine:${r}`)))).toEqual([]);
   });
 
   it('shows an unknown name as recorded, and calls without a name as such', () => {

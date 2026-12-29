@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { readClaims, readQueries, type Ask, type LessonDraft, type Source, type StoredCard } from '@platform/content-engine';
 import { autoLesson, checkStage, readOfficialPage, researchStage, writeStage } from '@/lib/journey/content-produce';
+import { contentDraftBody } from '@/lib/journey/content-draft-body';
 import { CONTENT_STANDARD } from '@/lib/journey/content-standard';
 import { buildStepImportPlan } from '@/lib/journey/step-import';
 import { permissionFor } from '@/lib/platform/route-permissions';
@@ -29,6 +30,15 @@ describe('research', () => {
     expect(out.card.claims[1]!.strength).toBe('moderate'); // one trial never carries "strong"
     expect(out.card.sources).toEqual([expect.objectContaining({ id: 'pmid-1', by: 'Levi', year: '2020' }), expect.objectContaining({ id: 'pmid-2' })]);
     expect(JSON.stringify(out.card)).not.toContain('"text":"Walking'); // the study's own text is not kept
+    // the route must take back the card it gave, also after the approved facts were added to it
+    const accepts = (card: unknown) => contentDraftBody.safeParse({ stage: 'write', card }).success;
+    expect(accepts(out.card)).toBe(true);
+    expect(accepts({ ...out.card, facts: [{ claim: 'c1', text: 'הליכה אחרי ארוחה עוזרת' }] })).toBe(true);
+    expect(accepts({ ...out.card, extra: 1 })).toBe(false);
+  });
+  it.each(['calm-meal', 'protein-breakfast'])('the route takes the stored card of %s', (dir) => {
+    const card: unknown = JSON.parse(readFileSync(join(__dirname, '../../../content', dir, 'card.json'), 'utf8'));
+    expect(contentDraftBody.safeParse({ stage: 'write', card }).error?.issues).toBeUndefined();
   });
   it.each([
     ['one source is not enough', researcher([good[0]]), library()],

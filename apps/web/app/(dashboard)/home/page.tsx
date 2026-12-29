@@ -6,7 +6,7 @@ import { buildDailyStep, loadDailyStepInputs } from '@/lib/module-api/agent/lib-
 import { isSensitiveMentalState, isStrategyRecent } from '@/lib/module-api/agent/lib-ai-mentorship-is-sensitive-state';
 import { fetchUserMentorshipStrategy } from '@/lib/module-api/agent/lib-ai-mentorship-persist-strategy';
 import { israelDateKey } from '@/lib/module-api/journey/lib-tasks';
-import { splitGuideEnrollments, type GuideAccessType } from '@/lib/module-api/journey/lib-guides-access';
+import { openChapters, splitGuideEnrollments, type GuideAccessType } from '@/lib/module-api/journey/lib-guides-access';
 import { fetchSosContext } from '@/lib/module-api/agent/lib-ai-guardian-sos-memory';
 import { createAdminClient } from '../../../lib/supabase/admin';
 import { firstNameFromFull } from '@/lib/module-api/auth-signup/lib-onboarding-profile-summary-rows';
@@ -30,7 +30,7 @@ export default async function HomePage() {
   interface RawCourseRow {
     is_published: boolean | null;
     unlock_at: string | null;
-    lessons: { id: string }[];
+    lessons: { id: string; is_published: boolean | null }[];
   }
   interface RawEnrollmentRow {
     course_id: string;
@@ -55,7 +55,7 @@ export default async function HomePage() {
   ] = await Promise.all([
     supabase
       .from('enrollments')
-      .select('course_id, is_active, access_type, trial_ends_at, course:courses(is_published, unlock_at, lessons(id))')
+      .select('course_id, is_active, access_type, trial_ends_at, course:courses(is_published, unlock_at, lessons(id, is_published))')
       .eq('user_id', user.id)
       .eq('is_active', true),
     supabase.from('lesson_progress').select('lesson_id, is_completed').eq('user_id', user.id),
@@ -76,7 +76,7 @@ export default async function HomePage() {
   let progressSum = 0;
   for (const { course } of openGuides) {
     activeCoursesCount++;
-    const lessons = course.lessons || [];
+    const lessons = openChapters(course.lessons);
     const total = lessons.length || 1;
     const done = lessons.filter((l) => completedLessonIds.has(l.id)).length;
     progressSum += Math.round((done / total) * 100);

@@ -4,7 +4,7 @@ import { createClient } from '../../../lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { CoursesClientWrapper } from '../../../components/course/CoursesClientWrapper';
 import type { CourseWithProgress } from '../../../lib/types/course';
-import { canAccessGuide, type GuideCourseRow, type GuideEnrollmentRow } from '../../../lib/guides/access';
+import { canAccessGuide, openChapters, type GuideCourseRow, type GuideEnrollmentRow } from '../../../lib/guides/access';
 import { computeGuideProgress } from '../../../lib/guides/progress';
 
 export const dynamic = 'force-dynamic';
@@ -90,7 +90,7 @@ export default async function CoursesPage() {
       const enrollment = e as GuideEnrollmentRow;
       if (!canAccessGuide(courseRow, enrollment)) return null;
 
-      const lessons = (course.lessons || []).filter((l) => l.is_published !== false);
+      const lessons = openChapters(course.lessons);
       const summary = computeGuideProgress(
         { id: course.id, title: course.title, description: course.description },
         lessons.map((l) => ({ id: l.id, title: l.title ?? '', sort_order: l.sort_order ?? 0 })),
