@@ -12,6 +12,7 @@ import {
   mentionsReminderKeyword,
 } from '@/lib/module-api/reminders/lib-ai-almog-commitments-extract-commitments';
 import { persistCommitmentExtraction } from '@/lib/module-api/reminders/lib-ai-almog-commitments-persist';
+import { withAiUser } from '@/lib/ai/usage-meter';
 import { workflowPublicBaseUrl } from '@/lib/module-api/reminders/lib-workflows-resolve-workflow-public-url';
 
 /**
@@ -82,7 +83,7 @@ export async function POST(request: Request) {
 
   let extraction;
   try {
-    extraction = await extractAlmogCommitments({ userMessage, assistantMessage });
+    extraction = await withAiUser(user.id, 'commitment_extraction', () => extractAlmogCommitments({ userMessage, assistantMessage }));
   } catch (e) {
     return NextResponse.json({
       stage: 'extract_failed',

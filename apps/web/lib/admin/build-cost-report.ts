@@ -61,7 +61,8 @@ export interface AggregateCostReport {
   /** measured AI with no user (crons/batch), total for the window */
   sharedTotalUsd: number;
   /** AI cost by feature and model (measured) */
-  byFeature: Array<{ feature: string; model: string; usd: number; calls: number }>;
+  /** `characters` only for voice (ElevenLabs), which is paid by a monthly plan and not per call */
+  byFeature: Array<{ feature: string; model: string; usd: number; calls: number; characters?: number }>;
   /** טופ-משתמשים יקרים, ממוין יורד. */
   topUsers: UserCostRow[];
   /** כל המשתמשים עם עלות מחושבת בחלון הזמן, כולל 0$. */
@@ -135,7 +136,7 @@ interface VideoRow {
   estimated_seconds: number | null;
 }
 
-type UsageRow = { user_id: string | null; created_at: string; feature: string; model: string | null; cost_usd: number | string };
+type UsageRow = { user_id: string | null; created_at: string; feature: string; model: string | null; cost_usd: number | string; prompt_tokens?: number | null };
 const isNotifyFeature = (f: string) => f.startsWith('notify:');
 /** Metered features that are the chat reply itself; every other feature is background work. */
 const isChatFeature = (f: string) => f === 'chat' || f === 'chat_cheap';
@@ -344,7 +345,7 @@ export async function buildAggregateCostReport(
   const [profilesRes, usageRows, chatRows, notifRows, videoRows] = await Promise.all([
     admin.from('profiles').select('id, full_name'),
     fetchAllRows<UsageRow>((from, to) =>
-      admin.from('ai_usage_events').select('user_id, created_at, feature, model, cost_usd').gte('created_at', sinceIso).range(from, to)
+      admin.from('ai_usage_events').select('user_id, created_at, feature, model, cost_usd, prompt_tokens').gte('created_at', sinceIso).range(from, to)
     ),
     fetchAllRows<ChatRow>((from, to) =>
       admin
@@ -399,13 +400,14 @@ export async function buildAggregateCostReport(
 
   const measured = usageRows.length > 0;
   let sharedTotalUsd = 0;
-  const featMap = new Map<string, { feature: string; model: string; usd: number; calls: number }>();
+  const featMap = new Map<string, AggregateCostReport['byFeature'][number]>();
   for (const u of usageRows) {
     const c = Number(u.cost_usd) || 0;
     const k = `${u.feature}|${u.model ?? '?'}`;
     const f = featMap.get(k) ?? { feature: u.feature, model: u.model ?? '?', usd: 0, calls: 0 };
     f.usd += c;
     f.calls += 1;
+    if (u.model?.startsWith('elevenlabs/')) f.characters = (f.characters ?? 0) + (u.prompt_tokens ?? 0);
     featMap.set(k, f);
     if (!u.user_id) {
       sharedTotalUsd += c;

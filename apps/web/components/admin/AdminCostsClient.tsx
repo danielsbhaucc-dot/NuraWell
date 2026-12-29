@@ -55,7 +55,7 @@ type AggregateResp = {
   users: CostUserRow[];
   measured?: boolean;
   sharedTotalUsd?: number;
-  byFeature?: { feature: string; model: string; usd: number; calls: number }[];
+  byFeature?: SpendRow[];
   trend?: { day: string; usd: number; active: number }[];
   fixedMonthly?: { item: string; plan: string; usd: number }[];
 };
@@ -143,7 +143,7 @@ function BreakdownBars({ b }: { b: Breakdown }) {
   );
 }
 
-type SpendRow = { feature: string; model: string; usd: number; calls: number };
+type SpendRow = { feature: string; model: string; usd: number; calls: number; characters?: number };
 
 /** Every metered AI action, dearest first. The bottom line is the sum of the rows above it. */
 function AiSpendTable({ rows, days }: { rows: SpendRow[]; days: number }) {
@@ -165,9 +165,10 @@ function AiSpendTable({ rows, days }: { rows: SpendRow[]; days: number }) {
               <th scope="row" className="min-w-0 py-2 text-start font-semibold text-ink">
                 <bdi className="block break-words">{aiFeatureLabel(r.feature)}</bdi>
                 <bdi dir="ltr" className="block break-all text-end text-xs font-normal text-ink-soft">{r.model}</bdi>
+                {r.characters === undefined ? null : <span className="block text-xs font-normal text-ink-soft">{r.characters.toLocaleString('he-IL')} תווים</span>}
               </th>
               <td className="py-2 ps-3 text-end tabular-nums text-ink">{r.calls.toLocaleString('he-IL')}</td>
-              <td className="py-2 ps-3 text-end font-semibold tabular-nums text-ink"><bdi>{usd(r.usd)}</bdi></td>
+              <td className="py-2 ps-3 text-end font-semibold tabular-nums text-ink">{r.characters === undefined ? <bdi>{usd(r.usd)}</bdi> : 'במנוי'}</td>
             </tr>
           ))}
         </tbody>

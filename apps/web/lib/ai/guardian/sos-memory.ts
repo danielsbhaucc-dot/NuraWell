@@ -7,7 +7,7 @@ import {
 } from '@/lib/module-api/reminders/lib-ai-almog-commitments-intervention-engine';
 import { normalizeFrictionCategory, normalizeStrategyType, type FrictionCategory, type StrategyType } from '@/lib/module-api/reminders/lib-ai-almog-commitments-friction';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
-import { withDefaultAiFeature } from '@/lib/ai/usage-meter';
+import { withAiUser } from '@/lib/ai/usage-meter';
 import { loadNotifySafety } from '@/lib/module-api/notifications/lib-notifications-notify-safety';
 import type { SosIntervention } from './sos';
 import { buildSosInterventionFromPivot, pickSosFallback, withTimeout } from './sos';
@@ -530,7 +530,7 @@ export async function executeSosFlow(params: {
   if (!proven || params.note) {
     try {
       const pivot = await withTimeout(
-        withDefaultAiFeature('sos_support', () => generateBlockerPivot({
+        withAiUser(params.userId, 'sos_support', () => generateBlockerPivot({
           description: buildSosDescription({ focusTask: params.focusTask, category }),
           category: params.trigger,
           currentStrategy: params.pivotFromLabel ?? null,
