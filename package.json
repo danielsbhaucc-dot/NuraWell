@@ -34,6 +34,7 @@
     "postcss": "^8.5.29",
     "joi": "18.3.1",
     "fast-xml-parser": "^5.12.1",
-    "dompurify": "^3.5.1"
+    "dompurify": "^3.5.1",
+    "parse5": "^8.1.1"
   }
 }
