@@ -73,7 +73,7 @@ describe('connection status', () => {
     vi.stubEnv('UPSTASH_VECTOR_REST_TOKEN', 't');
     vi.stubEnv('UPSTASH_SYSTEM_VECTOR_REST_URL', 'https://system.test');
     vi.stubEnv('UPSTASH_SYSTEM_VECTOR_REST_TOKEN', 't');
-    vi.stubGlobal('fetch', async (u: string) => new Response('nope', { status: String(u).startsWith('https://system.test') ? 401 : 200 }));
+    vi.stubGlobal('fetch', async (u: string) => new Response('nope', { status: new URL(u).hostname === 'system.test' ? 401 : 200 }));
     expect(await (await status(new Request('https://ops.test/x'))).json()).toMatchObject({ ok: false, upstash_reachable: true, system_env_configured: true, system_reachable: false });
   });
 });

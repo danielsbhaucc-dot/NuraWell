@@ -102,10 +102,12 @@ export async function syncKnowledgeVectorsForRow(
   return { chunkCount: result.chunkCount };
 }
 
+/** Each character is escaped once for LIKE and once more for the quoted PostgREST value, in a single pass. */
+const SEARCH_ESCAPES: Record<string, string> = { '\\': '\\\\\\\\', '%': '\\\\%', _: '\\\\_', '"': '\\"' };
+
 /** PostgREST `or` filter for the list search. Quoted, because a comma or parenthesis in the term is syntax there. */
 export function knowledgeSearchFilter(term: string): string {
-  const like = term.trim().replace(/[\\%_]/g, '\\$&');
-  const quoted = `"%${like.replace(/[\\"]/g, '\\$&')}%"`;
+  const quoted = `"%${term.trim().replace(/[\\%_"]/g, (c) => SEARCH_ESCAPES[c]!)}%"`;
   return `title.ilike.${quoted},body.ilike.${quoted}`;
 }
 
