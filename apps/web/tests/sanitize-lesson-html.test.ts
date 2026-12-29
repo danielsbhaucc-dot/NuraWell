@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { sanitizeLessonHtml } from '../lib/sanitize-lesson-html';
+import { sanitizeLessonHtml, sanitizeSvg } from '../lib/sanitize-lesson-html';
 
 describe('sanitizeLessonHtml — blocks XSS vectors', () => {
   it('strips <script> blocks', () => {
@@ -70,5 +70,11 @@ describe('sanitizeLessonHtml — preserves legitimate content', () => {
     expect(sanitizeLessonHtml(null)).toBe('');
     expect(sanitizeLessonHtml(undefined)).toBe('');
     expect(sanitizeLessonHtml('')).toBe('');
+  });
+
+  it('keeps the content when an emoji was cut in half', () => {
+    const half = String.fromCharCode(0xdc00);
+    expect(sanitizeLessonHtml(`<p>שלום ${half}${half} 😀</p>`)).toBe('<p>שלום \ufffd\ufffd 😀</p>');
+    expect(sanitizeSvg(`<svg><path d="M0 0"></path><text>${half}${half}</text></svg>`)).toContain('<path');
   });
 });
