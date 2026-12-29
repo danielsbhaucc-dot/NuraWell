@@ -1,4 +1,5 @@
 import { AI_MODELS, groq, openrouter } from '@/lib/module-api/agent/lib-ai-client';
+import { withDefaultAiFeature } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import { isGroqLaneAvailable } from '@/lib/module-api/agent/lib-ai-groq-compat';
 import { aiErrorHebrew, withHebrewRetry } from '@/lib/text/ai-hebrew';
 
@@ -141,7 +142,7 @@ ${params.sourceText.slice(0, MAX_SOURCE_CHARS)}`;
 
   if (process.env.OPENROUTER_API_KEY?.trim()) {
     try {
-      const completion = await openrouter.chat.completions.create({
+      const completion = await withDefaultAiFeature('research_scan', () => openrouter.chat.completions.create({
         model: openrouterModel,
         temperature: 0.15,
         max_tokens: 1000,
@@ -150,7 +151,7 @@ ${params.sourceText.slice(0, MAX_SOURCE_CHARS)}`;
           { role: 'system', content: system },
           { role: 'user', content: user },
         ],
-      }, { timeout: LLM_TIMEOUT_MS, maxRetries: 0 });
+      }, { timeout: LLM_TIMEOUT_MS, maxRetries: 0 }));
       const content = completion.choices[0]?.message?.content ?? '{}';
       return {
         result: normalizeScanResult(JSON.parse(pickJsonObject(content))),
@@ -166,7 +167,7 @@ ${params.sourceText.slice(0, MAX_SOURCE_CHARS)}`;
     throw new Error('חסר OPENROUTER_API_KEY או GROQ_API_KEY לסריקת מחקרים');
   }
 
-  const completion = await groq.chat.completions.create({
+  const completion = await withDefaultAiFeature('research_scan', () => groq.chat.completions.create({
     model: groqModel,
     temperature: 0.1,
     max_tokens: 1000,
@@ -175,7 +176,7 @@ ${params.sourceText.slice(0, MAX_SOURCE_CHARS)}`;
       { role: 'system', content: system },
       { role: 'user', content: user },
     ],
-  }, { timeout: LLM_TIMEOUT_MS, maxRetries: 0 });
+  }, { timeout: LLM_TIMEOUT_MS, maxRetries: 0 }));
   const content = completion.choices[0]?.message?.content ?? '{}';
   return {
     result: normalizeScanResult(JSON.parse(pickJsonObject(content))),

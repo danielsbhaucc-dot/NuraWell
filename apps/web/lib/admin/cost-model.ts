@@ -207,3 +207,77 @@ export interface CostBreakdown {
 export function emptyBreakdown(): CostBreakdown {
   return { chatUsd: 0, backgroundUsd: 0, notificationsUsd: 0, videoUsd: 0, sharedUsd: 0, totalUsd: 0 };
 }
+
+/** Hebrew names for the `feature` of each metered AI call (costs screen). A new feature gets a line here. */
+const AI_FEATURE_LABELS: Record<string, string> = {
+  chat: 'שיחה עם אלמוג',
+  chat_cheap: 'שיחה עם אלמוג, הודעות קצרות',
+  chat_router: 'הנתב: בחירת המודל לשיחה',
+  chat_session_title: 'כותרת לשיחה',
+  chat_session_close: 'סיכום בסוף שיחה',
+  chat_periodic_summary: 'סיכום תקופתי של השיחות',
+  chat_turn_summary: 'סיכום תור בשיחה',
+  almog_context_condenser: 'קיצור ההקשר לשיחה',
+  almog_reply_qc: 'בקרת איכות על תשובות אלמוג',
+  almog_notify_qc: 'בקרת איכות על התראות',
+  almog_notify_learn: 'למידה מהתראות קודמות',
+  almog_task_merge: 'איחוד משימות כפולות',
+  almog_blockers: 'חסמים והצעות פתרון',
+  blocker_options: 'חסמים: הצעת אפשרויות',
+  blocker_pivot: 'חסמים: הצעת צעד חלופי',
+  commitment_extraction: 'זיהוי התחייבויות מהשיחה',
+  sos_support: 'כפתור SOS',
+  memory_dossier: 'זיכרון: תיק אישי',
+  memory_ingest: 'זיכרון: שמירת עובדות',
+  memory_consolidation: 'זיכרון: איחוד וסידור',
+  insight_extraction: 'הפקת תובנות מהשיחות',
+  mentorship_strategy: 'אסטרטגיית ליווי אישית',
+  program_orchestrator: 'בניית תוכנית אישית',
+  journey_next_step: 'הצעד הבא במסע',
+  dashboard_brief: 'כרטיס אלמוג בדף הבית',
+  trend_insights: 'תובנות על מגמות',
+  lesson_feedback: 'משוב על שיעור',
+  onboarding_chat: 'שיחת היכרות',
+  challenge_interview: 'ריאיון פתיחה לאתגר',
+  landing_chat: 'שיחת הדגמה בדף הנחיתה',
+  journey_agent: 'סוכן בניית המסע',
+  journey_ai_generate: 'יצירת מסע עם AI',
+  guide_ai_generate: 'יצירת מדריך עם AI',
+  step_ai_fill: 'מילוי שיעור עם AI',
+  research_scan: 'סריקת מחקר',
+  image_alt_text: 'תיאור תמונה לנגישות',
+  gideon_chat: 'שיחה עם גדעון',
+  gideon_digest: 'הסיכום של גדעון',
+  access_audit: 'ביקורת גישה',
+  media_provenance_ai: 'בדיקת מקור של מדיה',
+  receipts_parse_ai: 'קריאת קבלות',
+  embeddings: 'אינדקס לחיפוש ידע',
+  'cron:ceo-digest': 'הסיכום של גדעון, משימה יומית',
+  'cron:guide-companion': 'ליווי במדריכים',
+  'cron:memory-pipeline': 'זיכרון: עיבוד לילי',
+  'cron:memory-consolidation': 'זיכרון: איחוד לילי',
+  'cron:chat-periodic-summaries': 'סיכומי שיחות, משימה קבועה',
+  'cron:auto-close-chat-sessions': 'סגירת שיחות ישנות',
+  'cron:almog-reminders/deliver': 'שליחת תזכורות',
+  'notify:master': 'התראות יומיות',
+  'notify:guardian': 'התראות לפני נפילה',
+  'notify:almog-agent': 'החלטות הסוכן של אלמוג',
+  'notify:habit-checkpoints': 'התראות על הרגלים',
+  'notify:onboarding-check-ins': 'התראות היכרות',
+  'notify:passive-presence': 'התראות למי שלא נכנס',
+  'notify:cron-ops': 'התראות תפעול',
+  'notify:life-context': 'התראות לפי מה שקורה בחיים',
+  'notify:task-celebration': 'ברכה על השלמת משימה',
+  'workflow:habit-checkpoint': 'בדיקת הרגל',
+  'workflow:journey-nudge': 'תזכורת להמשיך במסע',
+  'workflow:onboarding-check-in': 'בדיקת שלום אחרי היכרות',
+  'workflow:task-followup': 'מעקב אחרי משימה',
+};
+
+/** Unknown names stay visible as they were recorded, so new spending is never hidden behind a general word. */
+export function aiFeatureLabel(feature: string): string {
+  const known = AI_FEATURE_LABELS[feature];
+  if (known) return known;
+  if (feature === 'unknown' || feature.startsWith('untagged:')) return 'פעולה שנרשמה בלי שם';
+  return feature;
+}

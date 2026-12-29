@@ -4,6 +4,7 @@ import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
 import { readJsonBody } from '@/lib/api/json-request';
 import { AI_MODELS, groq, openrouter } from '@/lib/module-api/agent/lib-ai-client';
+import { withDefaultAiFeature } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import { syncGuideToAlmogKnowledge } from '@/lib/module-api/journey/lib-guides-sync-knowledge';
 import { downloadStockImage } from '@/lib/module-api/site-content/lib-media-stock-image-download';
 import { optimizeImageToWebP } from '@/lib/module-api/site-content/lib-media-image-optimization';
@@ -91,13 +92,13 @@ type LlmAnswer = { text: string; provider: string; model: string };
 
 async function askModel(provider: 'openrouter' | 'groq', model: string, prompt: string, timeout: number): Promise<LlmAnswer> {
   const client = provider === 'openrouter' ? openrouter : groq;
-  const res = await client.chat.completions.create({
+  const res = await withDefaultAiFeature('guide_ai_generate', () => client.chat.completions.create({
     model,
     temperature: 0.4,
     max_tokens: 16000, // reasoning models spend part of the budget thinking — headroom avoids truncated JSON
     response_format: { type: 'json_object' },
     messages: [{ role: 'user', content: prompt }],
-  }, { timeout, maxRetries: 0 });
+  }, { timeout, maxRetries: 0 }));
   return { text: res.choices[0]?.message?.content ?? '', provider, model };
 }
 

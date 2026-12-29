@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { openrouter } from '@/lib/module-api/agent/lib-ai-client';
+import { withDefaultAiFeature } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import { modelSlug } from '@/lib/module-api/agent/lib-ai-models';
 import { withHebrewRetry } from '@/lib/text/ai-hebrew';
 
@@ -22,7 +23,7 @@ export async function generateAltTextForImage(input: {
 }
 
 async function askForAlt(imageUrl: string, prompt: string): Promise<string> {
-  const completion = await openrouter.chat.completions.create({
+  const completion = await withDefaultAiFeature('image_alt_text', () => openrouter.chat.completions.create({
     model: modelSlug('altText'),
     temperature: 0.2,
     max_tokens: 400,
@@ -47,7 +48,7 @@ async function askForAlt(imageUrl: string, prompt: string): Promise<string> {
         ],
       },
     ],
-  }, { timeout: TIMEOUT_MS, maxRetries: 0 });
+  }, { timeout: TIMEOUT_MS, maxRetries: 0 }));
 
   const alt = completion.choices[0]?.message?.content?.trim();
   if (!alt) throw new Error('לא התקבל טקסט חלופי מהמודל');

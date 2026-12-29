@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { AI_MODELS, groq, openrouter } from '@/lib/module-api/agent/lib-ai-client';
+import { withDefaultAiFeature } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import { modelSlug } from '@/lib/module-api/agent/lib-ai-models';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { readJsonBody } from '@/lib/api/json-request';
@@ -155,7 +156,7 @@ async function runClarificationLLM(payload: {
   const call = async (provider: 'openrouter' | 'groq') => {
     const model = provider === 'openrouter' ? openrouterModel : groqModel;
     const client = provider === 'openrouter' ? openrouter : groq;
-    const completion = await client.chat.completions.create({
+    const completion = await withDefaultAiFeature('step_ai_fill', () => client.chat.completions.create({
       model,
       temperature: 0.25,
       max_tokens: 3000,
@@ -165,7 +166,7 @@ async function runClarificationLLM(payload: {
         { role: 'user', content: userContent },
       ],
       // maxDuration is 60s: a slow main model must leave room for the backup
-    }, { timeout: 26_000, maxRetries: 0 });
+    }, { timeout: 26_000, maxRetries: 0 }));
     const content = completion.choices[0]?.message?.content ?? '{}';
     const parsed = JSON.parse(pickJsonObject(content)) as Record<string, unknown>;
     const statusRaw = str(parsed.status, 32);

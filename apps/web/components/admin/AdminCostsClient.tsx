@@ -19,6 +19,7 @@ import { OpsPageHeader } from '@/components/admin/OpsPageHeader';
 import { opsGlassBtnClass, opsGlassBtnPrimaryClass } from '@/components/admin/OpsPanel';
 import { AdminCostLedger } from '@/components/admin/AdminCostLedger';
 import { AdminChatRoutingPanel } from '@/components/admin/AdminChatRoutingPanel';
+import { aiFeatureLabel } from '@/lib/admin/cost-model';
 
 type Breakdown = {
   chatUsd: number;
@@ -138,6 +139,46 @@ function BreakdownBars({ b }: { b: Breakdown }) {
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+type SpendRow = { feature: string; model: string; usd: number; calls: number };
+
+/** Every metered AI action, dearest first. The bottom line is the sum of the rows above it. */
+function AiSpendTable({ rows, days }: { rows: SpendRow[]; days: number }) {
+  const total = rows.reduce((t, r) => ({ usd: t.usd + r.usd, calls: t.calls + r.calls }), { usd: 0, calls: 0 });
+  return (
+    <div className="rounded-3xl bg-surface p-4 ring-1 ring-hairline/70 shadow-float sm:p-5">
+      <h2 id="ai-spend-title" className="mb-3">ה-AI לפי פעולה ומודל</h2>
+      <table aria-labelledby="ai-spend-title" className="w-full text-sm">
+        <thead>
+          <tr className="text-xs text-ink-soft">
+            <th scope="col" className="pb-2 text-start font-semibold">פעולה ומודל</th>
+            <th scope="col" className="pb-2 ps-3 text-end font-semibold">קריאות</th>
+            <th scope="col" className="pb-2 ps-3 text-end font-semibold">עלות</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={`${r.feature}|${r.model}`} className="border-t border-hairline/60 align-top">
+              <th scope="row" className="min-w-0 py-2 text-start font-semibold text-ink">
+                <bdi className="block break-words">{aiFeatureLabel(r.feature)}</bdi>
+                <bdi dir="ltr" className="block break-all text-end text-xs font-normal text-ink-soft">{r.model}</bdi>
+              </th>
+              <td className="py-2 ps-3 text-end tabular-nums text-ink">{r.calls.toLocaleString('he-IL')}</td>
+              <td className="py-2 ps-3 text-end font-semibold tabular-nums text-ink"><bdi>{usd(r.usd)}</bdi></td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr className="border-t-2 border-hairline text-ink">
+            <th scope="row" className="pt-3 text-start font-semibold">סך הכול AI ב-{days} ימים</th>
+            <td className="pt-3 ps-3 text-end font-semibold tabular-nums">{total.calls.toLocaleString('he-IL')}</td>
+            <td className="pt-3 ps-3 text-end font-semibold tabular-nums"><bdi>{usd(total.usd)}</bdi></td>
+          </tr>
+        </tfoot>
+      </table>
     </div>
   );
 }
@@ -292,32 +333,7 @@ export function AdminCostsClient() {
             </div>
           ) : null}
 
-          {agg.byFeature?.length ? (
-            <div className="rounded-3xl bg-surface p-4 ring-1 ring-hairline/70 shadow-float sm:p-5">
-              <h2 className="mb-3">ה-AI לפי פעולה ומודל</h2>
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="text-start text-xs font-semibold text-ink-soft">
-                    <th scope="col" className="pb-1.5 text-start font-semibold">פעולה ומודל</th>
-                    <th scope="col" className="pb-1.5 ps-3 text-end font-semibold">קריאות</th>
-                    <th scope="col" className="pb-1.5 ps-3 text-end font-semibold">עלות</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {agg.byFeature.slice(0, 15).map((f) => (
-                    <tr key={`${f.feature}|${f.model}`} className="border-t border-hairline/60 align-top">
-                      <td className="min-w-0 py-2">
-                        <span className="block break-all text-end font-mono text-ink" dir="ltr">{f.feature}</span>
-                        <span className="block break-all text-end font-mono text-ink-soft" dir="ltr">{f.model}</span>
-                      </td>
-                      <td className="py-2 ps-3 text-end tabular-nums">{f.calls.toLocaleString('he-IL')}</td>
-                      <td className="py-2 ps-3 text-end font-bold tabular-nums"><bdi>{usd(f.usd)}</bdi></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : null}
+          {agg.byFeature?.length ? <AiSpendTable rows={agg.byFeature} days={agg.days} /> : null}
 
           {agg.fixedMonthly?.length ? (
             <div className="rounded-3xl bg-surface p-4 ring-1 ring-hairline/70 shadow-float sm:p-5">

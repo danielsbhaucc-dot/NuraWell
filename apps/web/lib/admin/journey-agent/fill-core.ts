@@ -1,6 +1,7 @@
 /** Journey-step fill core (moved from the ai-fill route so the admin agent can reuse it). */
 import { z } from 'zod';
 import { AI_MODELS, groq, openrouter } from '@/lib/module-api/agent/lib-ai-client';
+import { withDefaultAiFeature } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import { modelSlug } from '@/lib/module-api/agent/lib-ai-models';
 import { scanResearchSource } from '@/lib/admin/research-scan';
 import { findForeignScript } from '@/lib/text/hebrew-guard';
@@ -488,7 +489,7 @@ export async function chatJson(
 
   if (process.env.OPENROUTER_API_KEY?.trim()) {
     try {
-      const completion = await openrouter.chat.completions.create({
+      const completion = await withDefaultAiFeature('step_ai_fill', () => openrouter.chat.completions.create({
         model: openrouterModel,
         temperature: opts.temperature,
         max_tokens: opts.maxTokens,
@@ -497,7 +498,7 @@ export async function chatJson(
           { role: 'system', content: system },
           { role: 'user', content: user },
         ],
-      }, { timeout: budgetMs, maxRetries: 0 });
+      }, { timeout: budgetMs, maxRetries: 0 }));
       return {
         content: completion.choices[0]?.message?.content ?? '{}',
         model: openrouterModel,
@@ -517,7 +518,7 @@ export async function chatJson(
   // the backup gets what is left of the same budget, so a slow main model cannot double the wait
   const leftMs = budgetMs - (Date.now() - startedAt);
   if (leftMs < 5_000) throw new Error('המודל לא ענה בזמן. כדאי לנסות שוב, או לקצר את הטקסט.');
-  const completion = await groq.chat.completions.create({
+  const completion = await withDefaultAiFeature('step_ai_fill', () => groq.chat.completions.create({
     model: groqModel,
     temperature: opts.temperature,
     max_tokens: opts.maxTokens,
@@ -526,7 +527,7 @@ export async function chatJson(
       { role: 'system', content: system },
       { role: 'user', content: user },
     ],
-  }, { timeout: leftMs, maxRetries: 0 });
+  }, { timeout: leftMs, maxRetries: 0 }));
   return {
     content: completion.choices[0]?.message?.content ?? '{}',
     model: groqModel,

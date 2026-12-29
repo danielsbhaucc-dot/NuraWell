@@ -6,6 +6,7 @@ import { hebrewAddressingRule, type HebrewGender } from '@/lib/module-api/agent/
  */
 
 import { openrouter } from '@/lib/module-api/agent/lib-ai-client';
+import { withDefaultAiFeature } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import { MEMORY_EXTRACTION_MODEL_OPENROUTER } from '@/lib/module-api/agent/lib-ai-rag-config';
 import {
   NO_SAFETY,
@@ -311,7 +312,7 @@ export async function generateBlockerOptions(
     .join('\n\n');
 
   try {
-    const completion = await openrouter.chat.completions.create({
+    const completion = await withDefaultAiFeature('blocker_options', () => openrouter.chat.completions.create({
       model: MEMORY_EXTRACTION_MODEL_OPENROUTER,
       temperature: 0.35,
       max_tokens: 420,
@@ -320,7 +321,7 @@ export async function generateBlockerOptions(
         { role: 'system', content: `${SYSTEM}\n\n${safetyRules(params.safety)}` },
         { role: 'user', content: userContent },
       ],
-    });
+    }));
 
     const raw = completion.choices[0]?.message?.content ?? '';
     const parsed = parseJsonObject(raw);
@@ -584,7 +585,7 @@ export async function generateBlockerPivot(
     .join('\n\n');
 
   try {
-    const completion = await openrouter.chat.completions.create({
+    const completion = await withDefaultAiFeature('blocker_pivot', () => openrouter.chat.completions.create({
       model: MEMORY_EXTRACTION_MODEL_OPENROUTER,
       temperature: 0.4,
       max_tokens: 380,
@@ -593,7 +594,7 @@ export async function generateBlockerPivot(
         { role: 'system', content: `${COACH_SYSTEM}\n\n${safetyRules(params.safety)}\n\n${hebrewAddressingRule(params.userGender)}` },
         { role: 'user', content: userContent },
       ],
-    });
+    }));
 
     const raw = fixSecondPersonPronoun(completion.choices[0]?.message?.content ?? '', params.userGender);
     const parsed = parseJsonObject(raw);
