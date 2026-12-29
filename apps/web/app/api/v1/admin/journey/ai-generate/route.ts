@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import { AI_MODELS, groq, openrouter } from '@/lib/module-api/agent/lib-ai-client';
+import { withDefaultAiFeature } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { readJsonBody } from '@/lib/api/json-request';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -144,13 +145,13 @@ async function askForBlueprint(
 ): Promise<JourneyBlueprint | null> {
   const main = provider === 'openrouter';
   try {
-    const completion = await (main ? openrouter : groq).chat.completions.create({
+    const completion = await withDefaultAiFeature('journey_ai_generate', () => (main ? openrouter : groq).chat.completions.create({
       model: main ? AI_MODELS.critical : AI_MODELS.background_groq_strong,
       temperature: 0.6,
       max_tokens: 16000, // reasoning models spend part of the budget thinking — headroom avoids truncated JSON
       response_format: { type: 'json_object' },
       messages,
-    }, { timeout, maxRetries: 0 });
+    }, { timeout, maxRetries: 0 }));
     return coerceBlueprint(JSON.parse(pickJsonObject(completion.choices[0]?.message?.content ?? '{}')));
   } catch (error) {
     console.error(`[journey/ai-generate] ${provider} failed`, error);

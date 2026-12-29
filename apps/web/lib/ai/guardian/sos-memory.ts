@@ -7,6 +7,7 @@ import {
 } from '@/lib/module-api/reminders/lib-ai-almog-commitments-intervention-engine';
 import { normalizeFrictionCategory, normalizeStrategyType, type FrictionCategory, type StrategyType } from '@/lib/module-api/reminders/lib-ai-almog-commitments-friction';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
+import { withDefaultAiFeature } from '@/lib/ai/usage-meter';
 import { loadNotifySafety } from '@/lib/module-api/notifications/lib-notifications-notify-safety';
 import type { SosIntervention } from './sos';
 import { buildSosInterventionFromPivot, pickSosFallback, withTimeout } from './sos';
@@ -529,7 +530,7 @@ export async function executeSosFlow(params: {
   if (!proven || params.note) {
     try {
       const pivot = await withTimeout(
-        generateBlockerPivot({
+        withDefaultAiFeature('sos_support', () => generateBlockerPivot({
           description: buildSosDescription({ focusTask: params.focusTask, category }),
           category: params.trigger,
           currentStrategy: params.pivotFromLabel ?? null,
@@ -543,7 +544,7 @@ export async function executeSosFlow(params: {
           safety,
           userWords: params.note || null,
           liveContext: liveContext({ firstName, now: new Date(params.nowIso), rows }),
-        })
+        }))
       );
       // a template from inside the generator knows less than ours (task, words, what failed), and a step
       // that already failed is never offered again, even when the model repeats it
