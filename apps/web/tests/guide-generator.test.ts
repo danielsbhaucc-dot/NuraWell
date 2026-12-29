@@ -5,7 +5,7 @@ import { POST } from '@/app/api/v1/admin/guides/ai-generate/route';
 import { PATCH } from '@/app/api/v1/admin/guides/[id]/route';
 
 const llm = vi.hoisted(() => ({ create: vi.fn() }));
-const db = vi.hoisted(() => ({ update: vi.fn(), insert: vi.fn(), failOn: null as string | null }));
+const db = vi.hoisted(() => ({ update: vi.fn(), insert: vi.fn(), failOn: null as string | null, failTitle: null as string | null }));
 vi.mock('@/lib/module-api/agent/lib-ai-client', () => ({
   AI_MODELS: { empathy: 'm', background_groq_strong: 'g' },
   openrouter: { chat: { completions: { create: llm.create } } },
@@ -17,10 +17,10 @@ vi.mock('@/lib/api/require-ops-api-admin', () => ({
     user: { id: 'u' },
     supabase: {
       from: (table: string) => ({
-        insert: (row: unknown) => {
+        insert: (row: { title?: string }) => {
           db.insert(table, row);
-          const result = db.failOn === table ? { data: null, error: { message: 'db down' } } : { data: { id: `${table}-id` }, error: null };
-          return { select: () => ({ single: async () => result }) };
+          const result = db.failOn === table || (db.failTitle !== null && db.failTitle === row.title) ? { data: null, error: { message: 'db down' } } : { data: { id: `${table}-id` }, error: null };
+          return { ...result, select: () => ({ single: async () => result }) };
         },
         select: () => ({ eq: () => ({ single: async () => ({ data: null }) }) }),
         update: (patch: unknown) => {
@@ -75,6 +75,7 @@ describe('POST guides/ai-generate stream', () => {
     llm.create.mockReset();
     db.insert.mockReset();
     db.failOn = null;
+    db.failTitle = null;
     vi.stubEnv('OPENROUTER_API_KEY', 'k');
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
@@ -107,6 +108,16 @@ describe('POST guides/ai-generate stream', () => {
     db.failOn = 'journey_stations';
     llm.create.mockResolvedValue(answer(model));
     expect((await run(true)).at(-1)).toMatchObject({ phase: 'error', message: 'db down' });
+  });
+  it('says which part is missing when a lesson was not saved, and does not report done', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    db.failTitle = 'א1';
+    llm.create.mockResolvedValue(answer(model));
+    const events = await run(true);
+    expect(events.at(-1)).toMatchObject({ phase: 'error', message: expect.stringContaining('נשמרו 2 מתוך 3'), guide_id: 'courses-id' });
+    expect(events.map((e) => e.phase)).not.toContain('done');
+    // the rest of the lessons are still attempted
+    expect(db.insert.mock.calls.filter((c) => c[0] === 'lessons')).toHaveLength(3);
   });
   it('retries once when Arabic slipped in', async () => {
     llm.create.mockResolvedValueOnce(answer({ ...model, title: 'שינה ظاهر' })).mockResolvedValueOnce(answer(model));

@@ -165,8 +165,8 @@ async function stationCover(station: Station): Promise<Cover> {
   }
 }
 
-/** Saves one station with its lessons. Returns the error text, or null when it was saved. */
-async function saveStation(db: Db, courseId: string, station: Station): Promise<string | null> {
+/** Saves one station with its lessons. Returns the error text when the station failed, and how many lessons were not saved. */
+async function saveStation(db: Db, courseId: string, station: Station): Promise<{ error?: string; lessonsLost: number }> {
   const cover = await stationCover(station);
   const { data: row, error } = await db
     .from('journey_stations')
@@ -181,10 +181,11 @@ async function saveStation(db: Db, courseId: string, station: Station): Promise<
     })
     .select('id')
     .single();
-  if (error || !row) return error?.message ?? 'שגיאה ביצירת תחנה';
+  if (error || !row) return { error: error?.message ?? 'שגיאה ביצירת תחנה', lessonsLost: station.lessons.length };
 
+  let lessonsLost = 0;
   for (const lesson of station.lessons) {
-    await db.from('lessons').insert({
+    const { error: lessonError } = await db.from('lessons').insert({
       course_id: courseId,
       station_id: row.id,
       title: lesson.title,
@@ -197,8 +198,11 @@ async function saveStation(db: Db, courseId: string, station: Station): Promise<
       duration_minutes: lesson.duration_minutes,
       is_published: true,
     });
+    if (!lessonError) continue;
+    lessonsLost += 1;
+    console.error('[guides/ai-generate] lesson not saved', { courseId, sortOrder: lesson.sort_order, error: lessonError.message });
   }
-  return null;
+  return { lessonsLost };
 }
 
 /** Almog learns the saved guide. A failure here does not undo the save. */
@@ -234,12 +238,19 @@ async function saveGuide(db: Db, userId: string, guide: Guide, title: string, se
     send({ phase: 'error', message: error?.message ?? 'שגיאת שמירה' });
     return null;
   }
+  let lost = 0;
   for (const station of guide.stations) {
-    const failure = await saveStation(db, course.id, station);
-    if (failure) {
-      send({ phase: 'error', message: failure });
+    const saved = await saveStation(db, course.id, station);
+    if (saved.error) {
+      send({ phase: 'error', message: saved.error });
       return null;
     }
+    lost += saved.lessonsLost;
+  }
+  if (lost > 0) {
+    const total = flattenStations(guide.stations).length;
+    send({ phase: 'error', message: `המדריך נשמר כטיוטה, אבל חסרים בו פרקים: נשמרו ${total - lost} מתוך ${total}.`, guide_id: course.id });
+    return null;
   }
   send({ phase: 'syncing_rag', message: 'מסנכרן לידע אלמוג…' });
   await teachAlmog(db, userId, course.id);
