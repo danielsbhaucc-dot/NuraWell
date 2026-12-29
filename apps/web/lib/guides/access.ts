@@ -52,6 +52,28 @@ export function canAccessGuide(
   return isEnrollmentActive(enrollment);
 }
 
+type WithCourse<C> = GuideEnrollmentRow & { course: C | C[] | null };
+
+/**
+ * One rule for "which guides does this member have", used by every screen that lists or counts guides.
+ * `is_active` alone is not enough: it stays true after a trial ends, so screens that checked only it
+ * kept counting a guide that /guides no longer showed.
+ *  - open:  the member can enter the guide now
+ *  - ended: the trial is over but the guide itself is still available (Almog can reopen it)
+ */
+export function splitGuideEnrollments<C extends Pick<GuideCourseRow, 'is_published' | 'unlock_at'>, E extends WithCourse<C>>(
+  rows: readonly E[] | null | undefined
+): { open: Array<{ enrollment: E; course: C }>; ended: Array<{ enrollment: E; course: C }> } {
+  const open: Array<{ enrollment: E; course: C }> = [];
+  const ended: Array<{ enrollment: E; course: C }> = [];
+  for (const enrollment of rows ?? []) {
+    const course = Array.isArray(enrollment.course) ? enrollment.course[0] : enrollment.course;
+    if (!course || !enrollment.is_active || !isGuideUnlocked(course)) continue;
+    (isEnrollmentActive(enrollment) ? open : ended).push({ enrollment, course });
+  }
+  return { open, ended };
+}
+
 /** האם המדריך צריך להופיע ברשימה (גישה פעילה או discoverable + פתוח). */
 export function shouldListGuide(
   course: GuideCourseRow,

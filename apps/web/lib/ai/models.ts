@@ -15,6 +15,10 @@ export type ModelKey = keyof typeof MODEL_DEFAULTS;
 export const MODEL_DEFAULTS = {
   /** chat writers (routing: lib/ai/routing-v3.ts, fleet: lib/ai/chat-writer-fleet.ts) */
   chatWriterTerra: { slug: 'openai/gpt-5.6-terra', env: 'AI_CHAT_WRITER_TERRA' },
+  /** content engine: research, fact check, editor, judge. Kept apart from `critical`: its checks were tested on this model (2026-12-29) */
+  contentChecker: { slug: 'openai/gpt-5', env: 'CONTENT_CHECKER_MODEL' },
+  /** content engine: a second fact checker, from another maker than both the writer and `contentChecker` */
+  contentSecond: { slug: 'x-ai/grok-4.5', env: 'CONTENT_SECOND_MODEL' },
   chatWriterClaude: { slug: 'anthropic/claude-sonnet-5', env: 'AI_CHAT_WRITER_CLAUDE5' },
   chatWriterGrok: { slug: 'x-ai/grok-4.5', env: 'AI_CHAT_WRITER_GROK' },
   /** everyday / cheap lane, test accounts, trivial turns, soft-cap lane, context condenser */

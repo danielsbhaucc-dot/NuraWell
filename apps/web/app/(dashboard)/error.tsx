@@ -8,5 +8,5 @@ export default function RouteError({ error, reset }: { error: Error & { digest?:
     // eslint-disable-next-line no-console
     console.error('[route-error]', error.digest ?? error.message);
   }, [error]);
-  return <ErrorState onRetry={reset} />;
+  return <ErrorState onRetry={reset} homeHref="/home" insideMemberShell />;
 }

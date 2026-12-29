@@ -264,10 +264,10 @@
    "subject": "Force sync local code to GitHub"
   },
   "last_commit": {
-   "sha": "289bcd287dadb0d170ac2804f7e8ef09aca5591e",
-   "date": "2026-12-26T21:35:18+02:00",
+   "sha": "0b846d4040a474a094fd732a74e7b923c8435590",
+   "date": "2026-12-26T21:59:21+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Member screens: one hierarchy with home, less scrolling"
+   "subject": "Member screens: one hierarchy with home, less scrolling, drawers and carousels (#561)"
   },
   "commits": 46
  },
@@ -291,10 +291,10 @@
    "subject": "Force sync local code to GitHub"
   },
   "last_commit": {
-   "sha": "289bcd287dadb0d170ac2804f7e8ef09aca5591e",
-   "date": "2026-12-26T21:35:18+02:00",
+   "sha": "0b846d4040a474a094fd732a74e7b923c8435590",
+   "date": "2026-12-26T21:59:21+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Member screens: one hierarchy with home, less scrolling"
+   "subject": "Member screens: one hierarchy with home, less scrolling, drawers and carousels (#561)"
   },
   "commits": 33
  },
@@ -401,10 +401,10 @@
    "subject": "Plans map + lesson→task choice wiring + flow tests (#76)"
   },
   "last_commit": {
-   "sha": "289bcd287dadb0d170ac2804f7e8ef09aca5591e",
-   "date": "2026-12-26T21:35:18+02:00",
+   "sha": "0b846d4040a474a094fd732a74e7b923c8435590",
+   "date": "2026-12-26T21:59:21+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Member screens: one hierarchy with home, less scrolling"
+   "subject": "Member screens: one hierarchy with home, less scrolling, drawers and carousels (#561)"
   },
   "commits": 9
  },
@@ -477,16 +477,49 @@
    "components/summaries/SummariesPageClient.tsx"
   ],
   "first_commit": {
-   "sha": "289bcd287dadb0d170ac2804f7e8ef09aca5591e",
-   "date": "2026-12-26T21:35:18+02:00",
+   "sha": "0b846d4040a474a094fd732a74e7b923c8435590",
+   "date": "2026-12-26T21:59:21+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Member screens: one hierarchy with home, less scrolling"
+   "subject": "Member screens: one hierarchy with home, less scrolling, drawers and carousels (#561)"
   },
   "last_commit": {
-   "sha": "289bcd287dadb0d170ac2804f7e8ef09aca5591e",
-   "date": "2026-12-26T21:35:18+02:00",
+   "sha": "0b846d4040a474a094fd732a74e7b923c8435590",
+   "date": "2026-12-26T21:59:21+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Member screens: one hierarchy with home, less scrolling"
+   "subject": "Member screens: one hierarchy with home, less scrolling, drawers and carousels (#561)"
+  },
+  "commits": 1
+ },
+ {
+  "asset_key": "inline:apps/web/components/ui/ErrorState.tsx#0",
+  "origin": "inline",
+  "kind": "icon",
+  "path": "apps/web/components/ui/ErrorState.tsx",
+  "title": "ErrorState · SVG 1",
+  "mime": "image/svg+xml",
+  "sha256": "80ffdb70a25cce346975702e98afef92213e19aeef5a1be26ff989b9b815d189",
+  "content_b64": "PHN2ZyBhcmlhLWhpZGRlbiB2aWV3Qm94PSIwIDAgMzIwIDMwMCIgY2xhc3NOYW1lPSJteC1hdXRvIGgtYXV0byB3LWZ1bGwgbWF4LXctbWQiIGZpbGw9Im5vbmUiIHN0cm9rZUxpbmVjYXA9InJvdW5kIiBzdHJva2VXaWR0aD0iNCI+CiAgICAgIDxwYXRoIGQ9Ik0yMTQgMEMyMTQgNDAgMjYyIDQ0IDI2MiA4NFMxNTAgMTI0IDEzMiAxNjAiIGNsYXNzTmFtZT0ic3Ryb2tlLW9uLWRhcmstY3JlYW0iIC8+CiAgICAgIDxwYXRoIGQ9Ik0xMTIgMjA4QzEwMCAyNDQgMTkwIDIzNiAyMDYgMzAwIiBjbGFzc05hbWU9InN0cm9rZS1vbi1kYXJrLWNyZWFtLzQwIiBzdHJva2VEYXNoYXJyYXk9IjIgMTIiIC8+CiAgICAgIDxjaXJjbGUgY3g9IjI2MiIgY3k9Ijg0IiByPSIyMCIgY2xhc3NOYW1lPSJmaWxsLW9uLWRhcmstY3JlYW0iIC8+CiAgICAgIDxwYXRoIGQ9Im0yNTMgODQgNiA3IDEyLTEzIiBjbGFzc05hbWU9InN0cm9rZS1oZWFkZXItZnJvbSIgLz4KICAgICAgPGNpcmNsZSBjeD0iMTIyIiBjeT0iMTg0IiByPSI0MCIgY2xhc3NOYW1lPSJmaWxsLWFjY2VudC0zMDAvMTUgbW90aW9uLXNhZmU6YW5pbWF0ZS1wdWxzZSIgLz4KICAgICAgPGNpcmNsZSBjeD0iMTIyIiBjeT0iMTg0IiByPSIyNCIgY2xhc3NOYW1lPSJmaWxsLWhlYWRlci1mcm9tIHN0cm9rZS1hY2NlbnQtMzAwIiAvPgogICAgICA8cGF0aCBkPSJNMTIyIDE3NHYxMU0xMjIgMTk0aC4wMSIgY2xhc3NOYW1lPSJzdHJva2UtYWNjZW50LTMwMCIgLz4KICAgIDwvc3ZnPg==",
+  "usages": [
+   "components/ui/ErrorState.tsx",
+   "app/(auth)/error.tsx",
+   "app/(dashboard)/error.tsx",
+   "app/challenge/error.tsx",
+   "app/error.tsx",
+   "app/ops/error.tsx",
+   "app/v2/error.tsx",
+   "components/ui/index.ts"
+  ],
+  "first_commit": {
+   "sha": "2dd067a73d2850ff2af10a006aba0297c684d862",
+   "date": "2026-10-11T13:34:38+03:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "feat(ui): UI kit (Button, Card, Sheet/Dialog, EmptyState, ErrorState, Skeleton); error.tsx + loading.tsx per route group; logical RTL classes codemod (visual-preserving, LTR blocks excluded) (#74)"
+  },
+  "last_commit": {
+   "sha": "2dd067a73d2850ff2af10a006aba0297c684d862",
+   "date": "2026-10-11T13:34:38+03:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "feat(ui): UI kit (Button, Card, Sheet/Dialog, EmptyState, ErrorState, Skeleton); error.tsx + loading.tsx per route group; logical RTL classes codemod (visual-preserving, LTR blocks excluded) (#74)"
   },
   "commits": 1
  },
