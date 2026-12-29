@@ -53,7 +53,7 @@ export function UserQuickActions({ userId }: { userId: string | null }) {
   };
 
   return (
-    <div dir="rtl" className="space-y-4 rounded-2xl border border-hairline bg-gc px-4 py-3 text-sm shadow-xs">
+    <div dir="rtl" className="space-y-4 rounded-2xl bg-surface ring-1 ring-hairline/70 px-4 py-3 text-sm shadow-xs">
       <p className="font-semibold text-ink">פעולות מהירות</p>
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">

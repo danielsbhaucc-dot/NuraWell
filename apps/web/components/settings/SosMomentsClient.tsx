@@ -440,7 +440,7 @@ export function SosMomentsClient({ firstName, gender = '' }: SosMomentsClientPro
               href={APP_HOME_PATH}
               className="mt-5 inline-flex rounded-2xl px-5 py-2.5 text-sm font-bold text-on-dark"
               style={{
-                background: 'linear-gradient(135deg, #047857, #10b981)',
+                background: 'var(--brand-fill)',
                 boxShadow: '0 6px 18px rgba(4,120,87,0.22)',
               }}
             >

@@ -1,5 +1,6 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
 import { useCallback, useEffect, useState } from 'react';
 import { ImageIcon, Loader2, Trash2, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { useMediaManager } from '@/lib/module-api/site-content/components-media-manager-MediaManagerProvider';
@@ -39,13 +40,13 @@ export function AdminRegisterBackgroundPanel() {
       const res = await applyRegisterBackgroundFromAsset(asset);
       const data = (await res.json()) as { ok?: boolean; cover_url?: string; error?: string };
       if (!res.ok || !data.ok) {
-        setError(data.error || 'שמירה נכשלה');
+        setError(hebrewError(data.error, 'שמירה נכשלה'));
         return;
       }
       setCoverUrl(data.cover_url ?? asset.url ?? null);
       setSuccess('רקע ההרשמה עודכן.');
     } catch {
-      setError('שגיאת רשת');
+      setError('אין תקשורת עם השרת. אפשר לנסות שוב.');
     } finally {
       setApplyBusy(false);
     }
@@ -62,7 +63,7 @@ export function AdminRegisterBackgroundPanel() {
       setCoverUrl(null);
       setSuccess('רקע ההרשמה הוסר.');
     } catch {
-      setError('שגיאת רשת');
+      setError('אין תקשורת עם השרת. אפשר לנסות שוב.');
     } finally {
       setRemoveBusy(false);
       setConfirmRemove(false);
@@ -70,19 +71,19 @@ export function AdminRegisterBackgroundPanel() {
   };
 
   return (
-    <section className="rounded-3xl border border-hairline bg-background-card/45 p-4 backdrop-blur-xl sm:p-5" dir="rtl">
+    <section className="rounded-3xl bg-surface ring-1 ring-hairline/70 p-4 sm:p-5" dir="rtl">
       <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-secondary-800 to-secondary-700 text-on-dark shadow-md shadow-secondary-600/25">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary-700 text-on-dark shadow-md">
           <ImageIcon className="h-5 w-5" aria-hidden />
         </span>
         <div>
           <h2 className="font-display text-lg font-black text-ink">רקע דף הרשמה</h2>
-          <p className="text-sm text-ink-soft">בחר תמונה ממנהל הקבצים.</p>
+          <p className="text-sm text-ink-soft">בוחרים תמונה מספריית המדיה.</p>
         </div>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <div className="h-20 w-32 overflow-hidden rounded-xl border border-hairline bg-background-card/25">
+        <div className="h-20 w-32 overflow-hidden rounded-xl bg-surface ring-1 ring-hairline/70">
           {coverUrl ? (
             <img src={coverUrl} alt="" aria-hidden className="h-full w-full object-cover" />
           ) : (
@@ -102,7 +103,7 @@ export function AdminRegisterBackgroundPanel() {
               onSelect: (a) => void applyAsset(a),
             })
           }
-          className="rounded-xl bg-primary-800/85 px-4 py-2 text-sm font-bold text-gc disabled:opacity-50"
+          className="rounded-xl bg-primary-800/85 px-4 py-2 text-sm font-bold text-on-dark disabled:opacity-50"
         >
           {applyBusy ? <Loader2 className="inline h-4 w-4 animate-spin" /> : null} העלאת תמונה
         </button>
@@ -112,7 +113,7 @@ export function AdminRegisterBackgroundPanel() {
             onClick={() => setConfirmRemove(true)}
             className="rounded-xl border border-coral-300/60 bg-coral-500/10 px-3 py-2 text-sm font-bold text-coral-900"
           >
-            הסר
+            הסרה
           </button>
         ) : null}
       </div>

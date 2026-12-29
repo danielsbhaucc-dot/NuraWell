@@ -137,9 +137,7 @@ export function StepImportClient() {
     <div className="space-y-5" dir="rtl">
       <OpsPageHeader
         icon={FileUp}
-        eyebrow="מרכז התוכן"
         title="ייבוא שיעורים מקובץ"
-        tone="emerald"
         description="מדביקים או מעלים קובץ עם הרבה שיעורים, בודקים, ורק אז שומרים. שיעורים חדשים נשמרים כטיוטות ולא מתפרסמים לבד."
       />
 
@@ -223,7 +221,7 @@ export function StepImportClient() {
           </Button>
         </div>
         {error ? (
-          <p role="alert" className="mt-3 rounded-xl border-s-4 border-s-coral-600 bg-surface/85 ring-1 ring-hairline/70 px-3 py-2 text-sm font-semibold text-coral-900">
+          <p role="alert" className="mt-3 rounded-xl bg-coral-100 px-3 py-2 text-sm font-semibold text-coral-900">
             {error}
           </p>
         ) : null}
@@ -233,7 +231,7 @@ export function StepImportClient() {
         <section className={opsGlassCardClass} aria-live="polite">
           <h2 className="mb-3 font-display text-base font-black text-ink">3. בודקים מה ייקרה</h2>
           {stale ? (
-            <p className="mb-3 rounded-xl border-s-4 border-s-accent-600 bg-surface/85 ring-1 ring-hairline/70 px-3 py-2 text-sm font-semibold text-accent-950">
+            <p className="mb-3 rounded-xl bg-accent-100 px-3 py-2 text-sm font-semibold text-accent-950">
               התוכן השתנה מאז הבדיקה. לחצו שוב על &quot;בדיקה&quot; לפני השמירה.
             </p>
           ) : null}
@@ -249,7 +247,7 @@ export function StepImportClient() {
           </div>
 
           {plan.errors.length ? (
-            <div className="mb-4 rounded-2xl border-s-4 border-s-coral-600 bg-surface/85 ring-1 ring-hairline/70 p-3">
+            <div className="mb-4 rounded-2xl bg-coral-100 p-3">
               <p className="mb-2 flex items-center gap-2 text-sm font-black text-coral-900">
                 <AlertTriangle className="h-4 w-4" aria-hidden />
                 צריך לתקן את אלה לפני שאפשר לשמור (לא נשמר כלום):
@@ -263,7 +261,7 @@ export function StepImportClient() {
           ) : null}
 
           {plan.warnings.length ? (
-            <div className="mb-4 rounded-2xl border-s-4 border-s-accent-600 bg-surface/85 ring-1 ring-hairline/70 p-3">
+            <div className="mb-4 rounded-2xl bg-accent-100 p-3">
               <p className="mb-2 text-sm font-black text-accent-950">שימו לב:</p>
               <ul className="list-disc space-y-1 ps-5 text-sm text-accent-950">
                 {plan.warnings.map((w, i) => (
@@ -276,7 +274,7 @@ export function StepImportClient() {
           {plan.lessons.length ? (
             <ul className="space-y-2">
               {plan.lessons.map((l) => (
-                <li key={l.index} className="flex flex-wrap items-center gap-3 rounded-2xl border border-hairline bg-background-card/50 px-3 py-2.5">
+                <li key={l.index} className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface ring-1 ring-hairline/70 px-3 py-2.5">
                   <span
                     className={cn(
                       'shrink-0 rounded-full px-2.5 py-1 text-xs font-bold',

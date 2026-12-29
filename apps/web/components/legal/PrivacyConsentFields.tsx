@@ -53,7 +53,7 @@ export function HealthDataConsentBlock({
           disabled={disabled}
           onClick={() => setOpen(true)}
           data-testid="onboarding-consent-open"
-          className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-2xl bg-gradient-to-l from-primary-500 to-secondary-500 px-4 py-2.5 text-sm font-bold text-on-dark shadow-lg disabled:opacity-50"
+          className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-2xl bg-(image:--brand-fill) px-4 py-2.5 text-sm font-bold text-on-dark shadow-lg disabled:opacity-50"
         >
           <ShieldCheck className="h-4 w-4" aria-hidden /> לקריאה ואישור ההסכמה
         </button>

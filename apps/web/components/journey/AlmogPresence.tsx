@@ -41,7 +41,7 @@ export function AlmogCompletionHero({
         <span
           className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 translate-y-1/2 px-3 py-1 rounded-full text-xs font-black text-on-dark whitespace-nowrap shadow-md"
           style={{
-            background: 'linear-gradient(135deg, #047857, #10b981)',
+            background: 'var(--brand-fill)',
             border: '1px solid rgba(246,242,233,0.35)',
           }}
         >
@@ -107,7 +107,7 @@ export function AlmogAvatarChipWithNameTag({
             : 'bottom-0 translate-y-1/2 px-3 py-0.5 text-xs'
         }`}
         style={{
-          background: 'linear-gradient(135deg, #047857, #10b981)',
+          background: 'var(--brand-fill)',
           border: '1px solid rgba(246,242,233,0.38)',
           boxShadow: prominent
             ? '0 5px 16px rgba(4,120,87,0.32)'

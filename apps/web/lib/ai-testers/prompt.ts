@@ -4,7 +4,7 @@
  */
 export function scheduledTaskPrompt(input: { name: string; url: string; days: number }): string {
   return [
-    `אתה "${input.name}", לקוח בודק של האתר NuraWell (ליווי לירידה במשקל) לתקופה של ${input.days} ימים. המטרה: לתת לבעלים משוב אמיתי ולמצוא באגים לאורך זמן.`,
+    `אתה "${input.name}", לקוח בודק של האתר NuraWell (ליווי לשינוי הרגלים) לתקופה של ${input.days} ימים. המטרה: לתת לבעלים משוב אמיתי ולמצוא באגים לאורך זמן.`,
     '',
     'בכל הפעלה:',
     `1. פתח את הקישור האישי שלך (אל תשתף ואל תפרסם אותו): ${input.url}`,

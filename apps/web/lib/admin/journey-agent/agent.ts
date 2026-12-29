@@ -242,7 +242,7 @@ export class JourneyAgent {
         () => timeLeft() > LLM_CALL_MS + 40_000
       );
       await this.emit({ type: 'status', text: `טיוטה ראשונה מוכנה (${model}). משלים מה שחסר…`, progress: 55 });
-      await ensureMinimums(src, result, { clarificationAnswers: this.session.answers, analysisSummary: summary });
+      if (timeLeft() > 20_000) await ensureMinimums(src, result, { clarificationAnswers: this.session.answers, analysisSummary: summary, timeoutMs: Math.min(40_000, timeLeft() - 10_000) });
       const urls = extractUrls(src);
       result.researches = mergeUrlsIntoResearches(result.researches, urls);
       if (result.researches.some((r) => r.url)) {

@@ -10,10 +10,9 @@ const num = (n: number) => n.toLocaleString('he-IL');
 export function ProductsControlPlane({ rows, error }: { rows: ProductMetrics[]; error: string | null }) {
   const totalCost = rows.reduce((s, r) => s + r.aiCost30dUsd, 0);
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-5 p-3 sm:p-6" dir="rtl">
+    <div className="flex flex-col gap-5" dir="rtl">
       <OpsPageHeader
         icon={Boxes}
-        eyebrow="לוח בקרה מרכזי"
         title="כל המוצרים"
         description="כל מוצר שרשום בפלטפורמה, עם המספרים העיקריים שלו. הכניסה, מנוע ה-AI, האבטחה והתשלומים משותפים לכולם."
       />
@@ -45,7 +44,7 @@ export function ProductsControlPlane({ rows, error }: { rows: ProductMetrics[]; 
               <span
                 className={cn(
                   'shrink-0 rounded-full px-2.5 py-1 text-xs font-bold',
-                  r.status === 'active' ? 'bg-primary-500/15 text-primary-800' : 'bg-ink-500/15 text-ink-700',
+                  r.status === 'active' ? 'bg-ok/15 text-ok-ink' : 'bg-ink-500/15 text-ink-700',
                 )}
               >
                 {r.status === 'active' ? 'פעיל' : 'מושבת'}
@@ -70,7 +69,7 @@ export function ProductsControlPlane({ rows, error }: { rows: ProductMetrics[]; 
 
 function Stat({ icon: Icon, label, value, warn }: { icon: typeof Users; label: string; value: string; warn?: boolean }) {
   return (
-    <div className="rounded-2xl border border-hairline bg-background-card/35 p-3">
+    <div className="rounded-2xl bg-surface ring-1 ring-hairline/70 p-3">
       <dt className="flex items-center gap-1.5 text-xs font-semibold text-ink-500">
         <Icon size={14} aria-hidden />
         {label}

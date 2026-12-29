@@ -9,10 +9,8 @@ export default function OpsAiTestersPage() {
     <div className="space-y-5 sm:space-y-6">
       <OpsPageHeader
         icon={Bot}
-        eyebrow="בדיקות לאורך זמן"
-        title="סוכני AI"
-        tone="violet"
-        description="סוכני AI עם משימות מתוזמנות (Grok, ChatGPT, Claude ועוד) משחקים לקוחות לתקופה ומדווחים על באגים וחוויה. לכל סוכן חשבון נפרד, קישור אישי, תקרת הודעות ועלות, שיחה איתכם וזיכרון משלו."
+        title="סוכני בדיקה"
+        description="סוכני AI שמשחקים לקוחות לאורך זמן, ומדווחים על תקלות ועל החוויה."
       />
       <OpsAiTestersPanel />
     </div>

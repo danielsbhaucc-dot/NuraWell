@@ -1,13 +1,17 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowRight, Loader2, Save, ImagePlus, Trash2, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowRight, BookOpen, Loader2, Save, ImagePlus, Trash2, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-react';
 import { resolveGuideBackgroundUrl } from '@/lib/guides/resolve-background';
 import { useMediaManager } from '@/lib/module-api/site-content/components-media-manager-MediaManagerProvider';
 import type { MediaAsset } from '@/lib/module-api/site-content/components-media-manager-types';
 import { GuideLessonEditor } from '@/components/admin/GuideLessonEditor';
+import { OpsPageHeader } from '@/components/admin/OpsPageHeader';
+import { opsGlassBtnClass, opsGlassBtnPrimaryClass, opsGlassCardClass, opsInputClass } from '@/components/admin/OpsPanel';
+import { cn } from '@/lib/cn';
 import { promptDialog } from '@/components/shared/dialogs';
 import { Banner, ErrorState } from '@/components/ui';
 import { isoToLocalInput, localInputToIso } from '@/lib/guides/unlock-at';
@@ -72,7 +76,7 @@ export default function OpsGuideDetailPage() {
     } catch (err) {
       setSaveMsg({
         type: 'err',
-        text: err instanceof Error ? err.message : 'שגיאה בשמירת התמונה',
+        text: hebrewError(err, 'שגיאה בשמירת התמונה'),
       });
     } finally {
       setSaving(false);
@@ -87,7 +91,7 @@ export default function OpsGuideDetailPage() {
       onSelect: (asset: MediaAsset) => {
         const key = asset.object_key?.trim();
         if (!key) {
-          setSaveMsg({ type: 'err', text: 'לתמונה שנבחרה אין מפתח אחסון — העלה מחדש' });
+          setSaveMsg({ type: 'err', text: 'לתמונה שנבחרה אין קובץ שמור. צריך להעלות אותה מחדש.' });
           return;
         }
         setBgKey(key);
@@ -161,7 +165,7 @@ export default function OpsGuideDetailPage() {
   };
 
   const addLesson = async () => {
-    const title = await promptDialog({ title: 'שם הפרק', placeholder: 'למשל: פרק 1', confirmLabel: 'הוסף' });
+    const title = await promptDialog({ title: 'שם הפרק', placeholder: 'למשל: פרק 1', confirmLabel: 'הוספה' });
     if (!title?.trim()) return;
     setSaveMsg(null);
     const res = await fetch(`/api/v1/admin/guides/${id}/lessons`, {
@@ -196,24 +200,24 @@ export default function OpsGuideDetailPage() {
   const bgUrl = resolveGuideBackgroundUrl(bgKey);
 
   return (
-    <div className="space-y-6 max-w-3xl" dir="rtl">
-      <Link href={guidesListHref} className="inline-flex items-center gap-1 text-sm text-ink-soft hover:text-primary-700">
-        <ArrowRight className="w-4 h-4" />
-        חזרה לרשימה
-      </Link>
-
-      <div className="crystal-header rounded-2xl px-5 py-3 flex items-center justify-between gap-3">
-        <h1 className="text-xl font-black text-gc">עריכת מדריך</h1>
-        <button
-          type="button"
-          onClick={() => void saveGuide()}
-          disabled={saving}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-background-card/90 text-primary-800 text-sm font-bold hover:bg-background-card"
-        >
-          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          שמור
-        </button>
-      </div>
+    <div className="space-y-5 [&>*:not(header)]:max-w-3xl" dir="rtl">
+      <OpsPageHeader
+        icon={BookOpen}
+        title="עריכת מדריך"
+        description={guide.title}
+        actions={
+          <>
+            <Link href={guidesListHref} className={opsGlassBtnClass}>
+              <ArrowRight className="size-4" aria-hidden />
+              כל המדריכים
+            </Link>
+            <button type="button" onClick={() => void saveGuide()} disabled={saving} className={opsGlassBtnPrimaryClass}>
+              {saving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Save className="size-4" aria-hidden />}
+              שמירה
+            </button>
+          </>
+        }
+      />
 
       {saveMsg ? (
         <Banner
@@ -224,14 +228,14 @@ export default function OpsGuideDetailPage() {
         />
       ) : null}
 
-      <div className="crystal-surface space-y-4 p-5 rounded-2xl">
+      <div className={cn(opsGlassCardClass, 'space-y-4')}>
         <div>
           <label htmlFor="guide-edit-title" className="text-xs font-bold text-ink-soft">
             כותרת
           </label>
           <input
             id="guide-edit-title"
-            className="w-full mt-1 rounded-lg border px-3 py-2"
+            className={cn(opsInputClass, 'mt-1')}
             value={guide.title}
             onChange={(e) => setGuide({ ...guide, title: e.target.value })}
           />
@@ -242,7 +246,7 @@ export default function OpsGuideDetailPage() {
           </label>
           <textarea
             id="guide-edit-description"
-            className="w-full mt-1 rounded-lg border px-3 py-2 min-h-[80px]"
+            className={cn(opsInputClass, 'mt-1 min-h-[80px]')}
             value={guide.description ?? ''}
             onChange={(e) => setGuide({ ...guide, description: e.target.value })}
           />
@@ -288,7 +292,7 @@ export default function OpsGuideDetailPage() {
                 <button
                   type="button"
                   onClick={pickBackground}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-background-card/90 px-3 py-1.5 text-xs font-bold text-ink shadow-sm hover:bg-background-card"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-surface px-3 py-1.5 text-xs font-bold text-ink shadow-sm hover:bg-surface-elevated"
                 >
                   <ImagePlus className="w-3.5 h-3.5" />
                   החלפת תמונה
@@ -302,7 +306,7 @@ export default function OpsGuideDetailPage() {
                   className="inline-flex items-center gap-1.5 rounded-lg bg-coral-700/90 px-3 py-1.5 text-xs font-bold text-on-dark shadow-sm hover:bg-coral-800"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  הסר
+                  הסרה
                 </button>
               </div>
             </div>
@@ -313,7 +317,7 @@ export default function OpsGuideDetailPage() {
               className="flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ink-300 bg-surface-sunken/60 py-7 text-ink-faint transition hover:border-primary-400 hover:bg-primary-50/50 hover:text-primary-700"
             >
               <ImagePlus className="w-6 h-6" />
-              <span className="text-sm font-bold">בחר תמונה ממנהל הקבצים</span>
+              <span className="text-sm font-bold">בחירה מספריית המדיה</span>
               <span className="text-xs text-ink-faint">תמונת הרקע תוצג מאחורי המדריך</span>
             </button>
           )}
@@ -325,7 +329,7 @@ export default function OpsGuideDetailPage() {
           <input
             id="guide-edit-unlock-at"
             type="datetime-local"
-            className="w-full mt-1 rounded-lg border px-3 py-2 text-sm"
+            className={cn(opsInputClass, 'mt-1 text-sm')}
             value={isoToLocalInput(guide.unlock_at)}
             onChange={(e) =>
               setGuide({
@@ -337,7 +341,7 @@ export default function OpsGuideDetailPage() {
         </div>
       </div>
 
-      <section className="crystal-surface rounded-2xl p-5">
+      <section className={cn(opsGlassCardClass, 'rounded-2xl p-5')}>
         <div className="flex items-center justify-between mb-3 pb-3 border-b border-primary-100">
           <h2 className="font-bold text-ink">פרקים ({guide.lessons?.length ?? 0})</h2>
           <button
@@ -356,7 +360,7 @@ export default function OpsGuideDetailPage() {
                 <button
                   type="button"
                   onClick={() => setExpandedLessonId((prev) => (prev === l.id ? null : l.id))}
-                  className="crystal-pill p-3 rounded-xl flex items-center gap-3 w-full text-start"
+                  className="rounded-xl bg-surface-sunken/60 p-3 ring-1 ring-hairline/70 flex items-center gap-3 w-full text-start"
                 >
                   <span className="guide-chapter-index">{i + 1}</span>
                   <div className="flex-1 min-w-0">

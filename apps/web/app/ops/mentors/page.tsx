@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { UserCircle } from 'lucide-react';
+import { cn } from '@/lib/cn';
 import { MENTOR_IDS, MENTORS, type MentorId } from '@/lib/mentors/registry';
 import { AdminMentorAvatarPanel } from '@/components/admin/AdminMentorAvatarPanel';
 import { OpsPageHeader } from '@/components/admin/OpsPageHeader';
@@ -13,9 +14,7 @@ export default function OpsMentorsPage() {
     <div className="space-y-5 sm:space-y-6">
       <OpsPageHeader
         icon={UserCircle}
-        eyebrow="אלמוג"
-        title="הגדרות מנטורים"
-        tone="violet"
+        title="אלמוג ומנטורים"
         description="תמונות הפרופיל של אלמוג (במסע) ושל דולב (בהרשמה)."
       />
 
@@ -30,15 +29,10 @@ export default function OpsMentorsPage() {
               role="tab"
               aria-selected={active}
               onClick={() => setSelected(id)}
-              className={[
-                'rounded-2xl px-4 py-2.5 text-sm font-bold transition-all border',
-                active
-                  ? 'border-primary-500 bg-primary-50 text-primary-900 shadow-md'
-                  : 'border-hairline bg-background-card/60 text-ink-soft hover:border-primary-300',
-              ].join(' ')}
+              className={cn('min-h-11 rounded-xl px-4 py-2 text-start text-sm font-bold transition-colors', active ? 'bg-primary-700 text-on-dark' : 'bg-surface text-ink ring-1 ring-hairline/70 hover:bg-surface-elevated')}
             >
               {m.name}
-              <span className="block text-xs font-normal text-ink-faint">{m.title}</span>
+              <span className="block text-xs font-normal opacity-80">{m.title}</span>
             </button>
           );
         })}

@@ -7,9 +7,9 @@ export const metadata = {
 
 export default function OpsGuidesPage() {
   return (
-    <div className="space-y-6">
-      <GuideRulesPanel />
+    <div className="space-y-8">
       <GuidesManager />
+      <GuideRulesPanel />
     </div>
   );
 }

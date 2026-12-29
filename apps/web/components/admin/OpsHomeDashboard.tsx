@@ -10,13 +10,16 @@ import {
   Footprints,
   Globe,
   Layers,
+  LayoutDashboard,
   FileUp,
   Music,
   Sparkles,
   TrendingUp,
   UserCircle,
 } from 'lucide-react';
+import { OpsArea } from '@/components/admin/OpsArea';
 import { OpsGroup, OpsRow } from '@/components/admin/ios/OpsGroup';
+import { OpsPageHeader } from '@/components/admin/OpsPageHeader';
 import { OpsAiHub } from '@/components/admin/OpsAiHub';
 
 type OpsHomeDashboardProps = {
@@ -52,7 +55,7 @@ function Stat({ href, label, value, sub, loading, share }: { href: string; label
           <span className="block h-full rounded-full bg-glow" style={{ width: `${Math.round(share * 100)}%` }} />
         </span>
       )}
-      {sub ? <span className="mt-1.5 block truncate text-[13px] text-on-dark-soft/85">{sub}</span> : null}
+      {sub ? <span className="mt-1.5 block truncate text-[13px] text-on-dark-soft">{sub}</span> : null}
     </Link>
   );
 }
@@ -93,14 +96,8 @@ export function OpsHomeDashboard({ publishedCount, totalSteps }: OpsHomeDashboar
 
   return (
     <div className="space-y-8">
-      <section aria-labelledby="ops-home-title" className="public-dark ops-hero overflow-hidden rounded-3xl shadow-lift">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 pb-1 pt-5 sm:px-5">
-          <h1 id="ops-home-title" className="font-display text-2xl font-extrabold leading-tight text-on-dark">
-            מה קורה עכשיו
-          </h1>
-          <p className="text-sm text-on-dark-soft" suppressHydrationWarning>{today}</p>
-        </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4">
+      <OpsPageHeader icon={LayoutDashboard} title="מה קורה עכשיו" description={<span suppressHydrationWarning>{today}</span>}>
+        <div className="-mx-4 mt-5 grid grid-cols-2 gap-y-2 sm:mx-0 lg:grid-cols-4 lg:divide-x lg:divide-x-reverse lg:divide-on-dark/15">
           <Stat
             href={to('/journey')}
             label="שיעורים באוויר"
@@ -123,29 +120,31 @@ export function OpsHomeDashboard({ publishedCount, totalSteps }: OpsHomeDashboar
             loading={costState === 'loading'}
           />
         </div>
-      </section>
+      </OpsPageHeader>
 
       <OpsAiHub opsHref={to} />
 
+      <OpsArea title="כל המסכים">
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
-        <OpsGroup title="תוכן">
+        <OpsGroup nested title="תוכן">
           <OpsRow href={to('/journey/content')} icon={Layers} title="מרכז התוכן" desc="איפה ממלאים כל דבר" />
           <OpsRow href={to('/journey')} icon={Footprints} title="מסע וצעדים" desc="תחנות, עריכה ופרסום" />
           <OpsRow href={to('/journey/import')} icon={FileUp} title="ייבוא מקובץ" desc="הרבה שיעורים בבת אחת, כטיוטות" />
           <OpsRow href={to('/audio')} icon={Music} title="מוזיקת רקע" desc="פלייליסטים לשיעורים" />
         </OpsGroup>
-        <OpsGroup title="אנשים">
+        <OpsGroup nested title="אנשים">
           <OpsRow href={to('/users')} icon={UserCircle} title="משתמשים" desc="פרופיל, מסע וזיכרון של אלמוג" />
           <OpsRow href={to('/mentors')} icon={Sparkles} title="מנטורים" desc="אלמוג ודולב" />
           <OpsRow href={to('/demo-access')} icon={FlaskConical} title="קישורי דמו" desc="גישה זמנית בלי הרשמה" />
         </OpsGroup>
-        <OpsGroup title="מערכת">
+        <OpsGroup nested title="מערכת">
           <OpsRow href={to('/business')} icon={TrendingUp} title="מדדים עסקיים" desc="הרשמות, שימור והכנסות" />
           <OpsRow href={to('/costs')} icon={DollarSign} title="עלויות" desc="AI ווידאו לכל משתמש" />
           <OpsRow href={to('/errors')} icon={AlertTriangle} title="יומנים ושגיאות" desc="מה נכשל ומתי" />
           <OpsRow href={to('/site-settings')} icon={Globe} title="הגדרות אתר" desc="כתובת, רקעים ומסך בקרוב" />
         </OpsGroup>
       </div>
+      </OpsArea>
     </div>
   );
 }

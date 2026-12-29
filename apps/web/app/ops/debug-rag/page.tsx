@@ -41,7 +41,7 @@ async function readJson<T>(res: Response): Promise<T> {
 function StatusLine({ label, configured, ok, error }: { label: string; configured?: boolean; ok?: boolean; error?: string }) {
   return (
     <li className="flex flex-wrap items-baseline gap-x-2">
-      <span aria-hidden className={cn('size-2 rounded-full', ok ? 'bg-primary-600' : 'bg-coral-600')} />
+      <span aria-hidden className={cn('size-2 rounded-full', ok ? 'bg-ok' : 'bg-coral-600')} />
       <span className="text-ink">{label}</span>
       <span className={ok ? 'text-ink-soft' : 'font-semibold text-coral-800'}>{ok ? 'תקין' : configured ? 'לא עונה' : 'לא מוגדר בשרת'}</span>
       {error ? <bdi dir="ltr" className="basis-full break-words ps-4 text-xs text-ink-faint">{error}</bdi> : null}
@@ -96,7 +96,7 @@ export default function RagDebugPage() {
   const saved = result?.ingest_result?.upserts ?? [];
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5 text-start">
+    <div className="space-y-5 text-start [&>*:not(header)]:max-w-3xl">
       <OpsPageHeader icon={BrainCircuit} title="בדיקת הזיכרון של אלמוג" description="כותבים משפט כמו שמשתמש היה כותב, ורואים מה אלמוג יזכור ממנו." />
 
       <Card>

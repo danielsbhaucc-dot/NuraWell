@@ -1605,7 +1605,7 @@ function StepsTimeline({
                           className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold text-on-dark"
                           style={{
                             background: `linear-gradient(135deg, ${tokens.primary[700]}, ${tokens.primary[500]})`,
-                            boxShadow: '0 4px 12px rgba(16,185,129,0.3)',
+                            boxShadow: 'var(--shadow-btn)',
                           }}
                         >
                           <Play className="h-3.5 w-3.5" fill="#f6f2e9" />

@@ -1,5 +1,6 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -78,7 +79,7 @@ export function StepListClient({ initialSteps, stations }: { initialSteps: StepL
     try {
       const { ok, json } = await post({ action, ids });
       if (!ok) {
-        setMessage({ tone: 'error', text: (json.error as string) ?? 'העדכון נכשל' });
+        setMessage({ tone: 'error', text: hebrewError(json.error, 'העדכון נכשל') });
         return;
       }
       const set = new Set(ids);
@@ -104,7 +105,7 @@ export function StepListClient({ initialSteps, stations }: { initialSteps: StepL
       const order = dir === -1 ? [id, other.id] : [other.id, id];
       const { ok, json } = await post({ action: 'reorder', ids: order });
       if (!ok) {
-        setMessage({ tone: 'error', text: (json.error as string) ?? 'שינוי הסדר נכשל' });
+        setMessage({ tone: 'error', text: hebrewError(json.error, 'שינוי הסדר נכשל') });
         return;
       }
       const nums = new Map(((json.steps as { id: string; step_number: number }[]) ?? []).map((r) => [r.id, r.step_number]));
@@ -129,17 +130,15 @@ export function StepListClient({ initialSteps, stations }: { initialSteps: StepL
     <div className="space-y-5" dir="rtl">
       <OpsPageHeader
         icon={ListOrdered}
-        eyebrow="מרכז התוכן"
         title="רשימת שיעורים"
-        tone="emerald"
         description={`${publishedCount} מפורסמים מתוך ${steps.length}. משתמשים רואים רק שיעורים מפורסמים, לפי המספר.`}
         actions={
           <div className="flex flex-wrap gap-2">
-            <Link href={`${opsBase}/journey/import`} className={buttonClass('primary', 'md', 'text-sm')}>
+            <Link href={`${opsBase}/journey/import`} className={buttonClass('secondary', 'md', 'text-sm')}>
               <FileUp className="h-4 w-4" aria-hidden />
               ייבוא מקובץ
             </Link>
-            <Link href={`${opsBase}/steps/new?number=${Math.max(0, ...steps.map((s) => s.step_number)) + 1}`} className={buttonClass('secondary', 'md', 'text-sm')}>
+            <Link href={`${opsBase}/steps/new?number=${Math.max(0, ...steps.map((s) => s.step_number)) + 1}`} className={buttonClass('primary', 'md', 'text-sm')}>
               <Plus className="h-4 w-4" aria-hidden />
               שיעור חדש
             </Link>
@@ -147,7 +146,7 @@ export function StepListClient({ initialSteps, stations }: { initialSteps: StepL
         }
       />
 
-      <section className="grid gap-2 rounded-2xl bg-surface/85 p-3 ring-1 ring-hairline/70 shadow-float backdrop-blur-md sm:grid-cols-3">
+      <section className="grid gap-2 rounded-2xl bg-surface/85 p-3 ring-1 ring-hairline/70 shadow-float sm:grid-cols-3">
         <label className="relative block">
           <span className="sr-only">חיפוש שיעור</span>
           <Search className="pointer-events-none absolute inset-s-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-ink-soft" aria-hidden />
@@ -181,7 +180,7 @@ export function StepListClient({ initialSteps, stations }: { initialSteps: StepL
         </label>
       </section>
 
-      <div className="sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-2xl bg-surface-elevated/95 p-2 ring-1 ring-hairline/70 shadow-float backdrop-blur-md">
+      <div className="sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-2xl bg-surface-elevated/95 p-2 ring-1 ring-hairline/70 shadow-float">
         <label className="flex min-h-11 cursor-pointer items-center gap-2 px-2 text-sm font-semibold text-ink">
           <input
             type="checkbox"
@@ -204,7 +203,7 @@ export function StepListClient({ initialSteps, stations }: { initialSteps: StepL
             {busy === 'publish' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
             פרסום
           </Button>
-          <Button type="button" disabled={!selected.size || busy !== null} onClick={() => setConfirm('unpublish')} variant="secondary" className="text-sm">
+          <Button type="button" disabled={!selected.size || busy !== null} onClick={() => setConfirm('unpublish')} variant="warn" className="text-sm">
             {busy === 'unpublish' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <EyeOff className="h-4 w-4" aria-hidden />}
             הסתרה (טיוטה)
           </Button>
@@ -226,7 +225,7 @@ export function StepListClient({ initialSteps, stations }: { initialSteps: StepL
       {visible.length === 0 ? (
         <p className="py-10 text-center text-sm text-ink-soft">אין שיעורים שמתאימים לסינון.</p>
       ) : (
-        <ul className="divide-y divide-hairline/70 overflow-hidden rounded-2xl bg-surface/85 ring-1 ring-hairline/70 shadow-float backdrop-blur-md">
+        <ul className="divide-y divide-hairline/70 overflow-hidden rounded-2xl bg-surface/85 ring-1 ring-hairline/70 shadow-float">
           {visible.map((s, i) => (
             <li key={s.id} className="flex flex-wrap items-center gap-2 px-2 py-2 transition-colors hover:bg-forest-950/3 sm:flex-nowrap sm:px-3">
               <label className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center">
@@ -243,10 +242,10 @@ export function StepListClient({ initialSteps, stations }: { initialSteps: StepL
               <span
                 className={cn(
                   'inline-flex shrink-0 items-center gap-1.5 text-xs font-bold',
-                  s.is_published ? 'text-primary-800' : 'text-accent-800',
+                  s.is_published ? 'text-ok-ink' : 'text-accent-800',
                 )}
               >
-                <span className={cn('size-2 rounded-full', s.is_published ? 'bg-primary-600' : 'bg-accent-500')} aria-hidden />
+                <span className={cn('size-2 rounded-full', s.is_published ? 'bg-ok' : 'bg-accent-500')} aria-hidden />
                 {s.is_published ? 'מפורסם' : 'טיוטה'}
               </span>
               <span className="flex shrink-0 items-center gap-1">

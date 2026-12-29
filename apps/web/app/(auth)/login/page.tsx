@@ -256,7 +256,7 @@ const LoginFormContent = () => { // skipcq: JS-R1005
           <input type="email" dir="ltr" autoComplete="username" value={backupEmail} onChange={(e) => setBackupEmail(e.target.value)} placeholder="your@email.com" aria-label="כתובת אימייל" className="input-field text-sm" />
           <input dir="ltr" autoComplete="one-time-code" value={backupCode} onChange={(e) => setBackupCode(e.target.value.toUpperCase())} placeholder="XXXXX-XXXXX" maxLength={16} aria-label="קוד גיבוי" className="input-field text-sm font-mono tracking-widest text-center" />
           {backupError ? <p role="alert" className="text-sm font-semibold text-coral-600">{backupError}</p> : null}
-          <button type="submit" disabled={backupBusy || !backupEmail || backupCode.replace(/[^A-Za-z0-9]/g, '').length !== 10} className="w-full min-h-[48px] rounded-xl font-bold text-on-dark bg-linear-to-l from-primary-600 to-secondary-500 disabled:opacity-50 flex items-center justify-center gap-2">
+          <button type="submit" disabled={backupBusy || !backupEmail || backupCode.replace(/[^A-Za-z0-9]/g, '').length !== 10} className="w-full min-h-[48px] rounded-xl font-bold text-on-dark bg-(image:--brand-fill) disabled:opacity-50 flex items-center justify-center gap-2">
             {backupBusy ? <div className="w-5 h-5 border-2 border-on-dark/30 border-t-on-dark rounded-full animate-spin" /> : null}
             כניסה
           </button>

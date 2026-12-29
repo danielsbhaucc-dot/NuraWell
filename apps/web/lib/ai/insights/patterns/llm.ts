@@ -9,6 +9,7 @@ import { generateObject } from 'ai';
 import { z } from 'zod';
 
 import { createAiProvider } from '@/lib/ai/provider-factory';
+import { groqCompatFetch } from '@/lib/ai/groq-compat';
 import { AI_MODELS } from '../../client';
 import { ALMOG_NUTRITION_SAFETY_RULES, isNutritionSafe } from '../../safety/nutrition-safety';
 import { isStorableMemoryText } from '../../safety/memory-text-guard';
@@ -120,7 +121,7 @@ export async function phrasePatterns(params: {
   ].join('\n\n');
   try {
     const { object } = await generateObject({
-      model: createAiProvider().chat(PATTERN_MODEL),
+      model: createAiProvider({ fetch: groqCompatFetch }).chat(PATTERN_MODEL),
       schema: Result,
       schemaName: 'BehaviourPatterns',
       system: SYSTEM,

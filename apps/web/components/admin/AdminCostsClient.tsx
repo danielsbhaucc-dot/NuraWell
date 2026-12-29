@@ -1,5 +1,7 @@
 'use client';
 
+import { OpsArea } from '@/components/admin/OpsArea';
+import { hebrewError } from '@/lib/client/hebrew-error';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Loader2,
@@ -14,6 +16,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { OpsPageHeader } from '@/components/admin/OpsPageHeader';
+import { opsGlassBtnClass, opsGlassBtnPrimaryClass } from '@/components/admin/OpsPanel';
 import { AdminCostLedger } from '@/components/admin/AdminCostLedger';
 import { AdminChatRoutingPanel } from '@/components/admin/AdminChatRoutingPanel';
 
@@ -83,34 +86,24 @@ function CostCard({
   label,
   value,
   icon,
-  tone,
   sub,
 }: {
   label: string;
   value: string;
   icon: React.ReactNode;
-  tone: 'emerald' | 'violet' | 'sky' | 'amber';
   sub?: string;
 }) {
-  // Colour is the accent only (icon + edge); the tile itself is the shared neutral surface.
-  const tint = {
-    emerald: { icon: 'text-primary-800', edge: 'bg-primary-600' },
-    violet: { icon: 'text-iris-700', edge: 'bg-iris-600' },
-    sky: { icon: 'text-secondary-800', edge: 'bg-secondary-600' },
-    amber: { icon: 'text-accent-800', edge: 'bg-accent-600' },
-  }[tone];
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-surface/85 p-4 ring-1 ring-hairline/70 shadow-float backdrop-blur-md">
-      <span aria-hidden className={`absolute inset-x-4 top-0 h-[3px] rounded-b-full ${tint.edge}`} />
+    <div className="bg-surface p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-[13px] font-semibold text-ink-soft">{label}</p>
           <p className="mt-1 font-display text-2xl font-black tabular-nums text-ink">
             <bdi>{value}</bdi>
           </p>
-          {sub ? <p className="mt-1 text-[12px] text-ink-faint">{sub}</p> : null}
+          {sub ? <p className="mt-1 text-[13px] text-ink-soft">{sub}</p> : null}
         </div>
-        <div className={`flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface-sunken/80 ${tint.icon} [&_svg]:text-current`}>
+        <div aria-hidden className="mt-0.5 shrink-0 [&_svg]:text-primary-800">
           {icon}
         </div>
       </div>
@@ -167,10 +160,10 @@ export function AdminCostsClient() {
     try {
       const res = await fetch(`/api/v1/admin/costs?days=${windowDays}`, { cache: 'no-store' });
       const data = (await res.json()) as AggregateResp & { error?: string };
-      if (!res.ok) throw new Error(data.error ?? 'שגיאה');
+      if (!res.ok) throw new Error(data.error ?? 'הפעולה נכשלה. אפשר לנסות שוב.');
       setAgg(data);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'שגיאת טעינה');
+      setError(hebrewError(e, 'הטעינה נכשלה. אפשר לנסות שוב.'));
       setAgg(null);
     } finally {
       setAggLoading(false);
@@ -184,10 +177,10 @@ export function AdminCostsClient() {
         cache: 'no-store',
       });
       const data = (await res.json()) as UserResp & { error?: string };
-      if (!res.ok) throw new Error(data.error ?? 'שגיאה');
+      if (!res.ok) throw new Error(data.error ?? 'הפעולה נכשלה. אפשר לנסות שוב.');
       setUserCost(data);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'שגיאת טעינה');
+      setError(hebrewError(e, 'הטעינה נכשלה. אפשר לנסות שוב.'));
       setUserCost(null);
     } finally {
       setUserLoading(false);
@@ -214,27 +207,20 @@ export function AdminCostsClient() {
   }, [agg?.users, q]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       <OpsPageHeader
         icon={DollarSign}
-        eyebrow="ניתוח נתונים"
-        title="עלויות משתמשים"
-        tone="emerald"
-        description="עלות AI (צ׳אט + התראות) וצפיות וידאו (Bunny) פר-משתמש, לפי הנתונים שנרשמו ב-Supabase."
+        title="עלויות"
+        description="כמה עולה להפעיל את האפליקציה, וכמה עולה כל משתמש."
         actions={
-          <div className="flex gap-1 rounded-xl bg-surface-sunken/80 p-1 ring-1 ring-hairline/70" role="group" aria-label="טווח זמן">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="טווח זמן">
             {WINDOWS.map((w) => (
               <button
                 key={w.days}
                 type="button"
                 onClick={() => setDays(w.days)}
                 aria-pressed={days === w.days}
-                className={[
-                  'min-h-9 rounded-lg px-3 py-1.5 text-[13px] font-bold transition-[background-color,color,box-shadow] duration-200',
-                  days === w.days
-                    ? 'bg-surface text-ink shadow-float ring-1 ring-hairline/70'
-                    : 'text-ink-soft hover:text-ink',
-                ].join(' ')}
+                className={days === w.days ? opsGlassBtnPrimaryClass : opsGlassBtnClass}
               >
                 {w.label}
               </button>
@@ -245,10 +231,8 @@ export function AdminCostsClient() {
 
       <AdminCostLedger />
 
-      <AdminChatRoutingPanel days={days} />
-
       {error ? (
-        <p role="alert" className="relative overflow-hidden rounded-2xl bg-surface/85 py-3 pe-4 ps-5 text-sm font-semibold text-coral-800 ring-1 ring-hairline/70 shadow-float"><span aria-hidden className="absolute inset-y-2.5 inset-s-0 w-[3px] rounded-full bg-coral-600" />
+        <p role="alert" className="relative overflow-hidden rounded-3xl bg-surface py-3 pe-4 ps-5 text-sm font-semibold text-coral-800 ring-1 ring-hairline/70 shadow-float"><span aria-hidden className="absolute inset-y-2.5 inset-s-0 w-[3px] rounded-full bg-coral-600" />
           {error}
         </p>
       ) : null}
@@ -259,50 +243,46 @@ export function AdminCostsClient() {
           <Loader2 className="h-7 w-7 animate-spin text-primary-600" />
         </p>
       ) : agg ? (
-        <section className="space-y-4">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <OpsArea title="לאן הולך הכסף" description={`ב-${agg.days} הימים האחרונים. הטווח נבחר למעלה.`}>
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-hairline/70 shadow-float ring-1 ring-hairline/70 lg:grid-cols-4">
             <CostCard
               label="ממוצע למשתמש פעיל"
               value={usd(agg.averagePerActiveUser.totalUsd)}
               icon={<TrendingUp className="h-4 w-4 text-primary-600" />}
-              tone="emerald"
               sub={`${agg.activeUsers} פעילים מתוך ${agg.totalUsers}`}
             />
             <CostCard
               label="ממוצע לכלל המשתמשים"
               value={usd(agg.averagePerUser.totalUsd)}
               icon={<Users className="h-4 w-4 text-iris-600" />}
-              tone="violet"
               sub={`${agg.totalUsers} משתמשים רשומים`}
             />
             <CostCard
               label={`סך עלות (${agg.days} ימים)`}
               value={usd(agg.totals.totalUsd)}
               icon={<DollarSign className="h-4 w-4 text-secondary-600" />}
-              tone="sky"
             />
             <CostCard
-              label="מחיר Bunny לצפייה"
+              label="עלות צפייה בסרטון"
               value={usd(agg.pricing.bunnyMinutesPerView * agg.pricing.bunnyUsdPerMinute)}
               icon={<Video className="h-4 w-4 text-accent-600" />}
-              tone="amber"
-              sub={`${agg.pricing.bunnyMinutesPerView} דק' × צפייה`}
+              sub={`${agg.pricing.bunnyMinutesPerView} דקות בממוצע לצפייה`}
             />
           </div>
 
-          <div className="rounded-2xl bg-surface/85 p-4 ring-1 ring-hairline/70 shadow-float backdrop-blur-md sm:p-5">
-            <p className="mb-3 text-[15px] font-bold text-ink">פירוק סך העלות לפי מקור</p>
+          <div className="rounded-3xl bg-surface p-4 ring-1 ring-hairline/70 shadow-float sm:p-5">
+            <h2 className="mb-3">פירוק סך העלות לפי מקור</h2>
             <BreakdownBars b={agg.totals} />
-            <p className="mt-2 text-xs text-ink-faint">
+            <p className="mt-2 text-xs text-ink-soft">
               {agg.measured
-                ? `AI לפי עלות שחויבה בפועל ב-OpenRouter. "משותף" = קריאות רקע בלי משתמש (${usd(agg.sharedTotalUsd ?? 0)}), מחולק בין הפעילים.`
+                ? `לפי מה ששולם בפועל ל-AI. פעולות רקע בלי משתמש (${usd(agg.sharedTotalUsd ?? 0)}) מתחלקות בין הפעילים.`
                 : 'אין עדיין נתוני מדידה בחלון הזה, ולכן רקע והתראות הם אומדן.'}
             </p>
           </div>
 
           {agg.trend?.length ? (
-            <div className="rounded-2xl bg-surface/85 p-4 ring-1 ring-hairline/70 shadow-float backdrop-blur-md sm:p-5">
-              <p className="mb-3 text-[15px] font-bold text-ink">מגמה יומית (AI)</p>
+            <div className="rounded-3xl bg-surface p-4 ring-1 ring-hairline/70 shadow-float sm:p-5">
+              <h2 className="mb-3">מגמה יומית (AI)</h2>
               <div className="flex h-24 items-end gap-1" dir="ltr">
                 {agg.trend.map((d) => {
                   const max = Math.max(...agg.trend!.map((x) => x.usd), 0.0001);
@@ -313,12 +293,12 @@ export function AdminCostsClient() {
           ) : null}
 
           {agg.byFeature?.length ? (
-            <div className="rounded-2xl bg-surface/85 p-4 ring-1 ring-hairline/70 shadow-float backdrop-blur-md sm:p-5">
-              <p className="mb-2 text-[15px] font-bold text-ink">AI לפי פיצ׳ר ומודל (נמדד)</p>
+            <div className="rounded-3xl bg-surface p-4 ring-1 ring-hairline/70 shadow-float sm:p-5">
+              <h2 className="mb-3">ה-AI לפי פעולה ומודל</h2>
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="text-start text-[11px] font-semibold text-ink-soft">
-                    <th scope="col" className="pb-1.5 text-start font-semibold">פיצ׳ר ומודל</th>
+                  <tr className="text-start text-xs font-semibold text-ink-soft">
+                    <th scope="col" className="pb-1.5 text-start font-semibold">פעולה ומודל</th>
                     <th scope="col" className="pb-1.5 ps-3 text-end font-semibold">קריאות</th>
                     <th scope="col" className="pb-1.5 ps-3 text-end font-semibold">עלות</th>
                   </tr>
@@ -327,8 +307,8 @@ export function AdminCostsClient() {
                   {agg.byFeature.slice(0, 15).map((f) => (
                     <tr key={`${f.feature}|${f.model}`} className="border-t border-hairline/60 align-top">
                       <td className="min-w-0 py-2">
-                        <span className="block break-all text-right font-mono text-ink" dir="ltr">{f.feature}</span>
-                        <span className="block break-all text-right font-mono text-ink-faint" dir="ltr">{f.model}</span>
+                        <span className="block break-all text-end font-mono text-ink" dir="ltr">{f.feature}</span>
+                        <span className="block break-all text-end font-mono text-ink-soft" dir="ltr">{f.model}</span>
                       </td>
                       <td className="py-2 ps-3 text-end tabular-nums">{f.calls.toLocaleString('he-IL')}</td>
                       <td className="py-2 ps-3 text-end font-bold tabular-nums"><bdi>{usd(f.usd)}</bdi></td>
@@ -340,24 +320,25 @@ export function AdminCostsClient() {
           ) : null}
 
           {agg.fixedMonthly?.length ? (
-            <div className="rounded-2xl bg-surface/85 p-4 ring-1 ring-hairline/70 shadow-float backdrop-blur-md sm:p-5">
-              <p className="mb-2 text-[15px] font-bold text-ink">עלויות קבועות לחודש (לא לפי משתמש)</p>
+            <div className="rounded-3xl bg-surface p-4 ring-1 ring-hairline/70 shadow-float sm:p-5">
+              <h2 className="mb-3">עלויות קבועות לחודש (לא לפי משתמש)</h2>
               <ul className="divide-y divide-hairline/70 text-[13px]">
                 {agg.fixedMonthly.map((f) => (
                   <li key={f.item} className="flex items-center justify-between gap-3 py-2">
-                    <span className="text-ink-soft">{f.item} · {f.plan}</span>
+                    <span className="text-ink-soft">{f.item}, {f.plan}</span>
                     <bdi className="font-bold tabular-nums text-ink">{usd(f.usd)}</bdi>
                   </li>
                 ))}
               </ul>
             </div>
           ) : null}
-        </section>
+        </OpsArea>
       ) : null}
 
       {/* בחירת משתמש + פירוק */}
+      <OpsArea title="עלות לפי משתמש">
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,320px)_1fr]">
-        <section className="flex max-h-[60vh] flex-col overflow-hidden rounded-2xl bg-surface/85 ring-1 ring-hairline/70 shadow-float backdrop-blur-md">
+        <section className="flex max-h-[60vh] flex-col overflow-hidden rounded-3xl bg-surface ring-1 ring-hairline/70 shadow-float">
           <div className="border-b border-hairline/60 p-3">
             <div className="relative">
               <Search className="pointer-events-none absolute inset-s-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-ink-500" aria-hidden />
@@ -365,8 +346,8 @@ export function AdminCostsClient() {
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="חיפוש משתמש..."
-                className="min-h-10 w-full rounded-xl bg-surface-sunken/70 py-2 ps-10 pe-3 text-sm text-ink ring-1 ring-hairline outline-hidden placeholder:text-ink-faint focus:bg-surface focus:ring-2 focus:ring-primary-600/45"
+                placeholder="חיפוש משתמש"
+                className="min-h-10 w-full rounded-xl bg-surface-sunken/70 py-2 ps-10 pe-3 text-sm text-ink ring-1 ring-hairline outline-hidden placeholder:text-ink-soft focus:bg-surface focus:ring-2 focus:ring-primary-600/45"
                 aria-label="חיפוש משתמש"
                 dir="rtl"
               />
@@ -377,7 +358,7 @@ export function AdminCostsClient() {
               <Loader2 className="h-6 w-6 animate-spin text-primary-600" />
             </p>
           ) : (
-            <ul className="flex-1 divide-y divide-ink-100 overflow-y-auto">
+            <ul className="flex-1 divide-y divide-hairline/60 overflow-y-auto">
               {filteredUsers.map((u) => (
                 <li key={u.userId}>
                   <button
@@ -394,13 +375,13 @@ export function AdminCostsClient() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-ink">{u.fullName || 'ללא שם'}</p>
-                        <p className="truncate text-[11px] text-ink-faint">{u.userId}</p>
+                        <p className="truncate text-xs text-ink-soft">{u.userId}</p>
                       </div>
                       <p className="shrink-0 font-display text-sm font-black tabular-nums text-primary-800">
                         {usd(u.breakdown.totalUsd)}
                       </p>
                     </div>
-                    <div className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-ink-faint sm:grid-cols-4">
+                    <div className="mt-2 grid grid-cols-2 gap-1 text-xs text-ink-soft sm:grid-cols-4">
                       <span>צ׳אט {usd(u.breakdown.chatUsd)}</span>
                       <span>רקע {usd(u.breakdown.backgroundUsd ?? 0)}</span>
                       <span>התראות {usd(u.breakdown.notificationsUsd)}</span>
@@ -410,22 +391,22 @@ export function AdminCostsClient() {
                 </li>
               ))}
               {filteredUsers.length === 0 ? (
-                <li className="p-6 text-center text-sm text-ink-faint">לא נמצאו משתמשים</li>
+                <li className="p-6 text-center text-sm text-ink-soft">לא נמצאו משתמשים</li>
               ) : null}
             </ul>
           )}
         </section>
 
-        <section className="min-h-[280px] rounded-2xl bg-surface/85 p-4 ring-1 ring-hairline/70 shadow-float backdrop-blur-md sm:p-5 sm:p-5">
+        <section className="min-h-[280px] rounded-3xl bg-surface p-4 ring-1 ring-hairline/70 shadow-float sm:p-5">
           {!selectedId ? (
             <div className="space-y-4">
-              <p className="flex items-center justify-center gap-2 py-6 text-sm text-ink-faint">
+              <p className="flex items-center justify-center gap-2 py-6 text-sm text-ink-soft">
                 <UserCircle className="h-5 w-5" />
                 יש לבחור משתמש כדי לראות פירוק עלות
               </p>
               {agg && agg.topUsers.length > 0 ? (
                 <div>
-                  <p className="mb-2 text-xs font-bold text-ink-faint">המשתמשים היקרים ביותר</p>
+                  <p className="mb-2 text-xs font-bold text-ink-soft">המשתמשים היקרים ביותר</p>
                   <ul className="divide-y divide-ink-100">
                     {agg.topUsers.map((u) => (
                       <li key={u.userId}>
@@ -465,48 +446,48 @@ export function AdminCostsClient() {
               <BreakdownBars b={userCost.breakdown} />
 
               <div className="grid gap-2 sm:grid-cols-2">
-                <div className="rounded-xl border border-hairline border-s-4 border-s-primary-600 bg-surface/85 p-3">
+                <div className="rounded-xl border border-hairline bg-surface p-3">
                   <p className="flex items-center gap-1.5 text-xs font-semibold text-primary-800">
                     <MessageSquare className="h-3.5 w-3.5" /> צ׳אט
                   </p>
                   <p className="mt-1 font-bold tabular-nums text-ink">{usd(userCost.breakdown.chatUsd)}</p>
-                  <p className="text-[11px] text-ink-faint">{userCost.counts.chatMessages} הודעות</p>
+                  <p className="text-xs text-ink-soft">{userCost.counts.chatMessages} הודעות</p>
                 </div>
-                <div className="rounded-xl border border-hairline border-s-4 border-s-accent-600 bg-surface/85 p-3">
+                <div className="rounded-xl bg-accent-100 p-3">
                   <p className="flex items-center gap-1.5 text-xs font-semibold text-accent-800">
                     <Sparkles className="h-3.5 w-3.5" /> עבודת רקע
                   </p>
                   <p className="mt-1 font-bold tabular-nums text-ink">
                     {usd(userCost.breakdown.backgroundUsd ?? 0)}
                   </p>
-                  <p className="text-[11px] text-ink-faint">בחירת מודל, זיכרון וסיכומים</p>
+                  <p className="text-xs text-ink-soft">בחירת מודל, זיכרון וסיכומים</p>
                 </div>
-                <div className="rounded-xl border border-hairline border-s-4 border-s-iris-600 bg-surface/85 p-3">
+                <div className="rounded-xl border border-hairline bg-surface p-3">
                   <p className="flex items-center gap-1.5 text-xs font-semibold text-iris-800">
                     <Bell className="h-3.5 w-3.5" /> התראות
                   </p>
                   <p className="mt-1 font-bold tabular-nums text-ink">
                     {usd(userCost.breakdown.notificationsUsd)}
                   </p>
-                  <p className="text-[11px] text-ink-faint">
+                  <p className="text-xs text-ink-soft">
                     {userCost.counts.notifications} התראות
                     {userCost.counts.notificationsEstimated > 0
                       ? ` · ${userCost.counts.notificationsEstimated} באומדן`
                       : ''}
                   </p>
                 </div>
-                <div className="rounded-xl border border-hairline border-s-4 border-s-secondary-600 bg-surface/85 p-3">
+                <div className="rounded-xl border border-hairline bg-surface p-3">
                   <p className="flex items-center gap-1.5 text-xs font-semibold text-secondary-800">
                     <Video className="h-3.5 w-3.5" /> וידאו (Bunny)
                   </p>
                   <p className="mt-1 font-bold tabular-nums text-ink">{usd(userCost.breakdown.videoUsd)}</p>
-                  <p className="text-[11px] text-ink-faint">
+                  <p className="text-xs text-ink-soft">
                     {userCost.counts.videoViews} צפיות · {Math.round(userCost.counts.videoSeconds / 60)} דק׳
                   </p>
                 </div>
               </div>
 
-              <p className="rounded-lg bg-surface-sunken px-3 py-2 text-[11px] leading-relaxed text-ink-faint">
+              <p className="rounded-lg bg-surface-sunken px-3 py-2 text-xs leading-relaxed text-ink-soft">
                 עלות ה-AI היא מה שהספק חייב בפועל. שיחות מלפני תחילת המדידה מחושבות באומדן. הסכום כולל{' '}
                 {usd(userCost.breakdown.sharedUsd ?? 0)} חלק במשימות רקע משותפות, שמתחלקות שווה בין הפעילים.
                 וידאו מחושב לפי {userCost.pricing.bunnyMinutesPerView} דק׳ לצפייה × {usd(userCost.pricing.bunnyUsdPerMinute)}{' '}
@@ -516,6 +497,11 @@ export function AdminCostsClient() {
           ) : null}
         </section>
       </div>
+      </OpsArea>
+
+      <OpsArea title="מהירות ואמינות של הצ׳אט">
+        <AdminChatRoutingPanel days={days} />
+      </OpsArea>
     </div>
   );
 }

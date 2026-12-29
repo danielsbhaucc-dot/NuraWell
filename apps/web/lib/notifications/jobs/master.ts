@@ -11,6 +11,7 @@ import { filterNotifyEligibleUserIds } from '@/lib/notifications/notify-recipien
 import { gateAlmogUserFacingTouch } from '@/lib/notifications/almog-touch-send-gate';
 import { NextResponse } from 'next/server';
 import { openrouter } from '@/lib/module-api/agent/lib-ai-client';
+import { modelSlug } from '@/lib/module-api/agent/lib-ai-models';
 import {
   buildCronOpsNotification,
   daysSinceIso,
@@ -325,8 +326,10 @@ async function runMasterCron() {
         // Do not send personal transcripts to DeepSeek (CN data residency). OpenRouter + redaction only.
         const completion = await withAiUser(userId, 'notify:master', () =>
           openrouter.chat.completions.create({
-            model: process.env.OPENROUTER_ANALYSIS_MODEL?.trim() || 'openai/gpt-4o-mini',
+            model: modelSlug('dailyAnalysis'),
             temperature: 0.2,
+            max_tokens: 900,
+            response_format: { type: 'json_object' },
             messages: [
               { role: 'system', content: ANALYSIS_PROMPT },
               {
@@ -334,7 +337,7 @@ async function runMasterCron() {
                 content: `תמליל אינטראקציות (24 שעות אחרונות, מזהים הוסרו):\n\n${safeTranscript}`,
               },
             ],
-          }),
+          }, { timeout: 25_000, maxRetries: 0 }),
         );
 
         const raw = completion.choices[0]?.message?.content?.trim();

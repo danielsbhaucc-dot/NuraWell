@@ -9,10 +9,8 @@ export default function OpsDemoAccessPage() {
     <div className="space-y-5 sm:space-y-6">
       <OpsPageHeader
         icon={FlaskConical}
-        eyebrow="גישה זמנית"
         title="קישורי דמו"
-        tone="amber"
-        description="פתחו קישור לאנשי מקצוע ומפתחים לצפייה במערכת עם משתמש דמו מוגדר מראש — בלי יצירת חשבון ובלי הרשאות מנהל. אפשר סיסמה זמנית, תוקף, ותמונת רקע למסך הכניסה."
+        description="קישור זמני לצפייה באפליקציה עם משתמש דמו, בלי הרשמה ובלי הרשאות ניהול."
       />
       <AdminDemoAccessPanel />
     </div>

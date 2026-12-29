@@ -72,7 +72,7 @@ export function CoursesClientWrapper({
               style={{
                 width: '58px',
                 height: '58px',
-                background: 'linear-gradient(145deg, #047857, #10b981)',
+                background: 'var(--brand-fill)',
                 borderRadius: '18px',
                 boxShadow: '0 4px 12px rgba(4,120,87,0.2)',
               }}
@@ -168,7 +168,7 @@ export function CoursesClientWrapper({
               <div
                 className="absolute inset-0 rounded-3xl"
                 style={{
-                  background: 'linear-gradient(145deg, #047857, #10b981)',
+                  background: 'var(--brand-fill)',
                   boxShadow: '0 8px 32px rgba(4,120,87,0.25)',
                 }}
               />

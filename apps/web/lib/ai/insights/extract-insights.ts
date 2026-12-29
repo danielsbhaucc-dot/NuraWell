@@ -1,4 +1,5 @@
 import { createAiProvider } from '@/lib/ai/provider-factory';
+import { groqCompatFetch } from '@/lib/ai/groq-compat';
 /**
  * מנוע חילוץ התובנות — שכבת ה-LLM (רקע, לא צ'אט).
  *
@@ -20,7 +21,8 @@ import { EMPTY_EXTRACTION, InsightExtractionResult, type ExtractedInsight } from
 const MIN_CONFIDENCE = 0.55;
 
 /** ספק OpenRouter דרך AI SDK (אותו base-url של ה-`openrouter` הקיים ב-client.ts). */
-const openrouterProvider = createAiProvider();
+/** groqCompatFetch: low reasoning + token headroom, so the thinking never eats the whole answer budget */
+const openrouterProvider = createAiProvider({ fetch: groqCompatFetch });
 
 /**
  * הפרומפט הרקעי. ממצב את המודל כפסיכולוג התנהגותי מומחה שמחפש *אותות עומק*,

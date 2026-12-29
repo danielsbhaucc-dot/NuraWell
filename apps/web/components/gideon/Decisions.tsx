@@ -79,7 +79,7 @@ export function PendingApprovals({ items, decide }: { items: { id: string; summa
         <div key={a.id} className="flex flex-col gap-2 px-4 py-3">
           <p className="line-clamp-3 break-words text-[15px] font-semibold text-ink">{a.summary}</p>
           <p className="text-xs text-ink-faint">{a.when} · <span dir="ltr" className="font-mono">{a.tool}</span></p>
-          <Buttons id={a.id} running={d.running} pending={d.pending} run={d.run} approveLabel="אשר" rejectLabel="בטל" />
+          <Buttons id={a.id} running={d.running} pending={d.pending} run={d.run} approveLabel="אישור" rejectLabel="ביטול" />
         </div>
       ))}
     </>

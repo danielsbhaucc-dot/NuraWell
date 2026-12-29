@@ -751,7 +751,7 @@ export function OnboardingFormClient() {
               <button
                 type="button"
                 onClick={goNext}
-                className="flex-1 min-h-[52px] rounded-2xl font-black text-on-dark bg-linear-to-l from-primary-600 to-secondary-500 flex items-center justify-center gap-2"
+                className="flex-1 min-h-[52px] rounded-2xl font-black text-on-dark bg-(image:--brand-fill) flex items-center justify-center gap-2"
               >
                 המשך
                 <ArrowRight className="w-5 h-5 rotate-180" />
@@ -761,7 +761,7 @@ export function OnboardingFormClient() {
                 type="button"
                 onClick={submit}
                 disabled={pending}
-                className="flex-1 min-h-[52px] rounded-2xl font-black text-on-dark bg-linear-to-l from-primary-600 to-secondary-500 flex items-center justify-center gap-2 disabled:opacity-60"
+                className="flex-1 min-h-[52px] rounded-2xl font-black text-on-dark bg-(image:--brand-fill) flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 {pending ? <Loader2 className="w-5 h-5 animate-spin" /> : 'סיום ושליחת אימות 🎉'}
               </button>

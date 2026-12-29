@@ -13,10 +13,8 @@ export default function SystemRagIngestPage() {
     <div className="space-y-5 sm:space-y-6">
       <OpsPageHeader
         icon={BookOpen}
-        eyebrow="אלמוג"
-        title="ניהול ידע של אלמוג"
-        tone="sky"
-        description="צפייה, חיפוש, עריכה והוספה של כל מה שאלמוג יודע — לפי שלב במסע או קורס. כל שמירה מעדכנת את האינדקס לשיחות."
+        title="הידע של אלמוג"
+        description="כל מה שאלמוג יודע ומשתמש בו בשיחות. שמירה מעדכנת אותו מיד."
       />
       <AlmogKnowledgeManager />
     </div>

@@ -1,6 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { OpsArea } from '@/components/admin/OpsArea';
+import { hebrewError } from '@/lib/client/hebrew-error';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BookOpen, Loader2, Plus, Sparkles, Wand2, Database, Eye, Check } from 'lucide-react';
@@ -9,7 +11,7 @@ import { cn } from '@/lib/cn';
 import { Banner, Button, ErrorState } from '@/components/ui';
 import { aiErrorHebrew } from '@/lib/text/ai-hebrew';
 import { readNdjson } from '@/lib/text/ndjson';
-import type { GeneratedLesson } from '@/lib/guides/generated-guide';
+import type { GeneratedLesson } from '@/lib/module-api/journey/lib-guides-generated-guide';
 import { OpsPageHeader } from '@/components/admin/OpsPageHeader';
 import { opsGlassCardClass, opsInputClass } from '@/components/admin/OpsPanel';
 import { resolveGuideBackgroundUrl } from '@/lib/module-api/journey/lib-guides-resolve-background';
@@ -86,17 +88,28 @@ export function GuidesManager() {
     try {
       const res = await fetch('/api/v1/admin/guides/sync-rag', { method: 'POST' });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? 'שגיאה');
+      if (!res.ok) throw new Error(data.error ?? 'הפעולה נכשלה. אפשר לנסות שוב.');
       setSyncRagMessage(`סונכרנו ${data.synced} מדריכים (${data.total_chunks} קטעי ידע)`);
       await loadGuides();
     } catch (e) {
-      setSyncRagMessage(e instanceof Error ? e.message : 'שגיאת סנכרון');
+      setSyncRagMessage(hebrewError(e, 'העדכון נכשל. אפשר לנסות שוב.'));
     } finally {
       setSyncingRag(false);
     }
   };
 
+  /** What a click found missing: the field is marked and gets the focus, instead of a button that looks broken. */
+  const [missing, setMissing] = useState<'source' | 'title' | null>(null);
+  const sourceRef = useRef<HTMLTextAreaElement>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
+
   const runAiGenerate = async (withAnswers = false) => {
+    if (sourceText.trim().length < 40) {
+      setMissing('source');
+      sourceRef.current?.focus();
+      return;
+    }
+    setMissing(null);
     setAiPhase({ phase: 'working', message: 'מתחיל…' });
     // only questions / done / error end the run; a stream that just stops is an error, not an endless spinner
     let ended = false;
@@ -203,7 +216,13 @@ export function GuidesManager() {
   };
 
   const createEmpty = async () => {
-    if (!newTitle.trim() || creating) return;
+    if (creating) return;
+    if (!newTitle.trim()) {
+      setMissing('title');
+      titleRef.current?.focus();
+      return;
+    }
+    setMissing(null);
     setCreating(true);
     setCreateError(false);
     const res = await fetch('/api/v1/admin/guides', {
@@ -221,16 +240,19 @@ export function GuidesManager() {
   };
 
   return (
-    <div className="space-y-6" dir="rtl">
-      <OpsPageHeader icon={BookOpen} eyebrow="תוכן" title="מדריכים" tone="sky" description="מדביקים טקסט, ה-AI בונה ממנו מדריך עם פרקים ומשימות, ואתם עורכים ומפרסמים." />
+    <div className="space-y-8" dir="rtl">
+      <OpsPageHeader icon={BookOpen} title="מדריכים" description="מדביקים טקסט, ה-AI בונה ממנו מדריך עם פרקים ומשימות, ואתם עורכים ומפרסמים." />
 
+      <OpsArea title="מדריך חדש">
       {/* AI Generator */}
-      <section className={opsGlassCardClass}>
+      <section className={cn(opsGlassCardClass, 'ops-lead')}>
         <h2 className="font-bold text-ink flex items-center gap-2 mb-3">
           <Sparkles className="w-5 h-5 text-iris-600" />
-          מדריך חדש מטקסט
+          מטקסט, עם AI
         </h2>
         <textarea
+          ref={sourceRef}
+          aria-invalid={missing === 'source' && sourceText.trim().length < 40}
           value={sourceText}
           onChange={(e) => setSourceText(e.target.value)}
           placeholder="מאמר, תסריט או הערות"
@@ -239,12 +261,12 @@ export function GuidesManager() {
           className={cn(opsInputClass, 'min-h-[140px] py-3')}
           dir="rtl"
         />
-        <p id="guide-source-hint" className="mt-1.5 text-xs text-ink-faint">
-          {sourceText.length < 40 ? 'צריך לפחות 40 תווים כדי להתחיל.' : 'שום דבר לא נשמר עד שמאשרים את הטיוטה.'}
+        <p id="guide-source-hint" role="status" className={cn('mt-1.5 text-[13px]', missing === 'source' && sourceText.trim().length < 40 ? 'font-semibold text-coral-800' : 'text-ink-faint')}>
+          {sourceText.trim().length < 40 ? (missing === 'source' ? 'חסר טקסט: צריך לפחות 40 תווים.' : 'לפחות 40 תווים.') : 'שום דבר לא נשמר עד שמאשרים את הטיוטה.'}
         </p>
 
         {aiPhase.phase === 'questions' && (
-          <div className="mt-4 space-y-3 border-s-4 border-s-iris-600 ps-4">
+          <div className="mt-4 space-y-3 ps-4">
             <p className="text-sm font-bold text-iris-900">שאלות חידוד:</p>
             {aiPhase.questions.map((q) => (
               <div key={q}>
@@ -261,7 +283,7 @@ export function GuidesManager() {
             <button
               type="button"
               onClick={() => void runAiGenerate(true)}
-              className="px-4 py-2 rounded-xl bg-iris-600 text-gc text-sm font-bold"
+              className="px-4 py-2 rounded-xl bg-iris-600 text-on-dark text-sm font-bold"
             >
               המשך יצירה
             </button>
@@ -272,7 +294,7 @@ export function GuidesManager() {
           <div className="mt-4 space-y-4 border-t border-hairline/70 pt-4">
             <div className="flex items-center gap-2 text-iris-900">
               <Eye className="w-4 h-4" />
-              <p className="text-sm font-black">תצוגה מקדימה — אשר לפני פרסום</p>
+              <p className="text-sm font-black">תצוגה מקדימה, לאישור לפני פרסום</p>
             </div>
             <div>
               <h3 className="text-lg font-black text-ink">{aiPhase.guide.title}</h3>
@@ -302,25 +324,25 @@ export function GuidesManager() {
               onClick={() => void publishPreview(aiPhase.guide, aiPhase.courseId)}
             >
               {aiPhase.saving ? null : <Check className="w-4 h-4" aria-hidden />}
-              {aiPhase.saving ? 'שומרים…' : aiPhase.courseId ? 'לשמור את הפרקים החסרים' : 'שמור כטיוטה לעריכה'}
+              {aiPhase.saving ? 'שומרים…' : aiPhase.courseId ? 'לשמור את הפרקים החסרים' : 'שמירה כטיוטה'}
             </Button>
           </div>
         )}
 
-        <div className="flex items-center gap-3 mt-3 flex-wrap">
-          <button
+        <div className="flex items-center gap-3 mt-4 flex-wrap">
+          <Button variant="ai"
             type="button"
-            disabled={sourceText.length < 40 || aiPhase.phase === 'working' || (aiPhase.phase === 'preview' && aiPhase.saving)}
+            disabled={aiPhase.phase === 'working' || (aiPhase.phase === 'preview' && aiPhase.saving)}
             onClick={() => void runAiGenerate(false)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-iris-600 text-gc text-sm font-bold disabled:opacity-50"
+            className="w-full text-sm sm:w-auto"
           >
             {aiPhase.phase === 'working' ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <Wand2 className="w-4 h-4" />
             )}
-            {aiPhase.phase === 'working' ? aiPhase.message : 'צור מדריך מטקסט'}
-          </button>
+            {aiPhase.phase === 'working' ? aiPhase.message : 'יצירת מדריך מטקסט'}
+          </Button>
           {aiPhase.phase === 'error' && (
             <Banner
               tone="danger"
@@ -338,38 +360,48 @@ export function GuidesManager() {
               href={opsHref(`/guides/${aiPhase.guide_id}`)}
               className="text-sm font-bold text-primary-800"
             >
-              המדריך נוצר — לעריכה ←
+              המדריך נוצר. לעריכה
             </Link>
           )}
         </div>
       </section>
 
       {/* Quick create */}
-      <div className="flex gap-2 flex-wrap items-center">
-        <input
-          value={newTitle}
-          onChange={(e) => setNewTitle(e.target.value)}
-          placeholder="שם מדריך חדש"
-          className={cn(opsInputClass, 'min-w-[200px] flex-1 basis-60')}
-        />
-        <button
-          type="button"
-          disabled={creating || !newTitle.trim()}
-          onClick={() => void createEmpty()}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-700 text-on-dark text-sm font-bold disabled:opacity-50"
-        >
-          <Plus className="w-4 h-4" />
-          מדריך ריק
-        </button>
-        <Button type="button" variant="secondary" size="sm" loading={syncingRag} onClick={() => void syncAllRag()}>
-          {syncingRag ? null : <Database className="w-4 h-4" aria-hidden />}
-          לעדכן את הידע של אלמוג
-        </Button>
-        {createError ? <Banner tone="danger" className="w-full" title="המדריך לא נוצר. אפשר לנסות שוב." /> : null}
-        {syncRagMessage ? (
-          <span className="text-xs font-semibold text-secondary-800 w-full">{syncRagMessage}</span>
-        ) : null}
+      <div className={cn(opsGlassCardClass, 'ops-quiet')}>
+        <h2>מדריך ריק, לכתיבה ידנית</h2>
+        <div className="flex items-start gap-2">
+          <input
+            ref={titleRef}
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') void createEmpty();
+            }}
+            placeholder="שם המדריך"
+            aria-label="שם המדריך"
+            aria-invalid={missing === 'title' && !newTitle.trim()}
+            className={cn(opsInputClass, 'min-w-0 flex-1')}
+          />
+          <Button type="button" variant="soft" className="shrink-0 text-sm" loading={creating} onClick={() => void createEmpty()}>
+            {creating ? null : <Plus className="h-4 w-4" aria-hidden />}
+            יצירה
+          </Button>
+        </div>
+        {missing === 'title' && !newTitle.trim() ? <p role="alert" className="mt-2 text-[13px] font-semibold text-coral-800">חסר שם למדריך.</p> : null}
+        {createError ? <Banner tone="danger" className="mt-3 w-full" title="המדריך לא נוצר. אפשר לנסות שוב." /> : null}
       </div>
+      </OpsArea>
+
+      <OpsArea
+        title="המדריכים שלך"
+        actions={
+          <Button type="button" variant="info" size="sm" className="min-h-11" loading={syncingRag} onClick={() => void syncAllRag()}>
+            {syncingRag ? null : <Database className="w-4 h-4" aria-hidden />}
+            לעדכן את הידע של אלמוג
+          </Button>
+        }
+      >
+      {syncRagMessage ? <p role="status" className="text-sm font-semibold text-secondary-800">{syncRagMessage}</p> : null}
 
       {!loading && guides.length > 0 ? (
         <GuidesAlmogKnowledgePanel
@@ -400,7 +432,7 @@ export function GuidesManager() {
               <Link
                 key={g.id}
                 href={opsHref(`/guides/${g.id}`)}
-                className="crystal-surface flex items-center gap-4 p-4 rounded-2xl hover:shadow-lg transition"
+                className="flex items-center gap-4 rounded-2xl bg-surface p-4 shadow-float ring-1 ring-hairline/70 transition hover:bg-surface-elevated"
               >
                 <div
                   className="w-14 h-14 rounded-xl flex-shrink-0 bg-primary-100 overflow-hidden"
@@ -415,7 +447,7 @@ export function GuidesManager() {
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-ink truncate">{g.title}</p>
                   <p className="text-xs text-ink-faint mt-0.5">
-                    {(g.lessons?.length ?? 0)} פרקים
+                    {g.lessons?.length === 1 ? 'פרק אחד' : `${g.lessons?.length ?? 0} פרקים`}
                     {g.is_published ? ' · פורסם' : ' · טיוטה'}
                     {g.visibility === 'hidden' ? ' · מוסתר' : ''}
                     {g.is_published && (
@@ -440,6 +472,7 @@ export function GuidesManager() {
           })}
         </div>
       )}
+      </OpsArea>
     </div>
   );
 }

@@ -393,9 +393,19 @@
    "components/onboarding/LoginScene.tsx",
    "components/onboarding/AuthShell.tsx"
   ],
-  "first_commit": null,
-  "last_commit": null,
-  "commits": 0
+  "first_commit": {
+   "sha": "2ac132aca7f022b08842fa61ec3d712f19ed87aa",
+   "date": "2026-12-29T11:53:47+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "Login and journey card in the home style; Ops AI fixes and cleanup"
+  },
+  "last_commit": {
+   "sha": "2ac132aca7f022b08842fa61ec3d712f19ed87aa",
+   "date": "2026-12-29T11:53:47+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "Login and journey card in the home style; Ops AI fixes and cleanup"
+  },
+  "commits": 1
  },
  {
   "asset_key": "inline:apps/web/components/plans/PlanMap.tsx#0",
@@ -527,8 +537,8 @@
    "/ops/ai-testers",
    "/ops/audio",
    "/ops/billing",
-   "/ops/ceo",
-   "/ops/debug-rag"
+   "/ops/business",
+   "/ops/ceo/dev-forwards"
   ],
   "library": {
    "name": "lucide-react",

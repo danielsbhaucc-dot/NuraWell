@@ -52,12 +52,12 @@ export function TranscriptAccessCountdown({ accessUntil, className }: Transcript
 
   const boxClass =
     tone === 'expired'
-      ? 'border-hairline border-s-4 border-s-coral-600 bg-surface/85 text-coral-900'
+      ? 'bg-coral-100 text-coral-900'
       : tone === 'critical'
-        ? 'border-hairline border-s-4 border-s-energy-600 bg-surface/85 text-energy-950'
+        ? 'bg-energy-100 text-energy-950'
         : tone === 'warning'
-          ? 'border-hairline border-s-4 border-s-accent-600 bg-surface/85 text-accent-950'
-          : 'border-hairline border-s-4 border-s-primary-600 bg-surface/85 text-primary-950';
+          ? 'bg-accent-100 text-accent-950'
+          : 'border-hairline bg-surface/85 text-primary-950';
 
   let endLabel = '—';
   try {
@@ -73,7 +73,7 @@ export function TranscriptAccessCountdown({ accessUntil, className }: Transcript
   return (
     <div className={cn('rounded-xl border p-3', boxClass, className)} dir="rtl">
       <div className="mb-2 flex items-center justify-between gap-2 text-xs font-bold">
-        <span>⏱️ גישה לתמליל</span>
+        <span>גישה לתמליל</span>
         <span className="font-mono text-sm tabular-nums">{fmtRemaining(remainingMs)}</span>
       </div>
       <div className="mb-2 h-2.5 overflow-hidden rounded-full bg-forest-950/10">
@@ -82,10 +82,10 @@ export function TranscriptAccessCountdown({ accessUntil, className }: Transcript
           style={{ width: `${100 - pct}%` }}
         />
       </div>
-      <p className="text-[11px] leading-relaxed opacity-90">
+      <p className="text-xs leading-relaxed opacity-90">
         {remainingMs > 0
           ? `ניתן לצפות עד ${endLabel}`
-          : 'תוקף הגישה לתמליל הסתיים — יש לבקש אישור מחדש'}
+          : 'תוקף הגישה לתמליל הסתיים. צריך לבקש אישור מחדש'}
       </p>
     </div>
   );

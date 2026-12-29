@@ -72,7 +72,7 @@ describe('AI testers on a phone', () => {
   it('a failed pause is shown inside the card', async () => {
     stub(() => json({ error: 'ההשהיה לא הושלמה.' }, 500));
     await mount(createElement(OpsAiTestersPanel));
-    await click(button('השהה', host.querySelector('li')!));
+    await click(button('השהיה', host.querySelector('li')!));
     expect(host.querySelector('li [role="alert"]')?.textContent).toContain('ההשהיה לא הושלמה.');
   });
   it('a save error is shown inside the drawer', async () => {
@@ -81,7 +81,7 @@ describe('AI testers on a phone', () => {
     await click(button('שיחה, זיכרון והגדרות'));
     const dialog = host.querySelector('dialog')!;
     await click(button('הגדרות', dialog));
-    await click(button('שמור הגדרות', dialog));
+    await click(button('שמירת ההגדרות', dialog));
     expect(dialog.textContent).toContain('העדכון נכשל.');
   });
   it('a list that failed to load offers a retry, not an endless spinner', async () => {
@@ -98,7 +98,7 @@ describe('approvals', () => {
     const link = 'https://app.example/demo/abc';
     const decide = vi.fn(async () => ({ tone: 'success' as const, text: `✅ בוצע\n${link}` }));
     await mount(createElement(PendingApprovals, { decide, items: [{ id: 'a', summary: 'קישור דמו', tool: 'create_demo_link', when: 'היום' }] }));
-    await click(button('אשר'));
+    await click(button('אישור'));
     expect(decide).toHaveBeenCalledWith('a', true);
     await mount(createElement(PendingApprovals, { decide, items: [] }));
     expect(host.textContent).toContain(link);

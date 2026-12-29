@@ -171,7 +171,7 @@ export function TranscriptAccessRequestDialog({
               type="button"
               disabled={busy}
               onClick={() => onApprove(request.id)}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-linear-to-l from-primary-600 to-secondary-500 px-4 py-3 text-sm font-black text-on-dark shadow-lg shadow-primary-500/20 disabled:opacity-50"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-(image:--brand-fill) px-4 py-3 text-sm font-black text-on-dark shadow-lg shadow-primary-500/20 disabled:opacity-50"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
               אשר גישה

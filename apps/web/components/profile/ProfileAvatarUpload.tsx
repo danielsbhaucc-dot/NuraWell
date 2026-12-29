@@ -161,7 +161,7 @@ export function ProfileAvatarUpload({
         dir="rtl"
         className="relative px-5 pt-5 pb-2"
         style={{
-          background: 'linear-gradient(145deg, #047857 0%, #10b981 55%, #14b8a6 100%)',
+          background: 'var(--brand-fill)',
         }}
       >
         <div className="absolute inset-0 opacity-25 pointer-events-none bg-[radial-gradient(circle_at_20%_0%,var(--color-cream-50),transparent_55%)]" />
@@ -263,7 +263,7 @@ export function ProfileAvatarUpload({
             onClick={() => void upload()}
             disabled={!file || busy}
             className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-black text-on-dark disabled:opacity-50 shadow-lg"
-            style={{ background: 'linear-gradient(135deg, #059669, #10b981)' }}
+            style={{ background: 'var(--brand-fill)' }}
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Heart className="h-4 w-4" />}
             {busy ? 'שומר…' : 'זהו, נשמור!'}

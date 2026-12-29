@@ -1,4 +1,5 @@
 import { Card } from '@/components/ui';
+import { OpsArea } from '@/components/admin/OpsArea';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
   CHURN_REPORT_DAYS,
@@ -37,8 +38,8 @@ const REASON_HE: Record<string, string> = {
 
 export function ChurnMeasurementSection({ report }: { report: ChurnReport | null }) {
   return (
+    <OpsArea title={`חזרה מנטישה, ${CHURN_REPORT_DAYS} ימים`}>
     <Card className="flex flex-col gap-3">
-      <h2 className="text-lg font-black text-primary-900">חזרה מנטישה · {CHURN_REPORT_DAYS} ימים</h2>
       {report === null ? (
         <p className="text-sm text-primary-800">המדידה לא זמינה כרגע. ייתכן שעדיין חסר עדכון למסד הנתונים.</p>
       ) : (
@@ -102,5 +103,6 @@ export function ChurnMeasurementSection({ report }: { report: ChurnReport | null
         </>
       )}
     </Card>
+    </OpsArea>
   );
 }

@@ -35,7 +35,7 @@ export function sanitizeChatSessionTitle(raw: string | null | undefined): string
 
 export function titleFromSummaryFallback(summary: string | null | undefined): string | null {
   if (!summary?.trim()) return null;
-  const first = summary.replace(/\s+/g, ' ').trim().split(/[.!?…]/)[0] ?? summary;
+  const first = summary.replace(/\s+/g, ' ').trim().replace(/^•\s*(?:\[[^\]]*\]\s*)?(?:המשתמש כתב:\s*)?/, '').split(/[.!?…]/)[0] ?? summary;
   return sanitizeChatSessionTitle(first);
 }
 

@@ -1,4 +1,5 @@
 import { Card } from '@/components/ui';
+import { OpsArea } from '@/components/admin/OpsArea';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { funnelTotals, type FunnelDay } from '@/lib/monitoring/funnel';
 
@@ -16,8 +17,8 @@ export async function loadFunnel(): Promise<FunnelDay[] | null> {
 
 export function FunnelSection({ rows }: { rows: FunnelDay[] | null }) {
   return (
+    <OpsArea title={`משפך הרשמה, ${FUNNEL_DAYS} ימים`}>
     <Card className="flex flex-col gap-3">
-      <h2 className="text-lg font-black text-primary-900">משפך הרשמה · {FUNNEL_DAYS} ימים</h2>
       {rows === null ? (
         <p className="text-sm text-primary-800">המשפך עדיין לא זמין (צריך להחיל את מיגרציה 000274).</p>
       ) : (
@@ -48,5 +49,6 @@ export function FunnelSection({ rows }: { rows: FunnelDay[] | null }) {
         </>
       )}
     </Card>
+    </OpsArea>
   );
 }

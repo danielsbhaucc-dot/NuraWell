@@ -23,7 +23,6 @@ import {
   XCircle,
   Ban,
 } from 'lucide-react';
-import { glassCardStyle, glassPanelStyle } from '@/lib/module-api/site-content/components-media-manager-glass-styles';
 import { buildChatSessionListTitle } from '@/lib/module-api/agent/lib-ai-chat-sessions-session-list-title';
 import { formatTranscriptForLlm } from '@/lib/module-api/agent/lib-ai-chat-sessions-format-transcript';
 import type {
@@ -346,7 +345,7 @@ export function AlmogChatMemoryPanel({
       };
       if (!res.ok) throw failure(body, 'הבקשה לא נשלחה. אפשר לנסות שוב.');
       const okMessage =
-        body.message ?? 'הבקשה נשלחה בהצלחה! התראה נשלחה למשתמש — הסטטוס יתעדכן כאן אוטומטית.';
+        body.message ?? 'הבקשה נשלחה למשתמש. התשובה תופיע כאן.';
       setSuccessSessionId(sessionId);
       setSuccessMessage(okMessage);
       setActionMsg(null);
@@ -539,7 +538,7 @@ export function AlmogChatMemoryPanel({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-hairline border-s-4 border-s-iris-600 bg-surface/85 p-4">
+      <section className="rounded-2xl border border-hairline bg-surface/85 p-4">
         <div className="flex items-start gap-2">
           <Shield className="mt-0.5 h-4 w-4 shrink-0 text-iris-700" />
           <div className="text-xs leading-relaxed text-iris-900">
@@ -548,14 +547,14 @@ export function AlmogChatMemoryPanel({
               צפייה בתמליל דורשת אישור משתמש, סיבת גישה (נרשמת ב-audit log), והרשאת Ops.
               {data.transcript_global_consent
                 ? ' למשתמש זה יש הסכמה גלובלית פעילה.'
-                : ' למשתמש זה אין הסכמה גלובלית — יש לבקש אישור לכל שיחה.'}
+                : ' למשתמש זה אין הסכמה כללית. צריך לבקש אישור לכל שיחה.'}
             </p>
           </div>
         </div>
       </section>
 
       {data.rollup ? (
-        <section className="rounded-2xl p-4" style={glassCardStyle}>
+        <section className="rounded-2xl p-4 bg-surface-sunken/60 ring-1 ring-hairline/70">
           <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink">
             <MessageSquare className="h-4 w-4" />
             סיכום cross-session
@@ -564,7 +563,7 @@ export function AlmogChatMemoryPanel({
         </section>
       ) : null}
 
-      <section className="rounded-2xl p-4" style={glassPanelStyle}>
+      <section className="rounded-2xl p-4 bg-surface ring-1 ring-hairline/70">
         <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
           <Calendar className="h-4 w-4" />
           סיכומים תקופתיים ({data.periodic_summaries.length})
@@ -574,7 +573,7 @@ export function AlmogChatMemoryPanel({
         ) : (
           <ul className="space-y-3">
             {data.periodic_summaries.map((p) => (
-              <li key={`${p.type}-${p.period_key}`} className="rounded-xl border border-hairline/80 bg-background-card/60 p-3">
+              <li key={`${p.type}-${p.period_key}`} className="rounded-xl bg-surface ring-1 ring-hairline/70 p-3">
                 <div className="mb-1 text-xs font-medium text-iris-700">
                   {TYPE_LABELS[p.type] ?? p.type} · {p.period_key} · {p.session_count} שיחות · {fmt(p.updated_at)}
                 </div>
@@ -585,7 +584,7 @@ export function AlmogChatMemoryPanel({
         )}
       </section>
 
-      <section className="rounded-2xl p-4" style={glassPanelStyle}>
+      <section className="rounded-2xl p-4 bg-surface ring-1 ring-hairline/70">
         <h3 className="mb-3 text-sm font-semibold text-ink">
           שיחות ({data.sessions.length})
         </h3>
@@ -598,7 +597,7 @@ export function AlmogChatMemoryPanel({
             const hasAccess = canViewTranscript(access);
 
             return (
-              <li key={s.id} className="rounded-xl border border-hairline/80 bg-background-card/60">
+              <li key={s.id} className="rounded-xl bg-surface ring-1 ring-hairline/70">
                 <button
                   type="button"
                   className="flex w-full flex-col gap-1 px-3 py-2 text-start text-sm"
@@ -618,7 +617,7 @@ export function AlmogChatMemoryPanel({
                           : 'rounded-full bg-surface px-2 py-0.5 text-ink-soft'
                       }
                     >
-                      {s.status === 'open' ? 'פתוח' : 'סגור'}
+                      {s.status === 'open' ? 'פתוח' : 'סגירה'}
                     </span>
                     <span className={`rounded-full px-2 py-0.5 ${accessBadgeClass(access)}`}>
                       {ACCESS_LABELS[access]}
@@ -637,7 +636,7 @@ export function AlmogChatMemoryPanel({
                           type="button"
                           disabled={busy}
                           onClick={() => void runAction(s.id, 'close')}
-                          className="inline-flex items-center gap-1 rounded-lg border border-hairline bg-background-card px-2 py-1 font-medium text-ink-soft disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-lg bg-surface ring-1 ring-hairline/70 px-2 py-1 font-medium text-ink-soft disabled:opacity-50"
                         >
                           <Lock className="h-3.5 w-3.5" />
                           סגירה
@@ -647,7 +646,7 @@ export function AlmogChatMemoryPanel({
                           type="button"
                           disabled={busy}
                           onClick={() => void runAction(s.id, 'reopen')}
-                          className="inline-flex items-center gap-1 rounded-lg border border-hairline bg-background-card px-2 py-1 font-medium text-ink-soft disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-lg bg-surface ring-1 ring-hairline/70 px-2 py-1 font-medium text-ink-soft disabled:opacity-50"
                         >
                           <Unlock className="h-3.5 w-3.5" />
                           פתיחה מחדש
@@ -689,7 +688,7 @@ export function AlmogChatMemoryPanel({
                     ) : null}
 
                     {!hasAccess ? (
-                      <div className="flex items-start gap-3 rounded-xl border border-[#d3cec6] bg-glass-hi/80 p-3">
+                      <div className="flex items-start gap-3 rounded-xl border border-hairline bg-glass-hi/80 p-3">
                         <div className="min-w-0 flex-1">
                         <div className="mb-2 flex items-center gap-2 font-medium text-accent-900">
                           {access === 'pending' ? (
@@ -710,17 +709,17 @@ export function AlmogChatMemoryPanel({
                               value={requestReason}
                               onChange={(e) => setRequestReason(e.target.value)}
                               rows={2}
-                              className="mb-2 w-full rounded-lg border border-[#d3cec6] bg-glass/80 px-2 py-1 text-ink"
-                              placeholder="למשל: בקשת תמיכה #1234 — בדיקת תקלה בשיחה"
+                              className="mb-2 w-full rounded-lg border border-hairline bg-glass/80 px-2 py-1 text-ink"
+                              placeholder="למשל: פנייה 1234, בדיקת תקלה בשיחה"
                             />
                             <button
                               type="button"
                               disabled={busy}
                               onClick={() => void requestAccess(s.id)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-accent-700 px-3 py-1.5 font-medium text-[#f6f2e9] disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-lg bg-accent-700 px-3 py-1.5 font-medium text-on-dark disabled:opacity-50"
                             >
                               <Send className="h-3.5 w-3.5" />
-                              שלח בקשת אישור למשתמש
+                              שליחת בקשת אישור למשתמש
                             </button>
                           </>
                         ) : (
@@ -736,7 +735,7 @@ export function AlmogChatMemoryPanel({
                             className="mb-2 inline-flex items-center gap-1 rounded-lg border border-coral-300 bg-glass/80 px-3 py-1.5 text-xs font-bold text-coral-800 disabled:opacity-50"
                           >
                             <Ban className="h-3.5 w-3.5" />
-                            בטל בקשה (מחק התראה מהמשתמש)
+                            ביטול הבקשה וההתראה שנשלחה
                           </button>
                         ) : null}
                         {(successSessionId === s.id ||
@@ -764,7 +763,7 @@ export function AlmogChatMemoryPanel({
                           <button
                             type="button"
                             onClick={() => void exportTranscript(s.id, 'txt')}
-                            className="inline-flex items-center gap-1 rounded-lg border border-hairline bg-background-card px-2 py-1 font-medium text-ink-soft"
+                            className="inline-flex items-center gap-1 rounded-lg bg-surface ring-1 ring-hairline/70 px-2 py-1 font-medium text-ink-soft"
                           >
                             <FileText className="h-3.5 w-3.5" />
                             ייצוא TXT
@@ -772,7 +771,7 @@ export function AlmogChatMemoryPanel({
                           <button
                             type="button"
                             onClick={() => void exportTranscript(s.id, 'json')}
-                            className="inline-flex items-center gap-1 rounded-lg border border-hairline bg-background-card px-2 py-1 font-medium text-ink-soft"
+                            className="inline-flex items-center gap-1 rounded-lg bg-surface ring-1 ring-hairline/70 px-2 py-1 font-medium text-ink-soft"
                           >
                             <FileJson className="h-3.5 w-3.5" />
                             ייצוא JSON
@@ -781,16 +780,16 @@ export function AlmogChatMemoryPanel({
                             type="button"
                             disabled={!transcript?.length}
                             onClick={() => void copyTranscript()}
-                            className="inline-flex items-center gap-1 rounded-lg border border-hairline bg-background-card px-2 py-1 font-medium text-ink-soft disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg bg-surface ring-1 ring-hairline/70 px-2 py-1 font-medium text-ink-soft disabled:opacity-50"
                           >
                             <Copy className="h-3.5 w-3.5" />
-                            העתק
+                            העתקה
                           </button>
                           <button
                             type="button"
                             disabled={!transcript?.length}
                             onClick={printTranscript}
-                            className="inline-flex items-center gap-1 rounded-lg border border-hairline bg-background-card px-2 py-1 font-medium text-ink-soft disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg bg-surface ring-1 ring-hairline/70 px-2 py-1 font-medium text-ink-soft disabled:opacity-50"
                           >
                             <Printer className="h-3.5 w-3.5" />
                             הדפס
@@ -802,7 +801,7 @@ export function AlmogChatMemoryPanel({
                             className="inline-flex items-center gap-1 rounded-lg border border-iris-600/35 bg-surface/85 px-2 py-1 font-medium text-iris-800 disabled:opacity-50"
                           >
                             <Download className="h-3.5 w-3.5" />
-                            שלח קישור למשתמש
+                            שליחת קישור למשתמש
                           </button>
                         </div>
 
@@ -813,7 +812,7 @@ export function AlmogChatMemoryPanel({
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="חיפוש בתמליל..."
-                            className="w-full rounded-lg border border-hairline bg-background-card py-1.5 ps-8 pe-2 text-ink"
+                            className="w-full rounded-lg bg-surface ring-1 ring-hairline/70 py-1.5 ps-8 pe-2 text-ink"
                           />
                         </div>
 
@@ -875,16 +874,16 @@ export function AlmogChatMemoryPanel({
               onChange={(e) => setAccessReason(e.target.value)}
               rows={3}
               className="mb-4 w-full rounded-xl border border-hairline px-3 py-2 text-sm"
-              placeholder="סיבת הגישה — למשל: טיפול בפנייה #456"
+              placeholder="סיבת הגישה, למשל: טיפול בפנייה 456"
             />
             <div className="flex gap-2">
               <button
                 type="button"
                 disabled={accessReason.trim().length < 8}
                 onClick={confirmViewTranscript}
-                className="flex-1 rounded-xl bg-iris-600 py-2 font-bold text-gc disabled:opacity-50"
+                className="flex-1 rounded-xl bg-iris-600 py-2 font-bold text-on-dark disabled:opacity-50"
               >
-                אשר וטען תמליל
+                אישור וטעינת התמליל
               </button>
               <button
                 type="button"
@@ -902,7 +901,7 @@ export function AlmogChatMemoryPanel({
         open={confirmPopup?.kind === 'cancel'}
         title="לבטל את הבקשה?"
         message="ההתראה תימחק אצל המשתמש. לוג פנימי יישמר."
-        confirmLabel="בטל בקשה"
+        confirmLabel="ביטול בקשה"
         cancelLabel="השאר בקשה"
         tone="warning"
         danger
@@ -916,7 +915,7 @@ export function AlmogChatMemoryPanel({
         open={confirmPopup?.kind === 'delete'}
         title="למחוק את השיחה?"
         message="השיחה והתמליל יימחקו לצמיתות. לא ניתן לשחזר."
-        confirmLabel="מחק"
+        confirmLabel="מחיקה"
         cancelLabel="ביטול"
         danger
         busy={actingId === confirmPopup?.sessionId}

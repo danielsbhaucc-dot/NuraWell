@@ -94,7 +94,7 @@ export function GlassAudioPlayer({ src, title }: GlassAudioPlayerProps) {
         type="button"
         onClick={toggle}
         aria-label={playing ? 'השהה' : 'נגן'}
-        className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-primary-500 to-secondary-500 text-on-dark shadow-lg shadow-primary-500/30 ring-1 ring-on-dark/40 transition-transform active:scale-95"
+        className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-(image:--brand-fill) text-on-dark shadow-lg shadow-primary-500/30 ring-1 ring-on-dark/40 transition-transform active:scale-95"
       >
         {playing && (
           <span className="absolute inset-0 animate-ping rounded-full bg-primary-400/40" />

@@ -471,7 +471,7 @@ const OWNER: CeoTool[] = [
     description: "Daniel's open human-only tasks (tracker).",
     schema: z.object({}),
     write: false,
-    run: (db) => openOwnerTasks(db),
+    run: (db) => openOwnerTasks(db, new Date(), true),
   },
   {
     name: 'owner_task_create',

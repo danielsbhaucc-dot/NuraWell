@@ -20,7 +20,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
 type BannerTone = 'info' | 'success' | 'warn' | 'danger';
 const bannerTones: Record<BannerTone, string> = {
   info: 'bg-primary-500/10 text-primary-900 ring-primary-500/25',
-  success: 'bg-primary-500/15 text-primary-900 ring-primary-500/30',
+  success: 'bg-ok/15 text-ok-ink ring-ok/30',
   warn: 'bg-accent-500/12 text-accent-900 ring-accent-500/30',
   danger: 'bg-energy-500/12 text-energy-700 ring-energy-500/30',
 };

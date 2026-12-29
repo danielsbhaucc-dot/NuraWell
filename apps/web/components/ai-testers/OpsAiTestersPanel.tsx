@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from 'react';
+import { OpsArea } from '@/components/admin/OpsArea';
 import {
   Bot,
   Brain,
@@ -40,21 +41,12 @@ import {
   tH3,
   tMeta,
   tSection,
-  tCard,
   tStat,
   tTabs,
   tTile,
   tToneAvatar,
   tToneBar,
-  tToneBand,
-  tRule,
-  tBand,
-  tBandIcon,
-  tToneStrip,
   type TesterTone,
-  tBackdrop,
-  tBlobA,
-  tBlobB,
   tWell,
 } from './styles';
 
@@ -76,7 +68,7 @@ const ago = (iso: string | null) => {
   const h = Math.floor((Date.now() - new Date(iso).getTime()) / 3600000);
   return h < 1 ? 'עכשיו' : h < 24 ? `לפני ${h} שע׳` : `לפני ${Math.floor(h / 24)} ימים`;
 };
-const usd = (n: number | null) => (n == null ? '—' : `$${n.toFixed(2)}`);
+const usd = (n: number | null) => (n == null ? 'אין נתון' : `$${n.toFixed(2)}`);
 
 async function api<T>(url: string, init?: RequestInit): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
   try {
@@ -165,51 +157,31 @@ export function OpsAiTestersPanel() {
   const unread = list.reduce((n, t) => n + t.unread_reports, 0);
 
   return (
-    <div className={cn(tBackdrop, 'space-y-6 rounded-[32px] p-3 sm:p-5')}>
-      <span aria-hidden className={tBlobA} />
-      <span aria-hidden className={tBlobB} />
+    <div className="space-y-5">
       {notice && !notice.id ? <Banner tone={notice.tone} title={notice.text} /> : null}
       {issued && !issued.id ? <IssuedLink issued={issued} onClose={() => setIssued(null)} /> : null}
 
-      <section className={cn(tSection, 'overflow-hidden p-0 sm:p-0')} aria-labelledby="ai-testers-list">
-        <div className={cn(tBand, 'flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6')}>
-          <div className="flex items-center gap-3">
-            <span aria-hidden className={tBandIcon}>
-              <Bot size={18} />
-            </span>
-            <div className="space-y-1.5">
-              <h2 id="ai-testers-list" className="text-xl font-extrabold text-on-dark">
-                הסוכנים
-              </h2>
-              <div className={cn('flex flex-wrap gap-2', testers === null && 'hidden')}>
-                <Badge tone="dark">{list.length} סוכנים</Badge>
-                <Badge tone="dark">{active} פעילים</Badge>
-                {unread > 0 ? (
-                  <span className="inline-flex items-center rounded-full bg-accent-400 px-2 py-0.5 text-xs font-bold text-forest-950">
-                    {unread} דיווחים חדשים
-                  </span>
-                ) : (
-                  <Badge tone="dark">אין דיווחים חדשים</Badge>
-                )}
-              </div>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="amber" onClick={() => setCreating((v) => !v)} aria-expanded={creating}>
+      <OpsArea
+        title={unread > 0 ? (unread === 1 ? 'דיווח חדש אחד מחכה' : `${unread} דיווחים חדשים מחכים`) : 'אין דיווחים חדשים'}
+        description={testers !== null ? `${list.length} סוכנים, ${active} פעילים עכשיו` : undefined}
+        actions={
+          <>
+            <Button onClick={() => setCreating((v) => !v)} aria-expanded={creating}>
               <Plus size={16} /> סוכן חדש
             </Button>
-            <Button size="sm" variant="dark" onClick={() => void load()} aria-label="רענון">
+            <Button size="sm" variant="warn" className="min-h-11" onClick={() => void pauseAll()} disabled={pending || active === 0}>
+              <Pause size={16} /> השהיית כולם
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => void load()} aria-label="רענון">
               <RefreshCw size={16} />
             </Button>
-            <Button size="sm" variant="danger" onClick={() => void pauseAll()} disabled={pending || active === 0}>
-              <Square size={16} /> השהה את כולם
-            </Button>
-          </div>
-        </div>
+          </>
+        }
+      >
 
-        <div className="space-y-4 p-4 sm:p-6">
+        <div className="space-y-4">
           {creating ? (
-            <div className={cn(tTile, 'p-4')}>
+            <div className={tSection}>
               <CreateTester
                 onCreated={async (t, url, days) => {
                   setIssued({ name: t.name, url, days });
@@ -246,9 +218,8 @@ export function OpsAiTestersPanel() {
             ) : list.length === 0 ? (
               <p className="text-sm text-ink-soft">עוד אין סוכנים. לחצו על &quot;סוכן חדש&quot; כדי לפתוח גישה לסוכן הראשון.</p>
             ) : (
-              <ul className="space-y-5">
-                {list.map((t, i) => [
-                  i > 0 ? <li key={`rule-${t.id}`} aria-hidden role="presentation" className={tRule} /> : null,
+              <ul className="space-y-4">
+                {list.map((t) => (
                   <TesterCard
                     key={t.id}
                     t={t}
@@ -263,13 +234,13 @@ export function OpsAiTestersPanel() {
                     onAct={act}
                     onChanged={load}
                     onError={(text) => setNotice({ tone: 'danger', text, id: t.id, place: 'card' })}
-                  />,
-                ])}
+                  />
+                ))}
               </ul>
             )}
           </div>
         </div>
-      </section>
+      </OpsArea>
     </div>
   );
 }
@@ -338,7 +309,7 @@ function CreateTester({ onCreated }: { onCreated: (t: TesterRow, url: string, da
 
       {err ? <Banner tone="danger" title={err} /> : null}
       <Button onClick={submit} loading={pending} disabled={!name.trim()}>
-        פתח גישה
+        פתיחת גישה
       </Button>
     </div>
   );
@@ -382,13 +353,13 @@ function IssuedLink({ issued, onClose }: { issued: NonNullable<Issued>; onClose:
       </div>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" onClick={() => void copy(prompt, 'prompt')}>
-          <Copy size={16} /> {copied === 'prompt' ? 'ההנחיה הועתקה' : 'העתק הנחיה'}
+          <Copy size={16} /> {copied === 'prompt' ? 'ההנחיה הועתקה' : 'העתקת ההנחיה'}
         </Button>
-        <Button size="sm" variant="dark" onClick={() => void copy(issued.url, 'url')}>
-          <Link2 size={16} /> {copied === 'url' ? 'הקישור הועתק' : 'העתק קישור בלבד'}
+        <Button size="sm" variant="secondary" onClick={() => void copy(issued.url, 'url')}>
+          <Link2 size={16} /> {copied === 'url' ? 'הקישור הועתק' : 'העתקת הקישור בלבד'}
         </Button>
         <Button size="sm" variant="ghost" onClick={onClose}>
-          סגור
+          סגירה
         </Button>
       </div>
     </section>
@@ -413,12 +384,12 @@ function Stat({ label, value, sub, used, of }: { label: string; value: string; s
   const pct = used != null && of ? Math.min(100, Math.round((used / of) * 100)) : null;
   const bar = pct == null ? null : pct >= 100 ? tToneBar.over : pct >= 75 ? tToneBar.warn : tToneBar.ok;
   return (
-    <div className={cn(tStat, 'space-y-1')}>
-      <p className="text-xs font-bold text-ink-soft">{label}</p>
-      <p className="text-xl font-extrabold leading-tight text-primary-900">{value}</p>
+    <div className={cn(tStat, 'space-y-1 bg-surface-elevated')}>
+      <p className="text-[13px] font-semibold text-ink-soft">{label}</p>
+      <p className="text-xl font-extrabold leading-tight tabular-nums text-ink">{value}</p>
       {pct != null && bar ? (
         <div
-          className="h-1.5 overflow-hidden rounded-full bg-ink-200 ring-1 ring-ink-300"
+          className="h-2 overflow-hidden rounded-full bg-ink-100 ring-1 ring-ink-200"
           role="meter"
           aria-valuenow={pct}
           aria-valuemin={0}
@@ -466,14 +437,14 @@ function TesterCard({
   const left = daysLeft(t.ends_at);
   const wide = useWide();
   return (
-    <li className={cn(tCard, 'space-y-4 overflow-hidden', tToneStrip[tone])}>
-      <div className={cn(tToneBand[tone], '-mx-4 -mt-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:-mx-5 sm:-mt-5 sm:px-5')}>
+    <li className="space-y-4 rounded-3xl bg-surface p-4 shadow-float ring-1 ring-hairline/70 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <AvatarQuickEdit t={t} tone={tone} onChanged={onChanged} onError={onError} />
           <div className="min-w-0 space-y-0.5">
-            <h3 className="truncate text-xl font-extrabold text-ink">{t.name}</h3>
+            <h3 className="truncate text-lg font-extrabold text-ink">{t.name}</h3>
             <p className={tMeta}>
-              {t.total_reports} דיווחים · {t.link?.claim_count ?? 0} כניסות · נוצר {when(t.created_at)}
+              {t.total_reports} דיווחים ו-{t.link?.claim_count ?? 0} כניסות מאז {new Date(t.created_at).toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem' })}
             </p>
           </div>
         </div>
@@ -483,7 +454,7 @@ function TesterCard({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-hairline/70 ring-1 ring-hairline/70 lg:grid-cols-4">
         <Stat label="נשארו" value={`${left} ימים`} sub={`עד ${new Date(t.ends_at).toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem' })}`} />
         <Stat label="כניסה אחרונה" value={ago(t.link?.last_claimed_at ?? null)} sub={when(t.link?.last_claimed_at ?? null)} />
         <Stat label="הודעות לאלמוג היום" value={`${t.messages_today} / ${t.daily_message_cap}`} used={t.messages_today} of={t.daily_message_cap} />
@@ -496,24 +467,25 @@ function TesterCard({
         />
       </div>
 
-      <div className={cn(tDivider, 'flex flex-wrap items-center gap-2 pt-4')}>
-        <Button size="sm" variant="dark" onClick={onToggle} aria-expanded={open}>
-          <MessageSquare size={16} /> {open ? 'סגור פרטים' : 'שיחה, זיכרון והגדרות'}
+      <div className="grid grid-cols-2 gap-2 border-t border-hairline/70 pt-4 sm:flex sm:flex-wrap sm:items-center">
+        <Button size="sm" className="col-span-2 min-h-11" onClick={onToggle} aria-expanded={open}>
+          <MessageSquare size={16} /> {open ? 'סגירת הפרטים' : 'שיחה, זיכרון והגדרות'}
           <ChevronDown size={16} className={cn('transition-transform', open && 'rotate-180')} />
         </Button>
         {t.status === 'active' ? (
-          <Button size="sm" variant="amber" disabled={busy} loading={running === 'pause'} onClick={() => onAct(t.id, { action: 'pause' }, `${t.name} הושהה ונותק.`)}>
-            <Pause size={16} /> השהה
+          <Button size="sm" variant="warn" className="min-h-11" disabled={busy} loading={running === 'pause'} onClick={() => onAct(t.id, { action: 'pause' }, `${t.name} הושהה ונותק.`)}>
+            <Pause size={16} /> השהיה
           </Button>
         ) : null}
         {t.status === 'paused' ? (
-          <Button size="sm" disabled={busy} loading={running === 'resume'} onClick={() => onAct(t.id, { action: 'resume' }, `${t.name} חזר לפעול.`)}>
-            <Play size={16} /> המשך
+          <Button size="sm" variant="soft" className="min-h-11" disabled={busy} loading={running === 'resume'} onClick={() => onAct(t.id, { action: 'resume' }, `${t.name} חזר לפעול.`)}>
+            <Play size={16} /> חזרה לפעילות
           </Button>
         ) : null}
         <Button
           size="sm"
-          variant="grey"
+          variant="info"
+          className={cn('min-h-11', t.status === 'ended' && 'col-span-2')}
           disabled={busy}
           loading={running === 'new_link'}
           onClick={() =>
@@ -521,7 +493,7 @@ function TesterCard({
               {
                 title: 'להנפיק קישור חדש?',
                 message: 'הקישור הקודם יבוטל והסוכן ינותק.',
-                confirmLabel: 'הנפק',
+                confirmLabel: 'קישור חדש',
               },
               () => onAct(t.id, { action: 'new_link' }, 'הונפק קישור חדש.'),
             )
@@ -532,8 +504,8 @@ function TesterCard({
         {t.status !== 'ended' ? (
           <Button
             size="sm"
-            variant="ghost"
-            className="ms-auto text-energy-700"
+            variant="remove"
+            className="col-span-2 min-h-11 bg-transparent sm:ms-auto"
             disabled={busy}
             loading={running === 'end'}
             onClick={() =>
@@ -542,13 +514,13 @@ function TesterCard({
                   title: `לסיים את ${t.name}?`,
                   message: 'הקישור יבוטל והסוכן ינותק. הדיווחים והחשבון נשמרים.',
                   danger: true,
-                  confirmLabel: 'סיים',
+                  confirmLabel: 'סיום',
                 },
                 () => onAct(t.id, { action: 'end' }, `${t.name} הסתיים.`),
               )
             }
           >
-            <Square size={16} /> סיים סוכן
+            <Square size={16} /> סיום הסוכן
           </Button>
         ) : null}
       </div>
@@ -568,7 +540,6 @@ function TesterCard({
 
 type Tab = 'chat' | 'memory' | 'settings';
 
-/** Heading with a hairline that runs to the end of the row: the divider and the title in one. */
 /** Section head inside a tab: optional step number, title, then a rule to the edge. */
 function SubHead({ children, n }: { children: ReactNode; n?: number }) {
   return (
@@ -578,8 +549,8 @@ function SubHead({ children, n }: { children: ReactNode; n?: number }) {
           {n}
         </span>
       ) : null}
-      <h4 className="shrink-0 text-sm font-extrabold text-primary-900">{children}</h4>
-      <span aria-hidden className="h-px flex-1 bg-ink-400/60" />
+      <h4 className="shrink-0 text-sm font-extrabold text-ink">{children}</h4>
+      <span aria-hidden className="h-px flex-1 bg-hairline" />
     </div>
   );
 }
@@ -662,7 +633,7 @@ function TesterDetail({
       {tab === 'memory' && !thread && !loadError ? <p className="text-sm text-ink-soft">טוען…</p> : null}
       {tab === 'memory' && thread ? (
         <section role="tabpanel" className="space-y-3" aria-label="הזיכרון של הסוכן">
-          <SubHead>הסוכן כותב אותו בעצמו בסוף כל ביקור · עודכן {when(tester.memory_updated_at)}</SubHead>
+          <SubHead>הסוכן כותב אותו בסוף כל ביקור. עודכן {when(tester.memory_updated_at)}</SubHead>
           <p className={cn(tWell, 'p-3 max-h-72 overflow-y-auto overscroll-contain whitespace-pre-wrap text-sm leading-relaxed text-ink')}>
             {memory.trim() || 'ריק.'}
           </p>
@@ -700,7 +671,7 @@ function TesterDetail({
               disabled={busy}
               onClick={() => onAct(tester.id, { action: 'update', persona, daily_message_cap: cap, monthly_budget_usd: budget }, 'ההגדרות נשמרו.')}
             >
-              שמור הגדרות
+              שמירת ההגדרות
             </Button>
           </div>
           <div className="space-y-3">
@@ -711,11 +682,11 @@ function TesterDetail({
               </Field>
               <Button
                 size="sm"
-                variant="dark"
+                variant="secondary"
                 disabled={busy}
                 onClick={() => onAct(tester.id, { action: 'update', extend_days: extend }, 'התקופה הוארכה.')}
               >
-                <CalendarPlus size={16} /> האריך
+                <CalendarPlus size={16} /> הארכה
               </Button>
             </div>
             {tester.status === 'ended' ? <p className={tMeta}>הסוכן הסתיים. אחרי ההארכה, קישור חדש מחזיר אותו לפעילות.</p> : null}
@@ -819,7 +790,7 @@ function AvatarEditor({ tester, onChanged, onError }: { tester: TesterSummary; o
       </Button>
       {tester.avatar_url ? (
         <Button size="sm" variant="ghost" disabled={pending} onClick={remove}>
-          <Trash2 size={16} /> הסר
+          <Trash2 size={16} /> הסרה
         </Button>
       ) : null}
       <p className={cn(tMeta, 'basis-full')}>התמונה מופיעה כאן, במרכז הבודק ובכל מקום באתר שמציג את תמונת הלקוח.</p>
@@ -959,7 +930,7 @@ function ChatPanel({
         </ul>
       </div>
 
-      <div className="flex items-end gap-2 rounded-2xl bg-cream-300 p-2 ring-1 ring-ink-400/60 backdrop-blur-md">
+      <div className="flex items-end gap-2 rounded-2xl bg-cream-300 p-2 ring-1 ring-ink-400/60">
         <label className="min-w-0 flex-1">
           <span className="sr-only">הודעה לסוכן</span>
           <textarea
@@ -974,8 +945,8 @@ function ChatPanel({
             placeholder="הודעה לסוכן. הוא יראה אותה בביקור הבא."
           />
         </label>
-        <Button size="sm" onClick={send} loading={pending} aria-label="שלח">
-          <Send size={16} /> שלח
+        <Button size="sm" onClick={send} loading={pending} aria-label="שליחה">
+          <Send size={16} /> שליחה
         </Button>
       </div>
       {err ? <Banner tone="danger" title={err} /> : null}

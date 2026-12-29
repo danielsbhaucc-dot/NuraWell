@@ -341,7 +341,7 @@ export function AlmogAssignmentsSection() {
 
                 {visible.length === 0 && !focus && completed.length > 0 ? (
                   <p className="py-2 text-center text-sm text-ink-soft">
-                    אין כרגע משימות פתוחות, כל הכבוד על מה שסיימת 🙌
+                    אין כרגע משימות פתוחות, כל הכבוד על מה שסיימת
                   </p>
                 ) : null}
               </div>
@@ -483,11 +483,11 @@ function FocusBanner({
             </p>
             <ul className="mt-2.5 space-y-1.5 text-sm leading-relaxed text-ink-soft">
               {pausesReminders ? (
-                <li>· אעצור תזכורות על משימות אחרות, פחות רעש בפעמון</li>
+                <li>אעצור תזכורות על משימות אחרות, פחות רעש בפעמון</li>
               ) : null}
-              <li>· ההתקדמות שלך נשמרת, שום דבר לא נמחק</li>
-              <li>· הרגלים יומיים (כמו מים) ממשיכים להיספר אם סימנת</li>
-              <li>· כשתרגיש מוכן, תלחץ &quot;חזרתי לשגרה&quot; ואחזיר הכל</li>
+              <li>ההתקדמות שלך נשמרת, שום דבר לא נמחק</li>
+              <li>הרגלים יומיים (כמו מים) ממשיכים להיספר אם סימנת</li>
+              <li>כשתרגיש מוכן, תלחץ &quot;חזרתי לשגרה&quot; ואחזיר הכל</li>
             </ul>
           </div>
         </div>
@@ -500,8 +500,8 @@ function FocusBanner({
               onClick={onConfirm}
               className="flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-black text-on-dark transition-transform active:scale-95 disabled:opacity-60"
               style={{
-                background: 'linear-gradient(135deg, #047857, #10b981)',
-                boxShadow: '0 4px 12px rgba(16,185,129,0.28)',
+                background: 'var(--brand-fill)',
+                boxShadow: 'var(--shadow-btn)',
               }}
             >
               <Check className="h-4 w-4" strokeWidth={2.6} />
@@ -571,7 +571,7 @@ function ProposedAssignmentCard({
           disabled={busy}
           onClick={onApprove}
           className="rounded-xl py-2 text-xs font-black text-on-dark disabled:opacity-60"
-          style={{ background: 'linear-gradient(145deg, #047857, #10b981)' }}
+          style={{ background: 'var(--brand-fill)' }}
         >
           אשר
         </button>
@@ -629,7 +629,7 @@ function AssignmentCard({
         <div className="mb-1.5 flex flex-wrap items-center gap-2">
           <span
             className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold"
-            style={{ background: 'rgba(16,185,129,0.14)', color: '#047857' }}
+            style={{ background: 'rgba(16,185,129,0.14)', color: 'var(--color-primary-800)' }}
           >
             {isRecurring ? <Repeat className="h-3 w-3" /> : <Sprout className="h-3 w-3" />}
             {SCHEDULE_LABEL[assignment.schedule]}
@@ -649,7 +649,7 @@ function AssignmentCard({
 
         <h3
           className="text-base font-black leading-snug"
-          style={{ color: '#0f3d2e', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
+          style={{ color: 'var(--color-ink)', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
         >
           {assignment.title}
         </h3>
@@ -671,14 +671,12 @@ function AssignmentCard({
             onClick={onDone}
             className="flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-black text-on-dark transition-transform active:scale-95 disabled:opacity-60"
             style={{
-              background: doneToday
-                ? 'linear-gradient(135deg, #34d399, #059669)'
-                : 'linear-gradient(135deg, #047857, #10b981)',
-              boxShadow: '0 4px 12px rgba(16,185,129,0.3)',
+              background: 'var(--brand-fill)',
+              boxShadow: 'var(--shadow-btn)',
             }}
           >
             {doneToday ? <CheckCircle2 className="h-4 w-4" /> : <Check className="h-4 w-4" strokeWidth={2.6} />}
-            {doneToday ? 'עשית היום ✨' : isRecurring ? 'סמן שעשית' : 'סיימתי'}
+            {doneToday ? 'עשית היום' : isRecurring ? 'סמן שעשית' : 'סיימתי'}
           </button>
           <button
             type="button"
@@ -687,7 +685,7 @@ function AssignmentCard({
             aria-label="כבר לא רלוונטי"
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-on-dark transition-transform active:scale-95 disabled:opacity-50"
             style={{
-              background: 'linear-gradient(135deg, #dc2626, #ef4444)',
+              background: 'var(--color-coral-700)',
               border: 'none',
               boxShadow: '0 4px 10px rgba(220,38,38,0.28)',
             }}

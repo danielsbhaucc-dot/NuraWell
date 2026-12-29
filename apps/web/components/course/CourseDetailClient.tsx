@@ -303,7 +303,7 @@ export function CourseDetailClient({
                 href={lessonHref(firstIncompleteLessonId)}
                 className="w-full justify-center mb-6 text-base py-4 inline-flex items-center gap-2 rounded-2xl font-black text-on-dark transition active:scale-[0.99]"
                 style={{
-                  background: 'linear-gradient(135deg, #047857 0%, #14b8a6 60%, #2dd4bf 100%)',
+                  background: 'var(--brand-band)',
                   boxShadow: '0 10px 30px rgba(20,184,166,0.35), inset 0 1px 0 rgba(246,242,233,0.25)',
                 }}
               >
@@ -553,7 +553,7 @@ function GuideCover({
             dir="rtl"
             className="flex w-full items-center justify-center gap-2.5 rounded-2xl py-4 text-base font-black text-on-dark transition hover:brightness-110"
             style={{
-              background: 'linear-gradient(135deg, #047857 0%, #14b8a6 60%, #2dd4bf 100%)',
+              background: 'var(--brand-band)',
               boxShadow: '0 14px 38px rgba(20,184,166,0.4), inset 0 1px 0 rgba(246,242,233,0.25)',
             }}
           >

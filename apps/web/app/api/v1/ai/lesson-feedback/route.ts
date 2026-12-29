@@ -1,6 +1,7 @@
 import { aiRouteGuard } from '@/lib/ai/ai-route-guard';
 import { enterAiUsage } from '@/lib/ai/usage-meter';
 import { createAiProvider } from '@/lib/ai/provider-factory';
+import { groqCompatFetch } from '@/lib/ai/groq-compat';
 import { z } from 'zod';
 import { generateText } from 'ai';
 import { buildUserContext } from '../../../../../lib/ai/memory';
@@ -49,7 +50,8 @@ function buildFallbackFeedback(payload: z.infer<typeof lessonFeedbackSchema>): s
   return 'טוב שהמשכת גם בלי התחייבות מלאה כרגע. לפעמים מספיק רק להשאיר דלת פתוחה לצעד קטן בהמשך היום.';
 }
 
-const openrouter = createAiProvider();
+/** groqCompatFetch: low reasoning + token headroom, so the thinking never eats the whole answer budget */
+const openrouter = createAiProvider({ fetch: groqCompatFetch, timeoutMs: 20_000 });
 
 export async function POST(request: Request) {
   try {
@@ -129,7 +131,8 @@ export async function POST(request: Request) {
       });
       assistantReply = (out.text ?? '').trim();
       usage = out.usage;
-    } catch {
+    } catch (e) {
+      console.warn('[lesson-feedback] model call failed, canned text used', { error: e instanceof Error ? e.name : 'unknown' });
       fallbackUsed = true;
     }
 

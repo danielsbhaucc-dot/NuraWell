@@ -8,16 +8,10 @@ import {
   conversationFileSystemInstructions,
 } from '../chat-conversation-file';
 import { publicAppUrlForAiReferer } from '../../public-app-url';
-import { MODEL_DEFAULTS } from '@/lib/ai/models';
+import { modelSlug } from '@/lib/ai/models';
+import { CHAT_ROUTER_PROVIDER_ONLY } from '../chat-pipeline/config';
 
-const CHAT_ROUTER_MODEL =
-  process.env.AI_CHAT_ROUTER_MODEL?.trim() || MODEL_DEFAULTS.chatRouter.slug;
-
-const CHAT_ROUTER_PROVIDER_ONLY = (() => {
-  const raw = process.env.AI_CHAT_ROUTER_PROVIDER_ONLY?.trim();
-  if (!raw) return ['Groq'] as const;
-  return raw.split(/[,;\s]+/).filter(Boolean) as readonly string[];
-})();
+const CHAT_ROUTER_MODEL = modelSlug('chatRouter');
 
 function normalizeLine(raw: string): string {
   return raw.replace(/\r\n/g, '\n').trim();
@@ -52,7 +46,8 @@ export async function summarizeConversationTurn(params: {
         model: CHAT_ROUTER_MODEL,
         temperature: 0,
         max_tokens: 900,
-        provider: { only: [...CHAT_ROUTER_PROVIDER_ONLY] },
+        // no pin by default: a pin to a host that does not serve the model rejects every call
+        ...(CHAT_ROUTER_PROVIDER_ONLY.length ? { provider: { only: [...CHAT_ROUTER_PROVIDER_ONLY] } } : {}),
         messages: [
           { role: 'system', content: conversationFileSystemInstructions() },
           {
@@ -67,13 +62,17 @@ export async function summarizeConversationTurn(params: {
       }),
       signal: controller.signal,
     });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      console.warn('[chat_turn_summary] model call failed', { status: response.status, model: CHAT_ROUTER_MODEL });
+      return null;
+    }
     const data = (await response.json()) as {
       choices?: Array<{ message?: { content?: string | null } }>;
     };
     const summary = normalizeLine(data.choices?.[0]?.message?.content ?? '').slice(0, 3200);
     return summary || null;
-  } catch {
+  } catch (e) {
+    console.warn('[chat_turn_summary] model call failed', { error: e instanceof Error ? e.name : 'unknown', model: CHAT_ROUTER_MODEL });
     return null;
   } finally {
     clearTimeout(timer);

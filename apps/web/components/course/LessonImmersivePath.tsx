@@ -284,7 +284,7 @@ export function LessonImmersivePath({
             onClick={goNext}
             className="flex items-center gap-1.5 rounded-xl px-4 py-3 text-sm font-bold text-on-dark transition hover:brightness-110"
             style={{
-              background: 'linear-gradient(135deg, #047857, #14b8a6)',
+              background: 'var(--brand-fill)',
               boxShadow: '0 8px 24px rgba(20,184,166,0.35)',
             }}
           >
@@ -298,7 +298,7 @@ export function LessonImmersivePath({
             disabled={isTogglingComplete}
             className="flex items-center gap-1.5 rounded-xl px-4 py-3 text-sm font-bold text-on-dark transition hover:brightness-110 disabled:opacity-60"
             style={{
-              background: 'linear-gradient(135deg, #047857, #14b8a6)',
+              background: 'var(--brand-fill)',
               boxShadow: '0 8px 24px rgba(20,184,166,0.35)',
             }}
           >
@@ -499,7 +499,7 @@ function LessonSlideContent({
           className="mx-auto mb-5 inline-flex h-16 w-16 items-center justify-center rounded-full"
           style={{
             background: progress.is_completed
-              ? 'linear-gradient(145deg, #10b981, #14b8a6)'
+              ? 'var(--brand-fill)'
               : 'linear-gradient(145deg, rgba(99,102,241,0.5), rgba(20,184,166,0.4))',
             boxShadow: '0 12px 32px rgba(20,184,166,0.35)',
           }}
@@ -520,7 +520,7 @@ function LessonSlideContent({
               disabled={isTogglingComplete}
               className="inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-base font-black text-on-dark disabled:opacity-60"
               style={{
-                background: 'linear-gradient(135deg, #047857, #14b8a6)',
+                background: 'var(--brand-fill)',
                 boxShadow: '0 10px 30px rgba(20,184,166,0.35)',
               }}
             >
@@ -533,7 +533,7 @@ function LessonSlideContent({
               href={`/lessons/${nextLesson.id}`}
               className="inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-base font-black text-on-dark"
               style={{
-                background: 'linear-gradient(135deg, #047857, #14b8a6)',
+                background: 'var(--brand-fill)',
                 boxShadow: '0 10px 30px rgba(20,184,166,0.35)',
               }}
             >

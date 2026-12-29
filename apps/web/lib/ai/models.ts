@@ -30,7 +30,15 @@ export const MODEL_DEFAULTS = {
   /** second try when Groq errors or is slow: fast, strong Hebrew */
   chatLaneFallback: { slug: 'google/gemini-3.1-flash-lite', env: 'AI_CHAT_LANE_FALLBACK_MODEL' },
   /** per-turn conversation summary + session titles (was also the router until 2026-12-19) */
-  chatRouter: { slug: 'meta-llama/llama-4-maverick', env: 'AI_CHAT_ROUTER_MODEL' },
+  chatRouter: { slug: 'google/gemini-3.1-flash-lite', env: 'AI_CHAT_ROUTER_MODEL' },
+  /** lesson AI fill + its clarification questions: long Hebrew JSON (google/gemini-2.5-flash left OpenRouter, checked 2026-12-29) */
+  stepFill: { slug: 'google/gemini-3.1-flash-lite', env: 'STEP_AIFILL_MODEL' },
+  /** the opening interview of the 14-day challenge (user-facing Hebrew) */
+  challengeInterview: { slug: 'google/gemini-3.1-flash-lite', env: 'OPENROUTER_MODEL_FAST' },
+  /** nightly analysis of the last 24h per user (JSON patch for ai_context) */
+  dailyAnalysis: { slug: 'google/gemini-3.1-flash-lite', env: 'OPENROUTER_ANALYSIS_MODEL' },
+  /** nightly merge of duplicate tasks */
+  taskMerge: { slug: 'openai/gpt-5.4-mini', env: 'ALMOG_MERGE_MODEL' },
   /** short user-facing cards: dashboard brief, adaptive next step, trend insight, lesson feedback */
   cheapCard: { slug: 'openai/gpt-5-mini', env: null },
   /** background structured work (memory, summaries, notifications, onboarding) */

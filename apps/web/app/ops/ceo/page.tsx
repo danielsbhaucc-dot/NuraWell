@@ -39,15 +39,15 @@ export default async function OpsCeoPage() {
     db.from('ceo_pending_actions').select('id, tool, summary, status, created_at, decided_at').neq('status', 'pending').order('created_at', { ascending: false }).limit(50),
   ]);
   return (
-    <div className="flex flex-col gap-6">
-      <OpsPageHeader icon={Bot} tone="violet" eyebrow="מנכ״ל AI" title={CEO_NAME} description={`כל שינוי ש${CEO_NAME} מציע ממתין כאן ובטלגרם לאישור שלך. פג תוקף אחרי 24 שעות.`} />
+    <div className="space-y-8">
+      <OpsPageHeader icon={Bot} title={CEO_NAME} description={`כל שינוי ש${CEO_NAME} מציע ממתין כאן ובטלגרם לאישור שלך. פג תוקף אחרי 24 שעות.`} />
 
       <OpsGroup>
-        <OpsRow href="/ops/ceo/settings" icon={Settings} tone="slate" title="הגדרות" />
-        <OpsRow href="/ops/ceo/security" icon={ShieldCheck} tone="emerald" title="אבטחה" desc="Face ID, נעילה ושחרור" />
-        <OpsRow href="/ops/ceo/prefs" icon={Moon} tone="amber" title="הוראות ושקט" desc="בקשות קבועות ושבת" />
-        <OpsRow href="/ops/ceo/insights" icon={ListChecks} tone="sky" title="משימות ואיכות" />
-        <OpsRow href="/ops/ceo/dev-forwards" icon={Wrench} tone="rose" title="הועבר לאורי" />
+        <OpsRow href="/ops/ceo/settings" icon={Settings} title="הגדרות" />
+        <OpsRow href="/ops/ceo/security" icon={ShieldCheck} title="אבטחה" desc="Face ID, נעילה ושחרור" />
+        <OpsRow href="/ops/ceo/prefs" icon={Moon} title="הוראות ושקט" desc="בקשות קבועות ושבת" />
+        <OpsRow href="/ops/ceo/insights" icon={ListChecks} title="משימות ואיכות" />
+        <OpsRow href="/ops/ceo/dev-forwards" icon={Wrench} title="הועבר לאורי" />
       </OpsGroup>
 
       <OpsGroup title={pendingErr ? 'ממתין לאישור' : `ממתין לאישור (${pending?.length ?? 0})`}>

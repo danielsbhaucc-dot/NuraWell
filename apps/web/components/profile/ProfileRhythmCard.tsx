@@ -223,7 +223,7 @@ export function ProfileRhythmCard({
             disabled={saving}
             onClick={() => void save()}
             className="w-full flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-black text-on-dark disabled:opacity-60"
-            style={{ background: 'linear-gradient(145deg, #047857, #10b981)' }}
+            style={{ background: 'var(--brand-fill)' }}
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Moon className="w-4 h-4" />}
             שמור

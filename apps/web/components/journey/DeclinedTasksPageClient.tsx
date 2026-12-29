@@ -81,8 +81,8 @@ export function DeclinedTasksPageClient() {
           href="/journey"
           className="inline-flex items-center gap-2 rounded-2xl px-5 py-3 font-bold text-on-dark text-sm"
           style={{
-            background: 'linear-gradient(135deg, #047857, #10b981)',
-            boxShadow: '0 6px 20px rgba(16,185,129,0.28)',
+            background: 'var(--brand-fill)',
+            boxShadow: 'var(--shadow-btn)',
           }}
         >
           <span>למסע שלי</span>

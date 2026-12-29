@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { OpsArea } from '@/components/admin/OpsArea';
 import { confirmDialog } from '@/components/shared/dialogs';
 import { Banner, Button, ErrorState, LoadingState } from '@/components/ui';
 import { defaultPrefLabel, flushResultText, prefFormProblem } from '@/lib/ceo/pref-form';
@@ -14,7 +15,9 @@ const CITIES: [string, string][] = [['Jerusalem', 'ירושלים'], ['Tel Aviv'
 const TOPICS: [string, string][] = [['daily', 'עדכון יומי'], ['weekly', 'סיכום שבועי'], ['monthly', 'דוח חודשי'], ['cost', 'התראות עלות'], ['owner_tasks', 'תזכורות משימות'], ['agent_report', 'דיווחי סוכן התוכן'], ['dev_forward', 'עדכונים מאורי']];
 const DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
 const fmt = (s: string) => new Date(s).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
-const card = 'rounded-3xl border border-ink-200 bg-glass/85 backdrop-blur-md p-5';
+const card = 'rounded-2xl bg-surface/85 p-4 ring-1 ring-hairline/70 shadow-float sm:p-5 [&>:first-child]:mt-0';
+
+const field = 'mt-1 w-full min-h-11 rounded-xl bg-surface-sunken/70 px-3 py-2 text-ink ring-1 ring-hairline focus:outline-hidden focus:ring-2 focus:ring-primary-600/45';
 
 type Place = 'now' | 'shabbat' | 'others';
 type Reply = { error?: string; sent?: number; messages?: number; failed?: number; skipped?: string };
@@ -78,9 +81,9 @@ export function GideonPrefsPanel() {
     <div dir="rtl" className="space-y-6">
       {loadError ? <Banner tone="danger" title={loadError} action={<Button size="sm" variant="soft" onClick={() => void load()}>לנסות שוב</Button>}>מה שמוצג כאן הוא מהטעינה הקודמת.</Banner> : null}
 
-      <section className={card}>
-        <h2 className="text-lg font-bold">מצב עכשיו</h2>
-        <p className="mt-2 text-sm">{d.quiet ? `🤫 זמן שקט עד ${fmt(d.quiet.until)}. הודעות יזומות מוחזקות${d.quiet.emergencies === 'allow' ? ' (התראות אבטחה עוברות)' : ', כולל התראות אבטחה'}.` : '🔔 אין שקט כרגע. הודעות נשלחות כרגיל.'}</p>
+      <OpsArea title="מצב עכשיו">
+      <div className={card}>
+        <p className="mt-2 text-sm">{d.quiet ? `זמן שקט עד ${fmt(d.quiet.until)}. הודעות יזומות מוחזקות${d.quiet.emergencies === 'allow' ? ' (התראות אבטחה עוברות)' : ', כולל התראות אבטחה'}.` : 'אין שקט כרגע. הודעות נשלחות כרגיל.'}</p>
         {d.held.length ? (
           <div className="mt-3">
             <p className="text-sm font-semibold">ממתינות לשליחה ({d.held.length}):</p>
@@ -88,24 +91,25 @@ export function GideonPrefsPanel() {
               {d.held.map((h) => <li key={h.id}>• {fmt(h.created_at)} · {h.text}</li>)}
             </ul>
             <div className="mt-2 flex gap-2">
-              <Button size="sm" disabled={busy} loading={running === 'flush'} onClick={() => void post('now', 'flush', { action: 'flush_now' }, flushResultText)}>שלח עכשיו</Button>
-              <Button size="sm" variant="grey" disabled={busy} loading={running === 'drop'} onClick={async () => { if (await confirmDialog({ title: 'למחוק את ההודעות הממתינות בלי לשלוח?', danger: true, confirmLabel: 'מחק' })) void post('now', 'drop', { action: 'drop_held' }, () => ({ ok: true, text: 'ההודעות נמחקו' })); }}>מחק בלי לשלוח</Button>
+              <Button size="sm" disabled={busy} loading={running === 'flush'} onClick={() => void post('now', 'flush', { action: 'flush_now' }, flushResultText)}>לשלוח עכשיו</Button>
+              <Button size="sm" variant="grey" disabled={busy} loading={running === 'drop'} onClick={async () => { if (await confirmDialog({ title: 'למחוק את ההודעות הממתינות בלי לשלוח?', danger: true, confirmLabel: 'מחיקה' })) void post('now', 'drop', { action: 'drop_held' }, () => ({ ok: true, text: 'ההודעות נמחקו' })); }}>למחוק בלי לשלוח</Button>
             </div>
           </div>
         ) : null}
         {result('now')}
-      </section>
+      </div>
+      </OpsArea>
 
-      <section className={card}>
-        <h2 className="text-lg font-bold">🕯️ שבת וחגים</h2>
+      <OpsArea title="שבת וחגים">
+      <div className={card}>
         <label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={sh.active} onChange={(e) => setSh({ ...sh, active: e.target.checked })} /> לא לשלוח לי כלום בשבת (מהדלקת נרות עד צאת השבת)</label>
         <label className="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" checked={sh.yom_tov} onChange={(e) => setSh({ ...sh, yom_tov: e.target.checked })} /> גם בחגים (יום טוב, ראש השנה, יום כיפור)</label>
         <div className="mt-3 grid grid-cols-2 gap-3">
           <label className="text-sm">עיר (לזמני השקיעה)
-            <select value={sh.city} onChange={(e) => setSh({ ...sh, city: e.target.value })} className="mt-1 w-full rounded-xl border px-3 py-2">{CITIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+            <select value={sh.city} onChange={(e) => setSh({ ...sh, city: e.target.value })} className={field}>{CITIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
           </label>
           <label className="text-sm">דקות לפני השקיעה
-            <input type="number" min={0} max={60} value={sh.candle_mins} onChange={(e) => setSh({ ...sh, candle_mins: Number(e.target.value) })} className="mt-1 w-full rounded-xl border px-3 py-2" />
+            <input type="number" min={0} max={60} value={sh.candle_mins} onChange={(e) => setSh({ ...sh, candle_mins: Number(e.target.value) })} className={field} />
           </label>
         </div>
         <fieldset className="mt-3 text-sm">
@@ -120,57 +124,59 @@ export function GideonPrefsPanel() {
             {d.nextWindows.map((w) => <li key={w.start}>{w.reason === 'yom_tov' ? 'חג' : 'שבת'}: {fmt(w.start)} ← {fmt(w.end)}</li>)}
           </ul>
         ) : null}
-      </section>
+      </div>
+      </OpsArea>
 
-      <section className={card}>
-        <h2 className="text-lg font-bold">הוראות נוספות</h2>
+      <OpsArea title="הוראות נוספות">
+      <div className={card}>
         <ul className="mt-2 space-y-2 text-sm">
           {others.length ? others.map((p) => (
-            <li key={p.id} className={`rounded-xl border p-3 ${p.active ? '' : 'opacity-50'}`}>
+            <li key={p.id} className={`rounded-xl p-3 ring-1 ring-hairline ${p.active ? '' : 'opacity-50'}`}>
               <div className="font-semibold">{p.label}</div>
               <div className="text-xs text-ink-600">{p.description} · {p.source === 'gideon' ? 'נשמר דרך גדעון' : 'נוסף כאן'}</div>
               <div className="mt-2 flex gap-2">
-                <Button size="sm" variant="grey" disabled={busy} loading={running === `active-${p.id}`} onClick={() => void post('others', `active-${p.id}`, { action: 'set_active', id: p.id, active: !p.active })}>{p.active ? 'השבת' : 'הפעל'}</Button>
-                <Button size="sm" variant="ghost" className="text-coral-800" disabled={busy} loading={running === `delete-${p.id}`} onClick={async () => { if (await confirmDialog({ title: 'למחוק את ההוראה?', danger: true, confirmLabel: 'מחק' })) void post('others', `delete-${p.id}`, { action: 'delete', id: p.id }, () => ({ ok: true, text: 'ההוראה נמחקה' })); }}>מחק</Button>
+                <Button size="sm" variant="grey" disabled={busy} loading={running === `active-${p.id}`} onClick={() => void post('others', `active-${p.id}`, { action: 'set_active', id: p.id, active: !p.active })}>{p.active ? 'השבתה' : 'הפעלה'}</Button>
+                <Button size="sm" variant="ghost" className="text-coral-800" disabled={busy} loading={running === `delete-${p.id}`} onClick={async () => { if (await confirmDialog({ title: 'למחוק את ההוראה?', danger: true, confirmLabel: 'מחיקה' })) void post('others', `delete-${p.id}`, { action: 'delete', id: p.id }, () => ({ ok: true, text: 'ההוראה נמחקה' })); }}>מחיקה</Button>
               </div>
             </li>
-          )) : <li className="text-ink-500">אין.</li>}
+          )) : <li className="text-ink-faint">עוד אין הוראות נוספות</li>}
         </ul>
 
-        <div className="mt-4 space-y-2 rounded-2xl bg-ink-50 p-3 text-sm">
+        <div className="mt-4 space-y-2 rounded-2xl bg-surface-sunken/60 p-3 text-sm">
           <div className="font-semibold">הוספה</div>
-          <select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className="w-full rounded-xl border px-3 py-2">
+          <select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className={field}>
             <option value="quiet_hours">שעות שקט קבועות</option>
             <option value="quiet_until">שקט זמני עד…</option>
             <option value="mute_topic">לא לשלוח סוג הודעה</option>
-            <option value="note">הערה התנהגותית (לא נאכפת בקוד)</option>
+            <option value="note">הערה לגדעון (בלי חסימה אוטומטית)</option>
           </select>
-          <input aria-label="תיאור, לא חובה" maxLength={200} placeholder="תיאור במילים שלך (לא חובה)" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} className="w-full rounded-xl border px-3 py-2" />
+          <input aria-label="תיאור, לא חובה" maxLength={200} placeholder="תיאור במילים שלך (לא חובה)" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} className={field} />
           {kind === 'quiet_hours' ? (
             <>
               <div className="flex gap-2">
-                <label className="flex-1">מ-<input type="time" value={form.from} onChange={(e) => setForm({ ...form, from: e.target.value })} className="w-full rounded-xl border px-3 py-2" /></label>
-                <label className="flex-1">עד<input type="time" value={form.to} onChange={(e) => setForm({ ...form, to: e.target.value })} className="w-full rounded-xl border px-3 py-2" /></label>
+                <label className="flex-1">מ-<input type="time" value={form.from} onChange={(e) => setForm({ ...form, from: e.target.value })} className={field} /></label>
+                <label className="flex-1">עד<input type="time" value={form.to} onChange={(e) => setForm({ ...form, to: e.target.value })} className={field} /></label>
               </div>
               <div className="flex flex-wrap gap-2">{DAYS.map((l, i) => (
                 <label key={l} className="flex items-center gap-1"><input type="checkbox" checked={form.days.includes(i)} onChange={(e) => setForm({ ...form, days: e.target.checked ? [...form.days, i] : form.days.filter((x) => x !== i) })} />{l}</label>
               ))}<span className="text-xs text-ink-500">(בלי סימון = כל יום)</span></div>
             </>
           ) : null}
-          {kind === 'quiet_until' ? <input type="datetime-local" value={form.until} onChange={(e) => setForm({ ...form, until: e.target.value })} className="w-full rounded-xl border px-3 py-2" /> : null}
+          {kind === 'quiet_until' ? <input type="datetime-local" value={form.until} onChange={(e) => setForm({ ...form, until: e.target.value })} className={field} /> : null}
           {kind === 'mute_topic' ? (
             <div className="flex flex-wrap gap-2">{TOPICS.map(([v, l]) => (
               <label key={v} className="flex items-center gap-1"><input type="checkbox" checked={form.topics.includes(v)} onChange={(e) => setForm({ ...form, topics: e.target.checked ? [...form.topics, v] : form.topics.filter((x) => x !== v) })} />{l}</label>
             ))}</div>
           ) : null}
-          {kind === 'note' ? <textarea aria-label="ההערה" maxLength={400} placeholder="מה גדעון צריך לזכור תמיד" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} className="w-full rounded-xl border px-3 py-2" /> : null}
+          {kind === 'note' ? <textarea aria-label="ההערה" maxLength={400} placeholder="מה גדעון צריך לזכור תמיד" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} className={field} /> : null}
           {kind === 'quiet_hours' || kind === 'quiet_until' ? (
             <label className="flex items-center gap-2"><input type="checkbox" checked={form.emergencies === 'allow'} onChange={(e) => setForm({ ...form, emergencies: e.target.checked ? 'allow' : 'hold' })} /> התראות אבטחה דחופות עוברות גם בזמן הזה</label>
           ) : null}
           <Button disabled={busy} loading={running === 'add'} onClick={add}>הוספה</Button>
         </div>
         {result('others')}
-      </section>
+      </div>
+      </OpsArea>
     </div>
   );
 }

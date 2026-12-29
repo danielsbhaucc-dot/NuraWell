@@ -133,7 +133,7 @@ export function JourneyAgentPanel({ stepId, onApply }: { stepId?: string | null;
         push('question', 'יש לי כמה שאלות לפני שאני כותב:', e.questions.map((q) => q.label));
         break;
       case 'review':
-        push('review', `ציון עצמי ${e.score}/10 — ${e.verdict}`, [...e.issues.map((i) => `⚠️ ${i}`), ...e.suggestions.map((s) => `💡 ${s}`)]);
+        push('review', `ציון עצמי ${e.score}/10 — ${e.verdict}`, [...e.issues.map((i) => `לתקן: ${i}`), ...e.suggestions.map((s) => `הצעה: ${s}`)]);
         break;
       case 'draft':
         setDraft(e.step);
@@ -197,7 +197,7 @@ export function JourneyAgentPanel({ stepId, onApply }: { stepId?: string | null;
   };
 
   const newSession = async () => {
-    if (draft && !applied && !(await confirmDialog({ title: 'לפתוח סשן חדש?', message: 'הטיוטה הנוכחית עוד לא הועברה לטופס, והיא לא תוצג יותר כאן.', confirmLabel: 'סשן חדש', cancelLabel: 'להישאר' }))) return;
+    if (draft && !applied && !(await confirmDialog({ title: 'להתחיל מחדש?', message: 'הטיוטה הנוכחית עוד לא הועברה לטופס, והיא לא תוצג יותר כאן.', confirmLabel: 'להתחיל מחדש', cancelLabel: 'להישאר' }))) return;
     abortRef.current?.abort();
     rememberSession(null);
     setFollowing(null);
@@ -221,7 +221,7 @@ export function JourneyAgentPanel({ stepId, onApply }: { stepId?: string | null;
   };
   const reply = () => {
     const filled = Object.fromEntries(Object.entries(answers).filter(([, v]) => v.trim()));
-    const mine = [questions.map((q) => `${q.label}: ${filled[q.id] ?? '(דלג — תחליט אתה)'}`).join('\n'), comment.trim()].filter(Boolean);
+    const mine = [questions.map((q) => `${q.label}: ${filled[q.id] ?? '(תחליט אתה)'}`).join('\n'), comment.trim()].filter(Boolean);
     const payloadAnswers = Object.fromEntries(questions.map((q) => [q.id, `${q.label} → ${filled[q.id] ?? 'המנהל השאיר לך להחליט'}`]));
     setProgress(5);
     void call({ action: 'answer', sessionId, answers: payloadAnswers, comment: comment.trim() || undefined }, () => mine.forEach((m) => push('me', m)));
@@ -230,7 +230,7 @@ export function JourneyAgentPanel({ stepId, onApply }: { stepId?: string | null;
   const canReply = Boolean(comment.trim()) || questions.length > 0 || failed;
 
   const bubble: Record<Line['kind'], string> = {
-    status: 'bg-transparent text-iris-700/80 text-[12px] italic',
+    status: 'bg-transparent text-iris-700/80 text-[13px] italic',
     thought: 'bg-surface text-ink',
     opinion: 'bg-iris-50 text-iris-950 ring-1 ring-iris-200',
     question: 'bg-accent-50 text-accent-950 ring-1 ring-accent-200',
@@ -238,38 +238,38 @@ export function JourneyAgentPanel({ stepId, onApply }: { stepId?: string | null;
     draft: 'bg-primary-50 text-primary-950 ring-1 ring-primary-200',
     done: '',
     error: 'bg-coral-50 text-coral-800 ring-1 ring-coral-200',
-    me: 'bg-gradient-to-l from-iris-700 to-secondary-700 text-on-dark',
+    me: 'bg-iris-700 text-on-dark',
   };
 
   return (
     <div dir="rtl" className="space-y-3">
       {!sessionId ? (
         <>
-          <textarea value={source} onChange={(e) => setSource(e.target.value)} disabled={busy} className="input-field min-h-[140px] leading-relaxed" placeholder="הדביקו כאן את התוכן הגולמי (תמלול / מחקרים / קישורים). הסוכן יקרא, יגיד מה הוא חושב, ישאל אם צריך, ויכתוב את כל הסעיפים חוץ מהווידאו." />
-          <button type="button" onClick={start} disabled={busy || source.trim().length < 40} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-l from-iris-700 to-secondary-700 px-4 py-2.5 text-sm font-bold text-on-dark shadow-lg disabled:opacity-50">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} הפעל את הסוכן
-          </button>
+          <textarea value={source} onChange={(e) => setSource(e.target.value)} disabled={busy} className="input-field min-h-[140px] leading-relaxed" placeholder="מדביקים כאן תמלול, מחקר או קישורים. הסוכן קורא, שואל אם צריך, וכותב את כל הסעיפים חוץ מהווידאו." />
+          <Button type="button" variant="ai" onClick={start} loading={busy} disabled={source.trim().length < 40}>
+            {busy ? null : <Sparkles className="h-4 w-4" aria-hidden />} הפעלת הסוכן
+          </Button>
         </>
       ) : null}
 
       {lines.length > 0 && (
-        <div className="space-y-2 rounded-2xl bg-gc/70 p-3 ring-1 ring-iris-200">
+        <div className="space-y-2 rounded-2xl bg-surface p-3 ring-1 ring-iris-200">
           <div className="flex items-center justify-between text-xs font-black text-iris-900">
             <span className="flex items-center gap-1.5"><Bot className="h-4 w-4" /> סוכן המסעות {working ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}</span>
             <span className="flex items-center gap-2">
               {progress}%
-              {sessionId ? <Button type="button" variant="ghost" size="sm" className="text-xs" onClick={() => void newSession()}>סשן חדש</Button> : null}
+              {sessionId ? <Button type="button" variant="ghost" size="sm" className="text-xs" onClick={() => void newSession()}>להתחיל מחדש</Button> : null}
             </span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-iris-100"><div className="h-full bg-gradient-to-l from-iris-600 to-secondary-600 transition-all duration-500" style={{ width: `${progress}%` }} /></div>
-          <div className="max-h-96 space-y-2 overflow-y-auto pl-1" aria-live="polite">
+          <div className="h-1.5 overflow-hidden rounded-full bg-iris-100"><div className="h-full bg-iris-700 transition-all duration-500" style={{ width: `${progress}%` }} /></div>
+          <div className="max-h-96 space-y-2 overflow-y-auto pe-1" aria-live="polite">
             {lines.map((l) => (
               <div key={l.id} className={`flex ${l.kind === 'me' ? 'justify-end' : 'justify-start'}`}>
                 <div className={`max-w-[90%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-[13px] leading-relaxed ${bubble[l.kind]}`}>
                   {l.kind === 'question' ? <MessageCircleQuestion className="mb-1 inline h-4 w-4" /> : null}
                   {l.kind === 'error' ? <TriangleAlert className="mb-1 inline h-4 w-4" /> : null}
                   {l.kind === 'draft' ? <CheckCircle2 className="mb-1 inline h-4 w-4" /> : null} {l.text}
-                  {l.extra?.length ? <ul className="mt-1 list-disc space-y-0.5 pr-4 text-[12px]">{l.extra.map((x, i) => <li key={i}>{x}</li>)}</ul> : null}
+                  {l.extra?.length ? <ul className="mt-1 list-disc space-y-0.5 ps-4 text-[13px]">{l.extra.map((x, i) => <li key={i}>{x}</li>)}</ul> : null}
                 </div>
               </div>
             ))}
@@ -277,12 +277,12 @@ export function JourneyAgentPanel({ stepId, onApply }: { stepId?: string | null;
           </div>
 
           {!working && questions.length > 0 && (
-            <div className="space-y-2 rounded-xl border-s-4 border-s-accent-600 bg-surface/85 ring-1 ring-hairline/70 p-2">
+            <div className="space-y-2 rounded-xl bg-accent-100 p-2">
               {questions.map((q) => (
                 <label key={q.id} className="block text-sm">
                   <span className="font-semibold text-ink">{q.label}</span>
-                  {q.why ? <span className="block text-[11px] text-ink-faint">{q.why}</span> : null}
-                  <textarea className="input-field mt-1 min-h-[56px]" value={answers[q.id] ?? ''} onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))} placeholder="ריק = תחליט אתה" />
+                  {q.why ? <span className="block text-xs text-ink-faint">{q.why}</span> : null}
+                  <textarea className="input-field mt-1 min-h-[56px]" value={answers[q.id] ?? ''} onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))} placeholder="אפשר להשאיר ריק, והסוכן יחליט" />
                 </label>
               ))}
             </div>
@@ -290,14 +290,14 @@ export function JourneyAgentPanel({ stepId, onApply }: { stepId?: string | null;
 
           {!working && sessionId && (
             <div className="flex gap-2">
-              <input className="input-field flex-1" value={comment} onChange={(e) => setComment(e.target.value)} placeholder={draft ? 'בקש שינוי ("השאלות קלות מדי", "משימה פשוטה יותר")…' : 'הערה לסוכן (לא חובה)…'} onKeyDown={(e) => { if (e.key === 'Enter' && canReply) reply(); }} />
-              <button type="button" onClick={reply} disabled={!canReply} className="inline-flex items-center gap-1 rounded-xl bg-iris-600 px-3 py-2 text-sm font-bold text-gc disabled:opacity-40"><Send className="h-4 w-4 -scale-x-100" /> {questions.length ? 'ענה והמשך' : failed && !comment.trim() ? 'לנסות שוב' : 'שלח'}</button>
+              <input className="input-field flex-1" value={comment} onChange={(e) => setComment(e.target.value)} placeholder={draft ? 'מה לשנות? למשל: שאלות קשות יותר' : 'הערה לסוכן (לא חובה)'} onKeyDown={(e) => { if (e.key === 'Enter' && canReply) reply(); }} />
+              <Button type="button" onClick={reply} disabled={!canReply} className="shrink-0"><Send className="h-4 w-4 -scale-x-100" aria-hidden /> {questions.length ? 'תשובה והמשך' : failed && !comment.trim() ? 'לנסות שוב' : 'שליחה'}</Button>
             </div>
           )}
 
           {!working && draft && (
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => void onApply(draft).then((ok) => ok && setApplied(true))} className="inline-flex items-center gap-2 rounded-xl bg-primary-700 px-4 py-2 text-sm font-bold text-on-dark hover:bg-primary-800"><CheckCircle2 className="h-4 w-4" /> מלא את הטופס בטיוטה</button>
+              <Button type="button" onClick={() => void onApply(draft).then((ok) => ok && setApplied(true))}><CheckCircle2 className="h-4 w-4" aria-hidden /> העברת הטיוטה לטופס</Button>
               {applied ? <span className="text-xs font-semibold text-primary-800">מולא. עברו על הסעיפים, הוסיפו וידאו ושמרו.</span> : null}
             </div>
           )}

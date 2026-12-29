@@ -1,5 +1,6 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
 import { useEffect, useState } from 'react';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { opsGlassCardClass } from '@/components/admin/OpsPanel';
@@ -30,7 +31,7 @@ export function AdminBillingPanel() {
     const j = await r.json().catch(() => ({}));
     if (r.status === 403 && j.stepUp) { setPending(p); setStepUp(true); return; }
     setPending(null);
-    if (!r.ok) { setMsg(j.error ?? 'העדכון נכשל'); return; }
+    if (!r.ok) { setMsg(hebrewError(j.error, 'העדכון נכשל')); return; }
     setMsg('עודכן'); await load();
   };
 
@@ -45,7 +46,7 @@ export function AdminBillingPanel() {
       <section className={cn(opsGlassCardClass, 'p-4 space-y-2')}>
         <h2 className="font-semibold">חיובים שנכשלו</h2>
         {!data.failed_payments.length ? <p className="text-sm opacity-70">אין</p> : (
-          <ul className="text-sm divide-y divide-on-dark/10">{data.failed_payments.map((f) => <li key={f.id} className="flex justify-between py-1.5"><span>{d(f.created_at)}</span><span>{ils(f.amount_agorot)} · {f.failure_code ?? 'שגיאה'}</span></li>)}</ul>
+          <ul className="text-sm divide-y divide-on-dark/10">{data.failed_payments.map((f) => <li key={f.id} className="flex justify-between py-1.5"><span>{d(f.created_at)}</span><span>{ils(f.amount_agorot)} · {f.failure_code ?? 'הפעולה נכשלה. אפשר לנסות שוב.'}</span></li>)}</ul>
         )}
       </section>
       <section className={cn(opsGlassCardClass, 'p-4 space-y-2')}>

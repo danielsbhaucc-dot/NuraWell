@@ -1,8 +1,9 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
+import { OpsArea } from '@/components/admin/OpsArea';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BookOpen,
   Loader2,
   Plus,
   Search,
@@ -21,14 +22,13 @@ import {
 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog';
 import {
-  OpsPanelHeader,
   opsGlassBtnClass,
+  opsGlassBtnInfoClass,
   opsGlassBtnPrimaryClass,
   opsGlassCardClass,
   opsInputClass,
 } from '@/components/admin/OpsPanel';
 import { Banner, Button } from '@/components/ui';
-import { glassPanelStyle } from '@/lib/module-api/site-content/components-media-manager-glass-styles';
 import { cn } from '@/lib/cn';
 
 type KnowledgeItem = {
@@ -283,7 +283,7 @@ export function AlmogKnowledgeManager() {
         cache: 'no-store',
       });
       const data = (await res.json()) as { item?: KnowledgeItem; error?: string };
-      if (!res.ok) throw new Error(data.error ?? 'שגיאה');
+      if (!res.ok) throw new Error(data.error ?? 'הפעולה נכשלה. אפשר לנסות שוב.');
       const item = data.item;
       if (!item) throw new Error('לא נמצא');
       if (request !== detailRequest.current) return;
@@ -301,7 +301,7 @@ export function AlmogKnowledgeManager() {
       });
     } catch (e) {
       if (request !== detailRequest.current) return;
-      setMessage(e instanceof Error ? e.message : 'שגיאת טעינה');
+      setMessage(hebrewError(e, 'הטעינה נכשלה. אפשר לנסות שוב.'));
       setMessageErr(true);
     } finally {
       if (request === detailRequest.current) setDetailLoading(false);
@@ -607,7 +607,7 @@ export function AlmogKnowledgeManager() {
       }
       void loadList(searchQ);
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'שגיאה');
+      setMessage(hebrewError(e, 'הפעולה נכשלה. אפשר לנסות שוב.'));
       setMessageErr(true);
     } finally {
       setSaving(false);
@@ -636,7 +636,7 @@ export function AlmogKnowledgeManager() {
       }
       void loadList(searchQ);
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'שגיאת מחיקה');
+      setMessage(hebrewError(e, 'המחיקה נכשלה. אפשר לנסות שוב.'));
       setMessageErr(true);
     } finally {
       setDeleting(false);
@@ -665,7 +665,7 @@ export function AlmogKnowledgeManager() {
       );
       void loadList(searchQ);
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'שגיאת ייבוא');
+      setMessage(hebrewError(e, 'הייבוא נכשל. אפשר לנסות שוב.'));
       setMessageErr(true);
     } finally {
       setBackfilling(false);
@@ -696,7 +696,7 @@ export function AlmogKnowledgeManager() {
       setMessageErr(Boolean(data.errors?.length));
       void loadList(searchQ);
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'שגיאת סנכרון מחקרים');
+      setMessage(hebrewError(e, 'עדכון המחקרים נכשל. אפשר לנסות שוב.'));
       setMessageErr(true);
     } finally {
       setSyncingResearch(false);
@@ -712,7 +712,7 @@ export function AlmogKnowledgeManager() {
         open={deleteOpen}
         title="מחיקת ידע"
         message="למחוק את המסמך ואת כל החלקים שהוטמעו באינדקס? לא ניתן לשחזר."
-        confirmLabel="מחק"
+        confirmLabel="מחיקה"
         cancelLabel="ביטול"
         danger
         busy={deleting}
@@ -724,12 +724,9 @@ export function AlmogKnowledgeManager() {
         }}
       />
 
-      <section className={opsGlassCardClass}>
-        <OpsPanelHeader
-          icon={BookOpen}
+      <OpsArea
           title="ספריית הידע"
-          tone="sky"
-          description={`${listLoading || listError ? '' : searching ? `${total} תוצאות · ` : `${total} מסמכי ידע · `}כל שמירה מעדכנת את האינדקס שאלמוג משתמש בו בשיחות`}
+          description={listLoading || listError ? undefined : searching ? `${total} תוצאות` : `${total} מסמכים`}
           actions={
             <div className="grid w-full grid-cols-1 gap-2 sm:w-auto sm:grid-cols-none sm:flex sm:flex-wrap">
               {canBackfill ? (
@@ -751,27 +748,26 @@ export function AlmogKnowledgeManager() {
                 type="button"
                 onClick={() => void syncAllResearch()}
                 disabled={syncingResearch}
-                className={`${opsGlassBtnClass} min-h-11 px-3 py-2 text-sm disabled:opacity-60`}
+                className={opsGlassBtnInfoClass}
               >
                 {syncingResearch ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
                   <FlaskConical className="w-4 h-4" />
                 )}
-                סנכרן מחקרים מכל המסע
+                לעדכן מחקרים מהמסע
               </button>
               <button
                 type="button"
                 onClick={startNew}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-linear-to-l from-primary-700 to-secondary-700 px-4 py-2 text-sm font-bold text-on-dark shadow-md hover:brightness-105"
+                className={opsGlassBtnPrimaryClass}
               >
                 <Plus className="w-4 h-4" />
                 הוספת ידע
               </button>
             </div>
           }
-        />
-      </section>
+      >
 
       {message && !editorOpen ? (
         <p
@@ -786,7 +782,7 @@ export function AlmogKnowledgeManager() {
       ) : null}
 
       <div>
-        <section className="rounded-3xl border border-hairline bg-background-card/55 backdrop-blur-md shadow-lg overflow-hidden flex flex-col">
+        <section className="flex flex-col overflow-hidden rounded-3xl bg-surface shadow-float ring-1 ring-hairline/70">
           <div className="p-3 border-b border-hairline space-y-3">
             <div className="relative">
               <Search className="absolute inset-s-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-faint" />
@@ -794,12 +790,12 @@ export function AlmogKnowledgeManager() {
                 type="search"
                 value={searchQ}
                 onChange={(e) => setSearchQ(e.target.value)}
-                placeholder="חיפוש בכותרת או בתוכן..."
-                className={`${opsInputClass} pr-10`}
+                placeholder="חיפוש בכותרת או בתוכן"
+                className={`${opsInputClass} ps-10`}
                 dir="rtl"
               />
             </div>
-            <div className="flex gap-1.5 rounded-2xl border border-hairline bg-background-card/40 p-1 backdrop-blur-md">
+            <div className="flex gap-1 rounded-2xl bg-surface-sunken p-1">
               {(
                 [
                   { key: 'organized', label: 'לפי תחנה', icon: Layers },
@@ -813,10 +809,10 @@ export function AlmogKnowledgeManager() {
                   type="button"
                   onClick={() => setViewMode(key)}
                   className={cn(
-                    'flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-bold transition-all sm:text-sm',
+                    'flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-bold transition-all sm:text-sm',
                     viewMode === key
-                      ? 'bg-linear-to-l from-secondary-800 to-secondary-700 text-on-dark shadow-md shadow-secondary-500/25'
-                      : 'text-ink-soft hover:bg-background-card/55',
+                      ? 'bg-primary-700 text-on-dark'
+                      : 'text-ink-soft hover:bg-surface-elevated',
                   )}
                 >
                   <Icon className="hidden h-4 w-4 sm:block" aria-hidden />
@@ -849,20 +845,20 @@ export function AlmogKnowledgeManager() {
                 organizedStations.map((station) => (
                   <div
                     key={station.stationKey}
-                    className="rounded-2xl border border-hairline bg-background-card/55 backdrop-blur-md overflow-hidden"
+                    className="overflow-hidden rounded-2xl ring-1 ring-hairline/70"
                   >
-                    <div className="flex items-center gap-2 px-3 py-2 bg-linear-to-l from-secondary-100/70 to-primary-100/50 border-b border-hairline">
-                      <MapPin className="h-4 w-4 text-secondary-700" aria-hidden />
+                    <div className="flex items-center gap-2 px-3 py-2 border-b border-hairline/70 bg-surface-sunken">
+                      <MapPin className="h-4 w-4 text-primary-700" aria-hidden />
                       <h3 className="text-sm font-black text-ink">{station.stationTitle}</h3>
-                      <span className="ms-auto text-[10px] font-bold text-ink-faint">
-                        {station.steps.length} צעדים
+                      <span className="ms-auto text-xs font-bold text-ink-faint">
+                        {station.steps.length === 1 ? 'צעד אחד' : `${station.steps.length} צעדים`}
                       </span>
                     </div>
-                    <div className="divide-y divide-ink-100/80">
+                    <div className="divide-y divide-hairline/60">
                       {station.steps.map((step) => (
                         <div key={step.stepId ?? `n-${step.stepNumber}`} className="px-3 py-2">
                           <div className="flex items-center gap-1.5 mb-1.5">
-                            <span className="flex h-5 min-w-5 items-center justify-center rounded-md bg-primary-700/90 px-1.5 text-[10px] font-black text-on-dark">
+                            <span className="flex h-5 min-w-5 items-center justify-center rounded-md bg-surface-sunken px-1.5 text-xs font-bold text-ink-soft">
                               {step.stepNumber ?? '?'}
                             </span>
                             <p className="text-xs font-bold text-ink-soft truncate">
@@ -876,10 +872,7 @@ export function AlmogKnowledgeManager() {
                                 <li
                                   key={item.id}
                                   className={cn(
-                                    'rounded-xl border px-3 py-2',
-                                    research
-                                      ? 'border-hairline border-s-4 border-s-iris-600 bg-surface/85'
-                                      : 'border-hairline/70 bg-background-card/60',
+                                    'py-2',
                                   )}
                                 >
                                   <div className="flex items-start gap-2">
@@ -902,19 +895,18 @@ export function AlmogKnowledgeManager() {
                                           ? researchKnownSummary(item)
                                           : item.body.replace(/\s+/g, ' ').trim().slice(0, 200)}
                                       </p>
-                                      <p className="mt-1 text-[10px] text-ink-faint">
+                                      <p className="mt-1 text-xs text-ink-faint">
                                         {item.chunk_count} חלקים · {formatDate(item.updated_at)}
                                       </p>
                                     </div>
-                                    <div className="flex shrink-0 flex-col gap-1">
+                                    <div className="flex shrink-0 gap-1">
                                       <button
                                         type="button"
                                         onClick={() => selectItem(item.id)}
-                                        title="דיוק / עריכה"
-                                        aria-label="דיוק / עריכה"
-                                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-secondary-600/35 bg-surface/85 text-secondary-800 transition hover:bg-secondary-100"
+                                        title="עריכה" aria-label="עריכה"
+                                        className="grid size-11 place-items-center rounded-xl text-ink-soft transition hover:bg-surface-sunken hover:text-ink"
                                       >
-                                        <Pencil className="h-3.5 w-3.5" />
+                                        <Pencil className="size-4" />
                                       </button>
                                       <button
                                         type="button"
@@ -924,9 +916,9 @@ export function AlmogKnowledgeManager() {
                                         }}
                                         title="מחיקה"
                                         aria-label="מחיקה"
-                                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-coral-600/35 bg-surface/85 text-coral-800 transition hover:bg-coral-100"
+                                        className="grid size-11 place-items-center rounded-xl text-coral-800 transition hover:bg-coral-500/10"
                                       >
-                                        <Trash2 className="h-3.5 w-3.5" />
+                                        <Trash2 className="size-4" />
                                       </button>
                                     </div>
                                   </div>
@@ -943,9 +935,9 @@ export function AlmogKnowledgeManager() {
             </div>
           ) : viewMode === 'research' ? (
             <div className="overflow-y-auto flex-1 p-2 sm:p-3 space-y-3">
-              <div className="flex items-center gap-2 rounded-2xl border border-hairline border-s-4 border-s-iris-600 bg-surface/85 px-3 py-2">
+              <div className="flex items-center gap-2 px-1 py-2">
                 <FlaskConical className="h-4 w-4 shrink-0 text-iris-600" aria-hidden />
-                <p className="text-xs font-bold text-iris-900">
+                <p className="text-sm text-ink-soft">
                   אלמוג מכיר {researchItems.length} מחקרים
                   {searchQ.trim() ? ' התואמים לחיפוש' : ''}. אלה המחקרים שהמודל יכול להישען עליהם בשיחות.
                 </p>
@@ -958,20 +950,20 @@ export function AlmogKnowledgeManager() {
                 researchByStation.map((station) => (
                   <div
                     key={station.stationKey}
-                    className="rounded-2xl border border-hairline bg-background-card/55 backdrop-blur-md overflow-hidden"
+                    className="overflow-hidden rounded-2xl ring-1 ring-hairline/70"
                   >
-                    <div className="flex items-center gap-2 px-3 py-2 bg-linear-to-l from-iris-100/70 to-secondary-100/50 border-b border-hairline">
+                    <div className="flex items-center gap-2 px-3 py-2 border-b border-hairline/70 bg-surface-sunken">
                       <MapPin className="h-4 w-4 text-iris-700" aria-hidden />
                       <h3 className="text-sm font-black text-ink">{station.stationTitle}</h3>
-                      <span className="ms-auto text-[10px] font-bold text-ink-faint">
+                      <span className="ms-auto text-xs font-bold text-ink-faint">
                         {station.steps.reduce((n, s) => n + s.items.length, 0)} מחקרים
                       </span>
                     </div>
-                    <div className="divide-y divide-ink-100/80">
+                    <div className="divide-y divide-hairline/60">
                       {station.steps.map((step) => (
                         <div key={step.stepKey} className="px-3 py-2">
                           <div className="flex items-center gap-1.5 mb-1.5">
-                            <span className="flex h-5 min-w-5 items-center justify-center rounded-md bg-iris-600/90 px-1.5 text-[10px] font-black text-gc">
+                            <span className="flex h-5 min-w-5 items-center justify-center rounded-md bg-surface-sunken px-1.5 text-xs font-bold text-ink-soft">
                               {step.stepNumber ?? '?'}
                             </span>
                             <p className="text-xs font-bold text-ink-soft truncate">
@@ -985,7 +977,7 @@ export function AlmogKnowledgeManager() {
                               return (
                                 <li
                                   key={item.id}
-                                  className="rounded-xl border border-hairline border-s-4 border-s-iris-600 bg-surface/85 px-3 py-2.5"
+                                  className="py-2.5"
                                 >
                                   <div className="flex items-start gap-2">
                                     <div className="min-w-0 flex-1">
@@ -996,13 +988,13 @@ export function AlmogKnowledgeManager() {
                                         </p>
                                       </div>
                                       {citation ? (
-                                        <p className="mt-0.5 ps-5 text-[11px] font-medium text-iris-800/80">
+                                        <p className="mt-0.5 ps-5 text-xs font-medium text-iris-800/80">
                                           {citation}
                                         </p>
                                       ) : null}
                                       <div className="mt-1.5 flex flex-wrap gap-1.5 ps-5">
                                         {meta.evidenceLevel ? (
-                                          <span className="inline-flex items-center rounded-full border border-primary-600/35 bg-surface/85 px-2 py-0.5 text-[10px] font-bold text-primary-800">
+                                          <span className="inline-flex items-center rounded-full border border-primary-600/35 bg-surface/85 px-2 py-0.5 text-xs font-bold text-primary-800">
                                             ראיות: {meta.evidenceLevel}
                                           </span>
                                         ) : null}
@@ -1011,9 +1003,9 @@ export function AlmogKnowledgeManager() {
                                             href={meta.url}
                                             target="_blank"
                                             rel="noreferrer noopener"
-                                            className="inline-flex items-center rounded-full border border-secondary-600/35 bg-surface/85 px-2 py-0.5 text-[10px] font-bold text-secondary-800 hover:bg-secondary-100"
+                                            className="inline-flex items-center rounded-full border border-hairline bg-surface/85 px-2 py-0.5 text-xs font-bold text-primary-700 hover:bg-surface-sunken"
                                           >
-                                            מקור ↗
+                                            למקור
                                           </a>
                                         ) : null}
                                       </div>
@@ -1022,25 +1014,24 @@ export function AlmogKnowledgeManager() {
                                         {meta.summary}
                                       </p>
                                       {meta.findings.length ? (
-                                        <ul className="mt-1.5 list-disc space-y-0.5 ps-9 text-[11px] leading-relaxed text-ink-soft">
+                                        <ul className="mt-1.5 list-disc space-y-0.5 ps-9 text-xs leading-relaxed text-ink-soft">
                                           {meta.findings.slice(0, 3).map((f, idx) => (
                                             <li key={idx}>{f}</li>
                                           ))}
                                         </ul>
                                       ) : null}
-                                      <p className="mt-1.5 ps-5 text-[10px] text-ink-faint">
+                                      <p className="mt-1.5 ps-5 text-xs text-ink-faint">
                                         {item.chunk_count} חלקים · עודכן {formatDate(item.updated_at)}
                                       </p>
                                     </div>
-                                    <div className="flex shrink-0 flex-col gap-1">
+                                    <div className="flex shrink-0 gap-1">
                                       <button
                                         type="button"
                                         onClick={() => selectItem(item.id)}
-                                        title="דיוק / עריכה"
-                                        aria-label="דיוק / עריכה"
-                                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-secondary-600/35 bg-surface/85 text-secondary-800 transition hover:bg-secondary-100"
+                                        title="עריכה" aria-label="עריכה"
+                                        className="grid size-11 place-items-center rounded-xl text-ink-soft transition hover:bg-surface-sunken hover:text-ink"
                                       >
-                                        <Pencil className="h-3.5 w-3.5" />
+                                        <Pencil className="size-4" />
                                       </button>
                                       <button
                                         type="button"
@@ -1050,9 +1041,9 @@ export function AlmogKnowledgeManager() {
                                         }}
                                         title="מחיקה"
                                         aria-label="מחיקה"
-                                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-coral-600/35 bg-surface/85 text-coral-800 transition hover:bg-coral-100"
+                                        className="grid size-11 place-items-center rounded-xl text-coral-800 transition hover:bg-coral-500/10"
                                       >
-                                        <Trash2 className="h-3.5 w-3.5" />
+                                        <Trash2 className="size-4" />
                                       </button>
                                     </div>
                                   </div>
@@ -1069,11 +1060,11 @@ export function AlmogKnowledgeManager() {
             </div>
           ) : viewMode === 'principles' ? (
             <div className="overflow-y-auto flex-1 p-2 sm:p-3 space-y-3">
-              <div className="flex items-start gap-2 rounded-2xl border border-hairline border-s-4 border-s-iris-600 bg-surface/85 px-3 py-2">
+              <div className="flex items-start gap-2 px-1 py-2">
                 <ScrollText className="mt-0.5 h-4 w-4 shrink-0 text-iris-600" aria-hidden />
-                <p className="text-xs font-bold text-iris-900">
+                <p className="text-sm text-ink-soft">
                   עקרונות וחוקי תוכנית שאלמוג שולף מהשיחה לפי הצורך. כתבו בשפה טבעית
-                  (חוקי התוכנית, איך להתמודד עם מצבים) — כל שמירה מעדכנת את האינדקס.
+                  (חוקי התוכנית, איך להתמודד עם מצבים).
                 </p>
               </div>
               {principleItems.length === 0 ? (
@@ -1085,7 +1076,7 @@ export function AlmogKnowledgeManager() {
                   {principleItems.map((item) => (
                     <li
                       key={item.id}
-                      className="rounded-xl border border-iris-200/70 bg-background-card/65 px-3 py-2"
+                      className="border-b border-hairline/60 px-1 py-3 last:border-0"
                     >
                       <div className="flex items-start gap-2">
                         <div className="min-w-0 flex-1">
@@ -1093,7 +1084,7 @@ export function AlmogKnowledgeManager() {
                             <ScrollText className="h-3.5 w-3.5 shrink-0 text-iris-500" aria-hidden />
                             <p className="truncate text-sm font-bold text-ink">{item.title}</p>
                             {item.access_level === 'premium' ? (
-                              <span className="inline-flex items-center rounded-full border border-accent-600/35 bg-surface/85 px-2 py-0.5 text-[10px] font-bold text-accent-800">
+                              <span className="inline-flex items-center rounded-full border border-accent-600/35 bg-surface/85 px-2 py-0.5 text-xs font-bold text-accent-800">
                                 פרימיום
                               </span>
                             ) : null}
@@ -1101,19 +1092,18 @@ export function AlmogKnowledgeManager() {
                           <p className="mt-1 text-xs leading-relaxed text-ink-soft line-clamp-3">
                             {item.body.replace(/\s+/g, ' ').trim().slice(0, 240)}
                           </p>
-                          <p className="mt-1 text-[10px] text-ink-faint">
+                          <p className="mt-1 text-xs text-ink-faint">
                             {item.chunk_count} חלקים · {formatDate(item.updated_at)}
                           </p>
                         </div>
-                        <div className="flex shrink-0 flex-col gap-1">
+                        <div className="flex shrink-0 gap-1">
                           <button
                             type="button"
                             onClick={() => selectItem(item.id)}
-                            title="דיוק / עריכה"
-                            aria-label="דיוק / עריכה"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-secondary-600/35 bg-surface/85 text-secondary-800 transition hover:bg-secondary-100"
+                            title="עריכה" aria-label="עריכה"
+                            className="grid size-11 place-items-center rounded-xl text-ink-soft transition hover:bg-surface-sunken hover:text-ink"
                           >
-                            <Pencil className="h-3.5 w-3.5" />
+                            <Pencil className="size-4" />
                           </button>
                           <button
                             type="button"
@@ -1123,9 +1113,9 @@ export function AlmogKnowledgeManager() {
                             }}
                             title="מחיקה"
                             aria-label="מחיקה"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-coral-600/35 bg-surface/85 text-coral-800 transition hover:bg-coral-100"
+                            className="grid size-11 place-items-center rounded-xl text-coral-800 transition hover:bg-coral-500/10"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash2 className="size-4" />
                           </button>
                         </div>
                       </div>
@@ -1135,10 +1125,10 @@ export function AlmogKnowledgeManager() {
               )}
             </div>
           ) : (
-            <ul className="overflow-y-auto flex-1 divide-y divide-ink-100/80">
+            <ul className="overflow-y-auto flex-1 divide-y divide-hairline/60">
               {groupedItems.stepItems.length > 0 ? (
                 <li>
-                  <p className="px-3 py-2 text-[10px] font-black uppercase tracking-wide text-primary-800/70 bg-primary-50/50">
+                  <p className="px-3 py-2 text-xs font-black text-primary-800/70 bg-primary-50/50">
                     לפי שלב במסע
                   </p>
                   <ul>
@@ -1154,7 +1144,7 @@ export function AlmogKnowledgeManager() {
                         >
                           <p className="font-bold text-sm text-ink truncate">{item.title}</p>
                           <p className="text-xs text-ink-faint">{itemListLabel(item, guideTitleById)}</p>
-                          <p className="text-[10px] text-ink-faint mt-0.5">
+                          <p className="text-xs text-ink-faint mt-0.5">
                             {item.chunk_count} חלקים · {formatDate(item.updated_at)}
                           </p>
                         </button>
@@ -1165,7 +1155,7 @@ export function AlmogKnowledgeManager() {
               ) : null}
               {groupedItems.courseItems.length > 0 ? (
                 <li>
-                  <p className="px-3 py-2 text-[10px] font-black uppercase tracking-wide text-accent-900/70 bg-accent-50/50">
+                  <p className="px-3 py-2 text-xs font-black text-accent-900/70 bg-accent-50/50">
                     לפי מדריך
                   </p>
                   <ul>
@@ -1181,7 +1171,7 @@ export function AlmogKnowledgeManager() {
                         >
                           <p className="font-bold text-sm text-ink truncate">{item.title}</p>
                           <p className="text-xs text-ink-faint">{itemListLabel(item, guideTitleById)}</p>
-                          <p className="text-[10px] text-ink-faint mt-0.5">
+                          <p className="text-xs text-ink-faint mt-0.5">
                             {item.chunk_count} חלקים · {formatDate(item.updated_at)}
                           </p>
                         </button>
@@ -1192,7 +1182,7 @@ export function AlmogKnowledgeManager() {
               ) : null}
               {groupedItems.principleItems.length > 0 ? (
                 <li>
-                  <p className="px-3 py-2 text-[10px] font-black uppercase tracking-wide text-iris-900/70 bg-iris-50/50">
+                  <p className="px-3 py-2 text-xs font-black text-iris-900/70 bg-iris-50/50">
                     עקרונות וחוקי תוכנית
                   </p>
                   <ul>
@@ -1208,7 +1198,7 @@ export function AlmogKnowledgeManager() {
                         >
                           <p className="font-bold text-sm text-ink truncate">{item.title}</p>
                           <p className="text-xs text-ink-faint">{itemListLabel(item, guideTitleById)}</p>
-                          <p className="text-[10px] text-ink-faint mt-0.5">
+                          <p className="text-xs text-ink-faint mt-0.5">
                             {item.chunk_count} חלקים · {formatDate(item.updated_at)}
                           </p>
                         </button>
@@ -1231,6 +1221,8 @@ export function AlmogKnowledgeManager() {
 
       </div>
 
+      </OpsArea>
+
       {editorOpen ? (
         <div
           dir="rtl"
@@ -1241,46 +1233,39 @@ export function AlmogKnowledgeManager() {
         >
           <button
             type="button"
-            aria-label="סגור"
+            aria-label="סגירה"
             onClick={() => !saving && !deleting && closeEditor()}
-            className="absolute inset-0 bg-ink-900/40 backdrop-blur-sm"
+            className="absolute inset-0 bg-ink-900/40"
           />
           <div
-            className="relative flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[1.75rem] shadow-[0_28px_80px_-16px_rgba(14,116,144,0.45)] ring-1 ring-gc/50 sm:rounded-[1.75rem]"
-            style={glassPanelStyle}
+            className="relative flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[1.75rem] shadow-lift ring-1 ring-gc/50 sm:rounded-[1.75rem] bg-surface"
           >
-            <div className="pointer-events-none absolute -inset-e-16 -top-20 h-48 w-48 rounded-full bg-secondary-400/25 blur-3xl" aria-hidden />
-            <div className="pointer-events-none absolute -bottom-10 -inset-s-10 h-40 w-40 rounded-full bg-primary-400/20 blur-3xl" aria-hidden />
-            <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent via-background-card/90 to-transparent" />
 
             {/* כותרת + טאבים */}
-            <header className="relative shrink-0 border-b border-hairline bg-linear-to-bl from-secondary-100/55 via-background-card/25 to-primary-100/45 px-4 pb-3 pt-4 sm:px-6">
+            <header className="relative shrink-0 border-b border-hairline bg-surface px-4 pb-3 pt-4 sm:px-6">
               <button
                 type="button"
                 onClick={() => !saving && !deleting && closeEditor()}
                 disabled={saving || deleting}
-                className="absolute inset-e-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-hairline bg-background-card/35 text-ink-soft backdrop-blur-md transition hover:bg-background-card/55 disabled:opacity-50 sm:inset-e-4 sm:top-4"
-                aria-label="סגור"
+                className="absolute inset-e-2 top-2 inline-flex size-11 items-center justify-center rounded-xl text-ink-soft transition hover:bg-surface-elevated disabled:opacity-50 sm:inset-e-4 sm:top-4"
+                aria-label="סגירה"
               >
                 <X className="h-4 w-4" />
               </button>
 
               <div className="flex items-center gap-3 pe-10">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-secondary-800 to-secondary-700 text-on-dark shadow-lg shadow-secondary-500/30 ring-1 ring-gc/55">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-700 text-on-dark shadow-lg ring-1 ring-gc/55">
                   <FileText className="h-5 w-5" aria-hidden />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-secondary-800/85">
-                    {isNew ? 'מסמך חדש' : 'עריכה'}
-                  </p>
-                  <h2 className="truncate bg-linear-to-l from-secondary-800 via-secondary-700 to-primary-700 bg-clip-text font-display text-xl font-black text-transparent">
+                  <h2 className="truncate font-display text-xl font-extrabold text-ink">
                     {isNew ? 'הוספת ידע לאלמוג' : form.title || 'עריכת ידע'}
                   </h2>
-                  <p className="truncate text-xs text-ink-soft">שמירה מפצלת ומטמיעה מחדש באינדקס</p>
+                  <p className="truncate text-xs text-ink-soft">אלמוג ישתמש בזה בשיחות מיד אחרי השמירה.</p>
                 </div>
               </div>
 
-              <div className="mt-4 flex gap-1.5 rounded-2xl border border-hairline bg-background-card/30 p-1 backdrop-blur-md">
+              <div className="mt-4 flex gap-1.5 rounded-2xl bg-surface ring-1 ring-hairline/70 p-1">
                 {(
                   [
                     { key: 'content', label: 'תוכן', icon: FileText },
@@ -1294,8 +1279,8 @@ export function AlmogKnowledgeManager() {
                     className={cn(
                       'flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-bold transition-all sm:text-sm',
                       editorTab === key
-                        ? 'bg-linear-to-l from-secondary-800 to-secondary-700 text-on-dark shadow-md shadow-secondary-500/25'
-                        : 'text-ink-soft hover:bg-background-card/50',
+                        ? 'bg-primary-700 text-on-dark'
+                        : 'text-ink-soft hover:bg-surface-elevated',
                     )}
                   >
                     <Icon className="h-4 w-4" aria-hidden />
@@ -1310,7 +1295,7 @@ export function AlmogKnowledgeManager() {
             <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6">
               {detailLoading && !isNew ? (
                 <p className="flex justify-center py-20">
-                  <Loader2 className="w-7 h-7 animate-spin text-secondary-600" />
+                  <Loader2 className="w-7 h-7 animate-spin text-primary-700" />
                 </p>
               ) : (
                 <>
@@ -1372,16 +1357,16 @@ export function AlmogKnowledgeManager() {
                       </div>
 
                       {form.dataType === 'principle' ? (
-                        <div className="rounded-2xl border border-hairline border-s-4 border-s-iris-600 bg-surface/85 p-3">
+                        <div className="rounded-2xl border border-hairline bg-surface/85 p-3">
                           <p className="text-xs font-bold text-iris-950">עיקרון / חוק תוכנית</p>
                           <p className="mt-1 text-xs leading-relaxed text-iris-900/80">
-                            כתבו בשפה טבעית חוק או הנחיה — למשל &quot;חוקי התוכנית&quot; או &quot;איך
+                            כתבו בשפה טבעית חוק או הנחיה, למשל &quot;חוקי התוכנית&quot; או &quot;איך
                             להתמודד עם X&quot;. העיקרון גלובלי (לא משויך לשלב/קורס) ואלמוג שולף אותו
                             מהשיחה לפי הרלוונטיות. גישה &quot;פרימיום&quot; תוצג רק למשתמשים רשומים לקורס.
                           </p>
                         </div>
                       ) : form.dataType === 'step' ? (
-                        <div className="rounded-2xl border border-hairline border-s-4 border-s-primary-600 bg-surface/85 p-3">
+                        <div className="rounded-2xl border border-hairline bg-surface/85 p-3">
                           <label htmlFor="almog-knowledge-step" className="block text-xs font-bold text-primary-950">
                             שלב
                           </label>
@@ -1407,7 +1392,7 @@ export function AlmogKnowledgeManager() {
                           )}
                         </div>
                       ) : (
-                        <div className="rounded-2xl border border-hairline border-s-4 border-s-accent-600 bg-surface/85 p-3 space-y-2">
+                        <div className="rounded-2xl bg-accent-100 p-3 space-y-2">
                           <span className="text-xs font-bold text-accent-950">מדריך</span>
                           <div className="flex flex-wrap gap-2">
                             <button
@@ -1475,16 +1460,16 @@ export function AlmogKnowledgeManager() {
             </div>
 
             {/* פעולות */}
-            <footer className="shrink-0 border-t border-hairline bg-background-card/25 px-4 py-3 backdrop-blur-md sm:px-6">
+            <footer className="shrink-0 border-t border-hairline bg-background-card/25 px-4 py-3 sm:px-6">
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => void save()}
                   disabled={saving || deleting}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-secondary-800 to-secondary-700 px-4 py-3 text-sm font-black text-on-dark shadow-lg shadow-secondary-500/25 transition active:scale-[0.99] disabled:opacity-60"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-primary-700 px-4 py-3 text-sm font-black text-on-dark shadow-lg transition active:scale-[0.99] disabled:opacity-60"
                 >
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                  {saving ? 'שומר ומטמיע…' : 'שמירה והטמעה'}
+                  {saving ? 'שומר…' : 'שמירה'}
                 </button>
                 {!isNew && selectedId ? (
                   <button
@@ -1494,7 +1479,7 @@ export function AlmogKnowledgeManager() {
                       setDeleteOpen(true);
                     }}
                     disabled={saving || deleting}
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-coral-600/35 bg-surface/85 px-4 py-3 text-sm font-bold text-coral-800 backdrop-blur-md transition hover:bg-coral-100/80 disabled:opacity-60"
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-coral-600/35 bg-surface/85 px-4 py-3 text-sm font-bold text-coral-800 transition hover:bg-coral-100/80 disabled:opacity-60"
                   >
                     {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                     <span className="hidden sm:inline">מחיקה</span>

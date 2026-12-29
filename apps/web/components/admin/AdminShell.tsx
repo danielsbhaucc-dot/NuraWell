@@ -121,7 +121,7 @@ const NAV: NavSection[] = [
         path: '/mentors',
         label: 'אלמוג ומנטורים',
         icon: Sparkles,
-        title: 'אלמוג — הגדרות ואימון',
+        title: 'תמונות של אלמוג ודולב',
         match: (np) => np === '/ops/mentors' || np === '/ops/almog',
       },
     ],
@@ -238,22 +238,21 @@ export function AdminShell({
   const dayPart = hour < 12 ? 'בוקר טוב' : hour < 17 ? 'צהריים טובים' : hour < 21 ? 'ערב טוב' : 'לילה טוב';
 
   const showNavLabels = !sidebarCollapsed;
-  const mainPadLg = sidebarCollapsed ? 'lg:ps-19' : 'lg:ps-68';
 
   const navLinkClass = (active: boolean) =>
     cn(
-      'group/nav relative flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-[15px] transition-[background-color,color] duration-200 ease-(--ease-spring) lg:min-h-10 lg:text-[14px]',
-      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glow-teal',
+      'group/nav relative flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-[15px] transition-[background-color,color] duration-200 ease-(--ease-spring) lg:min-h-10',
+      'focus-visible:outline-2 focus-visible:outline-offset-2',
       !showNavLabels && 'lg:justify-center lg:px-0',
       active
-        ? 'bg-on-dark/10 font-semibold text-on-dark'
-        : 'text-on-dark-soft/85 hover:bg-on-dark/6 hover:text-on-dark',
+        ? 'ops-here font-bold'
+        : 'text-on-dark-soft hover:bg-on-dark/10 hover:text-on-dark',
     );
 
   const bottomNavClass = (active: boolean) =>
     cn(
-      'relative flex min-h-13 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-2 text-[11px] font-semibold transition-colors',
-      active ? 'text-primary-800' : 'text-ink-faint',
+      'relative flex min-h-13 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-2 text-xs font-semibold transition-colors',
+      active ? 'text-glow' : 'text-on-dark-soft',
     );
 
   const topTitle = isHome ? null : activeItem?.label ?? 'פאנל ניהול';
@@ -262,22 +261,22 @@ export function AdminShell({
     <MediaManagerProvider>
     <div
       className="ops-canvas min-h-dvh font-sans text-ink antialiased touch-manipulation"
+      data-rail={sidebarCollapsed ? 'slim' : undefined}
       dir="rtl"
     >
       <OpsSessionGuard />
+      <div className="ops-window">
 
       <aside
         className={cn(
-          'fixed top-0 inset-s-0 z-40 h-dvh max-h-dvh transition-[transform,width] duration-300 ease-(--ease-spring) motion-reduce:transition-none',
-          'w-[min(18rem,calc(100vw-2.5rem))]',
-          sidebarCollapsed ? 'lg:w-19' : 'lg:w-68',
+          'ops-rail fixed inset-y-0 inset-s-0 z-40 w-[min(18rem,calc(100vw-2.5rem))] transition-[transform,width] duration-300 ease-(--ease-spring) motion-reduce:transition-none lg:relative lg:inset-auto lg:z-auto lg:shrink-0',
           sidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0',
         )}
         aria-label="תפריט פאנל הניהול"
       >
         <div
           className={cn(
-            'public-dark ops-rail flex h-full min-h-0 flex-col overscroll-contain px-3 pb-4 pt-[max(1rem,env(safe-area-inset-top))]',
+            'sticky top-0 flex h-dvh min-h-0 flex-col overscroll-contain px-3 pb-4 pt-[max(1rem,env(safe-area-inset-top))]',
             sidebarCollapsed && 'lg:px-2',
           )}
         >
@@ -297,18 +296,16 @@ export function AdminShell({
               <span className={cn('hidden size-10 shrink-0 items-center justify-center rounded-xl bg-on-dark-soft shadow-btn', sidebarCollapsed && 'lg:flex')}>
                 <img src="/brand/nurawell-symbol.svg" alt="NuraWell" width={26} height={26} className="size-6.5" draggable={false} />
               </span>
-              <span className={cn('flex min-w-0 items-center gap-2', sidebarCollapsed && 'lg:hidden')}>
+              <span className={cn('flex min-w-0 flex-col gap-0.5', sidebarCollapsed && 'lg:hidden')}>
                 <NuraWellLogo tone="dark" size="sm" accessibleLabel="NuraWell" />
-                <span className="rounded-md border border-on-dark/15 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-on-dark-soft" dir="ltr">
-                  OPS
-                </span>
+                <span className="text-[13px] font-semibold text-on-dark-soft">לוח הניהול</span>
               </span>
             </Link>
             <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
                 onClick={() => setSidebarCollapsed((c) => !c)}
-                className="hidden size-10 items-center justify-center rounded-xl text-on-dark-soft transition-colors hover:bg-on-dark/8 hover:text-on-dark focus-visible:outline-2 focus-visible:outline-glow-teal lg:inline-flex"
+                className="hidden size-10 items-center justify-center rounded-xl text-on-dark-soft transition-colors hover:bg-on-dark/8 hover:text-on-dark focus-visible:outline-2 lg:inline-flex"
                 aria-expanded={!sidebarCollapsed}
                 aria-label={sidebarCollapsed ? 'הרחב תפריט צד' : 'כווץ תפריט צד'}
                 title={sidebarCollapsed ? 'הרחב תפריט' : 'כווץ תפריט'}
@@ -319,7 +316,7 @@ export function AdminShell({
                 type="button"
                 onClick={() => setSidebarOpen(false)}
                 className="inline-flex size-11 items-center justify-center rounded-xl text-on-dark-soft hover:bg-on-dark/8 active:bg-on-dark/12 lg:hidden"
-                aria-label="סגור תפריט"
+                aria-label="סגירת תפריט"
               >
                 <X size={22} />
               </button>
@@ -335,7 +332,7 @@ export function AdminShell({
               <div key={section.id} className={cn(si > 0 && 'mt-4')}>
                 <p
                   className={cn(
-                    'mb-1 px-3 text-[11px] font-semibold text-on-dark-soft/60',
+                    'mb-1 flex items-center gap-2 px-2 text-[13px] font-semibold text-on-dark-soft after:h-px after:flex-1 after:bg-on-dark/15',
                     !showNavLabels && 'lg:sr-only',
                   )}
                 >
@@ -356,14 +353,9 @@ export function AdminShell({
                           aria-current={active ? 'page' : undefined}
                           title={item.title ?? item.label}
                         >
-                          {active ? (
-                            <span aria-hidden className="absolute inset-y-2 inset-s-0 w-[3px] rounded-full bg-linear-to-b from-glow to-glow-teal" />
-                          ) : null}
-                          <Icon
-                            size={19}
-                            className={cn('shrink-0 transition-colors', active ? 'text-glow-teal' : 'text-on-dark-soft/70 group-hover/nav:text-on-dark-soft')}
-                            aria-hidden
-                          />
+                          <span aria-hidden className="grid size-7 shrink-0 place-items-center">
+                            <Icon size={18} />
+                          </span>
                           <span className={cn('truncate', !showNavLabels && 'lg:sr-only')}>{item.label}</span>
                         </Link>
                       </li>
@@ -374,7 +366,7 @@ export function AdminShell({
             ))}
           </nav>
 
-          <div className={cn('mt-2 shrink-0 space-y-0.5 border-t border-on-dark/10 pt-3')}>
+          <div className="mt-2 shrink-0 space-y-0.5 border-t border-on-dark/15 pt-3">
             <AdminMediaManagerLauncher
               className={navLinkClass(false)}
               label="ספריית מדיה"
@@ -398,25 +390,25 @@ export function AdminShell({
       {sidebarOpen && (
         <button
           type="button"
-          className="fixed inset-0 z-30 touch-none bg-forest-950/45 backdrop-blur-xs lg:hidden"
-          aria-label="סגור תפריט"
+          className="fixed inset-0 z-30 touch-none bg-forest-950/45 lg:hidden"
+          aria-label="סגירת תפריט"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <main
         className={cn(
-          'relative z-10 flex min-h-dvh flex-col pb-[calc(4.75rem+env(safe-area-inset-bottom))] transition-[padding] duration-300 ease-(--ease-spring) motion-reduce:transition-none lg:pb-safe-bottom',
-          mainPadLg,
+          // no z-index here: it would trap every dialog of the page under the rail and the phone tab bar
+          'ops-main relative flex min-h-dvh flex-col pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:min-h-0 lg:pb-safe-bottom',
         )}
       >
-        <header className="safe-area-top sticky top-0 z-20 border-b border-hairline/60 bg-gc-canvas/80 backdrop-blur-xl backdrop-saturate-150">
+        <header className="ops-topbar safe-area-top sticky top-0 z-20">
           <div className="mx-auto flex min-h-15 w-full max-w-6xl items-center gap-2.5 px-3 py-2 sm:gap-3 sm:px-4 md:px-6">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface/85 text-ink shadow-float ring-1 ring-hairline/70 active:scale-[0.97] motion-reduce:active:scale-100 lg:hidden"
-              aria-label="פתח תפריט"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-on-dark/10 text-on-dark ring-1 ring-on-dark/20 active:scale-[0.97] motion-reduce:active:scale-100 lg:hidden"
+              aria-label="פתיחת תפריט"
               aria-expanded={sidebarOpen}
             >
               <Menu size={21} />
@@ -426,21 +418,20 @@ export function AdminShell({
               {topTitle ? (
                 <>
                   {/* One line: the page's own heading right below carries the title. */}
-                  <p className="truncate text-sm text-ink-faint">
+                  <p className="truncate text-sm text-on-dark-soft">
                     {activeSection ? (
                       <>
                         {activeSection.label}
-                        <span aria-hidden className="mx-1.5 text-ink-400">/</span>
+                        <span aria-hidden className="mx-1.5 opacity-60">/</span>
                       </>
                     ) : null}
-                    <span className="font-semibold text-ink">{topTitle}</span>
+                    <span className="font-semibold text-on-dark">{topTitle}</span>
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="truncate text-[11px] font-medium text-ink-faint">{dayPart}</p>
-                  <p className="truncate font-display text-base font-extrabold leading-tight text-ink sm:text-[17px]">
-                    {greetingName ? `שלום, ${greetingName}` : 'שלום'}
+                  <p className="truncate font-display text-base font-bold leading-tight text-on-dark" suppressHydrationWarning>
+                    {greetingName ? `${dayPart}, ${greetingName}` : dayPart}
                   </p>
                 </>
               )}
@@ -451,13 +442,10 @@ export function AdminShell({
               <AdminNotificationsBell opsHref={opsHref} />
 
               <div
-                className="flex items-center gap-2 rounded-full sm:bg-surface/70 sm:py-1 sm:pe-1 sm:ps-3 sm:ring-1 sm:ring-hairline/60"
+                className="flex items-center gap-2 rounded-full sm:bg-on-dark/8 sm:py-1 sm:pe-1 sm:ps-3 sm:ring-1 sm:ring-on-dark/20"
                 title={adminDisplayName}
               >
-                <div className="hidden min-w-0 flex-col items-end leading-tight sm:flex">
-                  <span className="max-w-36 truncate text-[13px] font-bold text-ink">{adminDisplayName}</span>
-                  <span className="text-[11px] font-medium text-ink-faint">מנהל מערכת</span>
-                </div>
+                <span className="hidden max-w-36 truncate text-[13px] font-semibold text-on-dark sm:block">{adminDisplayName}</span>
                 <div className="relative size-9 shrink-0 overflow-hidden rounded-full bg-linear-to-br from-glow to-glow-teal p-[2px] shadow-btn">
                   <div className="relative h-full w-full overflow-hidden rounded-full bg-forest-800">
                     {adminAvatarUrl && adminAvatarUrl.startsWith('http') ? (
@@ -483,14 +471,14 @@ export function AdminShell({
 
         <div
           id="main-content"
-          className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-3 py-5 sm:space-y-8 sm:px-4 sm:py-6 md:px-6 md:py-8 safe-area-bottom"
+          className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 pb-8 pt-(--ops-pad) sm:space-y-8 md:px-6 safe-area-bottom"
         >
           {children}
         </div>
       </main>
 
       <nav
-        className="fixed bottom-0 inset-e-0 inset-s-0 z-30 flex border-t border-hairline/70 bg-surface/90 px-1 py-1.5 shadow-[0_-8px_24px_-12px_rgba(4,20,14,0.18)] backdrop-blur-xl safe-area-bottom lg:hidden"
+        className="fixed bottom-0 inset-e-0 inset-s-0 z-30 ops-tabbar flex px-1 py-1.5 safe-area-bottom lg:hidden"
         aria-label="ניווט מהיר"
       >
         {[
@@ -508,12 +496,13 @@ export function AdminShell({
             className={bottomNavClass(active)}
             aria-current={active ? 'page' : undefined}
           >
-            {active ? <span aria-hidden className="absolute top-0 h-[3px] w-7 rounded-full bg-linear-to-l from-glow to-glow-teal" /> : null}
-            <Icon className={cn('h-5 w-5', active ? 'text-primary-800' : '')} aria-hidden />
+            {active ? <span aria-hidden className="absolute top-0 h-[3px] w-7 rounded-full bg-glow" /> : null}
+            <Icon className="size-5" aria-hidden />
             {label}
           </Link>
         ))}
       </nav>
+      </div>
     </div>
     </MediaManagerProvider>
   );
