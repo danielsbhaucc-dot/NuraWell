@@ -2,6 +2,7 @@
 
 import { JourneyAgentPanel } from './JourneyAgentPanel';
 import type { AiFilledStep } from '@/lib/admin/journey-agent/fill-core';
+import { confirmDialog } from '@/components/shared/dialogs';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import {
@@ -28,6 +29,8 @@ import {
 
 interface StepEditorProps {
   step: JourneyStep | null;
+  /** step number to start from when creating a new step */
+  defaultStepNumber?: number;
 }
 type EditorSectionId = 'basic' | 'video' | 'quiz' | 'game' | 'commitment' | 'research' | 'tasks' | 'habits' | 'pdf';
 
@@ -188,7 +191,7 @@ function TtsStatusBadge({ text, tts }: { text: string; tts?: QuestionTtsMeta | n
   );
 }
 
-export function StepEditor({ step }: StepEditorProps) {
+export function StepEditor({ step, defaultStepNumber }: StepEditorProps) {
   const { open: openMediaManager } = useMediaManager();
   const router = useRouter();
   const pathname = usePathname();
@@ -249,7 +252,7 @@ export function StepEditor({ step }: StepEditorProps) {
   // Basic fields
   const [title, setTitle] = useState(step?.title || '');
   const [description, setDescription] = useState(step?.description || '');
-  const [stepNumber, setStepNumber] = useState(step?.step_number || 1);
+  const [stepNumber, setStepNumber] = useState(step?.step_number || defaultStepNumber || 1);
   const [isPublished, setIsPublished] = useState(step?.is_published || false);
   const [durationMinutes, setDurationMinutes] = useState(step?.duration_minutes || 8);
   const [summaryText, setSummaryText] = useState(step?.summary_text || '');
@@ -351,6 +354,27 @@ export function StepEditor({ step }: StepEditorProps) {
     setTasks(s.tasks ?? []);
     setHabits(s.habits ?? []);
     setImmersiveAttentionStops(s.attention_stops ?? []);
+  };
+
+  /** The agent's draft replaces these fields, so ask first when there is something in them. */
+  const applyAgentDraft = async (s: AiFilledStep): Promise<boolean> => {
+    const formHasContent =
+      [title, summaryText, description].some((v) => v.trim()) ||
+      [quizQuestions, gameItems, tasks, habits, researches, immersiveAttentionStops].some((list) => list.length > 0) ||
+      commitment !== null;
+    if (
+      formHasContent &&
+      !(await confirmDialog({
+        title: 'להחליף את מה שכבר כתוב בצעד?',
+        message: 'הטיוטה תחליף את הכותרת, הסיכום, השאלות, המשחק, המשימות, ההרגלים והמחקרים שבטופס. הווידאו נשאר, ושום דבר לא נשמר עד לחיצה על שמירה.',
+        confirmLabel: 'להחליף',
+        cancelLabel: 'לא עכשיו',
+        tone: 'warning',
+      }))
+    )
+      return false;
+    applyAiFilledStep(s);
+    return true;
   };
 
   const runAiGeneration = async (
@@ -1013,7 +1037,7 @@ export function StepEditor({ step }: StepEditorProps) {
           </button>
 
           {aiPanelOpen && (
-            <JourneyAgentPanel stepId={step?.id ?? null} onApply={applyAiFilledStep} />
+            <JourneyAgentPanel stepId={step?.id ?? null} onApply={applyAgentDraft} />
           )}
 
           {aiMessage && (
@@ -1671,7 +1695,7 @@ export function StepEditor({ step }: StepEditorProps) {
                     </button>
                     {r.rag_doc_id && (
                       <span className="rounded-lg bg-primary-50 px-2 py-1 text-xs font-bold text-primary-800 border border-primary-200">
-                        מסונכרן ל-RAG
+                        אלמוג מכיר
                       </span>
                     )}
                     {r.scan_status === 'ready' && !r.rag_doc_id && (

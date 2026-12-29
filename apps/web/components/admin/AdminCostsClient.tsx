@@ -474,12 +474,12 @@ export function AdminCostsClient() {
                 </div>
                 <div className="rounded-xl border border-hairline border-s-4 border-s-accent-600 bg-surface/85 p-3">
                   <p className="flex items-center gap-1.5 text-xs font-semibold text-accent-800">
-                    <Sparkles className="h-3.5 w-3.5" /> נתב וקובץ חי
+                    <Sparkles className="h-3.5 w-3.5" /> עבודת רקע
                   </p>
                   <p className="mt-1 font-bold tabular-nums text-ink">
                     {usd(userCost.breakdown.backgroundUsd ?? 0)}
                   </p>
-                  <p className="text-[11px] text-ink-faint">אומדן לכל תור</p>
+                  <p className="text-[11px] text-ink-faint">בחירת מודל, זיכרון וסיכומים</p>
                 </div>
                 <div className="rounded-xl border border-hairline border-s-4 border-s-iris-600 bg-surface/85 p-3">
                   <p className="flex items-center gap-1.5 text-xs font-semibold text-iris-800">
@@ -507,9 +507,9 @@ export function AdminCostsClient() {
               </div>
 
               <p className="rounded-lg bg-surface-sunken px-3 py-2 text-[11px] leading-relaxed text-ink-faint">
-                מחירון OpenRouter נוכחי (אוגוסט 2026). חיוב ספק נשמר כש-OpenRouter מחזיר usage.cost.
-                נתב וקובץ חי הם אומדן. התראות ללא טוקנים מתועדים מחושבות באומדן. צפיות וידאו מתומחרות
-                לפי {userCost.pricing.bunnyMinutesPerView} דק׳ לצפייה × {usd(userCost.pricing.bunnyUsdPerMinute)}{' '}
+                עלות ה-AI היא מה שהספק חייב בפועל. שיחות מלפני תחילת המדידה מחושבות באומדן. הסכום כולל{' '}
+                {usd(userCost.breakdown.sharedUsd ?? 0)} חלק במשימות רקע משותפות, שמתחלקות שווה בין הפעילים.
+                וידאו מחושב לפי {userCost.pricing.bunnyMinutesPerView} דק׳ לצפייה × {usd(userCost.pricing.bunnyUsdPerMinute)}{' '}
                 לדקה.
               </p>
             </div>

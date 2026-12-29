@@ -18,7 +18,7 @@ function IssueRow({ i, onChange }: { i: Issue; onChange: () => void }) {
     const r = await fetch('/api/v1/admin/logs', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
     setBusy(false);
-    setMsg(r?.ok ? (j.already ? 'כבר אצל אורי' : 'עודכן') : 'לא הצליח, נסה שוב');
+    setMsg(r?.ok ? (j.already ? 'כבר אצל אורי' : 'עודכן') : /[א-ת]/.test(String(j.error ?? '')) ? String(j.error) : 'לא הצליח, אפשר לנסות שוב');
     if (r?.ok) onChange();
   };
   return (

@@ -33,6 +33,7 @@ import type {
 import { TranscriptAccessStatusPanel } from '@/components/admin/TranscriptAccessStatusPanel';
 import { TranscriptAccessCountdown } from '@/components/admin/TranscriptAccessCountdown';
 import { ConfirmDialog, type ConfirmDialogTone } from '@/components/admin/ConfirmDialog';
+import { ErrorState } from '@/components/ui';
 
 type TranscriptAccessStatus =
   | 'granted_global'
@@ -96,6 +97,26 @@ const ACCESS_LABELS: Record<TranscriptAccessStatus, string> = {
   denied: 'נדחה',
   none: 'לא מאושר',
 };
+
+const API_ERRORS: Record<string, string> = {
+  already_granted: 'כבר יש אישור לצפות בשיחה הזאת.',
+  already_pending: 'כבר נשלחה בקשה, והיא מחכה לתשובת המשתמש.',
+  cooldown: 'כבר נשלחה בקשה לשיחה הזאת לאחרונה. אפשר לנסות שוב מאוחר יותר.',
+  notification_failed: 'הבקשה נוצרה, אבל ההתראה למשתמש לא נשלחה.',
+  no_pending_request: 'אין בקשה פתוחה לביטול.',
+  transcript_access_denied: 'אין עדיין אישור מהמשתמש לצפות בשיחה.',
+  reason_required: 'צריך לכתוב סיבה, לפחות 8 תווים.',
+  reason_too_short: 'צריך לכתוב סיבה, לפחות 8 תווים.',
+  profile_update_read_only: 'זו שיחת עדכון פרופיל, ואי אפשר לשנות אותה.',
+  not_found: 'השיחה לא נמצאה. ייתכן שכבר נמחקה.',
+};
+
+/** Server codes and English errors become plain Hebrew; a Hebrew message from the server passes through. */
+function failure(body: { error?: string; message?: string } | null, fallback: string): Error {
+  const known = body?.error ? API_ERRORS[body.error] : undefined;
+  return new Error(known ?? [body?.message, body?.error].find((t) => t && /[א-ת]/.test(t)) ?? fallback);
+}
+const errorText = (e: unknown, fallback: string) => (e instanceof Error && /[א-ת]/.test(e.message) ? e.message : fallback);
 
 function fmt(iso: string | null): string {
   if (!iso) return '—';
@@ -173,21 +194,25 @@ export function AlmogChatMemoryPanel({
     tone: ConfirmDialogTone;
   } | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  /** `silent` refreshes behind the open screen: no spinner, and a failure leaves what is already shown. */
+  const load = useCallback(async ({ silent = false }: { silent?: boolean } = {}) => {
+    if (!silent) {
+      setLoading(true);
+      setError(null);
+    }
     try {
       const res = await piiFetch(`/api/v1/admin/users/${userId}/chat-memory`, {
         credentials: 'include',
         cache: 'no-store',
       });
       const body = (await res.json()) as ChatMemoryResp & { error?: string };
-      if (!res.ok) throw new Error(body.error ?? 'שגיאת טעינה');
+      if (!res.ok) throw failure(body, 'טעינת השיחות נכשלה.');
       setData(body);
+      setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'שגיאה');
+      if (!silent) setError(errorText(e, 'טעינת השיחות נכשלה.'));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [userId]);
 
@@ -201,7 +226,7 @@ export function AlmogChatMemoryPanel({
     if (session?.transcript_access !== 'pending') return;
     const interval = setInterval(() => {
       // perf: לא שולפים כשהטאב מוסתר
-      if (document.visibilityState === 'visible') load().catch(() => undefined);
+      if (document.visibilityState === 'visible') void load({ silent: true });
     }, 20_000);
     return () => clearInterval(interval);
   }, [expandedSession, data?.sessions, load]);
@@ -251,11 +276,11 @@ export function AlmogChatMemoryPanel({
           access_status?: TranscriptAccessStatus;
         };
         if (!res.ok) {
-          throw new Error(body.message ?? body.error ?? 'שגיאת תמליל');
+          throw failure(body, 'טעינת התמליל נכשלה.');
         }
         setTranscript(body.messages ?? []);
       } catch (e) {
-        setTranscriptError(e instanceof Error ? e.message : 'שגיאה');
+        setTranscriptError(errorText(e, 'טעינת התמליל נכשלה.'));
         setTranscript([]);
       } finally {
         setTranscriptLoading(false);
@@ -319,7 +344,7 @@ export function AlmogChatMemoryPanel({
         access_timeline?: TranscriptAccessTimelineStep[];
         access_insight?: TranscriptAccessInsight | null;
       };
-      if (!res.ok) throw new Error(body.error ?? 'הבקשה נכשלה');
+      if (!res.ok) throw failure(body, 'הבקשה לא נשלחה. אפשר לנסות שוב.');
       const okMessage =
         body.message ?? 'הבקשה נשלחה בהצלחה! התראה נשלחה למשתמש — הסטטוס יתעדכן כאן אוטומטית.';
       setSuccessSessionId(sessionId);
@@ -331,12 +356,12 @@ export function AlmogChatMemoryPanel({
         message: okMessage,
         tone: 'success',
       });
-      await load();
+      await load({ silent: true });
       setTimeout(() => {
         setSuccessSessionId((current) => (current === sessionId ? null : current));
       }, 12_000);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'שגיאה';
+      const msg = errorText(e, 'הבקשה לא נשלחה. אפשר לנסות שוב.');
       setTranscriptError(msg);
       setFeedbackPopup({ title: 'שליחת הבקשה נכשלה', message: msg, tone: 'danger' });
     } finally {
@@ -363,14 +388,14 @@ export function AlmogChatMemoryPanel({
         }),
       });
       const body = (await res.json()) as { error?: string; message?: string };
-      if (!res.ok) throw new Error(body.error ?? 'ביטול נכשל');
+      if (!res.ok) throw failure(body, 'הבקשה לא בוטלה. אפשר לנסות שוב.');
       const okMessage = body.message ?? 'הבקשה בוטלה וההתראה נמחקה אצל המשתמש.';
       setSuccessSessionId(null);
       setActionMsg(okMessage);
       setFeedbackPopup({ title: 'הבקשה בוטלה', message: okMessage, tone: 'info' });
-      await load();
+      await load({ silent: true });
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'שגיאה';
+      const msg = errorText(e, 'הבקשה לא בוטלה. אפשר לנסות שוב.');
       setTranscriptError(msg);
       setFeedbackPopup({ title: 'ביטול הבקשה נכשל', message: msg, tone: 'danger' });
     } finally {
@@ -384,17 +409,19 @@ export function AlmogChatMemoryPanel({
       setReasonModalSession(sessionId);
       return;
     }
-    const params = new URLSearchParams({ sessionId, reason, format });
-    const res = await piiFetch(
-      `/api/v1/admin/users/${userId}/chat-memory?${params.toString()}`,
-      { credentials: 'include', cache: 'no-store' },
-    );
-    if (!res.ok) {
-      const body = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
-      setTranscriptError(body.message ?? body.error ?? 'ייצוא נכשל');
+    let blob: Blob;
+    try {
+      const params = new URLSearchParams({ sessionId, reason, format });
+      const res = await piiFetch(
+        `/api/v1/admin/users/${userId}/chat-memory?${params.toString()}`,
+        { credentials: 'include', cache: 'no-store' },
+      );
+      if (!res.ok) throw failure(await res.json().catch(() => null), 'הקובץ לא ירד. אפשר לנסות שוב.');
+      blob = await res.blob();
+    } catch (e) {
+      setFeedbackPopup({ title: 'הייצוא נכשל', message: errorText(e, 'הקובץ לא ירד. אפשר לנסות שוב.'), tone: 'danger' });
       return;
     }
-    const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -436,10 +463,10 @@ export function AlmogChatMemoryPanel({
         }),
       });
       const body = (await res.json()) as { error?: string };
-      if (!res.ok) throw new Error(body.error ?? 'שליחה נכשלה');
+      if (!res.ok) throw failure(body, 'השיחה לא נשלחה. אפשר לנסות שוב.');
       setActionMsg('נשלח קישור לשיחה למשתמש');
     } catch (e) {
-      setTranscriptError(e instanceof Error ? e.message : 'שגיאה');
+      setFeedbackPopup({ title: 'השליחה נכשלה', message: errorText(e, 'השיחה לא נשלחה. אפשר לנסות שוב.'), tone: 'danger' });
     } finally {
       setActingId(null);
     }
@@ -483,14 +510,14 @@ export function AlmogChatMemoryPanel({
           action === 'delete' ? { sessionId } : { sessionId, action },
         ),
       });
-      if (!res.ok) throw new Error('הפעולה נכשלה');
+      if (!res.ok) throw failure(await res.json().catch(() => null), 'הפעולה נכשלה. אפשר לנסות שוב.');
       if (action === 'delete' && expandedSession === sessionId) {
         setExpandedSession(null);
         setTranscript(null);
       }
-      await load();
+      await load({ silent: true });
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'שגיאה');
+      setFeedbackPopup({ title: 'הפעולה נכשלה', message: errorText(e, 'אפשר לנסות שוב.'), tone: 'danger' });
     } finally {
       setActingId(null);
     }
@@ -506,9 +533,7 @@ export function AlmogChatMemoryPanel({
 
   if (error || !data) {
     return (
-      <div className="rounded-xl border border-hairline border-s-4 border-s-coral-600 bg-surface/85 p-4 text-coral-800">
-        {error ?? 'לא נטען'}
-      </div>
+      <ErrorState title={error ?? 'טעינת השיחות נכשלה.'} description="אפשר לנסות שוב בעוד רגע." onRetry={() => void load()} />
     );
   }
 

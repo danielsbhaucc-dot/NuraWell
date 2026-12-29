@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AuthShell } from '@/components/onboarding/AuthShell';
 import { ForgotPasswordForm } from './ForgotPasswordForm';
 
 export const metadata: Metadata = {
@@ -9,8 +10,8 @@ export const metadata: Metadata = {
 
 export default function ForgotPasswordPage() {
   return (
-    <main id="main-content" dir="rtl" className="min-h-dvh bg-surface flex items-center justify-center px-4 py-10">
+    <AuthShell hello="קורה לכולם" line="דקה אחת וממשיכים.">
       <ForgotPasswordForm />
-    </main>
+    </AuthShell>
   );
 }

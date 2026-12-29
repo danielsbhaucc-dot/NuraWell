@@ -24,7 +24,7 @@ export const MODULES: ModuleManifest[] = [
   { id: 'incident-response', name: 'תגובה לאירועים', core: true, dependsOn: ['security-core'], permissions: ['security.manage'], routes: ['/api/v1/ops/security', '/api/v1/admin/ceo/security'], migrations: ['000185', '000189'], pages: ['/ops/ceo/security'] },
   { id: 'alerts', name: 'התראות אבטחה', core: true, dependsOn: [], permissions: [], routes: [], migrations: [] },
   { id: 'field-encryption', name: 'הצפנת שדות', core: true, dependsOn: [], permissions: [], routes: [], migrations: ['000179'], crons: ['/api/v1/ai/cron/field-backfill'] },
-  { id: 'logs', name: 'יומנים', core: true, dependsOn: [], permissions: ['logs.read'], routes: ['/api/v1/ops/legal/logs'], migrations: ['000181'], api: ['/api/v1/monitoring/client-error'], crons: ['/api/v1/ai/cron/log-retention'], pages: ['/ops/errors'] },
+  { id: 'logs', name: 'יומנים', core: true, dependsOn: [], permissions: ['logs.read'], routes: ['/api/v1/ops/legal/logs', '/api/v1/admin/logs'], migrations: ['000181'], api: ['/api/v1/monitoring/client-error'], crons: ['/api/v1/ai/cron/log-retention'], pages: ['/ops/errors'] },
   /** App shell: home, profile, public/static pages. Core so a product always has a working frame. */
   { id: 'app-shell', name: 'מעטפת האפליקציה', core: true, dependsOn: [], permissions: [], routes: [], migrations: [],
     api: ['/api/v1/profile'], pages: ['/', '/home', '/profile', '/about', '/contact', '/safety', '/terms', '/privacy', '/cookies', '/license-required'] },

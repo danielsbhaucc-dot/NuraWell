@@ -1,4 +1,5 @@
 import { openrouter } from '../client';
+import { dropForeignItems, userSideOfTranscript } from '../foreign-script-source';
 import { MEMORY_DOSSIER_MODEL_OPENROUTER } from '../rag-config';
 import {
   MEMORY_FACT_CATEGORIES,
@@ -253,7 +254,7 @@ export async function extractMemoryDossierPatch(params: {
     const parsed = parseModelJsonPayload(raw);
     if (!parsed) return {};
 
-    return normalizePatch(parsed);
+    return dropForeignItems(normalizePatch(parsed), `${userMsg}\n${userSideOfTranscript(transcript)}`);
   } catch (err) {
     console.warn('[memory-dossier] extraction failed', { error: err instanceof Error ? err.message : String(err) });
     return {};

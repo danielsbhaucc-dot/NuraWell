@@ -6,6 +6,10 @@ import { usePathname } from 'next/navigation';
 import { BookOpen, Loader2, Plus, Sparkles, Wand2, Database, Eye, Check } from 'lucide-react';
 import { sanitizeLessonHtml } from '@/lib/sanitize-lesson-html';
 import { cn } from '@/lib/cn';
+import { Banner, Button, ErrorState } from '@/components/ui';
+import { aiErrorHebrew } from '@/lib/text/ai-hebrew';
+import { readNdjson } from '@/lib/text/ndjson';
+import type { GeneratedLesson } from '@/lib/guides/generated-guide';
 import { OpsPageHeader } from '@/components/admin/OpsPageHeader';
 import { opsGlassCardClass, opsInputClass } from '@/components/admin/OpsPanel';
 import { resolveGuideBackgroundUrl } from '@/lib/module-api/journey/lib-guides-resolve-background';
@@ -28,26 +32,18 @@ type AiPhase =
   | { phase: 'idle' }
   | { phase: 'working'; message: string }
   | { phase: 'questions'; questions: string[] }
-  | { phase: 'preview'; guide: PreviewGuide }
+  /** courseId is set once the guide row exists, so saving again only adds the lessons that failed */
+  | { phase: 'preview'; guide: PreviewGuide; courseId?: string; saving?: boolean; error?: string }
   | { phase: 'done'; guide_id: string | null }
-  | { phase: 'error'; message: string };
-
-type PreviewLesson = {
-  title: string;
-  description: string;
-  lesson_type: string;
-  text_content: string;
-  duration_minutes: number;
-  tasks: Array<{ id: string; title: string; description?: string; is_required: boolean }>;
-  habits: Array<{ id: string; title: string; emoji?: string; frequency: string }>;
-  sort_order: number;
-};
+  | { phase: 'error'; message: string; withAnswers: boolean };
 
 type PreviewGuide = {
   title: string;
   description: string;
-  lessons: PreviewLesson[];
+  lessons: GeneratedLesson[];
 };
+
+const NO_RESULT = 'החיבור נקטע לפני שהגיעה תשובה. אפשר לנסות שוב.';
 
 export function GuidesManager() {
   const pathname = usePathname();
@@ -55,6 +51,9 @@ export function GuidesManager() {
 
   const [guides, setGuides] = useState<GuideRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [createError, setCreateError] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [sourceText, setSourceText] = useState('');
   const [aiPhase, setAiPhase] = useState<AiPhase>({ phase: 'idle' });
   const [clarificationAnswers, setClarificationAnswers] = useState<Record<string, string>>({});
@@ -64,10 +63,14 @@ export function GuidesManager() {
 
   const loadGuides = useCallback(async () => {
     setLoading(true);
+    setLoadError(false);
     try {
       const res = await fetch('/api/v1/admin/guides');
       const data = await res.json();
+      if (!res.ok) throw new Error('load failed');
       setGuides(data.guides ?? []);
+    } catch {
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -95,6 +98,12 @@ export function GuidesManager() {
 
   const runAiGenerate = async (withAnswers = false) => {
     setAiPhase({ phase: 'working', message: 'מתחיל…' });
+    // only questions / done / error end the run; a stream that just stops is an error, not an endless spinner
+    let ended = false;
+    const finish = (next: AiPhase) => {
+      ended = true;
+      setAiPhase(next);
+    };
     try {
       const res = await fetch('/api/v1/admin/guides/ai-generate', {
         method: 'POST',
@@ -106,76 +115,53 @@ export function GuidesManager() {
         }),
       });
 
-      const reader = res.body?.getReader();
-      if (!reader) throw new Error('אין סטרים');
-
-      const decoder = new TextDecoder();
-      let buffer = '';
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() ?? '';
-
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          const evt = JSON.parse(line) as Record<string, unknown>;
-          if (evt.phase === 'questions') {
-            setAiPhase({
-              phase: 'questions',
-              questions: (evt.questions as string[]) ?? [],
-            });
-            return;
-          }
-          if (evt.phase === 'error') {
-            setAiPhase({ phase: 'error', message: String(evt.message) });
-            return;
-          }
-          if (evt.phase === 'done') {
-            const guide = evt.guide as PreviewGuide | undefined;
-            const guideId = (evt.guide_id as string) ?? null;
-            if (guide && !guideId) {
-              setAiPhase({ phase: 'preview', guide });
-              return;
-            }
-            setAiPhase({ phase: 'done', guide_id: guideId });
-            setSourceText('');
-            setClarificationAnswers({});
-            void loadGuides();
-            return;
-          }
-          if (typeof evt.message === 'string') {
-            setAiPhase({ phase: 'working', message: evt.message });
-          }
-        }
+      if (!res.ok || !res.body) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error ?? `השרת לא הצליח לענות (${res.status}). אפשר לנסות שוב.`);
       }
-    } catch (err) {
-      setAiPhase({
-        phase: 'error',
-        message: err instanceof Error ? err.message : 'שגיאה',
+
+      await readNdjson(res.body, (event) => {
+        if (ended) return;
+        const evt = event as Record<string, unknown>;
+        if (evt.phase === 'questions') {
+          finish({ phase: 'questions', questions: (evt.questions as string[]) ?? [] });
+        } else if (evt.phase === 'error') {
+          finish({ phase: 'error', message: String(evt.message), withAnswers });
+        } else if (evt.phase === 'done') {
+          const guide = evt.guide as PreviewGuide | undefined;
+          if (guide && Array.isArray(guide.lessons)) finish({ phase: 'preview', guide });
+          else finish({ phase: 'error', message: 'ה-AI החזיר תשובה לא תקינה. אפשר לנסות שוב.', withAnswers });
+        } else if (typeof evt.message === 'string') {
+          setAiPhase({ phase: 'working', message: evt.message });
+        }
       });
+      if (!ended) finish({ phase: 'error', message: NO_RESULT, withAnswers });
+    } catch (err) {
+      if (!ended) finish({ phase: 'error', message: aiErrorHebrew(err, NO_RESULT), withAnswers });
     }
   };
 
-  const publishPreview = async (guide: PreviewGuide) => {
-    setAiPhase({ phase: 'working', message: 'שומר טיוטה…' });
+  const publishPreview = async (guide: PreviewGuide, existingCourseId?: string) => {
+    let courseId = existingCourseId;
+    setAiPhase({ phase: 'preview', guide, courseId, saving: true });
     try {
-      const courseRes = await fetch('/api/v1/admin/guides', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: guide.title,
-          description: guide.description,
-          is_published: false,
-        }),
-      });
-      const courseData = await courseRes.json();
-      if (!courseRes.ok) throw new Error(courseData.error ?? 'שגיאת שמירה');
-      const courseId = courseData.guide?.id as string;
+      if (!courseId) {
+        const courseRes = await fetch('/api/v1/admin/guides', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: guide.title,
+            description: guide.description,
+            is_published: false,
+          }),
+        });
+        const courseData = (await courseRes.json().catch(() => ({}))) as { guide?: { id?: string }; error?: string };
+        if (!courseRes.ok || !courseData.guide?.id) throw new Error(courseData.error);
+        courseId = courseData.guide.id;
+      }
+      const failed: GeneratedLesson[] = [];
       for (const lesson of guide.lessons) {
-        await fetch(`/api/v1/admin/guides/${courseId}/lessons`, {
+        const lessonRes = await fetch(`/api/v1/admin/guides/${courseId}/lessons`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -189,47 +175,73 @@ export function GuidesManager() {
             sort_order: lesson.sort_order,
             is_published: true,
           }),
+        }).catch(() => null);
+        if (!lessonRes?.ok) failed.push(lesson);
+      }
+      void loadGuides();
+      if (failed.length > 0) {
+        const saved = guide.lessons.length - failed.length;
+        setAiPhase({
+          phase: 'preview',
+          guide: { ...guide, lessons: failed },
+          courseId,
+          error: `נשמרו ${saved} מתוך ${guide.lessons.length} פרקים. אלה הפרקים שחסרים, אפשר לנסות לשמור אותם שוב.`,
         });
+        return;
       }
       setAiPhase({ phase: 'done', guide_id: courseId });
       setSourceText('');
-      void loadGuides();
+      setClarificationAnswers({});
     } catch (err) {
       setAiPhase({
-        phase: 'error',
-        message: err instanceof Error ? err.message : 'שגיאה',
+        phase: 'preview',
+        guide,
+        courseId,
+        error: aiErrorHebrew(err, 'המדריך לא נשמר. הטיוטה עדיין כאן, אפשר לנסות שוב.'),
       });
     }
   };
 
   const createEmpty = async () => {
-    if (!newTitle.trim()) return;
-    await fetch('/api/v1/admin/guides', {
+    if (!newTitle.trim() || creating) return;
+    setCreating(true);
+    setCreateError(false);
+    const res = await fetch('/api/v1/admin/guides', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title: newTitle.trim() }),
-    });
+    }).catch(() => null);
+    setCreating(false);
+    if (!res?.ok) {
+      setCreateError(true);
+      return;
+    }
     setNewTitle('');
     void loadGuides();
   };
 
   return (
     <div className="space-y-6" dir="rtl">
-      <OpsPageHeader icon={BookOpen} eyebrow="תוכן" title="מדריכים" tone="sky" description="יצירה, עריכה ומחולל AI למדריכים" />
+      <OpsPageHeader icon={BookOpen} eyebrow="תוכן" title="מדריכים" tone="sky" description="מדביקים טקסט, ה-AI בונה ממנו מדריך עם פרקים ומשימות, ואתם עורכים ומפרסמים." />
 
       {/* AI Generator */}
       <section className={opsGlassCardClass}>
         <h2 className="font-bold text-ink flex items-center gap-2 mb-3">
           <Sparkles className="w-5 h-5 text-iris-600" />
-          מחולל מדריך AI
+          מדריך חדש מטקסט
         </h2>
         <textarea
           value={sourceText}
           onChange={(e) => setSourceText(e.target.value)}
-          placeholder="הדבק כאן טקסט גולמי — מאמר, תסריט, הערות… ה-AI יחלק לפרקים, משימות והרגלים"
+          placeholder="מאמר, תסריט או הערות"
+          aria-label="הטקסט שממנו ייבנה המדריך"
+          aria-describedby="guide-source-hint"
           className={cn(opsInputClass, 'min-h-[140px] py-3')}
           dir="rtl"
         />
+        <p id="guide-source-hint" className="mt-1.5 text-xs text-ink-faint">
+          {sourceText.length < 40 ? 'צריך לפחות 40 תווים כדי להתחיל.' : 'שום דבר לא נשמר עד שמאשרים את הטיוטה.'}
+        </p>
 
         {aiPhase.phase === 'questions' && (
           <div className="mt-4 space-y-3 border-s-4 border-s-iris-600 ps-4">
@@ -282,21 +294,23 @@ export function GuidesManager() {
                   </div>
                 ))}
             </div>
-            <button
+            {aiPhase.error ? <Banner tone="danger" title={aiPhase.error} /> : null}
+            <Button
               type="button"
-              onClick={() => void publishPreview(aiPhase.guide)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-700 text-on-dark text-sm font-bold"
+              className="text-sm"
+              loading={aiPhase.saving}
+              onClick={() => void publishPreview(aiPhase.guide, aiPhase.courseId)}
             >
-              <Check className="w-4 h-4" />
-              שמור כטיוטה לעריכה
-            </button>
+              {aiPhase.saving ? null : <Check className="w-4 h-4" aria-hidden />}
+              {aiPhase.saving ? 'שומרים…' : aiPhase.courseId ? 'לשמור את הפרקים החסרים' : 'שמור כטיוטה לעריכה'}
+            </Button>
           </div>
         )}
 
         <div className="flex items-center gap-3 mt-3 flex-wrap">
           <button
             type="button"
-            disabled={sourceText.length < 40 || aiPhase.phase === 'working'}
+            disabled={sourceText.length < 40 || aiPhase.phase === 'working' || (aiPhase.phase === 'preview' && aiPhase.saving)}
             onClick={() => void runAiGenerate(false)}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-iris-600 text-gc text-sm font-bold disabled:opacity-50"
           >
@@ -308,7 +322,16 @@ export function GuidesManager() {
             {aiPhase.phase === 'working' ? aiPhase.message : 'צור מדריך מטקסט'}
           </button>
           {aiPhase.phase === 'error' && (
-            <span className="text-sm text-coral-800">{aiPhase.message}</span>
+            <Banner
+              tone="danger"
+              className="w-full"
+              title={aiPhase.message}
+              action={
+                <Button type="button" variant="secondary" size="sm" onClick={() => void runAiGenerate(aiPhase.withAnswers)}>
+                  לנסות שוב
+                </Button>
+              }
+            />
           )}
           {aiPhase.phase === 'done' && aiPhase.guide_id && (
             <Link
@@ -331,21 +354,18 @@ export function GuidesManager() {
         />
         <button
           type="button"
+          disabled={creating || !newTitle.trim()}
           onClick={() => void createEmpty()}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-700 text-on-dark text-sm font-bold"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-700 text-on-dark text-sm font-bold disabled:opacity-50"
         >
           <Plus className="w-4 h-4" />
           מדריך ריק
         </button>
-        <button
-          type="button"
-          disabled={syncingRag}
-          onClick={() => void syncAllRag()}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-secondary-700 text-on-dark text-sm font-bold disabled:opacity-50"
-        >
-          {syncingRag ? <Loader2 className="w-4 h-4 animate-spin" /> : <Database className="w-4 h-4" />}
-          סנכרן הכל ל-RAG
-        </button>
+        <Button type="button" variant="secondary" size="sm" loading={syncingRag} onClick={() => void syncAllRag()}>
+          {syncingRag ? null : <Database className="w-4 h-4" aria-hidden />}
+          לעדכן את הידע של אלמוג
+        </Button>
+        {createError ? <Banner tone="danger" className="w-full" title="המדריך לא נוצר. אפשר לנסות שוב." /> : null}
         {syncRagMessage ? (
           <span className="text-xs font-semibold text-secondary-800 w-full">{syncRagMessage}</span>
         ) : null}
@@ -368,6 +388,8 @@ export function GuidesManager() {
         <div className="flex justify-center py-12">
           <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
         </div>
+      ) : loadError ? (
+        <ErrorState title="המדריכים לא נטענו" description="אפשר לנסות שוב בעוד רגע." onRetry={() => void loadGuides()} />
       ) : guides.length === 0 ? (
         <p className="text-center text-ink-faint py-8">אין מדריכים עדיין</p>
       ) : (

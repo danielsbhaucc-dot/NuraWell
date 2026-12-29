@@ -32,6 +32,7 @@ import {
 } from '@/components/admin/OpsPanel';
 import { glassPanelStyle } from '@/lib/module-api/site-content/components-media-manager-glass-styles';
 import { cn } from '@/lib/cn';
+import { Banner } from '@/components/ui';
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog';
 
 type StationRow = {
@@ -62,7 +63,13 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
   const opsBase = pathname.startsWith('/ops') ? '/ops' : '';
 
   const [stations, setStations] = useState(initialStations);
-  const [steps] = useState(initialSteps);
+  const steps = initialSteps;
+  // router.refresh() brings new rows from the server: show them instead of the first copy
+  const [syncedStations, setSyncedStations] = useState(initialStations);
+  if (syncedStations !== initialStations) {
+    setSyncedStations(initialStations);
+    setStations(initialStations);
+  }
   const [searchQ, setSearchQ] = useState('');
   const [viewTab, setViewTab] = useState<ViewTab>('stations');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -80,7 +87,7 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
   const [aiStepsPer, setAiStepsPer] = useState<number | ''>('');
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
-  const [aiResult, setAiResult] = useState<{ stations: number; steps: number } | null>(null);
+  const [aiResult, setAiResult] = useState<{ stations: number; steps: number; missingSteps: number } | null>(null);
 
   async function generateJourneyWithAi(e: React.FormEvent) {
     e.preventDefault();
@@ -100,15 +107,17 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
           persist: true,
         }),
       });
-      const json = (await res.json()) as {
+      // a gateway timeout answers with an HTML page, not JSON
+      const json = (await res.json().catch(() => ({}))) as {
         created?: { stations: number; steps: number };
+        failed?: { stations: number; steps: number };
         error?: string;
       };
       if (!res.ok || !json.created) {
-        setAiError(json.error ?? 'יצירת המסע נכשלה. נסו לנסח אחרת.');
+        setAiError(json.error ?? (res.status === 504 ? 'היצירה לקחה יותר מדי זמן. אפשר לנסות שוב, או לבקש פחות תחנות.' : 'יצירת המסע נכשלה. אפשר לנסות שוב.'));
         return;
       }
-      setAiResult(json.created);
+      setAiResult({ ...json.created, missingSteps: json.failed?.steps ?? 0 });
       router.refresh();
     } catch {
       setAiError('שגיאת רשת. נסו שוב.');
@@ -301,7 +310,7 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
               <Layers className="h-4 w-4" />
               תחנה חדשה
             </button>
-            <Link href={`${opsBase}/steps/new`} className={opsGlassBtnClass}>
+            <Link href={`${opsBase}/steps/new?number=${Math.max(0, ...steps.map((s) => s.step_number)) + 1}`} className={opsGlassBtnClass}>
               <Plus className="h-4 w-4" />
               צעד חדש
             </Link>
@@ -719,8 +728,11 @@ export function AdminJourneyHub({ initialStations, initialSteps }: AdminJourneyH
             {aiResult ? (
               <div className="space-y-3">
                 <div className="rounded-2xl border-s-4 border-s-primary-600 bg-surface/85 ring-1 ring-hairline/70 px-4 py-3 text-sm font-semibold text-primary-900">
-                  ✦ נוצרו {aiResult.stations} תחנות ו-{aiResult.steps} צעדים כטיוטה. הם מופיעים ברשימה — לחצו על צעד כדי ללטש עם AI-fill.
+                  ✦ נוצרו {aiResult.stations} תחנות ו-{aiResult.steps} צעדים כטיוטה. הם מופיעים ברשימה — לחצו על צעד כדי ללטש אותו עם סוכן ה-AI.
                 </div>
+                {aiResult.missingSteps > 0 ? (
+                  <Banner tone="warn" title={`${aiResult.missingSteps} צעדים לא נשמרו. כדאי לבדוק את הרשימה ולהוסיף אותם ידנית.`} />
+                ) : null}
                 <button
                   type="button"
                   onClick={() => {

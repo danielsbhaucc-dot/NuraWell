@@ -3,6 +3,7 @@
 import { piiFetch } from '@/lib/platform/access/pii-fetch';
 import { useCallback, useEffect, useState } from 'react';
 import { Brain, Loader2, Trash2, Sparkles } from 'lucide-react';
+import { confirmDialog } from '@/components/shared/dialogs';
 import { glassCardStyle, glassPanelStyle } from '@/lib/module-api/site-content/components-media-manager-glass-styles';
 import type { MemoryVectorCategory, UserMemoryListItem } from '@/lib/module-api/agent/lib-ai-upstash-vector-rest';
 
@@ -133,7 +134,15 @@ export function AlmogMemoryPanel({ userId }: Props) {
     void load();
   }, [load]);
 
-  const remove = async (id: string) => {
+  const remove = async (id: string, text: string) => {
+    const ok = await confirmDialog({
+      title: 'למחוק את הזיכרון?',
+      message: `"${text.length > 120 ? `${text.slice(0, 120)}…` : text}" יימחק, ואלמוג לא ישתמש בו יותר. אי אפשר לשחזר.`,
+      danger: true,
+      confirmLabel: 'מחיקה',
+      cancelLabel: 'ביטול',
+    });
+    if (!ok) return;
     setDeletingId(id);
     setError(null);
     try {
@@ -246,9 +255,10 @@ export function AlmogMemoryPanel({ userId }: Props) {
                       </div>
                       <button
                         type="button"
-                        onClick={() => void remove(item.id)}
+                        onClick={() => void remove(item.id, item.text)}
                         disabled={deletingId === item.id}
-                        title="מחק זיכרון שגוי"
+                        title="מחיקת זיכרון שגוי"
+                        aria-label="מחיקת זיכרון שגוי"
                         className="shrink-0 p-1.5 rounded-lg text-coral-800/80 hover:bg-coral-50/80 hover:text-coral-800 disabled:opacity-50"
                       >
                         {deletingId === item.id ? (

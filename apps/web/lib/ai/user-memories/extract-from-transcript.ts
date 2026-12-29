@@ -1,5 +1,6 @@
 import { openrouter } from '../client';
 import type { ExtractedMemoryFact, MemoryInsightLevel } from '../extract-memory-facts';
+import { dropForeignItems, userSideOfTranscript } from '../foreign-script-source';
 import { dedupeExtractedFacts } from '../memory-fact-dedupe';
 import { MEMORY_EXTRACTION_MODEL_OPENROUTER } from '../rag-config';
 import { MEMORY_FACT_CATEGORIES, type MemoryFactCategory } from '../memory-dossier/types';
@@ -78,7 +79,7 @@ export async function extractMemoriesFromTranscript(transcript: string): Promise
       ],
     });
     const raw = completion.choices[0]?.message?.content ?? '';
-    return parseFactsPayload(raw);
+    return dropForeignItems(parseFactsPayload(raw), userSideOfTranscript(transcript));
   } catch {
     return [];
   }

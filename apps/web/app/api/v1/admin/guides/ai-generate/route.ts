@@ -11,6 +11,8 @@ import { getR2Client, r2ImageBucketName } from '@/lib/module-api/site-content/li
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { journeyStationCoverObjectKey, imageExistsInR2 } from '@/lib/module-api/site-content/lib-cdn-public-images';
 import type { StationCoverCredit } from '@/lib/module-api/site-content/lib-media-stock-image-attribution';
+import { flattenStations, normalizeGuide } from '@/lib/guides/generated-guide';
+import { aiErrorHebrew, withHebrewRetry } from '@/lib/text/ai-hebrew';
 import { computeContentHash, cacheContentHash, getCachedContentHash } from '@/lib/module-api/site-content/lib-media-stock-image-download';
 
 export const runtime = 'nodejs';
@@ -18,6 +20,9 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 120;
 
 const MAX_SOURCE = 60_000;
+/** One generation gets up to 110s; a second try (foreign letters in the Hebrew) only if it still fits the 120s limit. */
+const LLM_BUDGET_MS = 110_000;
+const RETRY_MIN_MS = 50_000;
 
 const aiGenerateSchema = z.object({
   sourceText: z.string().min(40).max(MAX_SOURCE),
@@ -25,47 +30,6 @@ const aiGenerateSchema = z.object({
   clarificationAnswers: z.record(z.string(), z.string().max(8000)).optional(),
   save: z.boolean().optional(),
 });
-
-type GeneratedLesson = {
-  title: string;
-  description: string;
-  lesson_type: 'video' | 'audio' | 'text' | 'pdf' | 'presentation' | 'mixed';
-  text_content: string;
-  duration_minutes: number;
-  tasks: Array<{ id: string; title: string; description?: string; is_required: boolean }>;
-  habits: Array<{ id: string; title: string; emoji?: string; frequency: 'daily' | 'weekly' }>;
-  sort_order: number;
-};
-
-type StationCoverImage = {
-  /** מילות חיפוש לתמונה (בעברית) */
-  searchQuery: string;
-  /** ספק מועדף (אופציונלי) */
-  provider?: 'pixabay' | 'pexels';
-};
-
-type GeneratedStation = {
-  title: string;
-  description: string;
-  /** תמונת רקע - AI בוחר מילות חיפוש */
-  coverImage: StationCoverImage;
-  /** רשימת פרקים בתחנה */
-  lessons: GeneratedLesson[];
-  sort_order: number;
-};
-
-type GeneratedGuide = {
-  title: string;
-  description: string;
-  clarification_questions: string[];
-  stations: GeneratedStation[];
-};
-
-let idCounter = 0;
-function genId(): string {
-  idCounter += 1;
-  return `gl-${Date.now().toString(36)}-${idCounter}`;
-}
 
 function buildPrompt(sourceText: string, answers?: Record<string, string>): string {
   const answersBlock = answers
@@ -120,7 +84,7 @@ ${sourceText.slice(0, MAX_SOURCE)}
 }`;
 }
 
-async function callLlm(prompt: string): Promise<{ text: string; provider: string; model: string }> {
+async function callLlm(prompt: string, timeout: number): Promise<{ text: string; provider: string; model: string }> {
   const orKey = process.env.OPENROUTER_API_KEY?.trim();
   const model = process.env.GUIDE_AI_MODEL?.trim() || AI_MODELS.empathy;
 
@@ -130,7 +94,7 @@ async function callLlm(prompt: string): Promise<{ text: string; provider: string
       temperature: 0.4,
       max_tokens: 16000, // reasoning models spend part of the budget thinking — headroom avoids truncated JSON
       messages: [{ role: 'user', content: prompt }],
-    }, { timeout: 110_000, maxRetries: 0 });
+    }, { timeout, maxRetries: 0 });
     return {
       text: res.choices[0]?.message?.content ?? '',
       provider: 'openrouter',
@@ -144,57 +108,18 @@ async function callLlm(prompt: string): Promise<{ text: string; provider: string
     temperature: 0.4,
     max_tokens: 16000, // reasoning models spend part of the budget thinking — headroom avoids truncated JSON
     messages: [{ role: 'user', content: prompt }],
-  });
+  }, { timeout, maxRetries: 0 });
   return { text: res.choices[0]?.message?.content ?? '', provider: 'groq', model: groqModel };
 }
 
-function extractJson(text: string): GeneratedGuide | null {
+function extractJson(text: string): unknown {
   const match = text.match(/\{[\s\S]*\}/);
   if (!match) return null;
   try {
-    return JSON.parse(match[0]) as GeneratedGuide;
+    return JSON.parse(match[0]);
   } catch {
     return null;
   }
-}
-
-function normalizeGuide(raw: GeneratedGuide): GeneratedGuide {
-  const stations = (raw.stations ?? []).map((s, si) => ({
-    title: s.title?.trim() || `תחנה ${si + 1}`,
-    description: s.description?.trim() || '',
-    coverImage: {
-      searchQuery: s.coverImage?.searchQuery?.trim() || 'בריאות כושר',
-      provider: s.coverImage?.provider || undefined,
-    },
-    lessons: (s.lessons ?? []).map((l, li) => ({
-      title: l.title?.trim() || `פרק ${li + 1}`,
-      description: l.description?.trim() || '',
-      lesson_type: l.lesson_type || 'text',
-      text_content: l.text_content?.trim() || `<p>${l.description || l.title}</p>`,
-      duration_minutes: l.duration_minutes || 15,
-      tasks: (l.tasks ?? []).map((t) => ({
-        id: t.id || genId(),
-        title: t.title || 'משימה',
-        description: t.description,
-        is_required: t.is_required ?? true,
-      })),
-      habits: (l.habits ?? []).map((h) => ({
-        id: h.id || genId(),
-        title: h.title || 'הרגל',
-        emoji: h.emoji || '🌱',
-        frequency: h.frequency || 'daily',
-      })),
-      sort_order: l.sort_order ?? li,
-    })),
-    sort_order: s.sort_order ?? si,
-  }));
-
-  return {
-    title: raw.title?.trim() || 'מדריך חדש',
-    description: raw.description?.trim() || '',
-    clarification_questions: raw.clarification_questions ?? [],
-    stations,
-  };
 }
 
 export async function POST(request: Request) {
@@ -216,7 +141,11 @@ export async function POST(request: Request) {
   const stream = new ReadableStream({
     async start(controller) {
       const send = (obj: Record<string, unknown>) => {
-        controller.enqueue(encoder.encode(`${JSON.stringify(obj)}\n`));
+        try {
+          controller.enqueue(encoder.encode(`${JSON.stringify(obj)}\n`));
+        } catch {
+          /* the client went away */
+        }
       };
 
       try {
@@ -225,15 +154,18 @@ export async function POST(request: Request) {
         const prompt = buildPrompt(parsed.data.sourceText, parsed.data.clarificationAnswers);
         send({ phase: 'generating', message: 'מחולל מדריך ופרקים…' });
 
-        const { text, provider, model } = await callLlm(prompt);
-        const raw = extractJson(text);
-        if (!raw) {
-          send({ phase: 'error', message: 'לא הצלחתי לפרסר את תשובת ה-AI' });
-          controller.close();
-          return;
-        }
-
-        const guide = normalizeGuide(raw);
+        const startedAt = Date.now();
+        const timeLeft = () => LLM_BUDGET_MS - (Date.now() - startedAt);
+        const { guide, provider, model } = await withHebrewRetry(
+          async (hint) => {
+            const { text, ...by } = await callLlm(prompt + hint, timeLeft());
+            const raw = extractJson(text);
+            if (!raw) throw new Error('ה-AI החזיר תשובה לא תקינה. אפשר לנסות שוב.');
+            return { guide: normalizeGuide(raw), ...by };
+          },
+          (r) => r.guide,
+          () => timeLeft() >= RETRY_MIN_MS
+        );
 
         if (guide.clarification_questions.length > 0 && !parsed.data.clarificationAnswers) {
           send({
@@ -242,7 +174,12 @@ export async function POST(request: Request) {
             provider,
             model,
           });
-          controller.close();
+          return;
+        }
+
+        const lessons = flattenStations(guide.stations);
+        if (lessons.length === 0) {
+          send({ phase: 'error', message: 'ה-AI לא החזיר פרקים. אפשר לנסות שוב או להוסיף עוד טקסט.' });
           return;
         }
 
@@ -265,7 +202,6 @@ export async function POST(request: Request) {
 
           if (courseErr || !course) {
             send({ phase: 'error', message: courseErr?.message ?? 'שגיאת שמירה' });
-            controller.close();
             return;
           }
 
@@ -353,7 +289,6 @@ export async function POST(request: Request) {
                 phase: 'error',
                 message: stationErr?.message ?? 'שגיאה ביצירת תחנה',
               });
-              controller.close();
               return;
             }
 
@@ -405,16 +340,19 @@ export async function POST(request: Request) {
           phase: 'done',
           provider,
           model,
-          guide,
+          guide: { title: parsed.data.title || guide.title, description: guide.description, lessons },
           guide_id: savedGuideId,
         });
       } catch (err) {
-        send({
-          phase: 'error',
-          message: err instanceof Error ? err.message : 'שגיאה לא צפויה',
-        });
+        console.error('[guides/ai-generate] failed', err);
+        send({ phase: 'error', message: aiErrorHebrew(err) });
       } finally {
-        controller.close();
+        // The only close: every early return above ends here, and closing twice throws.
+        try {
+          controller.close();
+        } catch {
+          /* the client went away */
+        }
       }
     },
   });

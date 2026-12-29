@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Loader2, Save } from 'lucide-react';
+import { ErrorState } from '@/components/ui';
 import type { GuideRules } from '@/lib/module-api/journey/lib-guides-guide-rules';
 
 /** /ops/guides — rules for when Almog opens a guide (and when not). */
@@ -9,18 +10,27 @@ export function GuideRulesPanel() {
   const [rules, setRules] = useState<GuideRules | null>(null);
   const [phrases, setPhrases] = useState('');
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  const load = useCallback(() => {
+    setLoadFailed(false);
+    fetch('/api/v1/admin/guide-rules')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((j: { rules?: GuideRules }) => {
+        if (!j.rules) throw new Error('no rules');
+        setRules(j.rules);
+        setPhrases(j.rules.blocked_phrases.join(', '));
+      })
+      .catch(() => setLoadFailed(true));
+  }, []);
 
   useEffect(() => {
-    fetch('/api/v1/admin/guide-rules')
-      .then((r) => r.json())
-      .then((j: { rules?: GuideRules }) => {
-        if (j.rules) {
-          setRules(j.rules);
-          setPhrases(j.rules.blocked_phrases.join(', '));
-        }
-      })
-      .catch(() => setState('error'));
-  }, []);
+    load();
+  }, [load]);
+
+  if (!rules && loadFailed) {
+    return <ErrorState title="הכללים לא נטענו" description="אפשר לנסות שוב בעוד רגע." onRetry={load} />;
+  }
 
   if (!rules) {
     return (
@@ -40,8 +50,12 @@ export function GuideRulesPanel() {
       ...rules,
       blocked_phrases: phrases.split(',').map((p) => p.trim()).filter((p) => p.length >= 2),
     };
-    const res = await fetch('/api/v1/admin/guide-rules', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    setState(res.ok ? 'saved' : 'error');
+    try {
+      const res = await fetch('/api/v1/admin/guide-rules', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      setState(res.ok ? 'saved' : 'error');
+    } catch {
+      setState('error');
+    }
   };
 
   const Toggle = ({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) => (

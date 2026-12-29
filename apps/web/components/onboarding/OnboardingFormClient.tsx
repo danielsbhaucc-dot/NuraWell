@@ -1,5 +1,6 @@
 'use client';
 import { AuthBackdrop } from './AuthBackdrop';
+import { PasswordInput } from '@/components/ui';
 
 import { PageBackButton } from '@/components/shared/PageBackButton';
 import { useMemo, useRef, useState, useTransition } from 'react';
@@ -708,14 +709,13 @@ export function OnboardingFormClient() {
                         <Lock className="w-4 h-4 text-primary-400" />
                         סיסמה (לפחות 12 תווים, אותיות וספרה)
                       </span>
-                      <input
-                        type="password"
+                      <PasswordInput
                         autoComplete="new-password"
                         minLength={12}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className="onboarding-input-dark w-full"
-                        dir="ltr"
+                        toggleClassName="text-primary-100/80 hover:text-on-dark"
                         required
                       />
                     </label>

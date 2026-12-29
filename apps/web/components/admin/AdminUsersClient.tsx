@@ -1,7 +1,7 @@
 'use client';
 
 import { piiFetch } from '@/lib/platform/access/pii-fetch';
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { UserQuickActions } from './UserQuickActions';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -62,6 +62,7 @@ type CostBreakdown = {
   backgroundUsd?: number;
   notificationsUsd: number;
   videoUsd: number;
+  sharedUsd?: number;
   totalUsd: number;
 };
 type UserCostResp = {
@@ -292,16 +293,16 @@ export function AdminUsersClient() {
   const urlTabRaw = searchParams.get('tab');
   const urlSessionId = searchParams.get('session');
 
+  // A link opens its user and tab once. Re-applying it on every change would undo tab clicks and closing the card.
+  const appliedLink = useRef<string | null>(null);
   useEffect(() => {
+    const link = urlUserId ? `${urlUserId}|${urlTabRaw ?? ''}` : null;
+    if (appliedLink.current === link) return;
+    appliedLink.current = link;
     if (!urlUserId) return;
     const validTabs: TabKey[] = ['details', 'journey', 'almog', 'memory', 'conversations', 'costs'];
-    const nextTab = validTabs.includes(urlTabRaw as TabKey) ? (urlTabRaw as TabKey) : 'details';
-    if (selectedId !== urlUserId || tab !== nextTab) {
-      setSelectedId(urlUserId);
-      setTab(nextTab);
-      void loadDetail(urlUserId);
-    }
-  }, [urlUserId, urlTabRaw, selectedId, tab, loadDetail]);
+    openUser(urlUserId, validTabs.includes(urlTabRaw as TabKey) ? (urlTabRaw as TabKey) : 'details');
+  }, [urlUserId, urlTabRaw, openUser]);
 
   const closeUser = useCallback(() => {
     setSelectedId(null);
@@ -789,7 +790,7 @@ export function AdminUsersClient() {
                               {usdFmt(cost.breakdown.totalUsd)}
                             </p>
                             <p className="mt-1 text-[11px] text-ink-faint">
-                              מחירון OpenRouter נוכחי + חיוב ספק כשנשמר
+                              מה שהספק חייב בפועל, כולל {usdFmt(cost.breakdown.sharedUsd ?? 0)} חלק במשימות משותפות
                             </p>
                           </div>
                           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2">
@@ -804,12 +805,12 @@ export function AdminUsersClient() {
                             </div>
                             <div className="rounded-2xl border border-hairline border-s-4 border-s-accent-600 bg-surface/85 p-3">
                               <p className="flex items-center gap-1.5 text-xs font-bold text-accent-800">
-                                <Sparkles className="h-3.5 w-3.5" /> נתב וקובץ חי
+                                <Sparkles className="h-3.5 w-3.5" /> עבודת רקע
                               </p>
                               <p className="mt-1 font-display text-lg font-black tabular-nums text-ink">
                                 {usdFmt(cost.breakdown.backgroundUsd ?? 0)}
                               </p>
-                              <p className="text-[11px] text-ink-faint">אומדן לכל תור</p>
+                              <p className="text-[11px] text-ink-faint">בחירת מודל, זיכרון וסיכומים</p>
                             </div>
                             <div className="rounded-2xl border border-hairline border-s-4 border-s-iris-600 bg-surface/85 p-3">
                               <p className="flex items-center gap-1.5 text-xs font-bold text-iris-800">

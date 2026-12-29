@@ -58,6 +58,7 @@ const TONES: Record<
 type OpsPageHeaderProps = {
   icon: LucideIcon;
   title: string;
+  /** Not shown: the top bar names the section. Kept so callers need no change. */
   eyebrow?: string;
   description?: ReactNode;
   tone?: Tone;
@@ -69,7 +70,6 @@ type OpsPageHeaderProps = {
 export function OpsPageHeader({
   icon: Icon,
   title,
-  eyebrow,
   description,
   tone = 'emerald',
   actions,
@@ -83,15 +83,14 @@ export function OpsPageHeader({
         <div className="flex min-w-0 items-center gap-3 xl:shrink-0">
           <span
             className={cn(
-              'flex h-10 w-10 shrink-0 items-center justify-center rounded-[0.85rem] bg-linear-to-br text-on-dark shadow-sm',
-              t.icon,
+              'flex size-10 shrink-0 items-center justify-center rounded-xl',
+              t.eyebrow,
             )}
           >
             <Icon className="h-5 w-5" aria-hidden />
           </span>
           <div className="min-w-0">
-            {eyebrow ? <p className={cn('text-xs font-semibold', t.eyebrowText)}>{eyebrow}</p> : null}
-            <h1 className="truncate font-display text-[1.75rem] font-black leading-tight tracking-tight text-ink sm:text-[2rem]">
+            <h1 className="text-balance font-display text-2xl font-extrabold leading-tight text-ink sm:text-[1.75rem]">
               {title}
             </h1>
           </div>

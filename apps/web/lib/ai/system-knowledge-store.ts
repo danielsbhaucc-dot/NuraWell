@@ -82,6 +82,12 @@ export async function ingestKnowledgeDoc(doc: AlmogKnowledgeDocInput): Promise<I
   };
 }
 
+/** Deletes only the leftover parts [from, to) after a document became shorter. */
+export async function deleteKnowledgeDocVectorsFrom(docId: string, from: number, to: number): Promise<number> {
+  if (to <= from) return 0;
+  return deleteSystemKnowledgeVectorsByIds(systemKnowledgeVectorIdsForDoc(docId, to).slice(from));
+}
+
 /** מוחק את כל הווקטורים של מסמך לפי מספר chunks ידוע */
 export async function deleteKnowledgeDocVectors(
   docId: string,

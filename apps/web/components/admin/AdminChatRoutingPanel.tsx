@@ -199,7 +199,7 @@ export function AdminChatRoutingPanel({ days }: { days: number }) {
                   <div className="flex justify-between gap-3"><dt className="text-ink-soft">עלות מסווג להודעה</dt><dd><bdi dir="ltr">{usd(data.classifier.avgCostUsd, 5)}</bdi></dd></div>
                 </dl>
                 {data.lanes.length === 1 && data.lanes[0]?.key === 'לא נרשם' ? (
-                  <p className="pb-2 text-[12px] text-ink-soft">המסלול נרשם רק מהודעות שנשלחו אחרי מיגרציה 000280.</p>
+                  <p className="pb-2 text-[12px] text-ink-soft">להודעות ישנות אין מסלול רשום. הוא נשמר רק בהודעות חדשות.</p>
                 ) : null}
               </details>
             </>

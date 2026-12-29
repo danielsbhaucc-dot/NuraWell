@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { confirmDialog } from '@/components/shared/dialogs';
+import { Banner, Button, ErrorState, LoadingState } from '@/components/ui';
+import { defaultPrefLabel, flushResultText, prefFormProblem } from '@/lib/ceo/pref-form';
 
 type Pref = { id: string; kind: string; label: string; params: Record<string, unknown>; active: boolean; source?: string; expires_at?: string | null; description: string };
 type Held = { id: number; kind: string; topic: string | null; text: string; deliver_after: string; created_at: string };
@@ -13,65 +15,85 @@ const TOPICS: [string, string][] = [['daily', 'עדכון יומי'], ['weekly',
 const DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
 const fmt = (s: string) => new Date(s).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 const card = 'rounded-3xl border border-ink-200 bg-glass/85 backdrop-blur-md p-5';
-const btn = 'rounded-2xl bg-ink-900 px-4 py-2 text-sm font-semibold text-on-dark disabled:opacity-50';
+
+type Place = 'now' | 'shabbat' | 'others';
+type Reply = { error?: string; sent?: number; messages?: number; failed?: number; skipped?: string };
+const saved = () => ({ ok: true, text: 'נשמר' });
 
 export function GideonPrefsPanel() {
   const [d, setD] = useState<Data | null>(null);
-  const [note, setNote] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  /** the result, shown in the section where the action was made */
+  const [note, setNote] = useState<{ place: Place; ok: boolean; text: string } | null>(null);
+  /** which action is on its way ('' = none) */
+  const [running, setRunning] = useState('');
+  const busy = running !== '';
   const [sh, setSh] = useState({ active: true, city: 'Jerusalem', candle_mins: 40, yom_tov: true, emergencies: 'hold' as 'hold' | 'allow' });
   const [kind, setKind] = useState<'quiet_hours' | 'quiet_until' | 'mute_topic' | 'note'>('quiet_hours');
   const [form, setForm] = useState({ label: '', from: '22:00', to: '07:00', days: [] as number[], until: '', topics: [] as string[], note: '', emergencies: 'allow' as 'hold' | 'allow' });
 
   const load = useCallback(async () => {
-    const r = await fetch('/api/v1/admin/ceo/prefs', { credentials: 'include' });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) return setNote(j.error ?? 'טעינה נכשלה');
+    const r = await fetch('/api/v1/admin/ceo/prefs', { credentials: 'include' }).catch(() => null);
+    const j = (await r?.json().catch(() => null)) as (Data & { error?: string }) | null | undefined;
+    if (!r?.ok || !j?.prefs) return setLoadError(j?.error ?? 'אין חיבור. נסו שוב.');
+    setLoadError(null);
     setD(j);
     const s = (j.prefs as Pref[]).find((p) => p.kind === 'shabbat');
     if (s) setSh({ active: s.active, city: String(s.params.city ?? 'Jerusalem'), candle_mins: Number(s.params.candle_mins ?? 40), yom_tov: s.params.yom_tov !== false, emergencies: s.params.emergencies === 'allow' ? 'allow' : 'hold' });
   }, []);
   useEffect(() => void load(), [load]);
 
-  const post = async (body: Record<string, unknown>, ok = 'נשמר ✅') => {
-    setBusy(true);
+  const post = async (place: Place, key: string, body: Record<string, unknown>, done: (j: Reply) => { ok: boolean; text: string } = saved) => {
+    setRunning(key);
     setNote(null);
-    const r = await fetch('/api/v1/admin/ceo/prefs', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-    const j = await r.json().catch(() => ({}));
-    setBusy(false);
-    setNote(r.ok ? ok : (j.error ?? 'הפעולה נכשלה'));
+    try {
+      const r = await fetch('/api/v1/admin/ceo/prefs', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const j = (await r.json().catch(() => ({}))) as Reply;
+      setNote({ place, ...(r.ok ? done(j) : { ok: false, text: j.error ?? 'הפעולה נכשלה. נסו שוב.' }) });
+    } catch {
+      setNote({ place, ok: false, text: 'אין חיבור. נסו שוב.' });
+    } finally {
+      setRunning('');
+    }
     await load();
   };
+  const result = (place: Place) => (note?.place === place ? <Banner className="mt-3" tone={note.ok ? 'success' : 'danger'} title={note.text} /> : null);
 
   const add = () => {
-    const pref: Record<string, unknown> = { kind, label: form.label || (kind === 'note' ? form.note : ''), active: true };
+    const problem = prefFormProblem(kind, form);
+    if (problem) return setNote({ place: 'others', ok: false, text: problem });
+    const pref: Record<string, unknown> = { kind, label: form.label.trim() || defaultPrefLabel(kind, form, Object.fromEntries(TOPICS)), active: true };
     if (kind === 'quiet_hours') Object.assign(pref, { from: form.from, to: form.to, ...(form.days.length ? { days: form.days } : {}) });
     if (kind === 'quiet_until') pref.until = form.until ? new Date(form.until).toISOString() : '';
     if (kind === 'mute_topic') pref.topics = form.topics;
     if (kind === 'note') pref.note = form.note;
-    void post({ action: 'add', pref, emergencies: form.emergencies });
+    void post('others', 'add', { action: 'add', pref, emergencies: form.emergencies });
   };
 
-  const others = d?.prefs.filter((p) => p.kind !== 'shabbat') ?? [];
+  // Nothing below may show or save defaults before the real data is here.
+  if (!d) return loadError ? <ErrorState title="ההוראות לא נטענו" description={loadError} onRetry={() => void load()} /> : <LoadingState />;
+
+  const others = d.prefs.filter((p) => p.kind !== 'shabbat');
   return (
     <div dir="rtl" className="space-y-6">
-      {note ? <p className="rounded-xl bg-ink-100 px-3 py-2 text-sm">{note}</p> : null}
+      {loadError ? <Banner tone="danger" title={loadError} action={<Button size="sm" variant="soft" onClick={() => void load()}>לנסות שוב</Button>}>מה שמוצג כאן הוא מהטעינה הקודמת.</Banner> : null}
 
       <section className={card}>
         <h2 className="text-lg font-bold">מצב עכשיו</h2>
-        <p className="mt-2 text-sm">{d?.quiet ? `🤫 זמן שקט עד ${fmt(d.quiet.until)}. הודעות יזומות מוחזקות${d.quiet.emergencies === 'allow' ? ' (התראות אבטחה עוברות)' : ', כולל התראות אבטחה'}.` : '🔔 אין שקט כרגע. הודעות נשלחות כרגיל.'}</p>
-        {d?.held.length ? (
+        <p className="mt-2 text-sm">{d.quiet ? `🤫 זמן שקט עד ${fmt(d.quiet.until)}. הודעות יזומות מוחזקות${d.quiet.emergencies === 'allow' ? ' (התראות אבטחה עוברות)' : ', כולל התראות אבטחה'}.` : '🔔 אין שקט כרגע. הודעות נשלחות כרגיל.'}</p>
+        {d.held.length ? (
           <div className="mt-3">
             <p className="text-sm font-semibold">ממתינות לשליחה ({d.held.length}):</p>
             <ul className="mt-1 space-y-1 text-xs text-ink-700">
               {d.held.map((h) => <li key={h.id}>• {fmt(h.created_at)} · {h.text}</li>)}
             </ul>
             <div className="mt-2 flex gap-2">
-              <button className={btn} disabled={busy} onClick={() => post({ action: 'flush_now' }, 'נשלח לטלגרם ✅')}>שלח עכשיו</button>
-              <button className="rounded-2xl border px-4 py-2 text-sm" disabled={busy} onClick={async () => { if (await confirmDialog({ title: 'למחוק את ההודעות הממתינות בלי לשלוח?', danger: true, confirmLabel: 'מחק' })) void post({ action: 'drop_held' }, 'נמחקו'); }}>מחק בלי לשלוח</button>
+              <Button size="sm" disabled={busy} loading={running === 'flush'} onClick={() => void post('now', 'flush', { action: 'flush_now' }, flushResultText)}>שלח עכשיו</Button>
+              <Button size="sm" variant="grey" disabled={busy} loading={running === 'drop'} onClick={async () => { if (await confirmDialog({ title: 'למחוק את ההודעות הממתינות בלי לשלוח?', danger: true, confirmLabel: 'מחק' })) void post('now', 'drop', { action: 'drop_held' }, () => ({ ok: true, text: 'ההודעות נמחקו' })); }}>מחק בלי לשלוח</Button>
             </div>
           </div>
         ) : null}
+        {result('now')}
       </section>
 
       <section className={card}>
@@ -91,8 +113,9 @@ export function GideonPrefsPanel() {
           <label className="mt-1 flex items-center gap-2"><input type="radio" checked={sh.emergencies === 'hold'} onChange={() => setSh({ ...sh, emergencies: 'hold' })} /> לחכות גם הן לצאת השבת (ברירת מחדל)</label>
           <label className="mt-1 flex items-center gap-2"><input type="radio" checked={sh.emergencies === 'allow'} onChange={() => setSh({ ...sh, emergencies: 'allow' })} /> לשלוח מיד</label>
         </fieldset>
-        <button className={`${btn} mt-3`} disabled={busy} onClick={() => post({ action: 'save_shabbat', shabbat: sh })}>שמירה</button>
-        {d?.nextWindows.length ? (
+        <Button className="mt-3" disabled={busy} loading={running === 'shabbat'} onClick={() => void post('shabbat', 'shabbat', { action: 'save_shabbat', shabbat: sh })}>שמירה</Button>
+        {result('shabbat')}
+        {d.nextWindows.length ? (
           <ul className="mt-3 space-y-0.5 text-xs text-ink-600">
             {d.nextWindows.map((w) => <li key={w.start}>{w.reason === 'yom_tov' ? 'חג' : 'שבת'}: {fmt(w.start)} ← {fmt(w.end)}</li>)}
           </ul>
@@ -107,8 +130,8 @@ export function GideonPrefsPanel() {
               <div className="font-semibold">{p.label}</div>
               <div className="text-xs text-ink-600">{p.description} · {p.source === 'gideon' ? 'נשמר דרך גדעון' : 'נוסף כאן'}</div>
               <div className="mt-2 flex gap-2">
-                <button className="rounded-xl border px-2 py-1 text-xs" disabled={busy} onClick={() => post({ action: 'set_active', id: p.id, active: !p.active })}>{p.active ? 'השבת' : 'הפעל'}</button>
-                <button className="rounded-xl border border-coral-200 px-2 py-1 text-xs text-coral-800" disabled={busy} onClick={async () => { if (await confirmDialog({ title: 'למחוק את ההוראה?', danger: true, confirmLabel: 'מחק' })) void post({ action: 'delete', id: p.id }, 'נמחק'); }}>מחק</button>
+                <Button size="sm" variant="grey" disabled={busy} loading={running === `active-${p.id}`} onClick={() => void post('others', `active-${p.id}`, { action: 'set_active', id: p.id, active: !p.active })}>{p.active ? 'השבת' : 'הפעל'}</Button>
+                <Button size="sm" variant="ghost" className="text-coral-800" disabled={busy} loading={running === `delete-${p.id}`} onClick={async () => { if (await confirmDialog({ title: 'למחוק את ההוראה?', danger: true, confirmLabel: 'מחק' })) void post('others', `delete-${p.id}`, { action: 'delete', id: p.id }, () => ({ ok: true, text: 'ההוראה נמחקה' })); }}>מחק</Button>
               </div>
             </li>
           )) : <li className="text-ink-500">אין.</li>}
@@ -122,7 +145,7 @@ export function GideonPrefsPanel() {
             <option value="mute_topic">לא לשלוח סוג הודעה</option>
             <option value="note">הערה התנהגותית (לא נאכפת בקוד)</option>
           </select>
-          <input placeholder="תיאור במילים שלך" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} className="w-full rounded-xl border px-3 py-2" />
+          <input aria-label="תיאור, לא חובה" maxLength={200} placeholder="תיאור במילים שלך (לא חובה)" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} className="w-full rounded-xl border px-3 py-2" />
           {kind === 'quiet_hours' ? (
             <>
               <div className="flex gap-2">
@@ -140,12 +163,13 @@ export function GideonPrefsPanel() {
               <label key={v} className="flex items-center gap-1"><input type="checkbox" checked={form.topics.includes(v)} onChange={(e) => setForm({ ...form, topics: e.target.checked ? [...form.topics, v] : form.topics.filter((x) => x !== v) })} />{l}</label>
             ))}</div>
           ) : null}
-          {kind === 'note' ? <textarea placeholder="מה גדעון צריך לזכור תמיד" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} className="w-full rounded-xl border px-3 py-2" /> : null}
+          {kind === 'note' ? <textarea aria-label="ההערה" maxLength={400} placeholder="מה גדעון צריך לזכור תמיד" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} className="w-full rounded-xl border px-3 py-2" /> : null}
           {kind === 'quiet_hours' || kind === 'quiet_until' ? (
             <label className="flex items-center gap-2"><input type="checkbox" checked={form.emergencies === 'allow'} onChange={(e) => setForm({ ...form, emergencies: e.target.checked ? 'allow' : 'hold' })} /> התראות אבטחה דחופות עוברות גם בזמן הזה</label>
           ) : null}
-          <button className={btn} disabled={busy} onClick={add}>הוספה</button>
+          <Button disabled={busy} loading={running === 'add'} onClick={add}>הוספה</Button>
         </div>
+        {result('others')}
       </section>
     </div>
   );

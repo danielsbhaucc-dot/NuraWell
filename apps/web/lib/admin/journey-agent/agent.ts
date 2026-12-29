@@ -2,6 +2,8 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 
+import { hasForeignScript } from '@/lib/text/hebrew-guard';
+import { aiErrorHebrew, withHebrewRetry } from '@/lib/text/ai-hebrew';
 import { findNutritionSafetyViolation } from '@/lib/module-api/agent/lib-ai-safety-nutrition-safety';
 import {
   chatJson,
@@ -49,29 +51,61 @@ export type AgentSession = {
   events: Array<AgentEvent & { at: string }>;
 };
 
-const Analysis = z.object({
-  summary: z.string().default(''),
-  opinion: z.string().default(''),
-  concerns: z.array(z.string()).default([]),
-  key_ideas: z.array(z.string()).default([]),
-  target_behavior: z.string().default(''),
-  has_lesson_transcript: z.boolean().default(true),
-  questions: z
-    .array(z.object({ id: z.string(), label: z.string(), why: z.string().default('') }))
-    .max(3)
-    .default([]),
-  rounds: z.number().default(1),
-});
-type Analysis = z.infer<typeof Analysis>;
+// Models send null, a number as text or one question too many. Take what is usable instead of failing the run.
+const text = z.string().catch('');
+const texts = z
+  .array(z.unknown())
+  .catch([])
+  .transform((list) => list.filter((x): x is string => typeof x === 'string' && x.trim() !== ''));
 
-const Review = z.object({
-  score: z.number().min(1).max(10).default(6),
-  verdict: z.string().default(''),
-  strengths: z.array(z.string()).default([]),
-  issues: z.array(z.string()).default([]),
-  suggestions: z.array(z.string()).default([]),
+export const Analysis = z.object({
+  summary: text,
+  opinion: text,
+  concerns: texts,
+  key_ideas: texts,
+  target_behavior: text,
+  has_lesson_transcript: z.boolean().catch(true),
+  questions: z
+    .array(z.unknown())
+    .catch([])
+    .transform((list) =>
+      list
+        .map((q, i): AgentQuestion | null => {
+          const o = (q && typeof q === 'object' ? q : { label: q }) as Record<string, unknown>;
+          const label = typeof o.label === 'string' ? o.label.trim() : '';
+          const id = typeof o.id === 'string' || typeof o.id === 'number' ? String(o.id) : '';
+          return label ? { id: id || `q${i + 1}`, label, why: typeof o.why === 'string' ? o.why : '' } : null;
+        })
+        .filter((q): q is AgentQuestion => q !== null)
+        .slice(0, 3)
+    ),
+  rounds: z.number().catch(1),
 });
-type Review = z.infer<typeof Review>;
+export type Analysis = z.infer<typeof Analysis>;
+
+export const Review = z.object({
+  score: z.coerce.number().min(1).max(10).catch(6),
+  verdict: text,
+  strengths: texts,
+  issues: texts,
+  suggestions: texts,
+});
+export type Review = z.infer<typeof Review>;
+
+/** The function is killed at 300s (maxDuration of both routes); these keep a run inside it. */
+const RUN_BUDGET_MS = 285_000;
+const LLM_CALL_MS = 110_000;
+/** Every step is saved, so a session that says "working" but was not touched for this long is dead. */
+export const STALE_WORKING_MS = 6 * 60_000;
+export const STOPPED_MIDWAY = 'הסוכן נעצר באמצע ולא סיים. אפשר לנסות שוב מכאן, או לפתוח סשן חדש.';
+
+/** The Hebrew the model wrote in a draft. Titles, authors, journals and links of sources may be in any language. */
+export function draftWritten(step: AiFilledStep): unknown {
+  return {
+    ...step,
+    researches: step.researches.map((r) => [r.finding, r.ai_summary, r.key_findings, r.practical_takeaway, r.limitations]),
+  };
+}
 
 const ANALYZE_SYSTEM = `אתה סוכן תוכן בכיר ב-NuraWell (מסע הרגלים בריאים בעברית) שעובד מול המנהל.
 קרא את חומר המקור לפני שבונים צעד במסע, ותגיד מה אתה חושב — כמו עמית מקצועי, לא כמו טופס.
@@ -92,7 +126,7 @@ const REVIEW_SYSTEM = `אתה עורך בכיר ב-NuraWell. בדוק טיוטת
 החזר JSON בלבד: {"score":1-10,"verdict":"משפט אחד","strengths":["..."],"issues":["בעיות קונקרטיות: אי-דיוק מול המקור, הפרזה מחקרית, שאלות כפולות, משימה לא מדידה, עברית לא טבעית, ייעוץ תזונתי אישי"],"suggestions":["תיקון קונקרטי אחד לכל בעיה"]}
 היה ענייני וקצר. אל תמציא בעיות.`;
 
-function parseJson<T>(raw: string, schema: z.ZodType<T>): T {
+export function parseJson<T>(raw: string, schema: z.ZodType<T>): T {
   const cleaned = raw.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
   try {
     return schema.parse(JSON.parse(cleaned));
@@ -165,6 +199,8 @@ export class JourneyAgent {
 
   /** Runs until it needs the admin (status=waiting) or finishes (done). */
   async run(): Promise<AgentSession> {
+    const startedAt = Date.now();
+    const timeLeft = () => RUN_BUDGET_MS - (Date.now() - startedAt);
     try {
       await this.save({ status: 'working' });
       const src = this.session.source_text;
@@ -173,8 +209,14 @@ export class JourneyAgent {
       const needAnalysis = !this.session.analysis || this.session.pending_questions.length === 0 && !this.session.draft && Object.keys(this.session.answers).length > 0 && (this.session.analysis.rounds ?? 1) < 2;
       if (!this.session.analysis || needAnalysis) {
         await this.emit({ type: 'status', text: this.session.analysis ? 'קורא את התשובות שלך ומעדכן את התמונה…' : 'קורא את החומר…', progress: 8 });
-        const { content } = await chatJson(ANALYZE_SYSTEM, `חומר המקור:\n${src.slice(0, 60_000)}${answersBlock(this.session.answers)}`, { maxTokens: 2500, temperature: 0.3 });
-        const a = parseJson(content, Analysis);
+        const a = await withHebrewRetry(
+          async (hint) => {
+            const { content } = await chatJson(ANALYZE_SYSTEM, `חומר המקור:\n${src.slice(0, 60_000)}${answersBlock(this.session.answers)}${hint}`, { maxTokens: 2500, temperature: 0.3 });
+            return parseJson(content, Analysis);
+          },
+          (v) => v,
+          () => timeLeft() > 2 * LLM_CALL_MS
+        );
         a.rounds = (this.session.analysis?.rounds ?? 0) + 1;
         // never re-ask what was answered; second round may only ask if something is still critical
         a.questions = a.questions.filter((q) => !this.session.answers[q.id] && !Object.values(this.session.answers).some((v) => v && q.label && v.includes(q.label)));
@@ -194,7 +236,11 @@ export class JourneyAgent {
       const a = this.session.analysis!;
       await this.emit({ type: 'status', text: 'כותב את הצעד: כותרת, סיכום, שאלות, משחק, נקודות קשב, משימות…', progress: 30 });
       const summary = [a.summary, a.target_behavior && `פעולה מרכזית: ${a.target_behavior}`, a.key_ideas.length && `רעיונות: ${a.key_ideas.join('; ')}`].filter(Boolean).join('\n');
-      const { result, model } = await runFillLLM(src, { clarificationAnswers: this.session.answers, analysisSummary: summary });
+      const { result, model } = await withHebrewRetry(
+        (hint) => runFillLLM(src, { clarificationAnswers: this.session.answers, analysisSummary: summary + hint }),
+        (r) => draftWritten(r.result),
+        () => timeLeft() > LLM_CALL_MS + 40_000
+      );
       await this.emit({ type: 'status', text: `טיוטה ראשונה מוכנה (${model}). משלים מה שחסר…`, progress: 55 });
       await ensureMinimums(src, result, { clarificationAnswers: this.session.answers, analysisSummary: summary });
       const urls = extractUrls(src);
@@ -203,7 +249,7 @@ export class JourneyAgent {
         await this.emit({ type: 'status', text: `קורא ${Math.min(15, result.researches.filter((r) => r.url).length)} מחקרים מהקישורים…`, progress: 62 });
         const enriched = await enrichResearchesFromLinks(result.researches, (processed, total) => {
           this.onEvent({ type: 'status', text: `קורא מחקרים ${processed}/${total}`, progress: 62 + Math.round((processed / Math.max(1, total)) * 20) });
-        });
+        }, () => timeLeft() > 100_000);
         result.researches = enriched.researches;
       }
 
@@ -211,8 +257,18 @@ export class JourneyAgent {
       await this.emit({ type: 'status', text: 'בודק את עצמי: דיוק מול המקור, כפילויות, בטיחות…', progress: 88 });
       let review: Review = Review.parse({});
       try {
-        const { content } = await chatJson(REVIEW_SYSTEM, `מקור (מקוצר):\n${src.slice(0, 15_000)}\n\nטיוטה:\n${JSON.stringify({ ...result, researches: result.researches.map((r) => ({ title: r.title, finding: r.finding })) }).slice(0, 30_000)}`, { maxTokens: 1500, temperature: 0.2 });
-        review = parseJson(content, Review);
+        if (timeLeft() < 15_000) throw new Error('no time left for the review');
+        const { content } = await chatJson(REVIEW_SYSTEM, `מקור (מקוצר):\n${src.slice(0, 15_000)}\n\nטיוטה:\n${JSON.stringify({ ...result, researches: result.researches.map((r) => ({ title: r.title, finding: r.finding })) }).slice(0, 30_000)}`, { maxTokens: 1500, temperature: 0.2, timeoutMs: Math.min(LLM_CALL_MS, timeLeft() - 5_000) });
+        const parsed = parseJson(content, Review);
+        // best effort: drop review lines that slipped into another script
+        const clean = (list: string[]) => list.filter((line) => !hasForeignScript(line));
+        review = {
+          score: parsed.score,
+          verdict: hasForeignScript(parsed.verdict) ? '' : parsed.verdict,
+          strengths: clean(parsed.strengths),
+          issues: clean(parsed.issues),
+          suggestions: clean(parsed.suggestions),
+        };
       } catch {
         review.verdict = 'לא הצלחתי להריץ ביקורת מודל — רק בדיקות אוטומטיות.';
       }
@@ -231,9 +287,9 @@ export class JourneyAgent {
       await this.emit({ type: 'done', sessionId: this.session.id });
       return this.session;
     } catch (e) {
-      const text = e instanceof Error ? e.message : 'שגיאה';
+      console.error('[journey-agent] run failed', this.session.id, e);
       this.session.status = 'error';
-      await this.emit({ type: 'error', text });
+      await this.emit({ type: 'error', text: aiErrorHebrew(e, 'הסוכן לא הצליח לסיים. אפשר לנסות שוב.') });
       return this.session;
     }
   }
@@ -254,17 +310,22 @@ export async function loadAgentSession(db: SupabaseClient, id: string): Promise<
   return data ? normalizeSession(data) : null;
 }
 
-function normalizeSession(r: Record<string, unknown>): AgentSession {
+/** Row -> session. A dead "working" session (server killed mid-run) is returned as an error, so it can be continued. */
+export function normalizeSession(r: Record<string, unknown>, now = Date.now()): AgentSession {
+  const updatedAt = Date.parse(String(r.updated_at ?? ''));
+  const status = (r.status as AgentSession['status']) ?? 'working';
+  const stale = status === 'working' && Number.isFinite(updatedAt) && now - updatedAt > STALE_WORKING_MS;
+  const events = (r.events as AgentSession['events']) ?? [];
   return {
     id: String(r.id),
-    status: (r.status as AgentSession['status']) ?? 'working',
+    status: stale ? 'error' : status,
     source_text: String(r.source_text ?? ''),
     answers: (r.answers as Record<string, string>) ?? {},
     analysis: (r.analysis as Analysis) ?? null,
     pending_questions: (r.pending_questions as AgentQuestion[]) ?? [],
     draft: (r.draft as AiFilledStep) ?? null,
     review: (r.review as Review) ?? null,
-    events: (r.events as AgentSession['events']) ?? [],
+    events: stale ? [...events, { type: 'error', text: STOPPED_MIDWAY, at: new Date(updatedAt).toISOString() }] : events,
   };
 }
 

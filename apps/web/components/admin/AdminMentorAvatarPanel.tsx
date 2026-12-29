@@ -119,14 +119,14 @@ export function AdminMentorAvatarPanel({ mentorId }: AdminMentorAvatarPanelProps
         <div className="flex shrink-0 justify-center sm:justify-end">
           <div className="relative h-20 w-20 overflow-hidden rounded-2xl ring-2 ring-primary-200/80">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={preview} alt="תצוגה מקדימה של אוatar מנטור" className="h-full w-full object-cover" />
+            <img src={preview} alt="תצוגה מקדימה של אווטאר המנטור" className="h-full w-full object-cover" />
           </div>
         </div>
       </div>
 
       <OpenMediaManagerButton
         kind="image"
-        label="העלאת תמונה"
+        label="בחירה מספריית המדיה"
         className="mb-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-primary-300/60 bg-primary-800/10 px-4 py-3 text-sm font-bold text-primary-900 sm:w-auto"
         onPicked={(asset: MediaAsset) => {
           void (async () => {

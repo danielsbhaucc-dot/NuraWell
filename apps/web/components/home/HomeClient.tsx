@@ -417,7 +417,7 @@ export function HomeClient({
 
           {!simplifiedDashboard && (
             <motion.div variants={item} className="home-part">
-              <DashboardBriefCard onOpenTasks={() => actionHub.open()} firstName={firstName} />
+              <DashboardBriefCard onOpenTasks={() => actionHub.open()} />
             </motion.div>
           )}
 

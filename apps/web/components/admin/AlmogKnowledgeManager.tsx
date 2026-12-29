@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   Loader2,
@@ -27,6 +27,7 @@ import {
   opsGlassCardClass,
   opsInputClass,
 } from '@/components/admin/OpsPanel';
+import { Banner, Button } from '@/components/ui';
 import { glassPanelStyle } from '@/lib/module-api/site-content/components-media-manager-glass-styles';
 import { cn } from '@/lib/cn';
 
@@ -197,6 +198,12 @@ export function AlmogKnowledgeManager() {
   const [items, setItems] = useState<KnowledgeItem[]>([]);
   const [total, setTotal] = useState(0);
   const [listLoading, setListLoading] = useState(true);
+  const [listError, setListError] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [moreLoading, setMoreLoading] = useState(false);
+  /** Only the newest list / detail request may write its answer to the screen. */
+  const listRequest = useRef(0);
+  const detailRequest = useRef(0);
   const [searchQ, setSearchQ] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isNew, setIsNew] = useState(false);
@@ -232,10 +239,13 @@ export function AlmogKnowledgeManager() {
     return (form.courseMode === 'guide' ? form.guideCourseId : form.customCourseId).trim();
   }, [form.courseMode, form.customCourseId, form.dataType, form.guideCourseId]);
 
-  const loadList = useCallback(async (q: string) => {
-    setListLoading(true);
+  const loadList = useCallback(async (q: string, nextPage = 1) => {
+    const request = ++listRequest.current;
+    const more = nextPage > 1;
+    (more ? setMoreLoading : setListLoading)(true);
+    setListError(null);
     try {
-      const params = new URLSearchParams({ per_page: '100' });
+      const params = new URLSearchParams({ per_page: '100', page: String(nextPage) });
       if (q.trim()) params.set('q', q.trim());
       const res = await fetch(`/api/v1/admin/almog-knowledge?${params}`, {
         credentials: 'include',
@@ -247,22 +257,26 @@ export function AlmogKnowledgeManager() {
         error?: string;
       };
       if (!res.ok) throw new Error(data.error ?? `שגיאה ${res.status}`);
-      setItems(data.items ?? []);
-      setTotal(data.total ?? data.items?.length ?? 0);
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'שגיאת רשימה');
-      setMessageErr(true);
-      setItems([]);
-      setTotal(0);
+      if (request !== listRequest.current) return;
+      const batch = data.items ?? [];
+      setItems((prev) => (more ? [...prev, ...batch.filter((b) => !prev.some((p) => p.id === b.id))] : batch));
+      setTotal(data.total ?? batch.length);
+      setPage(nextPage);
+    } catch {
+      if (request !== listRequest.current) return;
+      setListError('טעינת הידע נכשלה.');
+      if (!more) setItems([]);
     } finally {
-      setListLoading(false);
+      if (request === listRequest.current) {
+        setListLoading(false);
+        setMoreLoading(false);
+      }
     }
   }, []);
 
   const loadDetail = useCallback(async (id: string) => {
+    const request = ++detailRequest.current;
     setDetailLoading(true);
-    setMessage(null);
-    setMessageErr(false);
     try {
       const res = await fetch(`/api/v1/admin/almog-knowledge/${id}`, {
         credentials: 'include',
@@ -272,27 +286,33 @@ export function AlmogKnowledgeManager() {
       if (!res.ok) throw new Error(data.error ?? 'שגיאה');
       const item = data.item;
       if (!item) throw new Error('לא נמצא');
+      if (request !== detailRequest.current) return;
 
-      const matchedGuide = item.course_id
-        ? guides.find((g) => g.id === item.course_id)
-        : undefined;
       setForm({
         title: item.title,
         body: item.body,
         dataType: item.data_type,
         accessLevel: item.access_level,
         selectedStepId: item.step_id ?? '',
-        courseMode: matchedGuide ? 'guide' : item.course_id ? 'custom' : 'guide',
-        guideCourseId: matchedGuide?.id ?? '',
-        customCourseId: matchedGuide ? '' : (item.course_id ?? ''),
+        // Shown as a guide once the guides list has it (effect below); reloading here would undo unsaved edits.
+        courseMode: item.course_id ? 'custom' : 'guide',
+        guideCourseId: '',
+        customCourseId: item.course_id ?? '',
       });
     } catch (e) {
+      if (request !== detailRequest.current) return;
       setMessage(e instanceof Error ? e.message : 'שגיאת טעינה');
       setMessageErr(true);
     } finally {
-      setDetailLoading(false);
+      if (request === detailRequest.current) setDetailLoading(false);
     }
-  }, [guides]);
+  }, []);
+
+  const loadedCourseId = form.courseMode === 'custom' ? form.customCourseId : '';
+  useEffect(() => {
+    if (!loadedCourseId || !guideTitleById.has(loadedCourseId)) return;
+    setForm((f) => ({ ...f, courseMode: 'guide', guideCourseId: loadedCourseId, customCourseId: '' }));
+  }, [loadedCourseId, guideTitleById]);
 
   useEffect(() => {
     const t = setTimeout(() => void loadList(searchQ), 280);
@@ -583,7 +603,7 @@ export function AlmogKnowledgeManager() {
       setIsNew(false);
       if (saved?.id) {
         setSelectedId(saved.id);
-        void loadDetail(saved.id);
+        if (!isNew) void loadDetail(saved.id); // a new document is loaded by the selection effect
       }
       void loadList(searchQ);
     } catch (e) {
@@ -683,7 +703,8 @@ export function AlmogKnowledgeManager() {
     }
   };
 
-  const canBackfill = total === 0 && !listLoading;
+  const searching = searchQ.trim() !== '';
+  const canBackfill = total === 0 && !listLoading && !listError && !searching;
 
   return (
     <div className="space-y-4">
@@ -708,7 +729,7 @@ export function AlmogKnowledgeManager() {
           icon={BookOpen}
           title="ספריית הידע"
           tone="sky"
-          description={`${total} מסמכי ידע · כל שמירה מעדכנת את האינדקס שאלמוג משתמש בו בשיחות`}
+          description={`${listLoading || listError ? '' : searching ? `${total} תוצאות · ` : `${total} מסמכי ידע · `}כל שמירה מעדכנת את האינדקס שאלמוג משתמש בו בשיחות`}
           actions={
             <div className="grid w-full grid-cols-1 gap-2 sm:w-auto sm:grid-cols-none sm:flex sm:flex-wrap">
               {canBackfill ? (
@@ -752,7 +773,7 @@ export function AlmogKnowledgeManager() {
         />
       </section>
 
-      {message ? (
+      {message && !editorOpen ? (
         <p
           className={`text-sm font-medium rounded-xl px-3 py-2 ${
             messageErr
@@ -781,7 +802,7 @@ export function AlmogKnowledgeManager() {
             <div className="flex gap-1.5 rounded-2xl border border-hairline bg-background-card/40 p-1 backdrop-blur-md">
               {(
                 [
-                  { key: 'organized', label: 'תצוגה מסודרת', icon: Layers },
+                  { key: 'organized', label: 'לפי תחנה', icon: Layers },
                   { key: 'principles', label: 'עקרונות', icon: ScrollText },
                   { key: 'research', label: 'מחקרים', icon: FlaskConical },
                   { key: 'list', label: 'רשימה', icon: ListIcon },
@@ -798,7 +819,7 @@ export function AlmogKnowledgeManager() {
                       : 'text-ink-soft hover:bg-background-card/55',
                   )}
                 >
-                  <Icon className="h-4 w-4" aria-hidden />
+                  <Icon className="hidden h-4 w-4 sm:block" aria-hidden />
                   {label}
                 </button>
               ))}
@@ -809,9 +830,14 @@ export function AlmogKnowledgeManager() {
             <p className="p-8 flex justify-center">
               <Loader2 className="w-6 h-6 animate-spin text-primary-600" />
             </p>
+          ) : listError && items.length === 0 ? (
+            <div role="alert" className="flex flex-col items-center gap-3 p-6 text-center text-sm text-coral-800">
+              {listError}
+              <Button size="sm" variant="secondary" onClick={() => void loadList(searchQ)}>לנסות שוב</Button>
+            </div>
           ) : items.length === 0 ? (
             <p className="p-6 text-center text-sm text-ink-faint">
-              אין עדיין ידע שמור. הוסיפו מסמך או ייבאו מהאינדקס הישן.
+              {searching ? 'אין תוצאות לחיפוש הזה.' : 'אין עדיין ידע שמור. אפשר להוסיף מסמך או לייבא מהאינדקס הישן.'}
             </p>
           ) : viewMode === 'organized' ? (
             <div className="overflow-y-auto flex-1 p-2 sm:p-3 space-y-3">
@@ -1193,6 +1219,14 @@ export function AlmogKnowledgeManager() {
               ) : null}
             </ul>
           )}
+          {!listLoading && items.length > 0 && items.length < total ? (
+            <div className="flex flex-wrap items-center justify-center gap-3 border-t border-hairline p-3 text-sm text-ink-soft">
+              <span role={listError ? 'alert' : undefined}>{listError ?? `מוצגים ${items.length} מתוך ${total}`}</span>
+              <Button size="sm" variant="secondary" loading={moreLoading} onClick={() => void loadList(searchQ, page + 1)}>
+                {listError ? 'לנסות שוב' : 'להציג עוד'}
+              </Button>
+            </div>
+          ) : null}
         </section>
 
       </div>
@@ -1270,6 +1304,7 @@ export function AlmogKnowledgeManager() {
                 ))}
               </div>
             </header>
+            {message ? <Banner tone={messageErr ? 'danger' : 'success'} title={message} className="mx-4 mt-3 shrink-0 sm:mx-6" /> : null}
 
             {/* גוף */}
             <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6">

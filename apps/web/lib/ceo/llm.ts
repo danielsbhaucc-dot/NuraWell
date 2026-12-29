@@ -1,5 +1,6 @@
 import type OpenAI from 'openai';
 import { AI_MODELS, deepseek, groq, openrouter } from '@/lib/module-api/agent/lib-ai-client';
+import { modelSlug } from '@/lib/module-api/agent/lib-ai-models';
 
 /**
  * LLM routing for the CEO agent.
@@ -12,12 +13,14 @@ export type Sensitivity = 'technical' | 'sensitive';
 type Msg = OpenAI.Chat.Completions.ChatCompletionMessageParam;
 
 /** All conversational turns: gpt-5.4-mini (smart, cheap, reliable tool calls). gpt-oss stays for memory summaries only. */
-export const CEO_CHAT_MODEL = process.env.CEO_CHAT_MODEL?.trim() || 'openai/gpt-5.4-mini';
+export const CEO_CHAT_MODEL = modelSlug('gideonChat');
 /** Complex reasoning/analysis/planning turns. Best cost/quality on OpenRouter for Hebrew + tool use. */
-export const CEO_STRONG_MODEL = process.env.CEO_STRONG_MODEL?.trim() || 'openai/gpt-5.4-mini';
+export const CEO_STRONG_MODEL = modelSlug('gideonStrong');
 export const CEO_CONTENT_MODEL = process.env.CEO_CONTENT_MODEL?.trim() || CEO_STRONG_MODEL;
 const DEEPSEEK_MODEL = process.env.CEO_DEEPSEEK_MODEL?.trim() || 'deepseek-chat';
 const EXHAUSTED_TTL_MS = 6 * 3600_000;
+/** Default ceiling for one complete() call: every attempt and the DeepSeek fallback together. */
+export const CALL_TIMEOUT_MS = 45_000;
 
 const PERSONAL = [
   /[\w.+-]+@[\w-]+\.[\w.]+/, // email
@@ -47,9 +50,21 @@ export type CompleteOpts = {
   model?: string;
   tools?: OpenAI.Chat.Completions.ChatCompletionTool[];
   clients?: { deepseek?: OpenAI; openrouter?: OpenAI; groq?: OpenAI };
+  /** Ceiling for this call, all attempts included (default CALL_TIMEOUT_MS). */
+  timeoutMs?: number;
 };
 
-export async function complete(o: CompleteOpts): Promise<{ message: OpenAI.Chat.Completions.ChatCompletionMessage; provider: string; usage?: OpenAI.CompletionUsage }> {
+export type Completion = { message: OpenAI.Chat.Completions.ChatCompletionMessage; provider: string; usage?: OpenAI.CompletionUsage; finish_reason?: string | null };
+
+function firstChoice(r: OpenAI.Chat.Completions.ChatCompletion): Pick<Completion, 'message' | 'finish_reason'> {
+  const c = r.choices?.[0];
+  if (!c?.message) throw new Error('model returned no message');
+  return { message: c.message, finish_reason: c.finish_reason };
+}
+
+export async function complete(o: CompleteOpts): Promise<Completion> {
+  const total = o.timeoutMs ?? CALL_TIMEOUT_MS;
+  const deadline = Date.now() + total;
   const ds = o.clients?.deepseek ?? deepseek;
   const gq = o.clients?.groq ?? groq;
   const or = o.clients?.openrouter ?? openrouter;
@@ -61,8 +76,8 @@ export async function complete(o: CompleteOpts): Promise<{ message: OpenAI.Chat.
 
   if (technical) {
     try {
-      const r = await ds.chat.completions.create({ model: DEEPSEEK_MODEL, messages: o.messages, ...(o.tools ? { tools: o.tools } : {}) }, { timeout: 30_000, maxRetries: 0 });
-      return { message: r.choices[0].message, provider: 'deepseek', usage: r.usage };
+      const r = await ds.chat.completions.create({ model: DEEPSEEK_MODEL, messages: o.messages, ...(o.tools ? { tools: o.tools } : {}) }, { timeout: Math.min(30_000, Math.ceil(total / 2)), maxRetries: 0 });
+      return { ...firstChoice(r), provider: 'deepseek', usage: r.usage };
     } catch (e) {
       // credits out → stop trying for a few hours (one cheap re-probe after TTL); other errors → just fall back this time
       if (isQuotaError(e)) deepseekExhaustedUntil = Date.now() + EXHAUSTED_TTL_MS;
@@ -70,6 +85,8 @@ export async function complete(o: CompleteOpts): Promise<{ message: OpenAI.Chat.
   }
   const model = o.model ?? CEO_CHAT_MODEL;
   const client = model.startsWith('openai/gpt-oss') ? gq : or;
-  const r = await client.chat.completions.create({ model, messages: o.messages, ...(o.tools ? { tools: o.tools } : {}) });
-  return { message: r.choices[0].message, provider: client === gq ? 'openrouter-groq' : 'openrouter', usage: r.usage };
+  // the signal also covers the SDK's retry, so a slow provider can't double the wait
+  const left = Math.max(1, deadline - Date.now());
+  const r = await client.chat.completions.create({ model, messages: o.messages, ...(o.tools ? { tools: o.tools } : {}) }, { timeout: left, maxRetries: 1, signal: AbortSignal.timeout(left) });
+  return { ...firstChoice(r), provider: client === gq ? 'openrouter-groq' : 'openrouter', usage: r.usage };
 }

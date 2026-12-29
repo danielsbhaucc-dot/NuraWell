@@ -7,6 +7,7 @@ import { readJsonBody } from '@/lib/api/json-request';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
 import { isGroqLaneAvailable } from '@/lib/module-api/agent/lib-ai-groq-compat';
+import { aiErrorHebrew, withHebrewRetry } from '@/lib/text/ai-hebrew';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -130,7 +131,10 @@ function pickJsonObject(text: string): string {
   return text.slice(start, end + 1);
 }
 
-async function generateBlueprint(userPrompt: string): Promise<JourneyBlueprint | null> {
+/** All model calls together stay under the 120s limit, so the admin gets an answer and not a gateway page. */
+const LLM_BUDGET_MS = 110_000;
+
+async function generateBlueprint(userPrompt: string, timeLeft: () => number): Promise<JourneyBlueprint | null> {
   const messages = [
     { role: 'system' as const, content: SYSTEM_PROMPT },
     { role: 'user' as const, content: userPrompt },
@@ -144,7 +148,7 @@ async function generateBlueprint(userPrompt: string): Promise<JourneyBlueprint |
         max_tokens: 16000, // reasoning models spend part of the budget thinking — headroom avoids truncated JSON
         response_format: { type: 'json_object' },
         messages,
-      }, { timeout: 110_000, maxRetries: 0 });
+      }, { timeout: timeLeft(), maxRetries: 0 });
       const bp = coerceBlueprint(JSON.parse(pickJsonObject(completion.choices[0]?.message?.content ?? '{}')));
       if (bp) return bp;
     } catch (error) {
@@ -152,7 +156,7 @@ async function generateBlueprint(userPrompt: string): Promise<JourneyBlueprint |
     }
   }
 
-  if (isGroqLaneAvailable()) {
+  if (isGroqLaneAvailable() && timeLeft() > 10_000) {
     try {
       const completion = await groq.chat.completions.create({
         model: AI_MODELS.background_groq_strong,
@@ -160,7 +164,7 @@ async function generateBlueprint(userPrompt: string): Promise<JourneyBlueprint |
         max_tokens: 16000, // reasoning models spend part of the budget thinking — headroom avoids truncated JSON
         response_format: { type: 'json_object' },
         messages,
-      });
+      }, { timeout: timeLeft(), maxRetries: 0 });
       return coerceBlueprint(JSON.parse(pickJsonObject(completion.choices[0]?.message?.content ?? '{}')));
     } catch (error) {
       console.error('[journey/ai-generate] groq failed', error);
@@ -174,10 +178,12 @@ async function generateBlueprint(userPrompt: string): Promise<JourneyBlueprint |
 async function persistBlueprint(blueprint: JourneyBlueprint): Promise<{
   stationIds: string[];
   stepIds: string[];
+  failed: { stations: number; steps: number };
 }> {
   const admin = createAdminClient();
   const stationIds: string[] = [];
   const stepIds: string[] = [];
+  const failed = { stations: 0, steps: 0 };
 
   // נקודת התחלה ל-sort_order ו-step_number כדי לא להתנגש בקיים.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -210,7 +216,12 @@ async function persistBlueprint(blueprint: JourneyBlueprint): Promise<{
       .select('id')
       .single();
 
-    if (stationErr || !stationRow) continue;
+    if (stationErr || !stationRow) {
+      console.error('[journey/ai-generate] station insert failed', stationErr);
+      failed.stations += 1;
+      failed.steps += station.steps.length;
+      continue;
+    }
     stationIds.push(stationRow.id);
     sortOrder += 1;
 
@@ -231,12 +242,15 @@ async function persistBlueprint(blueprint: JourneyBlueprint): Promise<{
 
       if (!stepErr && stepRow) {
         stepIds.push(stepRow.id);
+      } else {
+        console.error('[journey/ai-generate] step insert failed', stepErr);
+        failed.steps += 1;
       }
       stepNumber += 1;
     }
   }
 
-  return { stationIds, stepIds };
+  return { stationIds, stepIds, failed };
 }
 
 export async function POST(request: Request) {
@@ -269,7 +283,18 @@ export async function POST(request: Request) {
     .filter(Boolean)
     .join('\n');
 
-  const blueprint = await generateBlueprint(fullPrompt);
+  const startedAt = Date.now();
+  const timeLeft = () => LLM_BUDGET_MS - (Date.now() - startedAt);
+  let blueprint: JourneyBlueprint | null;
+  try {
+    blueprint = await withHebrewRetry(
+      (hint) => generateBlueprint(fullPrompt + hint, timeLeft),
+      (b) => b,
+      () => timeLeft() > 50_000
+    );
+  } catch (error) {
+    return NextResponse.json({ error: aiErrorHebrew(error) }, { status: 502 });
+  }
   if (!blueprint) {
     return NextResponse.json(
       { error: 'לא הצלחנו לייצר מסע. נסה לנסח את הבקשה אחרת.' },
@@ -282,16 +307,23 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { stationIds, stepIds } = await persistBlueprint(blueprint);
+    const { stationIds, stepIds, failed } = await persistBlueprint(blueprint);
+    if (stepIds.length === 0) {
+      return NextResponse.json(
+        { blueprint, persisted: false, error: 'המסע נוצר, אבל לא הצלחנו לשמור אותו. אפשר לנסות שוב.' },
+        { status: 500 }
+      );
+    }
     return NextResponse.json({
       blueprint,
       persisted: true,
       created: { stations: stationIds.length, steps: stepIds.length },
+      failed,
       station_ids: stationIds,
       step_ids: stepIds,
     });
   } catch (error) {
     console.error('[journey/ai-generate] persist failed', error);
-    return NextResponse.json({ blueprint, persisted: false, error: 'persist_failed' }, { status: 500 });
+    return NextResponse.json({ blueprint, persisted: false, error: 'המסע נוצר, אבל לא הצלחנו לשמור אותו. אפשר לנסות שוב.' }, { status: 500 });
   }
 }

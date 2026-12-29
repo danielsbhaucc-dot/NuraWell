@@ -22,7 +22,8 @@ export async function loadEvents(db: SupabaseClient, sinceIso: string, beforeIso
   let a = db.from('admin_audit_log').select('id, created_at, actor_id, path, facts, detail').eq('method', 'SECURITY').gte('created_at', sinceIso).order('created_at', { ascending: false }).limit(limit);
   let d = db.from('delivery_log').select('id, created_at, channel, purpose, ok, provider_id, error').gte('created_at', sinceIso).order('created_at', { ascending: false }).limit(limit);
   if (beforeIso) { a = a.lt('created_at', beforeIso); d = d.lt('created_at', beforeIso); }
-  const [{ data: au }, { data: de }] = await Promise.all([a, d]);
+  const [{ data: au, error: auErr }, { data: de, error: deErr }] = await Promise.all([a, d]);
+  if (auErr || deErr) throw new Error((auErr ?? deErr)!.message); // never show "all quiet" when the read failed
   const out: LogEvent[] = [];
   for (const r0 of (au ?? []) as { id: number; created_at: string; actor_id: string | null; path: string; facts?: unknown; detail: Record<string, unknown> }[]) {
     const r = { ...r0, detail: logDetail(r0) ?? {} };
@@ -42,9 +43,10 @@ export async function knownPlaces(db: SupabaseClient, beforeIso: string): Promis
 
 export async function loadErrors(db: SupabaseClient, days = 7): Promise<{ rows: ErrRow[]; states: Map<string, IssueStatus> }> {
   const since = new Date(Date.now() - days * 86_400_000).toISOString();
-  const [{ data }, { data: st }] = await Promise.all([
+  const [{ data, error }, { data: st, error: stErr }] = await Promise.all([
     db.from('error_events').select('id, created_at, severity, source, route, message, user_id').gte('created_at', since).order('created_at', { ascending: false }).limit(2000),
     db.from('error_issue_state').select('fingerprint, status'),
   ]);
+  if (error || stErr) throw new Error((error ?? stErr)!.message);
   return { rows: (data ?? []) as ErrRow[], states: new Map(((st ?? []) as { fingerprint: string; status: IssueStatus }[]).map((s) => [s.fingerprint, s.status])) };
 }

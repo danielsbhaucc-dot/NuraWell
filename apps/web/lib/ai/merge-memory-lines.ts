@@ -1,4 +1,5 @@
 import { openrouter } from './client';
+import { addsForeignScript } from './foreign-script-source';
 import { MEMORY_EXTRACTION_MODEL_OPENROUTER } from './rag-config';
 
 function tryParseMerged(text: string): string | null {
@@ -50,7 +51,7 @@ export async function mergeTwoUserMemoryLines(a: string, b: string): Promise<str
 
     const raw = completion.choices[0]?.message?.content ?? '';
     const merged = tryParseMerged(raw);
-    if (merged) return merged;
+    if (merged && !addsForeignScript(merged, `${left}\n${right}`)) return merged;
   } catch {
     /* fallback */
   }

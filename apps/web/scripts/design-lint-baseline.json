@@ -1,7 +1,6 @@
 {
  "app/(auth)/login/page.tsx": {
-  "rawHex": 4,
-  "rawButton": 2
+  "rawButton": 1
  },
  "app/(dashboard)/plans/page.tsx": {
   "rawHex": 1,
@@ -50,16 +49,7 @@
  "app/legal-v2.css": {
   "rawHex": 65
  },
- "app/ops/ceo/dev-forwards/page.tsx": {
-  "rawButton": 2
- },
  "app/ops/ceo/insights/page.tsx": {
-  "rawButton": 3
- },
- "app/ops/ceo/page.tsx": {
-  "rawButton": 2
- },
- "app/ops/debug-rag/page.tsx": {
   "rawButton": 3
  },
  "app/ops/guides/[id]/page.tsx": {
@@ -173,9 +163,6 @@
  "components/admin/TranscriptAccessStatusPanel.tsx": {
   "rawHex": 4,
   "arbitraryColor": 4
- },
- "components/admin/UserQuickActions.tsx": {
-  "rawButton": 2
  },
  "components/ai/AIChatWidget.tsx": {
   "rawHex": 31,
@@ -310,19 +297,6 @@
  "components/gideon/GideonMiniApp.tsx": {
   "rawButton": 1
  },
- "components/gideon/GideonPrefsPanel.tsx": {
-  "rawButton": 6
- },
- "components/gideon/GideonSecurityPanel.tsx": {
-  "rawButton": 7
- },
- "components/gideon/GideonTelegramIdentities.tsx": {
-  "rawButton": 3
- },
- "components/home/DashboardBriefCard.tsx": {
-  "rawHex": 9,
-  "rawButton": 1
- },
  "components/home/DolevHeroHeader.tsx": {
   "rawHex": 19,
   "rawButton": 1
@@ -364,9 +338,6 @@
   "rawButton": 1
  },
  "components/journey/HabitProgressCard.tsx": {
-  "rawHex": 6
- },
- "components/journey/JourneyNextStepCard.tsx": {
   "rawHex": 6
  },
  "components/journey/JourneyPage.tsx": {

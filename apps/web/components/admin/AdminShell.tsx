@@ -27,6 +27,9 @@ import {
   X,
   Bot,
   BellRing,
+  BookMarked,
+  BrainCircuit,
+  SearchCheck,
   ShieldCheck,
   Scale,
   Boxes,
@@ -77,7 +80,7 @@ type NavSection = { id: string; label: string; items: NavItem[] };
 const under = (base: string) => (np: string) => np === base || np.startsWith(`${base}/`);
 
 /**
- * The whole console in five sections. Every destination of the previous menu is here (same href); the
+ * The whole console in six sections. Every destination of the previous menu is here (same href); the
  * Almog fold-out and the boxed "settings" block became plain sections so nothing hides below the fold.
  */
 const NAV: NavSection[] = [
@@ -110,19 +113,28 @@ const NAV: NavSection[] = [
   },
   {
     id: 'people',
-    label: 'אנשים ואלמוג',
+    label: 'אנשים',
     items: [
       { path: '/users', label: 'משתמשים', icon: UserCircle, match: under('/ops/users') },
       { path: '/demo-access', label: 'קישורי דמו', icon: FlaskConical, match: under('/ops/demo-access') },
-      { path: '/ai-testers', label: 'סוכני AI', icon: Bot, title: 'סוכני AI שמשחקים לקוחות ומדווחים', match: under('/ops/ai-testers') },
       {
         path: '/mentors',
         label: 'אלמוג ומנטורים',
         icon: Sparkles,
         title: 'אלמוג — הגדרות ואימון',
-        match: (np) => np === '/ops/mentors' || np === '/ops/almog' || np === '/ops/system-rag-ingest',
+        match: (np) => np === '/ops/mentors' || np === '/ops/almog',
       },
-      { path: '/ceo', label: 'מנכ״ל AI', icon: Bot, match: under('/ops/ceo') },
+    ],
+  },
+  {
+    id: 'ai',
+    label: 'בינה מלאכותית',
+    items: [
+      { path: '/ceo', label: 'גדעון', icon: BrainCircuit, title: 'גדעון, המנכ״ל הדיגיטלי', match: under('/ops/ceo') },
+      { path: '/system-rag-ingest', label: 'הידע של אלמוג', icon: BookMarked, match: (np) => np === '/ops/system-rag-ingest' },
+      { path: '/debug-rag', label: 'בדיקת זיכרון', icon: SearchCheck, match: (np) => np === '/ops/debug-rag' },
+      { path: '/ai-testers', label: 'סוכני בדיקה', icon: Bot, title: 'סוכני AI שמשחקים לקוחות ומדווחים', match: under('/ops/ai-testers') },
+      { path: '/notify-quality', label: 'איכות התראות', icon: BellRing, match: (np) => np === '/ops/notify-quality' },
     ],
   },
   {
@@ -131,7 +143,6 @@ const NAV: NavSection[] = [
     items: [
       { path: '/products', label: 'כל המוצרים', icon: Boxes, match: (np) => np === '/ops/products' },
       { path: '/qc', label: 'בקרת איכות', icon: ShieldCheck, match: (np) => np === '/ops/qc' },
-      { path: '/notify-quality', label: 'איכות התראות', icon: BellRing, match: (np) => np === '/ops/notify-quality' },
       { path: '/site-settings', label: 'הגדרות אתר', icon: Globe, match: (np) => np === '/ops/site-settings' },
     ],
   },
@@ -414,16 +425,16 @@ export function AdminShell({
             <div className="min-w-0 flex-1">
               {topTitle ? (
                 <>
-                  <p className="truncate text-[11px] font-medium text-ink-faint">
-                    פאנל ניהול
+                  {/* One line: the page's own heading right below carries the title. */}
+                  <p className="truncate text-sm text-ink-faint">
                     {activeSection ? (
                       <>
-                        <span aria-hidden className="mx-1 text-ink-400">/</span>
                         {activeSection.label}
+                        <span aria-hidden className="mx-1.5 text-ink-400">/</span>
                       </>
                     ) : null}
+                    <span className="font-semibold text-ink">{topTitle}</span>
                   </p>
-                  <p className="truncate font-display text-base font-extrabold leading-tight text-ink sm:text-[17px]">{topTitle}</p>
                 </>
               ) : (
                 <>

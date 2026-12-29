@@ -22,7 +22,7 @@ import {
   Square,
   Trash2,
 } from 'lucide-react';
-import { Badge, Banner, Button, Chip } from '@/components/ui';
+import { Badge, Banner, Button, Chip, ErrorState } from '@/components/ui';
 import { encodeProfileAvatarWebp } from '@/lib/client/encodeProfileAvatarWebp';
 import { TesterAvatar } from './TesterAvatar';
 import { Drawer, useWide } from './Drawer';
@@ -58,9 +58,10 @@ import {
   tWell,
 } from './styles';
 
-type Notice = { tone: 'success' | 'danger' | 'warn'; text: string } | null;
-type Issued = { name: string; url: string; days: number } | null;
-type Act = (id: string, body: Record<string, unknown>, done: string) => void;
+/** `id` + `place` put the message where the action happened; without them it belongs to the whole list. */
+type Notice = { tone: 'success' | 'danger' | 'warn'; text: string; id?: string; place?: 'card' | 'settings' } | null;
+type Issued = { name: string; url: string; days: number; id?: string } | null;
+type Act = (id: string, body: { action: string } & Record<string, unknown>, done: string) => void;
 
 const when = (iso: string | null) =>
   iso
@@ -103,33 +104,45 @@ export function OpsAiTestersPanel() {
   const [creating, setCreating] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [running, setRunning] = useState<{ id: string; action: string } | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const r = await api<{ testers: TesterSummary[] }>('/api/v1/ops/ai-testers');
     if (r.ok) setTesters(r.data.testers);
-    else setNotice({ tone: 'danger', text: r.error });
+    setLoadError(r.ok ? null : r.error);
   }, []);
   useEffect(() => {
     void load();
   }, [load]);
 
-  const act: Act = (id, body, done) =>
+  const act: Act = (id, body, done) => {
+    const place = body.action === 'update' ? 'settings' : 'card';
+    // outside the transition: updates inside it show only when it ends
+    setNotice(null);
+    setRunning({ id, action: body.action });
     start(async () => {
       const r = await api<{ url?: string }>(`/api/v1/ops/ai-testers/${id}`, {
         method: 'PATCH',
         body: JSON.stringify(body),
       });
-      if (!r.ok) return setNotice({ tone: 'danger', text: r.error });
+      setRunning(null);
+      if (!r.ok) {
+        setNotice({ tone: 'danger', text: r.error, id, place });
+        return load();
+      }
       const t = testers?.find((x) => x.id === id);
       if (r.data.url && t)
         setIssued({
+          id,
           name: t.name,
           url: r.data.url,
           days: Math.max(1, daysLeft(t.ends_at)),
         });
-      setNotice({ tone: 'success', text: done });
+      setNotice({ tone: 'success', text: done, id, place });
       await load();
     });
+  };
 
   const pauseAll = () =>
     confirmThen(
@@ -155,8 +168,8 @@ export function OpsAiTestersPanel() {
     <div className={cn(tBackdrop, 'space-y-6 rounded-[32px] p-3 sm:p-5')}>
       <span aria-hidden className={tBlobA} />
       <span aria-hidden className={tBlobB} />
-      {notice ? <Banner tone={notice.tone} title={notice.text} /> : null}
-      {issued ? <IssuedLink issued={issued} onClose={() => setIssued(null)} /> : null}
+      {notice && !notice.id ? <Banner tone={notice.tone} title={notice.text} /> : null}
+      {issued && !issued.id ? <IssuedLink issued={issued} onClose={() => setIssued(null)} /> : null}
 
       <section className={cn(tSection, 'overflow-hidden p-0 sm:p-0')} aria-labelledby="ai-testers-list">
         <div className={cn(tBand, 'flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6')}>
@@ -168,7 +181,7 @@ export function OpsAiTestersPanel() {
               <h2 id="ai-testers-list" className="text-xl font-extrabold text-on-dark">
                 הסוכנים
               </h2>
-              <div className="flex flex-wrap gap-2">
+              <div className={cn('flex flex-wrap gap-2', testers === null && 'hidden')}>
                 <Badge tone="dark">{list.length} סוכנים</Badge>
                 <Badge tone="dark">{active} פעילים</Badge>
                 {unread > 0 ? (
@@ -207,13 +220,28 @@ export function OpsAiTestersPanel() {
                   });
                   await load();
                 }}
-                onError={(text) => setNotice({ tone: 'danger', text })}
               />
             </div>
           ) : null}
 
+          {loadError && testers !== null ? (
+            <Banner
+              tone="danger"
+              title={loadError}
+              action={
+                <Button size="sm" variant="soft" onClick={() => void load()}>
+                  לנסות שוב
+                </Button>
+              }
+            >
+              הרשימה כאן היא מהטעינה הקודמת.
+            </Banner>
+          ) : null}
+
           <div>
-            {testers === null ? (
+            {testers === null && loadError ? (
+              <ErrorState title="הסוכנים לא נטענו" description={loadError} onRetry={() => void load()} />
+            ) : testers === null ? (
               <p className="text-sm text-ink-soft">טוען…</p>
             ) : list.length === 0 ? (
               <p className="text-sm text-ink-soft">עוד אין סוכנים. לחצו על &quot;סוכן חדש&quot; כדי לפתוח גישה לסוכן הראשון.</p>
@@ -226,10 +254,15 @@ export function OpsAiTestersPanel() {
                     t={t}
                     open={openId === t.id}
                     busy={pending}
+                    running={running?.id === t.id ? running.action : null}
+                    notice={notice?.id === t.id ? notice : null}
+                    issued={issued?.id === t.id ? issued : null}
+                    onIssuedClose={() => setIssued(null)}
                     onToggle={() => setOpenId(openId === t.id ? null : t.id)}
+                    onClose={() => setOpenId((cur) => (cur === t.id ? null : cur))}
                     onAct={act}
                     onChanged={load}
-                    onError={(text) => setNotice({ tone: 'danger', text })}
+                    onError={(text) => setNotice({ tone: 'danger', text, id: t.id, place: 'card' })}
                   />,
                 ])}
               </ul>
@@ -241,14 +274,16 @@ export function OpsAiTestersPanel() {
   );
 }
 
-function CreateTester({ onCreated, onError }: { onCreated: (t: TesterRow, url: string, days: number) => Promise<void>; onError: (e: string) => void }) {
+function CreateTester({ onCreated }: { onCreated: (t: TesterRow, url: string, days: number) => Promise<void> }) {
   const [name, setName] = useState('');
   const [persona, setPersona] = useState('');
   const [days, setDays] = useState(30);
   const [cap, setCap] = useState(40);
   const [budget, setBudget] = useState(3);
+  const [err, setErr] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const submit = () =>
+  const submit = () => {
+    setErr(null);
     start(async () => {
       const r = await api<{ tester: TesterRow; url: string }>('/api/v1/ops/ai-testers', {
         method: 'POST',
@@ -260,9 +295,10 @@ function CreateTester({ onCreated, onError }: { onCreated: (t: TesterRow, url: s
           monthly_budget_usd: budget,
         }),
       });
-      if (!r.ok) return onError(r.error);
+      if (!r.ok) return setErr(r.error);
       await onCreated(r.data.tester, r.data.url, days);
     });
+  };
   return (
     <div className="space-y-5" aria-labelledby="ai-testers-create">
       <div className="space-y-1">
@@ -300,6 +336,7 @@ function CreateTester({ onCreated, onError }: { onCreated: (t: TesterRow, url: s
         </Field>
       </div>
 
+      {err ? <Banner tone="danger" title={err} /> : null}
       <Button onClick={submit} loading={pending} disabled={!name.trim()}>
         פתח גישה
       </Button>
@@ -400,7 +437,12 @@ function TesterCard({
   t,
   open,
   busy,
+  running,
+  notice,
+  issued,
+  onIssuedClose,
   onToggle,
+  onClose,
   onAct,
   onChanged,
   onError,
@@ -408,7 +450,14 @@ function TesterCard({
   t: TesterSummary;
   open: boolean;
   busy: boolean;
+  /** the action of this card that is on its way to the server */
+  running: string | null;
+  notice: Notice;
+  issued: Issued;
+  onIssuedClose: () => void;
   onToggle: () => void;
+  /** Close only. The drawer also fires it after it closed itself, so it must never open. */
+  onClose: () => void;
   onAct: Act;
   onChanged: () => Promise<void>;
   onError: (e: string) => void;
@@ -453,12 +502,12 @@ function TesterCard({
           <ChevronDown size={16} className={cn('transition-transform', open && 'rotate-180')} />
         </Button>
         {t.status === 'active' ? (
-          <Button size="sm" variant="amber" disabled={busy} onClick={() => onAct(t.id, { action: 'pause' }, `${t.name} הושהה ונותק.`)}>
+          <Button size="sm" variant="amber" disabled={busy} loading={running === 'pause'} onClick={() => onAct(t.id, { action: 'pause' }, `${t.name} הושהה ונותק.`)}>
             <Pause size={16} /> השהה
           </Button>
         ) : null}
         {t.status === 'paused' ? (
-          <Button size="sm" disabled={busy} onClick={() => onAct(t.id, { action: 'resume' }, `${t.name} חזר לפעול.`)}>
+          <Button size="sm" disabled={busy} loading={running === 'resume'} onClick={() => onAct(t.id, { action: 'resume' }, `${t.name} חזר לפעול.`)}>
             <Play size={16} /> המשך
           </Button>
         ) : null}
@@ -466,6 +515,7 @@ function TesterCard({
           size="sm"
           variant="grey"
           disabled={busy}
+          loading={running === 'new_link'}
           onClick={() =>
             void confirmThen(
               {
@@ -485,6 +535,7 @@ function TesterCard({
             variant="ghost"
             className="ms-auto text-energy-700"
             disabled={busy}
+            loading={running === 'end'}
             onClick={() =>
               void confirmThen(
                 {
@@ -502,10 +553,13 @@ function TesterCard({
         ) : null}
       </div>
 
-      {open && wide ? <TesterDetail tester={t} onChanged={onChanged} onAct={onAct} busy={busy} /> : null}
+      {notice?.place === 'card' ? <Banner tone={notice.tone} title={notice.text} /> : null}
+      {issued ? <IssuedLink issued={issued} onClose={onIssuedClose} /> : null}
+
+      {open && wide ? <TesterDetail tester={t} notice={notice} running={running} onChanged={onChanged} onAct={onAct} busy={busy} /> : null}
       {!wide ? (
-        <Drawer open={open} onClose={onToggle} title={t.name} leading={<TesterAvatar name={t.name} url={t.avatar_url} tone={tone} size="sm" />}>
-          {open ? <TesterDetail tester={t} onChanged={onChanged} onAct={onAct} busy={busy} inDrawer /> : null}
+        <Drawer open={open} onClose={onClose} title={t.name} leading={<TesterAvatar name={t.name} url={t.avatar_url} tone={tone} size="sm" />}>
+          {open ? <TesterDetail tester={t} notice={notice} running={running} onChanged={onChanged} onAct={onAct} busy={busy} inDrawer /> : null}
         </Drawer>
       ) : null}
     </li>
@@ -532,12 +586,16 @@ function SubHead({ children, n }: { children: ReactNode; n?: number }) {
 
 function TesterDetail({
   tester,
+  notice,
+  running,
   onChanged,
   onAct,
   busy,
   inDrawer = false,
 }: {
   tester: TesterSummary;
+  notice: Notice;
+  running: string | null;
   onChanged: () => Promise<void>;
   onAct: Act;
   busy: boolean;
@@ -551,10 +609,12 @@ function TesterDetail({
   const [budget, setBudget] = useState(tester.monthly_budget_usd);
   const [extend, setExtend] = useState(14);
   const [err, setErr] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const r = await api<{ tester: TesterRow; thread: TesterMessage[] }>(`/api/v1/ops/ai-testers/${tester.id}`);
-    if (!r.ok) return setErr(r.error);
+    setLoadError(r.ok ? null : r.error);
+    if (!r.ok) return;
     setThread(r.data.thread);
     setMemory(r.data.tester.memory);
   }, [tester.id]);
@@ -562,7 +622,7 @@ function TesterDetail({
   useEffect(() => {
     void load();
     if (tester.unread_reports > 0) {
-      void api(`/api/v1/ops/ai-testers/${tester.id}`, { method: 'PATCH', body: JSON.stringify({ action: 'mark_read' }) }).then(() => onChanged());
+      void api(`/api/v1/ops/ai-testers/${tester.id}`, { method: 'PATCH', body: JSON.stringify({ action: 'mark_read' }) }).then((r) => (r.ok ? onChanged() : setErr(r.error)));
     }
     // mark read once per open
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -585,10 +645,22 @@ function TesterDetail({
       </div>
 
       {err ? <Banner tone="danger" title={err} /> : null}
+      {loadError ? (
+        <Banner
+          tone="danger"
+          title={loadError}
+          action={
+            <Button size="sm" variant="soft" onClick={() => void load()}>
+              לנסות שוב
+            </Button>
+          }
+        />
+      ) : null}
 
-      {tab === 'chat' ? <ChatPanel tester={tester} thread={thread} onSent={load} onError={setErr} /> : null}
+      {tab === 'chat' && (thread || !loadError) ? <ChatPanel tester={tester} thread={thread} onSent={load} /> : null}
 
-      {tab === 'memory' ? (
+      {tab === 'memory' && !thread && !loadError ? <p className="text-sm text-ink-soft">טוען…</p> : null}
+      {tab === 'memory' && thread ? (
         <section role="tabpanel" className="space-y-3" aria-label="הזיכרון של הסוכן">
           <SubHead>הסוכן כותב אותו בעצמו בסוף כל ביקור · עודכן {when(tester.memory_updated_at)}</SubHead>
           <p className={cn(tWell, 'p-3 max-h-72 overflow-y-auto overscroll-contain whitespace-pre-wrap text-sm leading-relaxed text-ink')}>
@@ -601,7 +673,14 @@ function TesterDetail({
         <section role="tabpanel" className="space-y-5" aria-label="הגדרות הסוכן">
           <div className="space-y-3">
             <SubHead n={1}>תמונה</SubHead>
-            <AvatarEditor tester={tester} onChanged={onChanged} onError={setErr} />
+            <AvatarEditor
+              tester={tester}
+              onChanged={async () => {
+                setErr(null);
+                await onChanged();
+              }}
+              onError={setErr}
+            />
           </div>
           <div className="space-y-3">
             <SubHead n={2}>דמות ותקרות</SubHead>
@@ -633,13 +712,20 @@ function TesterDetail({
               <Button
                 size="sm"
                 variant="dark"
-                disabled={busy || tester.status === 'ended'}
+                disabled={busy}
                 onClick={() => onAct(tester.id, { action: 'update', extend_days: extend }, 'התקופה הוארכה.')}
               >
                 <CalendarPlus size={16} /> האריך
               </Button>
             </div>
+            {tester.status === 'ended' ? <p className={tMeta}>הסוכן הסתיים. אחרי ההארכה, קישור חדש מחזיר אותו לפעילות.</p> : null}
           </div>
+          {running === 'update' ? (
+            <p role="status" className="text-sm text-ink-soft">
+              שומר…
+            </p>
+          ) : null}
+          {notice?.place === 'settings' ? <Banner tone={notice.tone} title={notice.text} /> : null}
         </section>
       ) : null}
     </div>
@@ -757,13 +843,12 @@ function ChatPanel({
   tester,
   thread,
   onSent,
-  onError,
 }: {
   tester: TesterSummary;
   thread: TesterMessage[] | null;
   onSent: () => Promise<void>;
-  onError: (e: string) => void;
 }) {
+  const [err, setErr] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [limit, setLimit] = useState(PAGE);
   const [draft, setDraft] = useState('');
@@ -790,9 +875,10 @@ function ChatPanel({
 
   const send = () =>
     start(async () => {
-      if (!draft.trim()) return onError('כתבו הודעה לפני השליחה.');
+      if (!draft.trim()) return setErr('כתבו הודעה לפני השליחה.');
       const r = await api(`/api/v1/ops/ai-testers/${tester.id}`, { method: 'POST', body: JSON.stringify({ body: draft }) });
-      if (!r.ok) return onError(r.error);
+      if (!r.ok) return setErr(r.error);
+      setErr(null);
       setDraft('');
       setFilter('all');
       setLimit(PAGE);
@@ -892,6 +978,7 @@ function ChatPanel({
           <Send size={16} /> שלח
         </Button>
       </div>
+      {err ? <Banner tone="danger" title={err} /> : null}
     </section>
   );
 }

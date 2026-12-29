@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2, Sparkles, Trash2, Wand2 } from 'lucide-react';
 import { OpsPageHeader } from '@/components/admin/OpsPageHeader';
+import { ErrorState } from '@/components/ui';
 
 type Rule = {
   id: number;
@@ -127,9 +128,11 @@ export function AdminNotifyQualityClient() {
         description="כל תיקון ופסילה נרשמים בלי פרטים מזהים. בכל לילה נבנית מהם רשימה קצרה של כללי ניסוח שנכנסת לכתיבת ההתראות."
       />
 
-      {error ? <p className="rounded-xl border border-hairline border-s-4 border-s-coral-600 bg-surface/85 px-3 py-2 text-sm font-medium text-coral-800">{error}</p> : null}
+      {error && data ? <p role="alert" className="rounded-xl border border-hairline border-s-4 border-s-coral-600 bg-surface/85 px-3 py-2 text-sm font-medium text-coral-800">{error}</p> : null}
 
-      {!data ? (
+      {!data && error ? (
+        <ErrorState title="הנתונים לא נטענו" description={error} onRetry={() => void load()} />
+      ) : !data ? (
         <p className="flex justify-center py-10">
           <Loader2 className="h-7 w-7 animate-spin text-primary-600" />
         </p>
@@ -159,7 +162,7 @@ export function AdminNotifyQualityClient() {
                 return (
                   <div
                     key={d.day}
-                    className="flex flex-1 flex-col-reverse"
+                    className="flex h-full flex-1 flex-col-reverse"
                     title={`${d.day}: ${d.notifications} התראות, ${rej} פסילות (${pct(rej, d.notifications)}), ${ed} עריכות (${pct(ed, d.notifications)})`}
                   >
                     <div className="rounded-t-sm bg-coral-400/80" style={{ height: `${(rej / maxBar) * 100}%` }} />

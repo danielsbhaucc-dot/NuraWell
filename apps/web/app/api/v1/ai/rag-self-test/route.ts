@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { readJsonBody } from '../../../../../lib/api/json-request';
-import { requireApiSession } from '../../../../../lib/api/route-guards';
+import { requireApiAdmin } from '../../../../../lib/api/route-guards';
 import { timingSafeEqualStr } from '../../../../../lib/api/timing-safe-equal';
 import { ingestUserMessageIntoVectorMemory, previewVectorMemoryIngest } from '../../../../../lib/ai/vector-memory-ingest';
 
@@ -15,33 +15,23 @@ const bodySchema = z.object({
 });
 
 /**
- * בדיקת מסלול RAG: חילוץ (Llama Scout), מועמדים לאיחוד, שליפה סמנטית — ובחירה לכתיבה.
- * נדרש משתמש מחובר. אופציונלי: אם ב-Vercel מוגדר RAG_SELF_TEST_SECRET — חובה גם כותרת x-rag-self-test-secret תואמת (שכבת נעילה נוספת).
+ * בדיקת מסלול RAG: חילוץ, מועמדים לאיחוד, שליפה סמנטית — ובחירה לכתיבה.
+ * Admin guard, like /rag-debug/status (an unmapped path, so IAM asks for owner.actions).
+ * Optional extra lock: when RAG_SELF_TEST_SECRET is set, the x-rag-self-test-secret header must match too.
  */
 export async function POST(request: Request) {
-  const auth = await requireApiSession(request);
+  const auth = await requireApiAdmin(request);
   if (!auth.ok) return auth.response;
 
   const expectedSecret = process.env.RAG_SELF_TEST_SECRET?.trim();
-  if (process.env.NODE_ENV === 'production' && !expectedSecret) {
-    return new Response(
-      JSON.stringify({
-        error: 'Forbidden',
-        hint: 'RAG self-test is disabled in production unless RAG_SELF_TEST_SECRET is configured.',
-      }),
-      {
-        status: 403,
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      }
-    );
-  }
   if (expectedSecret) {
     const secret = request.headers.get('x-rag-self-test-secret');
     if (!secret || !timingSafeEqualStr(secret, expectedSecret)) {
       return new Response(
         JSON.stringify({
-          error: 'Forbidden',
-          hint: 'Set header x-rag-self-test-secret to match RAG_SELF_TEST_SECRET, or remove that env var to allow signed-in users only.',
+          error: secret ? 'קוד הבדיקה לא נכון' : 'נדרש קוד בדיקה',
+          code: 'secret_required',
+          hint: 'הקוד מוגדר בשרת במשתנה RAG_SELF_TEST_SECRET.',
         }),
         {
           status: 403,
@@ -64,17 +54,24 @@ export async function POST(request: Request) {
 
   const { message, write } = parsed.data;
 
-  const preview = await previewVectorMemoryIngest({
-    userId: auth.user.id,
-    userMessage: message,
-  });
-
+  let preview: Awaited<ReturnType<typeof previewVectorMemoryIngest>>;
   let ingest_result: Awaited<ReturnType<typeof ingestUserMessageIntoVectorMemory>> | null = null;
-  if (write) {
-    ingest_result = await ingestUserMessageIntoVectorMemory({
+  try {
+    preview = await previewVectorMemoryIngest({
       userId: auth.user.id,
       userMessage: message,
     });
+    if (write) {
+      ingest_result = await ingestUserMessageIntoVectorMemory({
+        userId: auth.user.id,
+        userMessage: message,
+      });
+    }
+  } catch (e) {
+    return Response.json(
+      { error: 'שירות הזיכרון לא ענה', hint: (e instanceof Error ? e.message : String(e)).slice(0, 200) },
+      { status: 502 }
+    );
   }
 
   return new Response(
@@ -82,7 +79,7 @@ export async function POST(request: Request) {
       ok: true,
       preview,
       ingest_result,
-      wrote_to_upstash: Boolean(write),
+      wrote_to_upstash: Boolean(ingest_result?.upserts.length),
     }),
     { headers: { 'Content-Type': 'application/json; charset=utf-8' } }
   );

@@ -10,6 +10,7 @@ import {
 } from '@/lib/module-api/notifications/lib-notifications-open-almog-chat';
 import { fetchDashboardBrief } from '../../lib/client/dashboard-brief';
 import { runWhenIdle } from '../../lib/client/run-when-idle';
+import { Button, Pressable } from '@/components/ui';
 
 type CtaAction = 'open_chat' | 'open_journey' | 'open_tasks' | 'open_progress' | 'open_courses';
 type Mood = 'celebrate' | 'encourage' | 'gentle' | 'neutral';
@@ -23,22 +24,19 @@ type DashboardBrief = {
   mood: Mood;
 };
 
-const MOOD_STYLE: Record<
-  Mood,
-  { from: string; to: string; chip: string; icon: React.ElementType }
-> = {
-  celebrate: { from: '#047857', to: '#10b981', chip: 'rgba(16,185,129,0.16)', icon: TrendingUp },
-  encourage: { from: '#0d9488', to: '#14b8a6', chip: 'rgba(20,184,166,0.16)', icon: Sparkles },
-  gentle: { from: '#7c3aed', to: '#a855f7', chip: 'rgba(168,85,247,0.16)', icon: Heart },
-  neutral: { from: '#0f766e', to: '#10b981', chip: 'rgba(16,185,129,0.14)', icon: Sparkles },
+/** The mood changes only the small icon; colour and button stay the same every day. */
+const MOOD_ICON: Record<Mood, React.ElementType> = {
+  celebrate: TrendingUp,
+  encourage: Sparkles,
+  gentle: Heart,
+  neutral: Sparkles,
 };
 
 interface DashboardBriefCardProps {
   onOpenTasks: () => void;
-  firstName?: string;
 }
 
-export function DashboardBriefCard({ onOpenTasks, firstName }: DashboardBriefCardProps) {
+export function DashboardBriefCard({ onOpenTasks }: DashboardBriefCardProps) {
   const router = useRouter();
   const [brief, setBrief] = useState<DashboardBrief | null>(null);
   const [loading, setLoading] = useState(true);
@@ -110,91 +108,38 @@ export function DashboardBriefCard({ onOpenTasks, firstName }: DashboardBriefCar
 
   if (!brief) return null;
 
-  const style = MOOD_STYLE[brief.mood] ?? MOOD_STYLE.neutral;
-  const MoodIcon = style.icon;
+  const MoodIcon = MOOD_ICON[brief.mood] ?? MOOD_ICON.neutral;
 
   return (
-    <motion.div
+    <motion.section
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: 'easeOut' as const }}
       dir="rtl"
-      className="glass-surface-home relative rounded-[22px] p-4"
-      style={{ borderRadius: '22px' }}
+      aria-labelledby="daily-brief-title"
+      className="glass-surface-home rounded-[22px] p-5"
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-4 top-px h-px"
-        style={{
-          background: 'linear-gradient(90deg, transparent, rgba(246,242,233,0.75), transparent)',
-        }}
-      />
-
-      {firstName && firstName !== 'משתמש' ? (
-        <p className="mb-2 text-sm font-semibold text-ink-soft">
-          קצר ואישי בשבילך, {firstName}
-        </p>
-      ) : null}
-
-      <div className="flex items-center justify-between mb-2.5">
-        <div className="flex items-center gap-2">
-          <div
-            className="flex items-center justify-center"
-            style={{
-              width: '30px',
-              height: '30px',
-              borderRadius: '11px',
-              background: `linear-gradient(145deg, ${style.from}, ${style.to})`,
-              boxShadow: `0 4px 12px ${style.chip}`,
-            }}
-          >
-            <MoodIcon className="w-4 h-4 text-on-dark" strokeWidth={2.4} />
-          </div>
-          <span
-            style={{
-              fontSize: '15px',
-              fontWeight: 800,
-              color: '#022c22',
-              fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
-            }}
-          >
-            {brief.headline}
-          </span>
-        </div>
-        <button
-          type="button"
+      <div className="flex items-start gap-2.5">
+        <MoodIcon className="mt-1 size-5 shrink-0 text-primary-700" strokeWidth={2.2} aria-hidden />
+        <h3 id="daily-brief-title" className="min-w-0 flex-1 text-balance font-display text-lg font-extrabold leading-snug text-ink">
+          {brief.headline}
+        </h3>
+        <Pressable
           onClick={() => void load(true)}
           disabled={refreshing}
-          aria-label="רענן תקציר"
-          className="-m-3 grid size-11 place-items-center text-ink-faint transition hover:text-primary-700"
+          aria-label="רענון ההודעה"
+          className="-m-2.5 grid place-items-center rounded-full text-ink-faint hover:text-primary-700"
         >
-          <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden />
-        </button>
+          <RefreshCw className={`size-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden />
+        </Pressable>
       </div>
 
-      <p
-        style={{
-          fontSize: '15px',
-          lineHeight: 1.6,
-          color: 'var(--color-ink)',
-          margin: '0 0 14px',
-        }}
-      >
-        {brief.body}
-      </p>
+      <p className="mt-2 text-pretty text-base leading-relaxed text-ink-soft">{brief.body}</p>
 
-      <button
-        type="button"
-        onClick={handleCta}
-        className="inline-flex min-h-11 items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-on-dark active:scale-[0.98] transition"
-        style={{
-          background: `linear-gradient(145deg, ${style.from}, ${style.to})`,
-          boxShadow: `0 6px 16px ${style.chip}`,
-        }}
-      >
+      <Button onClick={handleCta} className="mt-4">
         {brief.cta_label}
-        <ArrowLeft className="w-4 h-4" aria-hidden />
-      </button>
-    </motion.div>
+        <ArrowLeft className="size-4" aria-hidden />
+      </Button>
+    </motion.section>
   );
 }

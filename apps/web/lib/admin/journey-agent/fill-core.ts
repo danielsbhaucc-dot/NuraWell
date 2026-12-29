@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { AI_MODELS, groq, openrouter } from '@/lib/module-api/agent/lib-ai-client';
 import { scanResearchSource } from '@/lib/admin/research-scan';
+import { findForeignScript } from '@/lib/text/hebrew-guard';
 import { normalizeTaskLeveling } from '@/lib/admin/ai-fill-leveling';
 import type { JourneyTaskLevelingConfig } from '@/lib/types/journey';
 import { isGroqLaneAvailable } from '@/lib/module-api/agent/lib-ai-groq-compat';
@@ -473,7 +474,7 @@ const SYSTEM_PROMPT = `אתה עורך תוכן מקצועי עבור "המסע 
 export async function chatJson(
   system: string,
   user: string,
-  opts: { maxTokens: number; temperature: number }
+  opts: { maxTokens: number; temperature: number; timeoutMs?: number }
 ): Promise<{ content: string; model: string; provider: 'openrouter' | 'groq' }> {
   // gemini-2.5-flash: cheap, fast, strong Hebrew and reliable JSON (llama-4-maverick produced weak Hebrew / broken JSON)
   const openrouterModel = process.env.STEP_AIFILL_MODEL?.trim() || 'google/gemini-2.5-flash';
@@ -491,7 +492,7 @@ export async function chatJson(
           { role: 'system', content: system },
           { role: 'user', content: user },
         ],
-      }, { timeout: 110_000, maxRetries: 0 });
+      }, { timeout: opts.timeoutMs ?? 110_000, maxRetries: 0 });
       return {
         content: completion.choices[0]?.message?.content ?? '{}',
         model: openrouterModel,
@@ -603,10 +604,11 @@ async function augmentMissingItems(
     temperature: 0.45,
   });
   const normalized = normalizeFilledStep(JSON.parse(pickJsonObject(content)));
+  const clean = <T,>(items: T[]) => items.filter((item) => findForeignScript(item) === null);
   return {
-    quiz_questions: normalized.quiz_questions,
-    game_items: normalized.game_items,
-    attention_stops: normalized.attention_stops,
+    quiz_questions: clean(normalized.quiz_questions),
+    game_items: clean(normalized.game_items),
+    attention_stops: clean(normalized.attention_stops),
   };
 }
 
@@ -669,7 +671,9 @@ export async function ensureMinimums(
  */
 export async function enrichResearchesFromLinks(
   researches: AiFilledStep['researches'],
-  onProgress?: (processed: number, total: number) => void
+  onProgress?: (processed: number, total: number) => void,
+  /** false = no time for another batch; the remaining links are marked as not read */
+  canContinue: () => boolean = () => true
 ): Promise<{ researches: AiFilledStep['researches']; scanned: number; scanErrors: string[] }> {
   if (!researches.length) return { researches, scanned: 0, scanErrors: [] };
 
@@ -689,6 +693,14 @@ export async function enrichResearchesFromLinks(
   onProgress?.(0, total);
 
   for (let start = 0; start < toScan.length; start += CONCURRENCY) {
+    if (!canContinue()) {
+      for (const { r, i } of toScan.slice(start)) {
+        const errMsg = 'הקישור לא נקרא כי נגמר הזמן. אפשר לסרוק אותו ידנית.';
+        out[i] = { ...r, scan_status: r.ai_summary ? 'ready' : 'error', scan_error: errMsg };
+        scanErrors.push(`${r.title || 'מחקר'}: ${errMsg}`);
+      }
+      break;
+    }
     const batch = toScan.slice(start, start + CONCURRENCY);
     const results = await Promise.allSettled(
       batch.map(({ r }) =>

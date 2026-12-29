@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { SectionTitle } from '@/components/shared/SectionTitle';
-import { ArrowLeft, Footprints } from 'lucide-react';
+import { ArrowLeft, Footprints, MessageCircle } from 'lucide-react';
+import { Button, buttonClass } from '@/components/ui';
 import { AlmogAvatarChip } from './AlmogPresence';
 import {
   dispatchOpenAlmogChatWithPrefill,
@@ -55,11 +56,15 @@ export function JourneyNextStepCard({ initial = null }: { initial?: AdaptiveNext
       <SectionTitle title="ממשיכים מכאן" subtitle="הצעד שהכי מתאים עכשיו" />
       <div
         dir="rtl"
-        className="glass-surface relative mb-6 overflow-hidden rounded-[22px] p-4"
+        aria-busy="true"
+        className="glass-surface mb-6 overflow-hidden rounded-[22px]"
       >
-        <div className="h-3 w-32 rounded-full bg-primary-200/60 animate-pulse mb-3" />
-        <div className="h-3 w-full rounded-full bg-primary-100/70 animate-pulse mb-2" />
-        <div className="h-3 w-4/5 rounded-full bg-primary-100/70 animate-pulse" />
+        <div className="h-20 bg-linear-to-l from-header-from to-secondary-700" />
+        <div className="animate-pulse space-y-2 p-5 motion-reduce:animate-none">
+          <div className="h-4 w-full rounded-full bg-secondary-800/15" />
+          <div className="h-4 w-4/5 rounded-full bg-secondary-800/15" />
+          <div className="mt-4 h-12 rounded-2xl bg-secondary-800/15" />
+        </div>
       </div>
       </>
     );
@@ -67,103 +72,68 @@ export function JourneyNextStepCard({ initial = null }: { initial?: AdaptiveNext
 
   if (!rec) return null;
 
+  // The generic text already repeats the step's name; only a personal line from Almog adds something under the title.
+  const title = rec.step_title ?? rec.headline;
+  const personal = rec.step_title && !rec.headline.includes(rec.step_title) ? rec.headline : null;
+
   return (
     <>
     <SectionTitle title="ממשיכים מכאן" subtitle="הצעד שהכי מתאים עכשיו" />
-    <motion.div
+    <motion.article
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
       dir="rtl"
-      className="glass-surface relative mb-6 overflow-hidden rounded-[22px] p-4"
+      aria-labelledby="next-step-title"
+      className="glass-surface mb-6 overflow-hidden rounded-[22px]"
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-4 top-px h-px"
-        style={{
-          background: 'linear-gradient(90deg, transparent, rgba(246,242,233,0.85), transparent)',
-        }}
-      />
-
-      <div className="flex items-center gap-2.5 mb-3">
-        <AlmogAvatarChip size={32} />
-        <div className="text-start">
-          <span
-            style={{
-              fontSize: '14px',
-              fontWeight: 800,
-              color: '#022c22',
-              fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
-            }}
-          >
-            {rec.pace === 'return' ? 'בוא נחזור בעדינות' : 'חשבתי עליך, הצעד הבא'}
-          </span>
-          <p className="text-xs text-ink-soft leading-snug">
-            זה מה שהייתי ממליץ לך עכשיו
+      <header className="flex items-center gap-3 bg-linear-to-l from-header-from to-secondary-700 px-5 py-4 text-on-dark">
+        <AlmogAvatarChip size={44} />
+        <div className="min-w-0 flex-1 text-start">
+          <p className="text-sm font-medium text-on-dark-soft">
+            {rec.step_id && rec.step_number ? `אלמוג ממליץ, צעד ${rec.step_number}` : 'אלמוג ממליץ'}
           </p>
+          <h3 id="next-step-title" className="text-balance font-display text-xl font-extrabold leading-snug">
+            {title}
+          </h3>
         </div>
-      </div>
+      </header>
 
-      <p
-        className="text-lg font-black leading-snug mb-1.5"
-        style={{ color: '#0f3d2e', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
-      >
-        {rec.headline}
-      </p>
+      <div className="p-5">
+        {personal ? <p className="mb-1 text-balance text-base font-bold leading-snug text-ink">{personal}</p> : null}
+        <p className="text-pretty text-base leading-relaxed text-ink-soft">{rec.why}</p>
 
-      <p style={{ fontSize: '14px', lineHeight: 1.6, color: 'var(--color-ink)', margin: '0 0 6px' }}>
-        {rec.why}
-      </p>
-      <p style={{ fontSize: '14px', lineHeight: 1.55, color: 'var(--color-ink-soft)', margin: '0 0 12px' }}>
-        {rec.nudge}
-      </p>
-
-      {rec.commitment_suggestion ? (
-        <div
-          className="mb-3 flex items-start gap-2 rounded-xl p-2.5"
-          style={{ background: 'rgba(16,185,129,0.10)', border: '1px solid rgba(16,185,129,0.2)' }}
-        >
-          <Footprints className="w-4 h-4 text-primary-800 shrink-0 mt-0.5" aria-hidden />
-          <span style={{ fontSize: '14px', color: '#065f46', lineHeight: 1.5 }}>
-            אני מציע: {rec.commitment_suggestion}
-          </span>
-        </div>
-      ) : null}
-
-      <div className="flex flex-wrap gap-2">
-        {rec.step_id ? (
-          <Link
-            href={`/journey/${rec.step_id}`}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-on-dark active:scale-[0.98] transition"
-            style={{
-              background: 'linear-gradient(145deg, #047857, #10b981)',
-              boxShadow: '0 6px 16px rgba(16,185,129,0.25)',
-            }}
-          >
-            {rec.pace === 'return' ? 'בואו נחזור בעדינות' : rec.pace === 'start' ? 'בואו נתחיל' : 'קדימה לצעד'}
-            <ArrowLeft className="w-4 h-4" aria-hidden />
-          </Link>
+        {rec.commitment_suggestion ? (
+          <p className="member-well mt-4 flex items-start gap-2.5 rounded-xl p-3 text-sm leading-relaxed text-ink">
+            <Footprints className="mt-0.5 size-4 shrink-0 text-primary-800" aria-hidden />
+            {rec.commitment_suggestion}
+          </p>
         ) : null}
-        <button
-          type="button"
-          onClick={() =>
-            dispatchOpenAlmogChatWithPrefill(
-              rec.step_title
-                ? `אלמוג, בוא נדבר על "${rec.step_title}", מה הכי כדאי לי לשים עליו דגש?`
-                : 'אלמוג, מה הצעד הבא שהכי מתאים לי עכשיו?'
-            )
-          }
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition active:scale-[0.98]"
-          style={{
-            background: 'rgba(16,185,129,0.10)',
-            color: '#047857',
-            border: '1px solid rgba(16,185,129,0.25)',
-          }}
-        >
-          יש לי שאלה
-        </button>
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          {rec.step_id ? (
+            <Link href={`/journey/${rec.step_id}`} className={buttonClass('primary', 'md', 'min-h-12 flex-1 whitespace-nowrap')}>
+              {rec.pace === 'return' ? 'חוזרים לצעד' : rec.pace === 'start' ? 'מתחילים' : 'קדימה לצעד'}
+              <ArrowLeft className="size-4" aria-hidden />
+            </Link>
+          ) : null}
+          <Button
+            variant="ghost"
+            onClick={() =>
+              dispatchOpenAlmogChatWithPrefill(
+                rec.step_title
+                  ? `אלמוג, רציתי לדבר על "${rec.step_title}". על מה הכי כדאי לי לשים דגש?`
+                  : 'אלמוג, מה הצעד הבא שהכי מתאים לי עכשיו?'
+              )
+            }
+            className="min-h-12 whitespace-nowrap"
+          >
+            <MessageCircle className="size-4" aria-hidden />
+            יש לי שאלה
+          </Button>
+        </div>
       </div>
-    </motion.div>
+    </motion.article>
     </>
   );
 }

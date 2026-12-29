@@ -139,7 +139,7 @@ export function StepListClient({ initialSteps, stations }: { initialSteps: StepL
               <FileUp className="h-4 w-4" aria-hidden />
               ייבוא מקובץ
             </Link>
-            <Link href={`${opsBase}/steps/new`} className={buttonClass('secondary', 'md', 'text-sm')}>
+            <Link href={`${opsBase}/steps/new?number=${Math.max(0, ...steps.map((s) => s.step_number)) + 1}`} className={buttonClass('secondary', 'md', 'text-sm')}>
               <Plus className="h-4 w-4" aria-hidden />
               שיעור חדש
             </Link>

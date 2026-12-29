@@ -40,7 +40,7 @@ export function ChurnMeasurementSection({ report }: { report: ChurnReport | null
     <Card className="flex flex-col gap-3">
       <h2 className="text-lg font-black text-primary-900">חזרה מנטישה · {CHURN_REPORT_DAYS} ימים</h2>
       {report === null ? (
-        <p className="text-sm text-primary-800">המדידה עדיין לא זמינה (צריך להחיל את מיגרציה 000279).</p>
+        <p className="text-sm text-primary-800">המדידה לא זמינה כרגע. ייתכן שעדיין חסר עדכון למסד הנתונים.</p>
       ) : (
         <>
           <p className="text-sm text-primary-900">

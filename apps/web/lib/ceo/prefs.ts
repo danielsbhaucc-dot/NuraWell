@@ -16,15 +16,15 @@ const HHMM = z.string().regex(/^([01]?\d|2[0-3]):([0-5]\d)$/, 'שעה בפורמ
 /** Input shape shared by Gideon's tool and the Ops API. */
 export const PrefInput = z.object({
   kind: z.enum(['shabbat', 'quiet_hours', 'quiet_until', 'mute_topic', 'note']),
-  label: z.string().trim().min(2).max(200).describe("Daniel's instruction, short Hebrew, in his words"),
+  label: z.string().trim().min(2, 'התיאור קצר מדי (לפחות 2 תווים)').max(200, 'התיאור ארוך מדי (עד 200 תווים)').describe("Daniel's instruction, short Hebrew, in his words"),
   active: z.boolean().default(true),
   yom_tov: z.boolean().optional().describe('shabbat: also Yom Tov (default true)'),
   from: HHMM.optional().describe('quiet_hours: start HH:MM Israel time'),
   to: HHMM.optional().describe('quiet_hours: end HH:MM Israel time'),
   days: z.array(z.number().int().min(0).max(6)).max(7).optional().describe('quiet_hours: weekdays the window STARTS on, 0=Sunday; omit = every day'),
   until: z.string().max(40).optional().describe('quiet_until: end_of_shabbat | end_of_today | tomorrow_morning | ISO timestamp with offset'),
-  topics: z.array(z.enum(MUTABLE_TOPICS)).min(1).max(7).optional().describe('mute_topic: which automatic messages to stop'),
-  note: z.string().max(400).optional().describe('note: a behavioral instruction that is not about sending (remembered every turn, not code-enforced)'),
+  topics: z.array(z.enum(MUTABLE_TOPICS)).min(1, 'צריך לבחור לפחות סוג הודעה אחד').max(7).optional().describe('mute_topic: which automatic messages to stop'),
+  note: z.string().max(400, 'ההערה ארוכה מדי (עד 400 תווים)').optional().describe('note: a behavioral instruction that is not about sending (remembered every turn, not code-enforced)'),
 });
 export type PrefInput = z.infer<typeof PrefInput>;
 

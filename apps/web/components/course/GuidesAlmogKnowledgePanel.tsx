@@ -68,7 +68,7 @@ export function GuidesAlmogKnowledgePanel({ entries }: GuidesAlmogKnowledgePanel
                 <p className="font-bold text-primary-950 truncate">{entry.title}</p>
                 <p className="text-xs text-ink-soft">
                   {entry.chapterCount} פרקים
-                  {entry.indexed ? ` · ${entry.chunkCount} קטעי ידע` : ' · עדיין לא נסרק ל-RAG'}
+                  {entry.indexed ? ` · ${entry.chunkCount} קטעי ידע` : ' · אלמוג עוד לא מכיר'}
                 </p>
               </div>
               <span

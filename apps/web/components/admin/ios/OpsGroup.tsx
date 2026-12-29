@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn';
 export function OpsGroup({ title, footer, children, className }: { title?: string; footer?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <section className={cn('min-w-0', className)}>
-      {title ? <h2 className="mb-2 px-1 text-[13px] font-semibold text-ink-soft">{title}</h2> : null}
+      {title ? <h2 className="mb-2 px-1 font-display text-base font-bold text-ink">{title}</h2> : null}
       <div className="overflow-hidden rounded-2xl bg-surface/85 ring-1 ring-hairline/70 shadow-float backdrop-blur-md divide-y divide-hairline/70">
         {children}
       </div>

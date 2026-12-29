@@ -1,8 +1,13 @@
 import { AI_MODELS, groq, openrouter } from '@/lib/module-api/agent/lib-ai-client';
 import { isGroqLaneAvailable } from '@/lib/module-api/agent/lib-ai-groq-compat';
+import { aiErrorHebrew, withHebrewRetry } from '@/lib/text/ai-hebrew';
 
 export const MAX_SOURCE_CHARS = 45_000;
 const MAX_FETCH_CHARS = 80_000;
+/** A slow site must not hold the whole run: 12s covers headers and body. */
+const FETCH_TIMEOUT_MS = 12_000;
+const LLM_TIMEOUT_MS = 30_000;
+const UNREACHABLE = 'לא הצלחתי לקרוא את הקישור (האתר לא ענה בזמן). הדבק Abstract/טקסט ידנית.';
 
 export type ResearchScanResult = {
   ai_summary: string;
@@ -34,13 +39,19 @@ export function stripHtml(html: string): string {
 export async function fetchResearchText(
   url: string
 ): Promise<{ ok: true; text: string } | { ok: false; error: string }> {
-  const res = await fetch(url, {
-    redirect: 'follow',
-    headers: {
-      Accept: 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5',
-      'User-Agent': 'NuraWellResearchScanner/1.0',
-    },
-  });
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      redirect: 'follow',
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      headers: {
+        Accept: 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5',
+        'User-Agent': 'NuraWellResearchScanner/1.0',
+      },
+    });
+  } catch {
+    return { ok: false, error: UNREACHABLE };
+  }
 
   if (!res.ok) {
     return { ok: false, error: `לא הצלחתי לקרוא את הקישור (HTTP ${res.status}). הדבק Abstract/טקסט ידנית.` };
@@ -51,7 +62,12 @@ export async function fetchResearchText(
     return { ok: false, error: 'הקישור נראה כמו PDF. בשלב הזה הדבק Abstract או טקסט מרכזי ידנית לסריקה מדויקת וזולה.' };
   }
 
-  const raw = (await res.text()).slice(0, MAX_FETCH_CHARS);
+  let raw: string;
+  try {
+    raw = (await res.text()).slice(0, MAX_FETCH_CHARS);
+  } catch {
+    return { ok: false, error: UNREACHABLE };
+  }
   const text = contentType.includes('html') ? stripHtml(raw) : raw.replace(/\s+/g, ' ').trim();
   if (text.length < 300) {
     return { ok: false, error: 'לא נמצא מספיק טקסט בקישור. הדבק Abstract/טקסט ידנית.' };
@@ -134,7 +150,7 @@ ${params.sourceText.slice(0, MAX_SOURCE_CHARS)}`;
           { role: 'system', content: system },
           { role: 'user', content: user },
         ],
-      });
+      }, { timeout: LLM_TIMEOUT_MS, maxRetries: 0 });
       const content = completion.choices[0]?.message?.content ?? '{}';
       return {
         result: normalizeScanResult(JSON.parse(pickJsonObject(content))),
@@ -159,7 +175,7 @@ ${params.sourceText.slice(0, MAX_SOURCE_CHARS)}`;
       { role: 'system', content: system },
       { role: 'user', content: user },
     ],
-  });
+  }, { timeout: LLM_TIMEOUT_MS, maxRetries: 0 });
   const content = completion.choices[0]?.message?.content ?? '{}';
   return {
     result: normalizeScanResult(JSON.parse(pickJsonObject(content))),
@@ -227,10 +243,13 @@ export async function scanResearchSource(
   }
 
   try {
-    const { result, model, provider } = await runScannerLLM({
-      bibliographicContext: buildBibliographicContext(input),
-      sourceText,
-    });
+    const startedAt = Date.now();
+    // title / authors / journal stay in the source language; only the text we wrote is checked
+    const { result, model, provider } = await withHebrewRetry(
+      (hint) => runScannerLLM({ bibliographicContext: buildBibliographicContext(input) + hint, sourceText }),
+      ({ result: r }) => [r.ai_summary, r.key_findings, r.practical_takeaway, r.limitations],
+      () => Date.now() - startedAt < 15_000
+    );
 
     if (!result.ai_summary || result.key_findings.length === 0) {
       return {
@@ -249,6 +268,7 @@ export async function scanResearchSource(
       ...result,
     };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : 'שגיאת סריקה', status: 500 };
+    console.error('[research-scan] failed', e);
+    return { ok: false, error: aiErrorHebrew(e, 'הסריקה נכשלה. אפשר לנסות שוב.'), status: 500 };
   }
 }

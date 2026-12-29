@@ -1,16 +1,17 @@
 import { forwardRef, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
 import { cn } from './cn';
 
+/** The field look, shared with fields that need their own markup (PasswordInput). */
+export const inputClass =
+  'min-h-12 w-full rounded-2xl bg-surface-sunken/80 px-4 text-base text-ink ring-1 ring-hairline placeholder:text-ink-faint ' +
+  'transition-shadow focus:outline-hidden focus:ring-2 focus:ring-primary-500/60 focus:shadow-[0_0_0_6px_rgba(16,185,129,0.12)]';
+
 /** Text input on a sunken well — never a white box. */
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...rest }, ref) {
   return (
     <input
       ref={ref}
-      className={cn(
-        'min-h-12 w-full rounded-2xl bg-surface-sunken/80 px-4 text-base text-ink ring-1 ring-hairline placeholder:text-ink-faint',
-        'transition-shadow focus:outline-hidden focus:ring-2 focus:ring-primary-500/60 focus:shadow-[0_0_0_6px_rgba(16,185,129,0.12)]',
-        className
-      )}
+      className={cn(inputClass, className)}
       {...rest}
     />
   );

@@ -16,7 +16,7 @@ export default function OpsMentorsPage() {
         eyebrow="אלמוג"
         title="הגדרות מנטורים"
         tone="violet"
-        description="תמונות פרופיל ל-CDN (WebP, דחיסה בדפדפן, מחיקת קובץ ישן בהחלפה) — אלמוג במסע, דולב בהרשמה."
+        description="תמונות הפרופיל של אלמוג (במסע) ושל דולב (בהרשמה)."
       />
 
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="בחירת מנטור">

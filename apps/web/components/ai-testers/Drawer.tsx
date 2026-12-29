@@ -29,6 +29,7 @@ export function Drawer({
   children,
 }: {
   open: boolean;
+  /** Must only close: the browser also fires `close` after `open` turned false, so a toggle here would reopen it. */
   onClose: () => void;
   title: string;
   leading?: ReactNode;

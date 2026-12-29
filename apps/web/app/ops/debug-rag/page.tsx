@@ -1,7 +1,11 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
+import { BrainCircuit } from 'lucide-react';
+import { OpsPageHeader } from '@/components/admin/OpsPageHeader';
 import { confirmDialog } from '@/components/shared/dialogs';
+import { Banner, Button, Card, CardTitle, Input, inputClass } from '@/components/ui';
+import { cn } from '@/lib/cn';
 
 type StatusPayload = {
   ok?: boolean;
@@ -9,211 +13,173 @@ type StatusPayload = {
   upstash_env_configured?: boolean;
   upstash_reachable?: boolean;
   upstash_error?: string;
+  system_env_configured?: boolean;
+  system_reachable?: boolean;
+  system_error?: string;
 };
+type SelfTestPayload = {
+  preview?: { extraction?: { facts?: { text: string }[]; model_error?: string }; query_probe?: { top_hits?: { id: string; text: string | null }[] } };
+  ingest_result?: { upserts?: { id: string; action: string; text: string }[]; skipped_reason?: string } | null;
+};
+type Failure = { title: string; hint?: string };
+
+const ACTION_LABEL: Record<string, string> = { inserted: 'זיכרון חדש', merged: 'אוחד עם זיכרון קיים', exact_refresh: 'כבר היה, רוענן' };
+const STEPS = [
+  ['חיבורים', 'בודקים שמפתח ה-AI ושני מאגרי הזיכרון עונים.'],
+  ['ניסיון בלי שמירה', 'רואים מה ה-AI בחר לזכור מהטקסט, ואילו זיכרונות דומים כבר קיימים. שיחת חולין לא אמורה להניב כלום.'],
+  ['ניסיון עם שמירה', 'שומר לזיכרון של החשבון המחובר. אותה עובדה פעמיים צריכה להתאחד, לא להיכפל.'],
+  ['בצ׳אט', 'שואלים את אלמוג משהו שקשור לעובדה שנשמרה, ורואים שהתשובה מתחשבת בה.'],
+] as const;
+
+/** JSON or a failure with the server's own explanation. A non-JSON error page never reaches the screen. */
+async function readJson<T>(res: Response): Promise<T> {
+  const j = (await res.json().catch(() => null)) as (T & { error?: string; hint?: string; code?: string }) | null;
+  if (res.ok && j) return j;
+  throw Object.assign(new Error(j?.error ?? `השרת החזיר שגיאה ${res.status}`), { hint: j?.hint, code: j?.code });
+}
+
+function StatusLine({ label, configured, ok, error }: { label: string; configured?: boolean; ok?: boolean; error?: string }) {
+  return (
+    <li className="flex flex-wrap items-baseline gap-x-2">
+      <span aria-hidden className={cn('size-2 rounded-full', ok ? 'bg-primary-600' : 'bg-coral-600')} />
+      <span className="text-ink">{label}</span>
+      <span className={ok ? 'text-ink-soft' : 'font-semibold text-coral-800'}>{ok ? 'תקין' : configured ? 'לא עונה' : 'לא מוגדר בשרת'}</span>
+      {error ? <bdi dir="ltr" className="basis-full break-words ps-4 text-xs text-ink-faint">{error}</bdi> : null}
+    </li>
+  );
+}
 
 export default function RagDebugPage() {
-  const [message, setMessage] = useState(
-    'קשה לי בסופי שבוע לאכול נכון. ביום שני בבוקר אני מתכנן הליכה חצי שעה.'
-  );
-  const [prodSecret, setProdSecret] = useState('');
+  const [message, setMessage] = useState('קשה לי בסופי שבוע לאכול נכון. ביום שני בבוקר אני מתכנן הליכה חצי שעה.');
+  const [secret, setSecret] = useState('');
+  const [needsSecret, setNeedsSecret] = useState(false);
   const [status, setStatus] = useState<StatusPayload | null>(null);
-  const [previewJson, setPreviewJson] = useState<string | null>(null);
-  const [writeJson, setWriteJson] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<SelfTestPayload | null>(null);
+  const [error, setError] = useState<Failure | null>(null);
   const [loading, setLoading] = useState<'idle' | 'status' | 'preview' | 'write'>('idle');
+  const busy = loading !== 'idle';
 
-  const checkConnection = useCallback(async () => {
+  const run = async (kind: 'status' | 'preview' | 'write', job: () => Promise<void>) => {
     setError(null);
-    setLoading('status');
+    setLoading(kind);
     try {
-      const res = await fetch('/api/v1/ai/rag-debug/status', { credentials: 'include' });
-      const j = (await res.json()) as StatusPayload & { error?: string };
-      if (!res.ok) throw new Error(j.error ?? `HTTP ${res.status}`);
-      setStatus(j);
+      await job();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setLoading('idle');
-    }
-  }, []);
-
-  const postSelfTest = async (write: boolean) => {
-    setError(null);
-    setLoading(write ? 'write' : 'preview');
-    try {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      const sec = prodSecret.trim();
-      if (sec) headers['x-rag-self-test-secret'] = sec;
-
-      const res = await fetch('/api/v1/ai/rag-self-test', {
-        method: 'POST',
-        credentials: 'include',
-        headers,
-        body: JSON.stringify({ message, write }),
-      });
-      const j = await res.json();
-      if (!res.ok) throw new Error(j.error ?? `HTTP ${res.status}`);
-      const formatted = JSON.stringify(j, null, 2);
-      if (write) {
-        setWriteJson(formatted);
-      } else {
-        setPreviewJson(formatted);
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      const f = e as Error & { hint?: string; code?: string };
+      if (f.code === 'secret_required') setNeedsSecret(true);
+      setError(f instanceof TypeError ? { title: 'אין תקשורת עם השרת', hint: 'אפשר לנסות שוב.' } : { title: f.message, hint: f.hint });
     } finally {
       setLoading('idle');
     }
   };
 
-  const busy = loading !== 'idle';
+  const checkConnection = () => run('status', async () => {
+    setStatus(null);
+    setStatus(await readJson<StatusPayload>(await fetch('/api/v1/ai/rag-debug/status', { credentials: 'include', cache: 'no-store' })));
+  });
+
+  const selfTest = (write: boolean) => run(write ? 'write' : 'preview', async () => {
+    setResult(null);
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (secret.trim()) headers['x-rag-self-test-secret'] = secret.trim();
+    setResult(await readJson<SelfTestPayload>(await fetch('/api/v1/ai/rag-self-test', {
+      method: 'POST',
+      credentials: 'include',
+      headers,
+      body: JSON.stringify({ message, write }),
+    })));
+  });
+
+  const modelError = result?.preview?.extraction?.model_error ?? (result?.ingest_result?.skipped_reason === 'model_error' ? 'model_error' : undefined);
+  const facts = result?.preview?.extraction?.facts ?? [];
+  const hits = result?.preview?.query_probe?.top_hits ?? [];
+  const saved = result?.ingest_result?.upserts ?? [];
 
   return (
-    <div dir="rtl" className="mx-auto max-w-2xl px-4 py-8 text-start">
-      <h1 className="mb-2 text-xl font-semibold text-ink-900">בדיקת זיכרון RAG</h1>
-      <p className="mb-6 text-sm leading-relaxed text-ink-600">
-        כאן רואים מה המערכת <strong>מחלצת</strong> מהטקסט (Llama Scout), אילו וקטורים דומים נמצאו ב-Upstash,
-        ומה קורה אם מפעילים כתיבה. התחברות חובה (עמוד זה בתוך האפליקציה המשוחזרת).
-      </p>
+    <div className="mx-auto max-w-2xl space-y-5 text-start">
+      <OpsPageHeader icon={BrainCircuit} title="בדיקת הזיכרון של אלמוג" description="כותבים משפט כמו שמשתמש היה כותב, ורואים מה אלמוג יזכור ממנו." />
 
-      <section className="mb-8 rounded-xl border border-ink-200 bg-background-card p-4 shadow-xs">
-        <h2 className="mb-2 font-medium text-ink-800">איך לוודא שזה עובד</h2>
-        <ol className="list-decimal ps-5 text-sm leading-relaxed text-ink-700 space-y-3">
-          <li>
-            <strong>חיבור</strong> — «בדיקת חיבור»: OpenRouter + Upstash = כן. בלי זה אין embedding/וקטורים.
-          </li>
-          <li>
-            <strong>חילוץ JSON (Llama)</strong> — «חילוץ בלבד»: ב־
-            <code className="rounded bg-ink-100 px-1 text-xs">preview.extraction.facts</code> אמורות להופיע
-            עובדות עם <code className="rounded bg-ink-100 px-1 text-xs">category</code> ו־
-            <code className="rounded bg-ink-100 px-1 text-xs">text</code>. אם המערך ריק — או שאין תוכן לליווי,
-            או שהפרסור נכשל (אז גם <code className="rounded bg-ink-100 px-1 text-xs">raw_model_text</code> יעזור לבדוק).
-          </li>
-          <li>
-            <strong>שליפה מ-Upstash</strong> — ב־
-            <code className="rounded bg-ink-100 px-1 text-xs">preview.query_probe.top_hits</code> אמורים להופיע
-            עד 3 פריטים רלוונטיים למשתמש המחובר (מסוננים לפי userId).
-          </li>
-          <li>
-            <strong>כתיבה ומיזוג</strong> — «חילוץ + כתיבה»: ב־
-            <code className="rounded bg-ink-100 px-1 text-xs">ingest_result.upserts</code> חפש{' '}
-            <code className="rounded bg-ink-100 px-1 text-xs">inserted</code>,{' '}
-            <code className="rounded bg-ink-100 px-1 text-xs">merged</code>,{' '}
-            <code className="rounded bg-ink-100 px-1 text-xs">exact_refresh</code> — כך נמנעות כפילויות במסד.
-          </li>
-          <li>
-            <strong>סוף־לסוף בצ&apos;אט</strong> — אחרי כתיבה, שלח בצ&apos;אט שאלה שקשורה לעובדה ששמרת; בתשובה אמור להופיע
-            רמז מהזיכרון (בלי שהמנטור אומר ש&quot;שמר&quot;).
-          </li>
-          <li>
-            אם ב-Vercel מוגדר <code className="rounded bg-ink-100 px-1 text-xs">RAG_SELF_TEST_SECRET</code> — הזן כאן;
-            אחרת מספיק session.
-          </li>
-        </ol>
-      </section>
+      <Card>
+        <details>
+          <summary className="cursor-pointer py-2.5 text-[15px] font-bold text-ink">איך בודקים שהכול עובד</summary>
+          <ol className="mt-2 list-decimal space-y-2 ps-5 text-sm leading-relaxed text-ink-soft">
+            {STEPS.map(([title, text]) => <li key={title}><strong className="text-ink">{title}: </strong>{text}</li>)}
+          </ol>
+        </details>
+      </Card>
 
-      <div className="space-y-4">
-        <div>
-          <label htmlFor="rag-test-message" className="mb-1 block text-sm font-medium text-ink-700">
-            טקסט לבדיקה
+      <Card className="space-y-4">
+        <label className="block text-sm font-bold text-ink">
+          משפט לבדיקה
+          <textarea className={cn(inputClass, 'mt-1.5 py-3 font-normal')} rows={4} value={message} maxLength={4000} onChange={(e) => setMessage(e.target.value)} disabled={busy} />
+        </label>
+        {needsSecret ? (
+          <label className="block text-sm font-bold text-ink">
+            קוד בדיקה
+            <Input type="password" dir="ltr" className="mt-1.5 font-normal" value={secret} onChange={(e) => setSecret(e.target.value)} disabled={busy} autoComplete="off" />
           </label>
-          <textarea
-            id="rag-test-message"
-            className="min-h-[120px] w-full rounded-lg border border-ink-300 bg-background-card p-3 text-sm text-ink-900 placeholder:text-ink-500 focus:border-primary-600 focus:outline-hidden focus:ring-1 focus:ring-primary-600"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            disabled={busy}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="rag-prod-secret" className="mb-1 block text-sm font-medium text-ink-700">
-            סוד בדיקה ב-production (אופציונלי)
-          </label>
-          <input
-            id="rag-prod-secret"
-            type="password"
-            className="w-full rounded-lg border border-ink-300 bg-background-card p-2 text-sm text-ink-900 focus:border-primary-600 focus:outline-hidden focus:ring-1 focus:ring-primary-600"
-            value={prodSecret}
-            onChange={(e) => setProdSecret(e.target.value)}
-            placeholder="RAG_SELF_TEST_SECRET — רק אם צריך"
-            disabled={busy}
-            autoComplete="off"
-          />
-        </div>
-
+        ) : null}
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            className="rounded-lg bg-primary-700 px-4 py-2 text-sm font-medium text-on-dark hover:bg-primary-800 disabled:opacity-50"
-            disabled={busy}
-            onClick={() => void checkConnection()}
-          >
-            {loading === 'status' ? 'בודק…' : 'בדיקת חיבור'}
-          </button>
-          <button
-            type="button"
-            className="rounded-lg border border-ink-300 bg-background-card px-4 py-2 text-sm font-medium text-ink-800 hover:bg-ink-50 disabled:opacity-50"
-            disabled={busy || !message.trim()}
-            onClick={() => void postSelfTest(false)}
-          >
-            {loading === 'preview' ? 'שולח…' : 'חילוץ בלבד (ללא כתיבה)'}
-          </button>
-          <button
-            type="button"
-            className="rounded-lg border border-accent-600 bg-accent-50 px-4 py-2 text-sm font-medium text-accent-900 hover:bg-accent-100 disabled:opacity-50"
+          <Button loading={loading === 'preview'} disabled={busy || !message.trim()} onClick={() => void selfTest(false)}>לנסות בלי לשמור</Button>
+          <Button
+            variant="secondary"
+            loading={loading === 'write'}
             disabled={busy || !message.trim()}
             onClick={async () => {
-              if (!(await confirmDialog({ title: 'לכתוב וקטורים ל-Upstash עבור המשתמש המחובר?', tone: 'warning', confirmLabel: 'כתוב' }))) return;
-              void postSelfTest(true);
+              if (await confirmDialog({ title: 'לשמור לזיכרון?', message: 'מה שיימצא יישמר בזיכרון של החשבון המחובר, ואלמוג ישתמש בו בשיחות.', tone: 'warning', confirmLabel: 'שמירה', cancelLabel: 'ביטול' })) void selfTest(true);
             }}
           >
-            {loading === 'write' ? 'כותב…' : 'חילוץ + כתיבה ל-Upstash'}
-          </button>
+            לנסות ולשמור
+          </Button>
+          <Button variant="ghost" loading={loading === 'status'} disabled={busy} onClick={() => void checkConnection()}>בדיקת חיבורים</Button>
         </div>
+      </Card>
 
-        {error ? (
-          <div className="rounded-lg border border-hairline border-s-4 border-s-coral-600 bg-surface/85 p-3 text-sm text-coral-800">{error}</div>
-        ) : null}
+      {error ? <Banner tone="danger" title={error.title}>{error.hint}</Banner> : null}
 
-        {status ? (
-          <div className="rounded-lg border border-ink-200 bg-ink-50 p-3 text-sm">
-            <p className="font-medium text-ink-800">סטטוס חיבור</p>
-            <ul className="mt-2 space-y-1 text-ink-700">
-              <li>OpenRouter (מפתח מוגדר): {status.openrouter_key_configured ? 'כן' : 'לא'}</li>
-              <li>Upstash (משתני סביבה): {status.upstash_env_configured ? 'כן' : 'לא'}</li>
-              <li>Upstash (רשת): {status.upstash_reachable ? 'כן' : 'לא'}</li>
-              {status.upstash_error ? (
-                <li className="text-coral-800">שגיאה: {status.upstash_error}</li>
-              ) : null}
-              <li className="pt-1 font-medium">
-                סה״כ:{' '}
-                <span className={status.ok ? 'text-primary-800' : 'text-accent-800'}>
-                  {status.ok ? 'מוכן לחילוץ' : 'חסר משהו — תקן env והרץ שוב'}
-                </span>
-              </li>
-            </ul>
-          </div>
-        ) : null}
+      {status ? (
+        <Card>
+          <CardTitle>{status.ok ? 'הכול מחובר' : 'יש חיבור שלא עובד'}</CardTitle>
+          <ul className="mt-3 space-y-2 text-sm">
+            <StatusLine label="מפתח ה-AI" configured={status.openrouter_key_configured} ok={status.openrouter_key_configured} />
+            <StatusLine label="זיכרון המשתמשים" configured={status.upstash_env_configured} ok={status.upstash_reachable} error={status.upstash_error} />
+            <StatusLine label="הידע של אלמוג" configured={status.system_env_configured} ok={status.system_reachable} error={status.system_error} />
+          </ul>
+        </Card>
+      ) : null}
 
-        {previewJson ? (
-          <div>
-            <p className="mb-1 text-sm font-medium text-ink-700">תוצאת חילוץ (preview)</p>
-            <pre className="max-h-[320px] overflow-auto rounded-lg border border-ink-200 bg-ink-900 p-3 text-xs text-primary-100">
-              {previewJson}
-            </pre>
-          </div>
-        ) : null}
-
-        {writeJson ? (
-          <div>
-            <p className="mb-1 text-sm font-medium text-ink-700">תוצאה אחרי כתיבה</p>
-            <pre className="max-h-[320px] overflow-auto rounded-lg border border-accent-200 bg-ink-900 p-3 text-xs text-accent-100">
-              {writeJson}
-            </pre>
-          </div>
-        ) : null}
-      </div>
+      {result ? (
+        <Card className="space-y-4 text-sm">
+          {modelError ? (
+            <Banner tone="danger" title="ה-AI לא ענה, אז לא נבדק כלום">זו תקלה בשירות, לא משפט ריק מתוכן. <bdi dir="ltr">{modelError}</bdi></Banner>
+          ) : (
+            <section>
+              <CardTitle>{facts.length ? 'מה אלמוג יזכור' : 'אין כאן מה לזכור'}</CardTitle>
+              {facts.length ? (
+                <ul className="mt-2 list-disc space-y-1 ps-5 text-ink">{facts.map((f) => <li key={f.text}>{f.text}</li>)}</ul>
+              ) : (
+                <p className="mt-1 text-ink-soft">ה-AI קרא את המשפט ולא מצא בו הרגל, קושי או תובנה שכדאי לשמור.</p>
+              )}
+            </section>
+          )}
+          {saved.length ? (
+            <section>
+              <p className="font-bold text-ink">מה נשמר</p>
+              <ul className="mt-1 space-y-1 text-ink-soft">{saved.map((u) => <li key={u.id}><strong className="text-ink">{ACTION_LABEL[u.action] ?? u.action}: </strong>{u.text}</li>)}</ul>
+            </section>
+          ) : null}
+          {hits.length ? (
+            <section>
+              <p className="font-bold text-ink">זיכרונות קרובים שכבר קיימים</p>
+              <ul className="mt-1 list-disc space-y-1 ps-5 text-ink-soft">{hits.map((h) => <li key={h.id}>{h.text ?? 'בלי טקסט'}</li>)}</ul>
+            </section>
+          ) : null}
+          <details>
+            <summary className="cursor-pointer py-2.5 text-ink-soft">התשובה המלאה למפתחים</summary>
+            <pre dir="ltr" className="max-h-80 overflow-auto rounded-xl bg-forest-950 p-3 text-start text-xs text-on-dark">{JSON.stringify(result, null, 2)}</pre>
+          </details>
+        </Card>
+      ) : null}
     </div>
   );
 }

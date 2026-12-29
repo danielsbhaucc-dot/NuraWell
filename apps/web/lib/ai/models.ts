@@ -38,8 +38,13 @@ export const MODEL_DEFAULTS = {
   backgroundLight: { slug: 'openai/gpt-oss-20b', env: 'GROQ_BACKGROUND_MODEL' },
   /** memory reconcile on session close (was the retired openai/gpt-4o-mini) */
   memoryReconcile: { slug: 'openai/gpt-5-mini', env: 'MEMORY_RECONCILE_MODEL' },
+  /** Gideon, the ops AI (lib/ceo/llm.ts): everyday turns / analysis, content and digests */
+  gideonChat: { slug: 'openai/gpt-5.4-mini', env: 'CEO_CHAT_MODEL' },
+  gideonStrong: { slug: 'openai/gpt-5.4-mini', env: 'CEO_STRONG_MODEL' },
   critical: { slug: 'openai/gpt-5', env: null },
   replyQc: { slug: 'google/gemini-3.1-flash-lite', env: null },
+  /** Hebrew alt text from an image (needs a model that reads images) */
+  altText: { slug: 'google/gemini-3.1-flash-lite', env: 'AI_ALT_TEXT_MODEL' },
   embedding: { slug: 'openai/text-embedding-3-small', env: null },
 } as const satisfies Record<string, { slug: string; env: string | null }>;
 
