@@ -20,7 +20,7 @@ describe('voice spending (ElevenLabs)', () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://db.test');
     vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'test-key');
     vi.stubGlobal('fetch', (url: string, init: { body: string }) => {
-      if (url.includes('api.elevenlabs.io')) return Promise.resolve(new Response('mp3', { status: voiceStatus, headers: voiceHeaders }));
+      if (url.startsWith('https://api.elevenlabs.io/')) return Promise.resolve(new Response('mp3', { status: voiceStatus, headers: voiceHeaders }));
       rows.push(JSON.parse(init.body) as Row);
       return Promise.resolve(new Response(null, { status: 201 }));
     });
