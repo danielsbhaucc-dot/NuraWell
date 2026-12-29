@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Finds a newer version of each model in lib/ai/models.ts, inside the same family and never at a higher price.
+ * Finds a newer version of each model in apps/web/lib/ai/models.ts, inside the same family and never at a higher price.
  *
  *   node scripts/model-updates.mjs            report only (Hebrew markdown)
- *   node scripts/model-updates.mjs --write    also write the updates into lib/ai/models.ts
+ *   node scripts/model-updates.mjs --write    also write the updates into apps/web/lib/ai/models.ts
  *
  * .github/workflows/model-updates.yml runs it every week. Slugs that start with `~` always point to the newest
  * version by themselves (OpenRouter alias) and are skipped. No API key needed; sends no user data.
@@ -93,7 +93,7 @@ export function report({ updates, pricier, retiring }) {
 }
 
 async function main() {
-  const file = join(dirname(fileURLToPath(import.meta.url)), '..', 'lib', 'ai', 'models.ts');
+  const file = join(dirname(fileURLToPath(import.meta.url)), '..', 'apps', 'web', 'lib', 'ai', 'models.ts');
   const src = readFileSync(file, 'utf8');
   const res = await fetch('https://openrouter.ai/api/v1/models', {
     headers: { 'User-Agent': 'model-slug-check/1' },

@@ -4,7 +4,7 @@
  * Every slug lives here once, with its env override. Swapping a model = one env var or one line.
  * `node scripts/check-model-slugs.mjs` validates the defaults (and any set overrides) against
  * GET https://openrouter.ai/api/v1/models — run it before a deploy that touches models.
- * `scripts/model-updates.mjs` runs every week and proposes newer versions of the same family at the same price or less.
+ * `scripts/model-updates.mjs` (repo root) runs every week and proposes newer versions of the same family at the same price or less.
  *
  * The chat writer fleet keeps its own per-writer env vars (lib/ai/chat-writer-fleet.ts) but reads its
  * defaults from here. Groq-lane ids (`AI_MODELS` in lib/ai/client.ts) are mirrored here for the check.

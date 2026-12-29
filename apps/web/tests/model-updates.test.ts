@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
-import { applyUpdates, parseSlug, planUpdates, readEntries, report } from '../scripts/model-updates.mjs';
+import { applyUpdates, parseSlug, planUpdates, readEntries, report } from '../../../scripts/model-updates.mjs';
 import { adaptGroqChatBody } from '@/lib/ai/groq-compat';
 import { resolveModelPricing } from '@/lib/admin/cost-model';
 
