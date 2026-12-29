@@ -24,6 +24,7 @@ export interface ModelPricing {
  */
 const PRICING_TABLE: Array<{ match: RegExp; price: ModelPricing }> = [
   // Claude — Sonnet 5 לפני 4.x; cache write = 1h (×2 input)
+  { match: /claude[-.]?sonnet[-.]?5[.-]\d(?!\d)/i, price: { input: 2, cachedInput: 0.1, cacheWrite: 4, output: 10 } },
   {
     match: /claude[-.]?sonnet[-.]?5(?!\d)/i,
     price: { input: 2, cachedInput: 0.2, cacheWrite: 4, output: 10 },
@@ -46,6 +47,7 @@ const PRICING_TABLE: Array<{ match: RegExp; price: ModelPricing }> = [
   { match: /gpt-4o/i, price: { input: 2.5, cachedInput: 1.25, cacheWrite: 2.5, output: 10 } },
   { match: /gemini.*flash/i, price: { input: 0.375, cachedInput: 0.0375, cacheWrite: 0.375, output: 1.875 } },
   { match: /qwen/i, price: { input: 0.15, cachedInput: 0.15, cacheWrite: 0.15, output: 0.6 } },
+  { match: /grok-4\.7/i, price: { input: 2, cachedInput: 0.5, cacheWrite: 2, output: 6 } },
   { match: /grok-4\.5|grok 4\.5/i, price: { input: 2, cachedInput: 0.3, cacheWrite: 2, output: 6 } },
   { match: /kimi/i, price: { input: 0.15, cachedInput: 0.15, cacheWrite: 0.15, output: 0.6 } },
   // Llama 4 — Maverick (OpenRouter כותב/נתב) לפני Scout

@@ -85,6 +85,10 @@ const COST_WINDOWS = [
 
 function shortModelName(model: string): string {
   const slug = model.split('/').pop() ?? model;
+  if (/claude-sonnet-5\.5/i.test(slug)) return 'Claude Sonnet 5.5';
+  if (/gpt-6\.1-terra/i.test(slug)) return 'GPT-6.1 Terra';
+  if (/gpt-6-luna/i.test(slug)) return 'GPT-6 Luna';
+  if (/grok-4\.7/i.test(slug)) return 'Grok 4.7';
   if (/claude-sonnet-5/i.test(slug)) return 'Claude Sonnet 5';
   if (/gpt-5\.6-terra/i.test(slug)) return 'GPT-5.6 Terra';
   if (/gpt-5\.6-luna/i.test(slug)) return 'GPT-5.6 Luna';

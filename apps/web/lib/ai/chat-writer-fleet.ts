@@ -102,7 +102,7 @@ export function resolveChatSafetyNetModel(envValue?: string): string {
 }
 
 export function isGpt5FamilySlug(slug: string): boolean {
-  return /gpt-5/i.test(slug);
+  return /gpt-([5-9]|\d{2})(?!\d|o)/i.test(slug);
 }
 
 /** Trivial-only lane (thanks / 👍 / short ack): cheapest model with natural Hebrew. */

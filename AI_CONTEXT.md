@@ -14,7 +14,7 @@
 - Route: `apps/web/app/api/v1/ai/chat/route.ts` (עודכן 2026-12-11)
   - `runtime = 'nodejs'`
   - writer: SSE ישיר ל-OpenRouter דרך `meteredFetch` (`lib/ai/chat-pipeline/writer-stream.ts`); תור עם כלי זיכרון: `streamText` (`lib/ai/memory-recall/stream-with-tools.ts`)
-  - כותב ברירת מחדל: `openai/gpt-5.6-terra`; צי: terra / claude5 / grok / llama4 (=`openai/gpt-5.6-luna`); safety net: `x-ai/grok-4.5`
+  - כותב ברירת מחדל: `openai/gpt-6.1-terra`; צי: terra / claude5 / grok / llama4 (=`openai/gpt-6-luna`); safety net: `x-ai/grok-4.7`
   - לכל היותר ניסיון חוזר אחד + fallback אחד; תשובה ריקה → retry קצר אחד שמוזרם ללקוח
   - שמירה: `persist-turn.ts` — פעם אחת לתור, גם בשגיאה/ביטול/timeout (טקסט חלקי מסומן `interrupted`)
   - slugs: `lib/ai/models.ts` (env overrides); `AI_CHAT_CONTEXT_ROUTER=heuristic` מדלג על router ה-LLM

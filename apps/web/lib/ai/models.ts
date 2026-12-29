@@ -14,11 +14,11 @@ export type ModelKey = keyof typeof MODEL_DEFAULTS;
 /** default slug + the env var that overrides it (null = no override) */
 export const MODEL_DEFAULTS = {
   /** chat writers (routing: lib/ai/routing-v3.ts, fleet: lib/ai/chat-writer-fleet.ts) */
-  chatWriterTerra: { slug: 'openai/gpt-5.6-terra', env: 'AI_CHAT_WRITER_TERRA' },
-  chatWriterClaude: { slug: 'anthropic/claude-sonnet-5', env: 'AI_CHAT_WRITER_CLAUDE5' },
-  chatWriterGrok: { slug: 'x-ai/grok-4.5', env: 'AI_CHAT_WRITER_GROK' },
+  chatWriterTerra: { slug: 'openai/gpt-6.1-terra', env: 'AI_CHAT_WRITER_TERRA' },
+  chatWriterClaude: { slug: 'anthropic/claude-sonnet-5.5', env: 'AI_CHAT_WRITER_CLAUDE5' },
+  chatWriterGrok: { slug: 'x-ai/grok-4.7', env: 'AI_CHAT_WRITER_GROK' },
   /** everyday / cheap lane, test accounts, trivial turns, soft-cap lane, context condenser */
-  chatWriterEveryday: { slug: 'openai/gpt-5.6-luna', env: 'AI_CHAT_WRITER_LLAMA4' },
+  chatWriterEveryday: { slug: 'openai/gpt-6-luna', env: 'AI_CHAT_WRITER_LLAMA4' },
   chatHaiku: { slug: 'anthropic/claude-haiku-5.5', env: 'AI_CHAT_WRITER_HAIKU' },
   /** lane classifier for every chat turn (lib/ai/almog-lanes.ts): fast, cheap, good Hebrew (~0.5s, ~25 output tokens) */
   /**
