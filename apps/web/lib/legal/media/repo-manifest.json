@@ -154,12 +154,12 @@
    "subject": "feat(ai): Almog mentor, lesson feedback, streaming chat, and docs"
   },
   "last_commit": {
-   "sha": "1adbcd90825e79437f7d6c12740ecb681474d605",
-   "date": "2026-12-19T21:34:08+02:00",
+   "sha": "4636e66d95e4e54a3120ca59ea0b0d6f8cad7033",
+   "date": "2026-12-29T18:11:57+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "אלמוג: הקשר במקביל למסווג, לוח ניתוב ב-Ops, לימוד שמות וסטי בדיקה (#541)"
+   "subject": "Ops console redesign, login polish and AI reliability fixes (#564)"
   },
-  "commits": 127
+  "commits": 128
  },
  {
   "asset_key": "inline:apps/web/components/ai/DeletedMessageBubble.tsx#0",
@@ -264,12 +264,12 @@
    "subject": "Force sync local code to GitHub"
   },
   "last_commit": {
-   "sha": "0b846d4040a474a094fd732a74e7b923c8435590",
-   "date": "2026-12-26T21:59:21+02:00",
+   "sha": "4636e66d95e4e54a3120ca59ea0b0d6f8cad7033",
+   "date": "2026-12-29T18:11:57+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Member screens: one hierarchy with home, less scrolling, drawers and carousels (#561)"
+   "subject": "Ops console redesign, login polish and AI reliability fixes (#564)"
   },
-  "commits": 46
+  "commits": 47
  },
  {
   "asset_key": "inline:apps/web/components/journey/SummarySection.tsx#0",
@@ -291,12 +291,12 @@
    "subject": "Force sync local code to GitHub"
   },
   "last_commit": {
-   "sha": "0b846d4040a474a094fd732a74e7b923c8435590",
-   "date": "2026-12-26T21:59:21+02:00",
+   "sha": "4636e66d95e4e54a3120ca59ea0b0d6f8cad7033",
+   "date": "2026-12-29T18:11:57+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Member screens: one hierarchy with home, less scrolling, drawers and carousels (#561)"
+   "subject": "Ops console redesign, login polish and AI reliability fixes (#564)"
   },
-  "commits": 33
+  "commits": 34
  },
  {
   "asset_key": "inline:apps/web/components/legal/cookies/CookieNotice.tsx#0",
@@ -393,9 +393,19 @@
    "components/onboarding/LoginScene.tsx",
    "components/onboarding/AuthShell.tsx"
   ],
-  "first_commit": null,
-  "last_commit": null,
-  "commits": 0
+  "first_commit": {
+   "sha": "4636e66d95e4e54a3120ca59ea0b0d6f8cad7033",
+   "date": "2026-12-29T18:11:57+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "Ops console redesign, login polish and AI reliability fixes (#564)"
+  },
+  "last_commit": {
+   "sha": "4636e66d95e4e54a3120ca59ea0b0d6f8cad7033",
+   "date": "2026-12-29T18:11:57+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "Ops console redesign, login polish and AI reliability fixes (#564)"
+  },
+  "commits": 1
  },
  {
   "asset_key": "inline:apps/web/components/plans/PlanMap.tsx#0",
@@ -508,21 +518,20 @@
   "commits": 1
  },
  {
-  "asset_key": "inline:apps/web/components/ui/ErrorState.tsx#0",
+  "asset_key": "inline:apps/web/components/ui/ErrorPage.tsx#0",
   "origin": "inline",
   "kind": "icon",
-  "path": "apps/web/components/ui/ErrorState.tsx",
-  "title": "ErrorState · SVG 1",
+  "path": "apps/web/components/ui/ErrorPage.tsx",
+  "title": "ErrorPage · SVG 1",
   "mime": "image/svg+xml",
   "sha256": "80ffdb70a25cce346975702e98afef92213e19aeef5a1be26ff989b9b815d189",
   "content_b64": "PHN2ZyBhcmlhLWhpZGRlbiB2aWV3Qm94PSIwIDAgMzIwIDMwMCIgY2xhc3NOYW1lPSJteC1hdXRvIGgtYXV0byB3LWZ1bGwgbWF4LXctbWQiIGZpbGw9Im5vbmUiIHN0cm9rZUxpbmVjYXA9InJvdW5kIiBzdHJva2VXaWR0aD0iNCI+CiAgICAgIDxwYXRoIGQ9Ik0yMTQgMEMyMTQgNDAgMjYyIDQ0IDI2MiA4NFMxNTAgMTI0IDEzMiAxNjAiIGNsYXNzTmFtZT0ic3Ryb2tlLW9uLWRhcmstY3JlYW0iIC8+CiAgICAgIDxwYXRoIGQ9Ik0xMTIgMjA4QzEwMCAyNDQgMTkwIDIzNiAyMDYgMzAwIiBjbGFzc05hbWU9InN0cm9rZS1vbi1kYXJrLWNyZWFtLzQwIiBzdHJva2VEYXNoYXJyYXk9IjIgMTIiIC8+CiAgICAgIDxjaXJjbGUgY3g9IjI2MiIgY3k9Ijg0IiByPSIyMCIgY2xhc3NOYW1lPSJmaWxsLW9uLWRhcmstY3JlYW0iIC8+CiAgICAgIDxwYXRoIGQ9Im0yNTMgODQgNiA3IDEyLTEzIiBjbGFzc05hbWU9InN0cm9rZS1oZWFkZXItZnJvbSIgLz4KICAgICAgPGNpcmNsZSBjeD0iMTIyIiBjeT0iMTg0IiByPSI0MCIgY2xhc3NOYW1lPSJmaWxsLWFjY2VudC0zMDAvMTUgbW90aW9uLXNhZmU6YW5pbWF0ZS1wdWxzZSIgLz4KICAgICAgPGNpcmNsZSBjeD0iMTIyIiBjeT0iMTg0IiByPSIyNCIgY2xhc3NOYW1lPSJmaWxsLWhlYWRlci1mcm9tIHN0cm9rZS1hY2NlbnQtMzAwIiAvPgogICAgICA8cGF0aCBkPSJNMTIyIDE3NHYxMU0xMjIgMTk0aC4wMSIgY2xhc3NOYW1lPSJzdHJva2UtYWNjZW50LTMwMCIgLz4KICAgIDwvc3ZnPg==",
   "usages": [
-   "components/ui/ErrorState.tsx",
+   "components/ui/ErrorPage.tsx",
    "app/(auth)/error.tsx",
    "app/(dashboard)/error.tsx",
    "app/challenge/error.tsx",
    "app/error.tsx",
-   "app/ops/error.tsx",
    "app/v2/error.tsx",
    "components/ui/index.ts"
   ],
@@ -533,12 +542,12 @@
    "subject": "feat(ui): UI kit (Button, Card, Sheet/Dialog, EmptyState, ErrorState, Skeleton); error.tsx + loading.tsx per route group; logical RTL classes codemod (visual-preserving, LTR blocks excluded) (#74)"
   },
   "last_commit": {
-   "sha": "a9626c3e9b2a4e9c3da118de9304f47336785152",
-   "date": "2026-12-29T20:20:35+02:00",
+   "sha": "6171f17882c7a3d4dcebae30a4fa137400c28adb",
+   "date": "2026-12-29T20:53:01+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Content engine: researched lessons with checked facts, action plan page, media rights"
+   "subject": "Full-page error screen is its own component; panels keep ErrorState"
   },
-  "commits": 2
+  "commits": 3
  },
  {
   "asset_key": "library:lucide-react",
