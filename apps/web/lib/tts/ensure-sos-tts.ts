@@ -138,7 +138,7 @@ export async function ensureSosTts(params: {
     return { ...base, cached: true };
   }
 
-  const buffer = await synthesizeQuestionSpeech(normalized);
+  const buffer = await synthesizeQuestionSpeech(normalized, 'tts_sos');
 
   // מניעת כפילות אם בקשה מקבילה סיימה לפנינו
   if (await r2AudioExists(objectKey)) {

@@ -99,6 +99,7 @@ async function record(row: Record<string, unknown>) {
 /**
  * For calls that bypass meteredFetch (OpenRouter Batch API): record the usage a batch result carries,
  * so batch jobs (periodic chat summaries) show up in ai_usage_events instead of looking like they never ran.
+ * Voice calls use it too: `model` starts with `elevenlabs/` and prompt_tokens holds characters.
  */
 export async function recordBatchUsage(params: {
   feature: string;
