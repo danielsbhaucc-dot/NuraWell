@@ -7,6 +7,7 @@ import {
 } from '@/lib/module-api/reminders/lib-ai-almog-commitments-intervention-engine';
 import { normalizeFrictionCategory, normalizeStrategyType, type FrictionCategory, type StrategyType } from '@/lib/module-api/reminders/lib-ai-almog-commitments-friction';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
+import { loadNotifySafety } from '@/lib/module-api/notifications/lib-notifications-notify-safety';
 import type { SosIntervention } from './sos';
 import { buildSosInterventionFromPivot, pickSosFallback, withTimeout } from './sos';
 
@@ -497,7 +498,7 @@ export async function executeSosFlow(params: {
   const isPivot = failedTypes.length > 0 || Boolean(params.pivotFromLabel);
 
   // everything independent of the answer runs together; the blocker row does not need the model's text
-  const [linkable, memoryRes, profileRes, blockerId] = await Promise.all([
+  const [linkable, memoryRes, profileRes, blockerId, safety] = await Promise.all([
     getLinkableActiveTasks(params.admin, params.userId),
     params.admin
       .from('almog_interventions')
@@ -507,6 +508,7 @@ export async function executeSosFlow(params: {
       .limit(MEMORY_ROWS),
     params.admin.from('profiles').select('gender, full_name').eq('id', params.userId).maybeSingle().then(decProfileResult(params.userId)),
     ensureSosBlocker({ admin: params.admin, userId: params.userId, focusTask: params.focusTask, trigger: category, nowIso: params.nowIso }),
+    loadNotifySafety(params.admin, params.userId),
   ]);
   const { activeTasks, originalTaskTitle } = buildActiveTaskRefs(params.focusTask, linkable);
   const rows = (memoryRes.data ?? []) as SosInterventionRow[];
@@ -538,6 +540,7 @@ export async function executeSosFlow(params: {
           failedStrategyTypes: failedTypes,
           pivotFromStrategy: params.pivotFromLabel ?? null,
           userGender,
+          safety,
           userWords: params.note || null,
           liveContext: liveContext({ firstName, now: new Date(params.nowIso), rows }),
         })

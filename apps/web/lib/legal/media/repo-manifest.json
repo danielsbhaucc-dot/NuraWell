@@ -154,12 +154,12 @@
    "subject": "feat(ai): Almog mentor, lesson feedback, streaming chat, and docs"
   },
   "last_commit": {
-   "sha": "1adbcd90825e79437f7d6c12740ecb681474d605",
-   "date": "2026-12-19T21:34:08+02:00",
+   "sha": "aee46d922312829320119a76526dc61b69508999",
+   "date": "2026-12-29T15:18:44+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "אלמוג: הקשר במקביל למסווג, לוח ניתוב ב-Ops, לימוד שמות וסטי בדיקה (#541)"
+   "subject": "Ops console redesign and AI reliability fixes"
   },
-  "commits": 127
+  "commits": 128
  },
  {
   "asset_key": "inline:apps/web/components/ai/DeletedMessageBubble.tsx#0",
@@ -264,12 +264,12 @@
    "subject": "Force sync local code to GitHub"
   },
   "last_commit": {
-   "sha": "0b846d4040a474a094fd732a74e7b923c8435590",
-   "date": "2026-12-26T21:59:21+02:00",
+   "sha": "aee46d922312829320119a76526dc61b69508999",
+   "date": "2026-12-29T15:18:44+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Member screens: one hierarchy with home, less scrolling, drawers and carousels (#561)"
+   "subject": "Ops console redesign and AI reliability fixes"
   },
-  "commits": 46
+  "commits": 47
  },
  {
   "asset_key": "inline:apps/web/components/journey/SummarySection.tsx#0",
@@ -291,12 +291,12 @@
    "subject": "Force sync local code to GitHub"
   },
   "last_commit": {
-   "sha": "0b846d4040a474a094fd732a74e7b923c8435590",
-   "date": "2026-12-26T21:59:21+02:00",
+   "sha": "aee46d922312829320119a76526dc61b69508999",
+   "date": "2026-12-29T15:18:44+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Member screens: one hierarchy with home, less scrolling, drawers and carousels (#561)"
+   "subject": "Ops console redesign and AI reliability fixes"
   },
-  "commits": 33
+  "commits": 34
  },
  {
   "asset_key": "inline:apps/web/components/legal/cookies/CookieNotice.tsx#0",
