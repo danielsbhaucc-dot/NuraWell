@@ -44,7 +44,10 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'מקור תמונה לא מאושר' }, { status: 400 });
   }
 
-  const safeTarget = new URL(`${target.pathname}${target.search}`, origin);
+  // set the parts one by one: resolving "//host/x" against the origin would switch to that other host
+  const safeTarget = new URL(origin);
+  safeTarget.pathname = target.pathname;
+  safeTarget.search = target.search;
   // codeql[js/request-forgery]: safeTarget is constrained to an explicit allowlist of stock image origins.
   const res = await fetch(safeTarget.toString(), {
     next: { revalidate: 0 },
