@@ -257,7 +257,7 @@ async function saveGuide(db: Db, userId: string, guide: Guide, title: string, se
   return course.id;
 }
 
-async function writeGuide(prompt: string) {
+function writeGuide(prompt: string) {
   const startedAt = Date.now();
   const timeLeft = () => LLM_BUDGET_MS - (Date.now() - startedAt);
   return withHebrewRetry(
