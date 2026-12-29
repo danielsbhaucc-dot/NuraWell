@@ -7,6 +7,8 @@ const aiRows = [
   { feature: 'chat', prompt_tokens: 1000, completion_tokens: 200, cost_usd: '0.0042' },
   { feature: 'almog_reply_qc', prompt_tokens: 10, completion_tokens: 5, cost_usd: 0.00001 },
   { feature: 'embeddings', prompt_tokens: 50, completion_tokens: 0, cost_usd: 0.000003 },
+  // voice is counted in characters: it must not reach the token totals
+  { feature: 'tts_sos', prompt_tokens: 7000, completion_tokens: null, cost_usd: 0 },
 ];
 const dbState = { fail: false };
 const profileRows = ['u1', 'u2', 'u3', 'u4'].map((id) => ({ id }));

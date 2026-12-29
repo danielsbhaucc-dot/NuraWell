@@ -37,6 +37,8 @@ export function authorizedSender(u: Update, allowed = allowedChatIds()): string 
   return allowed.has(chatId) && allowed.has(fromId) ? chatId : null;
 }
 
+export const TURN_FAILED_TEXT = '⚠️ לא הצלחתי לענות הפעם בגלל תקלה. אפשר לשלוח שוב בעוד רגע.';
+
 /** Secret-token header check (set via setWebhook secret_token). Fails closed when env is missing. */
 export function verifyTelegramSecret(header: string | null, secret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim()): boolean {
   return Boolean(secret && header && timingSafeEqualStr(header, secret));
@@ -221,7 +223,11 @@ async function handleTelegramUpdateInner(db: SupabaseClient, channel: CeoChannel
   const msgId = u.message?.message_id;
   if (msgId) await channel.react?.(chatId, msgId, '👀');
   await channel.typing?.(chatId);
-  const r = await (deps.runTurn ?? runCeoTurn)(db, `${channel.name}:${chatId}`, text.slice(0, 4000));
+  const r = await (deps.runTurn ?? runCeoTurn)(db, `${channel.name}:${chatId}`, text.slice(0, 4000)).catch(async (e: unknown) => {
+    // never leave Daniel without an answer; the route still reports the error
+    await channel.send(chatId, TURN_FAILED_TEXT, undefined, { kind: 'reply' }).catch(() => {});
+    throw e;
+  });
   await channel.send(chatId, r.text, r.buttons, { kind: 'reply' });
   for (const c of r.cards ?? []) await channel.send(chatId, c.text, c.buttons, { kind: 'reply' });
   return { ok: true };

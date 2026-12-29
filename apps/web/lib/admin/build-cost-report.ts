@@ -1,8 +1,9 @@
 /**
  * `build-cost-report` — מחשב עלות AI + Bunny פר-משתמש ובאגרגציה,
  * על בסיס הנתונים שנשמרים ב-Supabase:
- *   • ai_interactions (role='assistant')  → עלות צ'אט (קלוד + cache).
- *   • notification_logs                   → עלות התראות (טוקנים אמיתיים אם
+ *   • ai_usage_events                     → כל קריאות ה-AI שנמדדו (צ'אט, רקע, התראות).
+ *   • ai_interactions (role='assistant')  → מספר הודעות, ועלות צ'אט רק מלפני תחילת המדידה.
+ *   • notification_logs                   → התראות מלפני המדידה (טוקנים אמיתיים אם
  *                                            תועדו, אחרת אומדן).
  *   • video_view_events                   → עלות Bunny (לפי שניות צפייה).
  *
@@ -60,7 +61,8 @@ export interface AggregateCostReport {
   /** measured AI with no user (crons/batch), total for the window */
   sharedTotalUsd: number;
   /** AI cost by feature and model (measured) */
-  byFeature: Array<{ feature: string; model: string; usd: number; calls: number }>;
+  /** `characters` only for voice (ElevenLabs), which is paid by a monthly plan and not per call */
+  byFeature: Array<{ feature: string; model: string; usd: number; calls: number; characters?: number }>;
   /** טופ-משתמשים יקרים, ממוין יורד. */
   topUsers: UserCostRow[];
   /** כל המשתמשים עם עלות מחושבת בחלון הזמן, כולל 0$. */
@@ -116,6 +118,7 @@ async function fetchAllRows<T>(
 
 interface ChatRow {
   user_id: string;
+  created_at: string;
   model_name: string | null;
   tokens_used: number | null;
   metadata: Record<string, unknown> | null;
@@ -123,6 +126,7 @@ interface ChatRow {
 
 interface NotifRow {
   user_id: string;
+  created_at: string;
   ai_model: string | null;
   metadata: Record<string, unknown> | null;
 }
@@ -132,8 +136,31 @@ interface VideoRow {
   estimated_seconds: number | null;
 }
 
-type UsageRow = { user_id: string | null; feature: string; model: string | null; cost_usd: number | string };
+type UsageRow = { user_id: string | null; created_at: string; feature: string; model: string | null; cost_usd: number | string; prompt_tokens?: number | null };
 const isNotifyFeature = (f: string) => f.startsWith('notify:');
+/** Metered features that are the chat reply itself; every other feature is background work. */
+const isChatFeature = (f: string) => f === 'chat' || f === 'chat_cheap';
+
+/**
+ * A chat reply is stored twice: billed in ai_usage_events and again as an ai_interactions row. The stored row is
+ * priced only when it is older than the first metered call in the window; the slack covers a reply and its meter
+ * row landing a little apart.
+ */
+const METER_SLACK_MS = 10 * 60_000;
+function meteredSince(usage: Array<{ created_at: string }>): number {
+  let first = Infinity;
+  for (const u of usage) first = Math.min(first, Date.parse(u.created_at));
+  return first;
+}
+const isUnmetered = (row: { created_at: string }, since: number) => Date.parse(row.created_at) < since - METER_SLACK_MS;
+
+/** Adds one metered call to the right bucket. */
+function addUsage(b: CostBreakdown, u: UsageRow): void {
+  const c = Number(u.cost_usd) || 0;
+  if (isNotifyFeature(u.feature)) b.notificationsUsd += c;
+  else if (isChatFeature(u.feature)) b.chatUsd += c;
+  else b.backgroundUsd += c;
+}
 
 function chatRowCost(row: ChatRow): number {
   const meta = row.metadata ?? {};
@@ -172,6 +199,29 @@ function notifRowCost(row: NotifRow): { cost: number; estimated: boolean } {
 
 // ---------- פר-משתמש ----------
 
+/** Same split as the aggregate report: AI cost with no user, divided evenly between the active users. */
+async function loadShared(admin: DB, sinceIso: string): Promise<{ active: Set<string>; perActiveUsd: number; since: number }> {
+  type Id = { user_id: string };
+  const [usage, chats, notifs, videos] = await Promise.all([
+    fetchAllRows<Pick<UsageRow, 'user_id' | 'created_at' | 'cost_usd'>>((from, to) =>
+      admin.from('ai_usage_events').select('user_id, created_at, cost_usd').gte('created_at', sinceIso).range(from, to)
+    ),
+    fetchAllRows<Id>((from, to) =>
+      admin.from('ai_interactions').select('user_id').eq('role', 'assistant').gte('created_at', sinceIso).range(from, to)
+    ),
+    fetchAllRows<Id>((from, to) => admin.from('notification_logs').select('user_id').gte('created_at', sinceIso).range(from, to)),
+    fetchAllRows<Id>((from, to) => admin.from('video_view_events').select('user_id').gte('created_at', sinceIso).range(from, to)),
+  ]);
+  const active = new Set<string>();
+  let sharedUsd = 0;
+  for (const u of usage) {
+    if (u.user_id) active.add(u.user_id);
+    else sharedUsd += Number(u.cost_usd) || 0;
+  }
+  for (const r of [...chats, ...notifs, ...videos]) active.add(r.user_id);
+  return { active, perActiveUsd: sharedUsd / Math.max(1, active.size), since: meteredSince(usage) };
+}
+
 export async function buildUserCostReport(
   admin: DB,
   userId: string,
@@ -186,14 +236,15 @@ export async function buildUserCostReport(
     videoSeconds: 0,
   };
 
-  const [usageRows, chatRows, notifRows, videoRows] = await Promise.all([
+  const [shared, usageRows, chatRows, notifRows, videoRows] = await Promise.all([
+    loadShared(admin, sinceIso),
     fetchAllRows<UsageRow>((from, to) =>
-      admin.from('ai_usage_events').select('user_id, feature, model, cost_usd').eq('user_id', userId).gte('created_at', sinceIso).range(from, to)
+      admin.from('ai_usage_events').select('user_id, created_at, feature, model, cost_usd').eq('user_id', userId).gte('created_at', sinceIso).range(from, to)
     ),
     fetchAllRows<ChatRow>((from, to) =>
       admin
         .from('ai_interactions')
-        .select('user_id, model_name, tokens_used, metadata')
+        .select('user_id, created_at, model_name, tokens_used, metadata')
         .eq('user_id', userId)
         .eq('role', 'assistant')
         .gte('created_at', sinceIso)
@@ -202,7 +253,7 @@ export async function buildUserCostReport(
     fetchAllRows<NotifRow>((from, to) =>
       admin
         .from('notification_logs')
-        .select('user_id, ai_model, metadata')
+        .select('user_id, created_at, ai_model, metadata')
         .eq('user_id', userId)
         .gte('created_at', sinceIso)
         .range(from, to)
@@ -218,20 +269,27 @@ export async function buildUserCostReport(
   ]);
 
   const byModelMap = new Map<string, { usd: number; messages: number }>();
-  for (const row of chatRows) {
-    const cost = chatRowCost(row);
-    breakdown.chatUsd += cost;
-    counts.chatMessages += 1;
-    const model = (row.model_name ?? 'unknown').trim() || 'unknown';
+  const addModel = (name: string | null, cost: number) => {
+    const model = (name ?? 'unknown').trim() || 'unknown';
     const prev = byModelMap.get(model) ?? { usd: 0, messages: 0 };
     prev.usd += cost;
     prev.messages += 1;
     byModelMap.set(model, prev);
+  };
+  let unmeteredChats = 0;
+  for (const row of chatRows) {
+    counts.chatMessages += 1;
+    if (!isUnmetered(row, shared.since)) continue;
+    const cost = chatRowCost(row);
+    breakdown.chatUsd += cost;
+    unmeteredChats += 1;
+    addModel(row.model_name, cost);
   }
   for (const row of notifRows) {
+    counts.notifications += 1;
+    if (!isUnmetered(row, shared.since)) continue;
     const { cost, estimated } = notifRowCost(row);
     breakdown.notificationsUsd += cost;
-    counts.notifications += 1;
     if (estimated) counts.notificationsEstimated += 1;
   }
   let videoSeconds = 0;
@@ -241,15 +299,12 @@ export async function buildUserCostReport(
   }
   counts.videoSeconds = videoSeconds;
   breakdown.videoUsd = computeVideoCostUsd(counts.videoViews, videoSeconds);
-  if (usageRows.length) {
-    for (const u of usageRows) {
-      const c = Number(u.cost_usd) || 0;
-      if (isNotifyFeature(u.feature)) breakdown.notificationsUsd += c;
-      else breakdown.backgroundUsd += c;
-    }
-  } else {
-    breakdown.backgroundUsd = estimateChatBackgroundUsd(counts.chatMessages);
+  for (const u of usageRows) {
+    addUsage(breakdown, u);
+    if (isChatFeature(u.feature)) addModel(u.model, Number(u.cost_usd) || 0);
   }
+  breakdown.backgroundUsd += estimateChatBackgroundUsd(unmeteredChats);
+  if (shared.active.has(userId)) breakdown.sharedUsd = shared.perActiveUsd;
 
   finalizeBreakdown(breakdown);
   const byModel = Array.from(byModelMap.entries())
@@ -290,12 +345,12 @@ export async function buildAggregateCostReport(
   const [profilesRes, usageRows, chatRows, notifRows, videoRows] = await Promise.all([
     admin.from('profiles').select('id, full_name'),
     fetchAllRows<UsageRow>((from, to) =>
-      admin.from('ai_usage_events').select('user_id, feature, model, cost_usd').gte('created_at', sinceIso).range(from, to)
+      admin.from('ai_usage_events').select('user_id, created_at, feature, model, cost_usd, prompt_tokens').gte('created_at', sinceIso).range(from, to)
     ),
     fetchAllRows<ChatRow>((from, to) =>
       admin
         .from('ai_interactions')
-        .select('user_id, model_name, tokens_used, metadata')
+        .select('user_id, created_at, model_name, tokens_used, metadata')
         .eq('role', 'assistant')
         .gte('created_at', sinceIso)
         .range(from, to)
@@ -303,7 +358,7 @@ export async function buildAggregateCostReport(
     fetchAllRows<NotifRow>((from, to) =>
       admin
         .from('notification_logs')
-        .select('user_id, ai_model, metadata')
+        .select('user_id, created_at, ai_model, metadata')
         .gte('created_at', sinceIso)
         .range(from, to)
     ),
@@ -320,16 +375,21 @@ export async function buildAggregateCostReport(
   const nameById = new Map(profiles.map((p) => [p.id, p.full_name]));
   const totalUsers = profiles.length;
 
+  const since = meteredSince(usageRows);
+  const unmeteredChats = new Map<string, number>();
   for (const row of chatRows) {
     const r = ensure(row.user_id);
-    r.breakdown.chatUsd += chatRowCost(row);
     r.counts.chatMessages += 1;
+    if (!isUnmetered(row, since)) continue;
+    r.breakdown.chatUsd += chatRowCost(row);
+    unmeteredChats.set(row.user_id, (unmeteredChats.get(row.user_id) ?? 0) + 1);
   }
   for (const row of notifRows) {
     const r = ensure(row.user_id);
+    r.counts.notifications += 1;
+    if (!isUnmetered(row, since)) continue;
     const { cost, estimated } = notifRowCost(row);
     r.breakdown.notificationsUsd += cost;
-    r.counts.notifications += 1;
     if (estimated) r.counts.notificationsEstimated += 1;
   }
   for (const row of videoRows) {
@@ -340,28 +400,27 @@ export async function buildAggregateCostReport(
 
   const measured = usageRows.length > 0;
   let sharedTotalUsd = 0;
-  const featMap = new Map<string, { feature: string; model: string; usd: number; calls: number }>();
+  const featMap = new Map<string, AggregateCostReport['byFeature'][number]>();
   for (const u of usageRows) {
     const c = Number(u.cost_usd) || 0;
     const k = `${u.feature}|${u.model ?? '?'}`;
     const f = featMap.get(k) ?? { feature: u.feature, model: u.model ?? '?', usd: 0, calls: 0 };
     f.usd += c;
     f.calls += 1;
+    if (u.model?.startsWith('elevenlabs/')) f.characters = (f.characters ?? 0) + (u.prompt_tokens ?? 0);
     featMap.set(k, f);
     if (!u.user_id) {
       sharedTotalUsd += c;
       continue;
     }
-    const r = ensure(u.user_id);
-    if (isNotifyFeature(u.feature)) r.breakdown.notificationsUsd += c;
-    else r.breakdown.backgroundUsd += c;
+    addUsage(ensure(u.user_id).breakdown, u);
   }
   const activeCount = Math.max(1, perUser.size);
 
   const totals = emptyBreakdown();
   for (const row of perUser.values()) {
     row.breakdown.videoUsd = computeVideoCostUsd(row.counts.videoViews, row.counts.videoSeconds);
-    if (!measured) row.breakdown.backgroundUsd = estimateChatBackgroundUsd(row.counts.chatMessages);
+    row.breakdown.backgroundUsd += estimateChatBackgroundUsd(unmeteredChats.get(row.userId) ?? 0);
     row.breakdown.sharedUsd = sharedTotalUsd / activeCount;
     finalizeBreakdown(row.breakdown);
     row.fullName = nameById.get(row.userId) ?? null;

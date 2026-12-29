@@ -381,6 +381,23 @@
   "commits": 3
  },
  {
+  "asset_key": "inline:apps/web/components/onboarding/LoginScene.tsx#0",
+  "origin": "inline",
+  "kind": "icon",
+  "path": "apps/web/components/onboarding/LoginScene.tsx",
+  "title": "LoginScene · SVG 1",
+  "mime": "image/svg+xml",
+  "sha256": "91962b777ad88dc9eef68c5db432729f5021d0cbfe9c660e2e2b5bc8ad14b59a",
+  "content_b64": "PHN2ZyB2aWV3Qm94PSIwIDAgNzAwIDkwMCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNYXggbWVldCIgY2xhc3NOYW1lPSJsb2dpbi1zcHJpZyI+CiAgICAgICAgPGRlZnM+CiAgICAgICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImxvZ2luLWxlYWYiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIwIj4KICAgICAgICAgICAgPHN0b3Agc3RvcENvbG9yPSJ2YXIoLS1jb2xvci1wcmltYXJ5LTMwMCkiIHN0b3BPcGFjaXR5PSIuMSIgLz4KICAgICAgICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wQ29sb3I9InZhcigtLWNvbG9yLXByaW1hcnktMjAwKSIgc3RvcE9wYWNpdHk9Ii41IiAvPgogICAgICAgICAgPC9saW5lYXJHcmFkaWVudD4KICAgICAgICA8L2RlZnM+CiAgICAgICAgPHBhdGggZD0iTTE1MCA5MjBDMjEwIDc2MCAzMDAgNjAwIDM2MCA0MzBTNDUwIDIzMCA0OTIgMTcyIiBjbGFzc05hbWU9ImZpbGwtbm9uZSBzdHJva2UtcHJpbWFyeS0yMDAvNTAiIHN0cm9rZVdpZHRoPSI1IiBzdHJva2VMaW5lY2FwPSJyb3VuZCIgLz4KICAgICAgICB7TEVBVkVTLm1hcCgoW3gsIHksIGFuZ2xlLCBzaXplXSwgaSkgPT4gKAogICAgICAgICAgPGcga2V5PXt5fSB0cmFuc2Zvcm09e2B0cmFuc2xhdGUoJHt4fSAke3l9KSByb3RhdGUoJHthbmdsZX0pIHNjYWxlKCR7c2l6ZX0pYH0+CiAgICAgICAgICAgIDxnIGNsYXNzTmFtZT0ibG9naW4tbGVhZiIgc3R5bGU9e3sgYW5pbWF0aW9uRGVsYXk6IGAke2kgKiA3MH1tc2AgfX0+CiAgICAgICAgICAgICAgPHBhdGggZD0iTTAgMEMyOC01MiA5Mi02NiAxNTgtMTRDMTA0IDQwIDQwIDQ0IDAgMFoiIGZpbGw9InVybCgjbG9naW4tbGVhZikiIC8+CiAgICAgICAgICAgICAgPHBhdGggZD0iTTYgMEM1MC04IDk2LTEyIDE0MC0xMyIgY2xhc3NOYW1lPSJmaWxsLW5vbmUgc3Ryb2tlLW9uLWRhcmsvMjUiIHN0cm9rZVdpZHRoPSIxLjYiIHN0cm9rZUxpbmVjYXA9InJvdW5kIiAvPgogICAgICAgICAgICA8L2c+CiAgICAgICAgICA8L2c+CiAgICAgICAgKSl9CiAgICAgIDwvc3ZnPg==",
+  "usages": [
+   "components/onboarding/LoginScene.tsx",
+   "components/onboarding/AuthShell.tsx"
+  ],
+  "first_commit": null,
+  "last_commit": null,
+  "commits": 0
+ },
+ {
   "asset_key": "inline:apps/web/components/plans/PlanMap.tsx#0",
   "origin": "inline",
   "kind": "icon",
@@ -516,12 +533,12 @@
    "subject": "feat(ui): UI kit (Button, Card, Sheet/Dialog, EmptyState, ErrorState, Skeleton); error.tsx + loading.tsx per route group; logical RTL classes codemod (visual-preserving, LTR blocks excluded) (#74)"
   },
   "last_commit": {
-   "sha": "2dd067a73d2850ff2af10a006aba0297c684d862",
-   "date": "2026-10-11T13:34:38+03:00",
+   "sha": "a9626c3e9b2a4e9c3da118de9304f47336785152",
+   "date": "2026-12-29T20:20:35+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "feat(ui): UI kit (Button, Card, Sheet/Dialog, EmptyState, ErrorState, Skeleton); error.tsx + loading.tsx per route group; logical RTL classes codemod (visual-preserving, LTR blocks excluded) (#74)"
+   "subject": "Content engine: researched lessons with checked facts, action plan page, media rights"
   },
-  "commits": 1
+  "commits": 2
  },
  {
   "asset_key": "library:lucide-react",
@@ -533,9 +550,7 @@
   "sha256": null,
   "content_b64": null,
   "usages": [
-   "app/(auth)/login/forgot/ForgotPasswordForm.tsx",
    "/login",
-   "app/(auth)/login/reset/ResetPasswordForm.tsx",
    "/settings/privacy",
    "/about",
    "/accessibility",
@@ -544,7 +559,9 @@
    "/ops/accessibility",
    "/ops/ai-testers",
    "/ops/audio",
-   "/ops/billing"
+   "/ops/billing",
+   "/ops/business",
+   "/ops/ceo/dev-forwards"
   ],
   "library": {
    "name": "lucide-react",

@@ -12,8 +12,8 @@ export default async function OpsBillingPage() {
   if (!billingPlatformEnabled()) notFound();
   return (
     <div className="space-y-5 sm:space-y-6">
-      <OpsPageHeader icon={CreditCard} eyebrow="חיוב" title="מנויים ותשלומים" tone="emerald"
-        description="מצב המנויים, הכנסה חודשית חוזרת, חיובים שנכשלו ושינוי ידני של מנוי (דורש אימות נוסף)." />
+      <OpsPageHeader icon={CreditCard} title="מנויים ותשלומים"
+        description="מי משלם, מה נכשל, ושינוי ידני של מנוי (דורש אימות נוסף)." />
       <AdminBillingPanel />
     </div>
   );

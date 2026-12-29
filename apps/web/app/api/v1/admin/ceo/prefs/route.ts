@@ -8,10 +8,12 @@ import { deletePref, describePref, listPrefs, OpsShabbatInput, PrefInput, saveOp
 import { holyWindows, quietState, shabbatParams } from '@/lib/ceo/quiet';
 import { flushOutbox } from '@/lib/ceo/outbound';
 import { createTelegramChannel } from '@/lib/ceo/telegram';
+import { issuesHe } from '@/lib/ceo/zod-he';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const noStore = { headers: { 'Cache-Control': 'no-store' } };
+const FIELD_HE = { from: 'שעת התחלה', to: 'שעת סיום', until: 'עד מתי', days: 'ימים', candle_mins: 'דקות לפני השקיעה' };
 
 /** Admin-only: Daniel's standing instructions for Gideon + messages held during quiet time. */
 export async function GET(request: Request) {
@@ -19,9 +21,13 @@ export async function GET(request: Request) {
   if (!auth.ok) return auth.response;
   const db = createAdminClient();
   const [all, held] = await Promise.all([
-    listPrefs(db, { includeInactive: true }),
+    listPrefs(db, { includeInactive: true }).catch((e: unknown) => {
+      console.error('[gideon-prefs] load', e instanceof Error ? e.message : e);
+      return null;
+    }),
     db.from('gideon_outbox').select('id, kind, topic, text, reason, deliver_after, created_at').order('created_at').limit(50),
   ]);
+  if (!all || held.error) return NextResponse.json({ error: 'ההוראות לא נטענו. נסו שוב.' }, { status: 500, ...noStore });
   const now = new Date();
   const active = all.filter((p) => p.active && (!p.expires_at || Date.parse(p.expires_at) > now.getTime()));
   const q = quietState(active, now);
@@ -53,7 +59,7 @@ export async function POST(request: Request) {
   const raw = await readJsonBody(request);
   if (!raw.ok) return raw.response;
   const p = Body.safeParse(raw.value);
-  if (!p.success) return NextResponse.json({ error: p.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') }, { status: 400 });
+  if (!p.success) return NextResponse.json({ error: issuesHe(p.error, FIELD_HE) }, { status: 400 });
   const db = createAdminClient();
   const actor = `admin:${auth.user.id}`;
   const b = p.data;
@@ -78,6 +84,8 @@ export async function POST(request: Request) {
     await audit(db, actor, 'owner_prefs', { action: b.action, ...('id' in b ? { id: b.id } : {}), ...(b.action === 'add' ? { kind: b.pref.kind } : {}) }).catch(() => {});
     return NextResponse.json(out, noStore);
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : 'הפעולה נכשלה' }, { status: 400 });
+    const msg = e instanceof Error ? e.message : '';
+    console.error('[gideon-prefs]', b.action, msg);
+    return NextResponse.json({ error: /[א-ת]/.test(msg) ? msg : 'הפעולה נכשלה. נסו שוב.' }, { status: 400 });
   }
 }

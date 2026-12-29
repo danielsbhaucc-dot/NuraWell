@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { Loader2, Save, Sparkles, Trash2, Wand2 } from 'lucide-react';
 import type { MediaAsset } from './types';
 import { glassInputClass } from './glass-styles';
+import { Banner } from '@/components/ui';
+import { aiErrorHebrew } from '@/lib/text/ai-hebrew';
 
 type MediaAssetEditPanelProps = {
   asset: MediaAsset | null;
@@ -25,12 +27,16 @@ export function MediaAssetEditPanel({
   const [folder, setFolder] = useState('');
   const [busy, setBusy] = useState(false);
   const [altBusy, setAltBusy] = useState(false);
+  const [altError, setAltError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!asset) return;
     setTitle(asset.title ?? '');
     setAltText(asset.alt_text ?? '');
     setFolder(asset.folder ?? '');
+    setAltError(null);
+    setSaveError(null);
   }, [asset]);
 
   if (!asset) {
@@ -42,6 +48,7 @@ export function MediaAssetEditPanel({
   const generateAlt = async () => {
     if (asset.kind !== 'image') return;
     setAltBusy(true);
+    setAltError(null);
     try {
       const res = await fetch('/api/v1/admin/accessibility/generate-alt', {
         method: 'POST',
@@ -50,10 +57,11 @@ export function MediaAssetEditPanel({
         body: JSON.stringify({ assetId: asset.id, save: false }),
       });
       const data = (await res.json()) as { alt_text?: string; error?: string };
-      if (!res.ok) throw new Error(data.error || 'יצירת alt נכשלה');
-      if (data.alt_text) setAltText(data.alt_text);
+      if (!res.ok || !data.alt_text) throw new Error(data.error);
+      setAltText(data.alt_text);
     } catch (e) {
       console.error(e);
+      setAltError(aiErrorHebrew(e, 'הטקסט החלופי לא נוצר. אפשר לנסות שוב או לכתוב אותו ידנית.'));
     } finally {
       setAltBusy(false);
     }
@@ -61,6 +69,7 @@ export function MediaAssetEditPanel({
 
   const save = async () => {
     setBusy(true);
+    setSaveError(null);
     try {
       const res = await fetch(`/api/v1/admin/media/${asset.id}`, {
         method: 'PATCH',
@@ -73,10 +82,11 @@ export function MediaAssetEditPanel({
         }),
       });
       const data = (await res.json()) as MediaAsset & { error?: string };
-      if (!res.ok) throw new Error(data.error || 'שמירה נכשלה');
+      if (!res.ok) throw new Error(data.error);
       onSaved(data);
     } catch (e) {
       console.error(e);
+      setSaveError(aiErrorHebrew(e, 'השינויים לא נשמרו. אפשר לנסות שוב.'));
     } finally {
       setBusy(false);
     }
@@ -123,6 +133,7 @@ export function MediaAssetEditPanel({
             </button>
           ) : null}
         </div>
+        {altError ? <Banner tone="danger" className="mt-2" title={altError} /> : null}
         {asset.kind === 'image' ? (
           <p className="mt-1 text-[10px] text-ink-500">
             <Sparkles className="inline h-3 w-3 align-middle" aria-hidden /> ניתן ליצור alt אוטומטי בעברית — מומלץ לערוך לפני שמירה.
@@ -160,6 +171,7 @@ export function MediaAssetEditPanel({
         <span>מקור, רישיון וראיות משפטיות לקובץ הזה</span>
         <span aria-hidden>←</span>
       </a>
+      {saveError ? <Banner tone="danger" title={saveError} /> : null}
       <div className="flex flex-wrap gap-2">
         <button
           type="button"

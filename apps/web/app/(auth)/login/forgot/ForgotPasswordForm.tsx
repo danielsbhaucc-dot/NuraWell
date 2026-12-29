@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Mail } from 'lucide-react';
 import { Button } from '@/components/ui';
 
 /** Sends a reset link. The answer never says whether the address has an account. */
@@ -34,19 +33,18 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <section aria-labelledby="forgot-h" className="w-full max-w-md rounded-3xl bg-surface-elevated p-6 shadow-lg ring-1 ring-ink-200">
-      <h1 id="forgot-h" className="text-2xl font-black text-ink-900">איפוס סיסמה</h1>
+    <section aria-labelledby="forgot-h">
+      <h1 id="forgot-h" className="font-display text-2xl font-extrabold text-ink lg:text-[2rem]">איפוס סיסמה</h1>
       {sent ? (
-        <div role="status" aria-live="polite" className="mt-4 space-y-3 text-ink-700">
+        <div role="status" aria-live="polite" className="mt-4 space-y-3 text-ink-soft">
           <p>אם יש חשבון עם הכתובת הזאת, שלחנו אליה קישור לבחירת סיסמה חדשה. הקישור חד־פעמי ותקף לשעה.</p>
-          <p className="text-sm text-ink-600">לא הגיע מייל? כדאי לבדוק גם בתיקיית הספאם.</p>
+          <p className="text-sm text-ink-soft">לא הגיע מייל? כדאי לבדוק גם בתיקיית הספאם.</p>
         </div>
       ) : (
         <form onSubmit={(e) => void onSubmit(e)} className="mt-4 space-y-4" noValidate>
-          <p className="text-ink-700">נשלח לכתובת האימייל של החשבון קישור לבחירת סיסמה חדשה.</p>
+          <p className="text-ink-soft">נשלח לכתובת האימייל של החשבון קישור לבחירת סיסמה חדשה.</p>
           <div>
-            <label htmlFor="forgot-email" className="mb-2 flex items-center gap-1.5 text-sm font-bold text-ink-700">
-              <Mail className="h-4 w-4 text-primary-800" aria-hidden />
+            <label htmlFor="forgot-email" className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-ink-soft">
               אימייל
             </label>
             <input
@@ -57,12 +55,12 @@ export function ForgotPasswordForm() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="input-field text-sm"
+              className="input-field min-h-13 rounded-2xl text-base"
               placeholder="your@email.com"
             />
           </div>
-          {error ? <p role="alert" className="text-sm font-semibold text-coral-600">{error}</p> : null}
-          <Button type="submit" size="lg" loading={busy} disabled={busy || !email.includes('@')} className="w-full">
+          {error ? <p role="alert" className="text-sm font-semibold text-coral-700">{error}</p> : null}
+          <Button type="submit" size="lg" loading={busy} disabled={busy || !email.includes('@')} className="min-h-14 w-full">
             שליחת קישור
           </Button>
         </form>

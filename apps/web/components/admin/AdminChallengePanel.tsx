@@ -1,5 +1,7 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
+import { OpsArea } from '@/components/admin/OpsArea';
 import { useEffect, useState } from 'react';
 import { ExternalLink, FlaskConical, Loader2, Play, Route, Trash2 } from 'lucide-react';
 import { OpsPageHeader } from '@/components/admin/OpsPageHeader';
@@ -21,10 +23,10 @@ const FULL_EXPERIENCE: { key: DemoScenario; label: string; desc: string } = {
 
 const SCENARIOS: { key: DemoScenario; label: string; desc: string; day?: number }[] = [
   { key: 'waiting', label: 'המתנה לפני האתגר', desc: 'שעון חול + אלמוג נרגש' },
-  { key: 'intro', label: 'פתיחה — שיר ואלמוג', desc: 'חוויית ה-WOW הראשונה' },
+  { key: 'intro', label: 'פתיחה: שיר ואלמוג', desc: 'מה שרואים ראשון' },
   { key: 'active', label: 'יום 1 פעיל', desc: 'דשבורד משימות', day: 1 },
   { key: 'active', label: 'יום 7 (אמצע)', desc: 'אמצע האתגר', day: 7 },
-  { key: 'active', label: 'יום 14 (אחרון)', desc: 'יום סיום — כל המשימות', day: 14 },
+  { key: 'active', label: 'יום 14 (אחרון)', desc: 'יום הסיום, כל המשימות', day: 14 },
   { key: 'wrap_up', label: 'מסך סיום', desc: 'סיכום + תעודה אחרי 14 יום' },
 ];
 
@@ -40,7 +42,7 @@ export function AdminChallengePanel() {
       const res = await fetch('/api/v1/admin/challenge/campaign', { credentials: 'include' });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? 'לא ניתן לטעון הגדרות אתגר');
+        setError(hebrewError(data.error, 'לא ניתן לטעון הגדרות אתגר'));
         setChallengeEnabled(false);
         return;
       }
@@ -69,7 +71,7 @@ export function AdminChallengePanel() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? 'לא ניתן לעדכן את מצב האתגר');
+        setError(hebrewError(data.error, 'לא ניתן לעדכן את מצב האתגר'));
         return;
       }
       setChallengeEnabled(data.challenge_enabled ?? next);
@@ -93,13 +95,13 @@ export function AdminChallengePanel() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? 'שגיאה');
+        setError(hebrewError(data.error, 'הפעולה נכשלה. אפשר לנסות שוב.'));
         return;
       }
       setLastUrl(data.demo_url);
       window.open(data.demo_url, '_blank', 'noopener,noreferrer');
     } catch {
-      setError('שגיאת רשת');
+      setError('אין תקשורת עם השרת. אפשר לנסות שוב.');
     } finally {
       setLoading(null);
     }
@@ -113,16 +115,17 @@ export function AdminChallengePanel() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {error ? (
-        <p role="alert" className="rounded-xl border-s-4 border-s-coral-600 bg-surface/85 px-4 py-3 text-sm font-semibold text-coral-800 ring-1 ring-hairline/70">{error}</p>
+        <p role="alert" className="rounded-xl bg-coral-100 px-4 py-3 text-sm font-semibold text-coral-800 ring-1 ring-hairline/70">{error}</p>
       ) : null}
 
-      <div className={opsGlassCardClass}>
+      <OpsArea title="מצב האתגר">
+      <div className={cn(opsGlassCardClass, 'ops-lead')}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-ink">קמפיין פעיל</h2>
-            <p className="text-sm text-ink-soft">14-day-reset — הרשמות חדשות נכנסות לאתגר</p>
+            <p className="text-sm text-ink-soft">כשהוא פעיל, מי שנרשם נכנס לאתגר 14 הימים</p>
           </div>
           {challengeEnabled !== null ? (
             <button
@@ -131,11 +134,11 @@ export function AdminChallengePanel() {
               onClick={toggleChallenge}
               aria-pressed={challengeEnabled}
               className={`inline-flex min-h-11 items-center gap-2 rounded-xl bg-surface px-4 py-2 text-sm font-semibold ring-1 ring-hairline shadow-xs transition hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:opacity-60 ${
-                challengeEnabled ? 'text-primary-800' : 'text-ink-soft'
+                challengeEnabled ? 'text-ok-ink' : 'text-ink-soft'
               }`}
             >
               {!toggleLoading ? (
-                <span className={`size-2 rounded-full ${challengeEnabled ? 'bg-primary-600' : 'bg-ink-400'}`} aria-hidden />
+                <span className={`size-2 rounded-full ${challengeEnabled ? 'bg-ok' : 'bg-ink-400'}`} aria-hidden />
               ) : null}
               {toggleLoading ? (
                 <span className="inline-flex items-center gap-2">
@@ -153,21 +156,24 @@ export function AdminChallengePanel() {
       </div>
 
       <AdminChallengeStatsPanel />
+      </OpsArea>
 
-      <AdminChallengeAuditPanel />
+      <OpsArea title="התוכן שהמשתמשים רואים">
+        <AdminChallengeTasksEditor />
+        <AdminChallengeIntroEditor />
+        <AdminChallengeEatingWindowEditor />
+      </OpsArea>
 
-      <AdminChallengeIntroEditor />
-      <AdminChallengeEatingWindowEditor />
-      <AdminChallengeTasksEditor />
+      <OpsArea title="בדיקה ומעקב">
 
       <div className={opsGlassCardClass}>
         <div className="mb-4 flex items-center gap-2">
           <FlaskConical className="h-5 w-5 text-iris-600" />
-          <h2 className="text-lg font-bold text-ink">דמו אתגר — מנהל בלבד</h2>
+          <h2 className="text-lg font-bold text-ink">דמו של האתגר, למנהלים בלבד</h2>
         </div>
         <p className="mb-5 text-sm leading-relaxed text-ink-soft">
           כפתורים אלה יוצרים הרשמה דמו על חשבונך ופותחים את חוויית האתגר בטאב חדש.
-          הקישור חתום ותקף 15 דקות — <strong>לא יעבוד למשתמשים רגילים</strong>, רק
+          הקישור תקף 15 דקות. <strong>לא יעבוד למשתמשים רגילים</strong>, רק
           למנהל מחובר. צריך להיות מחוברים גם באפליקציה הראשית (לא רק ב-OPS).
         </p>
 
@@ -175,7 +181,7 @@ export function AdminChallengePanel() {
           type="button"
           disabled={loading !== null}
           onClick={() => startDemo(FULL_EXPERIENCE.key)}
-          className="mb-5 flex w-full flex-col items-start rounded-2xl border-s-4 border-s-iris-600 bg-surface-elevated px-5 py-4 text-start ring-1 ring-hairline shadow-xs transition hover:shadow-float focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris-600 disabled:opacity-60"
+          className="mb-5 flex w-full flex-col items-start rounded-2xl bg-surface-elevated px-5 py-4 text-start ring-1 ring-hairline shadow-xs transition hover:shadow-float focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris-600 disabled:opacity-60"
         >
           <span className="flex items-center gap-2 text-base font-black text-ink">
             {loading === 'full-0' ? (
@@ -216,14 +222,14 @@ export function AdminChallengePanel() {
         </div>
 
         {lastUrl ? (
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-s-4 border-s-primary-600 ps-4">
+          <div className="mt-4 flex flex-wrap items-center gap-2 ps-4">
             <a
               href={lastUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-sm font-semibold text-primary-800 underline"
             >
-              פתח שוב את קישור הדמו
+              פתיחה מחדש של הדמו
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
             <button
@@ -232,11 +238,13 @@ export function AdminChallengePanel() {
               className={cn(opsGlassBtnClass, 'ms-auto')}
             >
               <Trash2 className="h-3.5 w-3.5" />
-              נקה דמו
+              ניקוי דמו
             </button>
           </div>
         ) : null}
       </div>
+      <AdminChallengeAuditPanel />
+      </OpsArea>
     </div>
   );
 }
@@ -245,10 +253,8 @@ export function AdminChallengePageHeader() {
   return (
     <OpsPageHeader
       icon={FlaskConical}
-      eyebrow="אתגר"
       title="ניהול אתגר 14 יום"
-      tone="violet"
-      description="משימות, פתיחה, ElevenLabs, ודemo מלא — למנהל בלבד."
+      description="המשימות, הפתיחה, הקריינות ודמו מלא."
     />
   );
 }

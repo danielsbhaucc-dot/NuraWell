@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { readJsonBody } from '@/lib/api/json-request';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
-import { auditPublished } from '@/lib/journey/content-audit';
-import { askModels } from '@/lib/journey/content-engine-llm';
+import { auditPublished } from '@/lib/module-api/journey/lib-journey-content-audit';
+import { askModels } from '@/lib/module-api/journey/lib-journey-content-engine-llm';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export const runtime = 'nodejs';

@@ -8,6 +8,7 @@ import { extractAlmogCommitments } from './extract-commitments';
 import { persistCommitmentExtraction } from './persist';
 import { queueTaskProposals } from '@/lib/module-api/agent/lib-ai-chat-ui-task-proposals';
 import { getPlan } from '@/lib/module-api/journey/lib-tasks';
+import { withAiUser } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import { agentAddTask } from '@/lib/module-api/agent/lib-ai-agent-actions';
 
 /** autonomous level: an extracted task this certain is added to the plan without a confirm card */
@@ -113,13 +114,13 @@ export async function processPendingAlmogCommitmentJobs(
         }
       );
 
-      const extraction = await extractAlmogCommitments({
+      const extraction = await withAiUser(job.user_id, 'commitment_extraction', () => extractAlmogCommitments({
         userMessage: job.user_message,
         assistantMessage: job.assistant_message,
         rollingSummary: job.rolling_summary,
         habitTitles: habitTitles.length > 0 ? habitTitles : [...habitTitleToId.keys()],
         openBlockers,
-      });
+      }));
 
       /**
        * Detected tasks. Daniel 2026-10-12: proposed via the in-chat confirm card. Since the agent upgrade

@@ -1,6 +1,6 @@
 export { Button, buttonClass } from './Button';
 export { Card, CardTitle, Surface } from './Card';
-export { Input, Banner, Badge, ListRow, LoadingState } from './Primitives';
+export { Input, inputClass, Banner, Badge, ListRow, LoadingState } from './Primitives';
 export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
 export { Sheet, Dialog } from './Sheet';
@@ -9,3 +9,5 @@ export { cn } from './cn';
 export { GlassCard, Tile, Pill, Chip, SectionHeader, Toast } from './Glass';
 export type { GlassCardProps, TileProps, ChipProps } from './Glass';
 export { Pressable } from './Pressable';
+export { PasswordInput } from './PasswordInput';
+export type { PasswordInputProps } from './PasswordInput';

@@ -40,20 +40,20 @@ export function AdminChallengeAuditPanel() {
   }
 
   return (
-    <div className="rounded-3xl border border-hairline/60 bg-background-card/70 p-5 shadow-xs backdrop-blur-md sm:p-6">
+    <div className="rounded-3xl bg-surface ring-1 ring-hairline/70 p-5 shadow-xs sm:p-6">
       <div className="mb-4 flex items-center gap-2">
         <ClipboardList className="h-5 w-5 text-ink-soft" />
-        <h2 className="text-lg font-bold text-ink">יומן שינויים (Audit)</h2>
+        <h2 className="text-lg font-bold text-ink">מה השתנה כאן</h2>
       </div>
       {entries.length === 0 ? (
-        <p className="text-sm text-ink-faint">אין רשומות עדיין — שינויים ב-OPS יופיעו כאן.</p>
+        <p className="text-sm text-ink-faint">עוד אין שינויים. כל שינוי שיישמר כאן יופיע ברשימה.</p>
       ) : (
         <ul className="max-h-72 space-y-2 overflow-y-auto text-sm">
           {entries.map((e) => (
             <li key={e.id} className="rounded-xl border border-hairline/60 bg-surface-sunken/80 px-3 py-2.5">
               <div className="flex items-start justify-between gap-2">
                 <span className="font-semibold text-ink">{e.summary}</span>
-                <time className="shrink-0 text-[10px] text-ink-faint tabular-nums">
+                <time className="shrink-0 text-xs text-ink-faint tabular-nums">
                   {new Date(e.created_at).toLocaleString('he-IL')}
                 </time>
               </div>

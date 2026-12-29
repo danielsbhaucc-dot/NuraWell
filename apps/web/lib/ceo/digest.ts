@@ -11,6 +11,8 @@ import { CEO_CONTENT_MODEL, complete } from './llm';
 import { TOOL_BY_NAME } from './tools';
 import { privacyDigestLine, privacyReopenedLine } from '@/lib/module-api/privacy-retention/lib-privacy-compliance-server';
 import { dueForReminder, formatTaskLine, openOwnerTasks, taskButtons } from './owner-tasks';
+import { hasForeignScript } from '@/lib/text/hebrew-guard';
+import { reportError } from '@/lib/monitoring/report-error';
 
 export type CostAnomaly = { component: string; culprit: string; yesterday_usd: number; baseline_usd: number; ratio: number | null };
 export async function costAnomalies(db: SupabaseClient, t?: Pick<GideonSettings, 'cost_ratio_threshold' | 'cost_min_delta_usd' | 'cost_per_user_min_delta_usd' | 'cost_max_single_user_share'>): Promise<CostAnomaly[]> {
@@ -32,6 +34,25 @@ export function formatCostAlert(a: CostAnomaly[]): string {
 
 export type DigestPeriod = 'daily' | 'weekly' | 'monthly';
 const DAYS: Record<DigestPeriod, number> = { daily: 1, weekly: 7, monthly: 30 };
+const TITLE: Record<DigestPeriod, string> = { daily: '☀️ עדכון יומי', weekly: '📊 סיכום שבועי', monthly: '🧭 דוח חודשי' };
+const DIGEST_LLM_TIMEOUT_MS = 40_000;
+
+const NUMBERS: [string, string][] = [
+  ['users_new', 'משתמשים חדשים'], ['active', 'משתמשים פעילים'], ['task_done', 'משימות שבוצעו'], ['sos', 'פניות "רגע קשה"'], ['errors', 'שגיאות'],
+];
+/** The digest when the model gave nothing usable: only numbers that came from SQL. */
+export function numbersOnly(metrics: unknown): string {
+  const m = (metrics ?? {}) as Record<string, unknown>;
+  const lines = NUMBERS.filter(([k]) => typeof m[k] === 'number').map(([k, label]) => `• ${label}: ${m[k]}`);
+  return lines.length ? `הסיכום הכתוב לא הוכן הפעם. אלה המספרים:\n${lines.join('\n')}` : 'הסיכום הכתוב לא הוכן הפעם. הנתונים בלוח הבקרה.';
+}
+
+/** Why the model's text can't be sent, or null when it is fine. */
+export function digestTextProblem(text: string, finishReason?: string | null): string | null {
+  if (!text) return 'empty';
+  if (finishReason === 'length') return 'cut_off';
+  return hasForeignScript(text) ? 'foreign_script' : null;
+}
 
 const ASK: Record<DigestPeriod, string> = {
   daily: 'כתוב עדכון יומי קצר מאוד (עד 6 שורות): רק מה שחשוב ודורש תשומת לב או פעולה. אם אין כלום חשוב, כתוב שורה אחת "יום שקט" עם 1-2 מספרים.',
@@ -66,49 +87,83 @@ async function buildDigestInner(db: SupabaseClient, period: DigestPeriod, deps: 
 
   // Daily = aggregated numbers + error text only → classified technical (DeepSeek-eligible; guard re-checks).
   // Weekly/monthly include Almog's texts → sensitive (OpenRouter only). Monthly uses the stronger model for deeper insight.
-  const { message } = await llm({
+  const body = await llm({
+    timeoutMs: DIGEST_LLM_TIMEOUT_MS,
     sensitivity: period === 'daily' ? 'technical' : 'sensitive',
     model: period === 'monthly' ? CEO_CONTENT_MODEL : undefined,
     messages: [
       { role: 'system', content: CEO_SYSTEM_PROMPT },
       { role: 'user', content: `${ASK[period]}${tasks.length ? '\nיש משימות פתוחות לדניאל: הזכר אותן בשורה אחת קצרה בסוף.' : ''}${anomalies.length ? '\nיש חריגת עלות מערכתית (costAnomalies): ציין אותה בשורה אחת עם הרכיב והחשוד.' : ''}\nנתונים (${days} ימים, השוואה לתקופה הקודמת בשדות *_prev):\n${JSON.stringify(data)}` },
     ],
-  });
-  const title = { daily: '☀️ עדכון יומי', weekly: '📊 סיכום שבועי', monthly: '🧭 דוח חודשי' }[period];
+  }).then(
+    async ({ message, finish_reason }) => {
+      const text = (message.content ?? '').trim();
+      const problem = digestTextProblem(text, finish_reason);
+      if (!problem) return text;
+      await reportError(new Error(`digest text rejected: ${problem}`), { source: 'gideon_digest' }).catch(() => {});
+      return numbersOnly(metrics);
+    },
+    async (e: unknown) => {
+      await reportError(e, { source: 'gideon_digest' }).catch(() => {});
+      return numbersOnly(metrics);
+    },
+  );
   const links = `\n\n🔗 ${opsLink('/business')}\n🔗 ${opsLink('/errors')}\n🔗 ${opsLink('/ceo')}`;
   // monthly only: one deterministic line about open privacy-compliance items (no extra model call)
   // daily: mention compliance items that auto-reopened in the last 24h (once per item, no extra message)
   const privacy = period === 'monthly' ? await privacyDigestLine(db, opsLink('/privacy')).catch(() => null)
     : period === 'daily' ? await privacyReopenedLine(db, opsLink('/privacy')).catch(() => null) : null;
   const license = period === 'daily' ? await pendingLicenseLine(db, opsLink('/legal?tab=media')).catch(() => null) : null;
-  return `${title} · ${CEO_NAME}\n\n${(message.content ?? '').trim()}${privacy ? `\n\n${privacy}` : ''}${license ? `\n\n${license}` : ''}${links}`;
+  return `${TITLE[period]} · ${CEO_NAME}\n\n${body}${privacy ? `\n\n${privacy}` : ''}${license ? `\n\n${license}` : ''}${links}`;
 }
 
 export async function sendDigest(db: SupabaseClient, channel: CeoChannel, period: DigestPeriod, deps: { complete?: typeof complete; extract?: typeof extractFinding } = {}) {
   const settings = await readGideonSettings(db);
   const chats = digestRecipients(settings, allowedChatIds());
+  // Each part stands alone: a failed digest must not swallow the cost alert or the reminders.
+  const failed: string[] = [];
+  const part = async (name: string, fn: () => Promise<unknown>): Promise<boolean> => {
+    try {
+      await fn();
+      return true;
+    } catch (e) {
+      failed.push(name);
+      await reportError(e, { source: `gideon_digest_${name}` }).catch(() => {});
+      return false;
+    }
+  };
   if (settings.alert_topics[period]) {
-    let text = await buildDigest(db, period, deps);
-    // auto-consult: technical/quality findings go straight to Or (anonymized, deduped); business stays with Daniel
-    // every period: daily carries server errors / cron failures / log spikes; weekly+ also Almog quality & content gaps
-    const f = await (deps.extract ?? extractFinding)(text).catch(() => null);
-    if (f) await autoForward(db, f, { source: `digest_${period}` }).catch(() => null);
-    text += forwardedLine(await forwardedSince(db, new Date(Date.now() - DAYS[period] * 86_400_000).toISOString()).catch(() => []));
-    for (const c of chats) await channel.send(c, text, undefined, { kind: 'digest', topic: period });
+    let text = `${TITLE[period]} · ${CEO_NAME}\n\nהעדכון לא הוכן הפעם בגלל תקלה. הנתונים בלוח הבקרה.`;
+    const built = await part('digest', async () => {
+      text = await buildDigest(db, period, deps);
+    });
+    if (built) {
+      // auto-consult: technical/quality findings go straight to Or (anonymized, deduped); business stays with Daniel
+      // every period: daily carries server errors / cron failures / log spikes; weekly+ also Almog quality & content gaps
+      const f = await (deps.extract ?? extractFinding)(text).catch(() => null);
+      if (f) await autoForward(db, f, { source: `digest_${period}` }).catch(() => null);
+      text += forwardedLine(await forwardedSince(db, new Date(Date.now() - DAYS[period] * 86_400_000).toISOString()).catch(() => []));
+    }
+    for (const c of chats) await part('send_digest', () => channel.send(c, text, undefined, { kind: 'digest', topic: period }));
   }
   // systemic cost alert (separate message, only when the SQL check fires with the admin thresholds)
-  const anomalies = settings.alert_topics.cost ? await costAnomalies(db, settings) : [];
-  if (anomalies.length) for (const c of chats) await channel.send(c, formatCostAlert(anomalies), undefined, { kind: 'alert', topic: 'cost' });
+  await part('cost', async () => {
+    const anomalies = settings.alert_topics.cost ? await costAnomalies(db, settings) : [];
+    if (anomalies.length) for (const c of chats) await part('send_cost', () => channel.send(c, formatCostAlert(anomalies), undefined, { kind: 'alert', topic: 'cost' }));
+  });
   // follow-up: one message per due/overdue human task, with done/snooze buttons (max 3/day)
-  const due = settings.alert_topics.owner_tasks ? dueForReminder(await openOwnerTasks(db)).slice(0, 3) : [];
-  for (const t of due) {
-    for (const c of chats) await channel.send(c, `📌 תזכורת: ${formatTaskLine(t)}${t.detail ? `\n${t.detail}` : ''}`, taskButtons(t.id), { kind: 'reminder', topic: 'owner_tasks' });
-    await db.from('ceo_owner_tasks').update({ last_reminded_at: new Date().toISOString() }).eq('id', t.id);
-  }
+  await part('reminders', async () => {
+    const due = settings.alert_topics.owner_tasks ? dueForReminder(await openOwnerTasks(db)).slice(0, 3) : [];
+    for (const t of due) {
+      let sent = false;
+      for (const c of chats) sent = (await part('send_reminder', () => channel.send(c, `📌 תזכורת: ${formatTaskLine(t)}${t.detail ? `\n${t.detail}` : ''}`, taskButtons(t.id), { kind: 'reminder', topic: 'owner_tasks' }))) || sent;
+      if (sent) await db.from('ceo_owner_tasks').update({ last_reminded_at: new Date().toISOString() }).eq('id', t.id);
+    }
+  });
   // compliance doc 08: monthly in-DB restore drill (result shows in Ops → פרטיות; failure = open item next digest)
   if (period === 'monthly') await db.rpc('owner_restore_drill').then(() => undefined, () => undefined);
-  await audit(db, 'cron', 'digest', { period, chats: chats.length });
-  return { sent: chats.length };
+  await audit(db, 'cron', 'digest', { period, chats: chats.length, ...(failed.length ? { failed } : {}) });
+  return { sent: chats.length, ...(failed.length ? { failed } : {}) };
 }
 
 /** One daily 21:00 IL schedule: monthly on the last day of the month, weekly on Saturday, else daily. ?period= forces one. */

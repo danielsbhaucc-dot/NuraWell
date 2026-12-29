@@ -2,8 +2,7 @@
 
 import { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { Eye, EyeOff, Lock } from 'lucide-react';
-import { Button } from '@/components/ui';
+import { Button, PasswordInput } from '@/components/ui';
 
 const MIN = 12;
 const noopSubscribe = () => () => undefined;
@@ -63,22 +62,22 @@ export function ResetPasswordForm() {
   );
 
   return (
-    <section aria-labelledby="reset-h" className="w-full max-w-md rounded-3xl bg-surface-elevated p-6 shadow-lg ring-1 ring-ink-200">
-      <h1 id="reset-h" className="text-2xl font-black text-ink-900">בחירת סיסמה חדשה</h1>
+    <section aria-labelledby="reset-h">
+      <h1 id="reset-h" className="font-display text-2xl font-extrabold text-ink lg:text-[2rem]">בחירת סיסמה חדשה</h1>
       {done?.kind === 'ok' ? (
-        <div role="status" aria-live="polite" className="mt-4 space-y-3 text-ink-700">
+        <div role="status" aria-live="polite" className="mt-4 space-y-3 text-ink-soft">
           <p>הסיסמה עודכנה. מטעמי אבטחה נותקו כל החיבורים הקודמים, אז צריך להתחבר שוב עם הסיסמה החדשה.</p>
           {back}
         </div>
       ) : done?.kind === 'parent' ? (
-        <div role="status" className="mt-4 space-y-3 text-ink-700">
+        <div role="status" className="mt-4 space-y-3 text-ink-soft">
           <p>הכניסה לחשבון הזה נעשית עם החשבון המרכזי, ולכן את הסיסמה מאפסים שם.</p>
           <a href={done.url} className="inline-flex min-h-[44px] items-center text-sm font-bold text-primary-800 underline-offset-4 hover:underline">
             לאיפוס בחשבון המרכזי
           </a>
         </div>
       ) : done?.kind === 'expired' || (hydrated && !token) ? (
-        <div role="alert" className="mt-4 space-y-3 text-ink-700">
+        <div role="alert" className="mt-4 space-y-3 text-ink-soft">
           <p>הקישור כבר לא בתוקף. קישור איפוס הוא חד־פעמי ותקף לשעה.</p>
           <Link href="/login/forgot" className="inline-flex min-h-[44px] items-center text-sm font-bold text-primary-800 underline-offset-4 hover:underline">
             לבקשת קישור חדש
@@ -87,50 +86,40 @@ export function ResetPasswordForm() {
       ) : (
         <form onSubmit={(e) => void onSubmit(e)} className="mt-4 space-y-4" noValidate>
           <div>
-            <label htmlFor="reset-password" className="mb-2 flex items-center gap-1.5 text-sm font-bold text-ink-700">
-              <Lock className="h-4 w-4 text-primary-800" aria-hidden />
+            <label htmlFor="reset-password" className="mb-2 block text-sm font-semibold text-ink-soft">
               סיסמה חדשה
             </label>
-            <div className="relative">
-              <input
-                id="reset-password"
-                type={show ? 'text' : 'password'}
-                dir="ltr"
-                autoComplete="new-password"
-                required
-                minLength={MIN}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                aria-describedby="reset-hint"
-                className="input-field text-sm ps-12"
-              />
-              <button
-                type="button"
-                onClick={() => setShow((v) => !v)}
-                aria-label={show ? 'הסתרת הסיסמה' : 'הצגת הסיסמה'}
-                aria-pressed={show}
-                className="absolute inset-y-0 end-0 flex min-w-[44px] items-center justify-center text-ink-600"
-              >
-                {show ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
-              </button>
-            </div>
-            <p id="reset-hint" className="mt-1 text-xs text-ink-600">לפחות {MIN} תווים, עם אותיות וגם ספרה. סיסמה שהופיעה בדליפות מידע לא תתקבל.</p>
+            <PasswordInput
+              id="reset-password"
+              visible={show}
+              toggleClassName="text-ink-soft hover:text-ink"
+              onVisibleChange={setShow}
+              autoComplete="new-password"
+              required
+              minLength={MIN}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-describedby="reset-hint"
+              className="input-field min-h-13 rounded-2xl text-base"
+            />
+            <p id="reset-hint" className="mt-1 text-xs text-ink-soft">לפחות {MIN} תווים, עם אותיות וגם ספרה. סיסמה שהופיעה בדליפות מידע לא תתקבל.</p>
           </div>
           <div>
-            <label htmlFor="reset-confirm" className="mb-2 block text-sm font-bold text-ink-700">אימות הסיסמה</label>
-            <input
+            <label htmlFor="reset-confirm" className="mb-2 block text-sm font-semibold text-ink-soft">אימות הסיסמה</label>
+            <PasswordInput
               id="reset-confirm"
-              type={show ? 'text' : 'password'}
-              dir="ltr"
+              visible={show}
+              toggleClassName="text-ink-soft hover:text-ink"
+              onVisibleChange={setShow}
               autoComplete="new-password"
               required
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              className="input-field text-sm"
+              className="input-field min-h-13 rounded-2xl text-base"
             />
           </div>
-          {error ? <p role="alert" className="text-sm font-semibold text-coral-600">{error}</p> : null}
-          <Button type="submit" size="lg" loading={busy} disabled={busy || !token} className="w-full">
+          {error ? <p role="alert" className="text-sm font-semibold text-coral-700">{error}</p> : null}
+          <Button type="submit" size="lg" loading={busy} disabled={busy || !token} className="min-h-14 w-full">
             שמירת הסיסמה
           </Button>
         </form>

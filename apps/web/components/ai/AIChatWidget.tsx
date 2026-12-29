@@ -1518,7 +1518,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
               bottom: 'calc(7.25rem + env(safe-area-inset-bottom, 0px))',
               right: 'calc(1rem + env(safe-area-inset-right, 0px))',
               pointerEvents: fabHidden ? 'none' : undefined,
-              background: 'linear-gradient(145deg, #047857, #10b981)',
+              background: 'var(--brand-fill)',
               boxShadow: '0 10px 28px rgba(16,185,129,0.35)',
             }}
             animate={{ y: fabHidden ? 120 : 0, opacity: fabHidden ? 0 : 1 }}
@@ -1657,7 +1657,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                 <div
                   className="relative flex items-center gap-2.5 px-3 pb-3.5 pt-2"
                   style={{
-                    background: 'linear-gradient(160deg, #064e3b 0%, #047857 45%, #10b981 100%)',
+                    background: 'var(--brand-band)',
                     boxShadow: '0 4px 20px rgba(6,78,59,0.28)',
                   }}
                 >
@@ -1777,7 +1777,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                   <div
                     className="max-w-[88%] rounded-[20px] rounded-bl-md px-4 py-3 text-[15px] leading-relaxed text-on-dark shadow-lg"
                     style={{
-                      background: 'linear-gradient(145deg, #059669 0%, #10b981 100%)',
+                      background: 'var(--brand-fill)',
                       border: '1px solid rgba(167,243,208,0.16)',
                       boxShadow: '0 8px 24px rgba(16,185,129,0.28)',
                     }}
@@ -1999,7 +1999,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                                     <div
                                       className={`rounded-[20px] ${isLastBubble ? 'rounded-ee-md' : ''} px-3.5 py-2.5 text-[14px] leading-relaxed text-on-dark`}
                                       style={{
-                                        background: 'linear-gradient(145deg, #047857 0%, #059669 55%, #10b981 100%)',
+                                        background: 'var(--brand-fill)',
                                         border: '1px solid rgba(167,243,208,0.16)',
                                         boxShadow: '0 8px 22px rgba(16,185,129,0.28)',
                                       }}
@@ -2037,7 +2037,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                         <div
                           className="rounded-[20px] rounded-ee-md px-3.5 py-2.5 text-[14px] leading-relaxed text-on-dark"
                           style={{
-                            background: 'linear-gradient(145deg, #047857 0%, #059669 55%, #10b981 100%)',
+                            background: 'var(--brand-fill)',
                             border: '1px solid rgba(167,243,208,0.16)',
                             boxShadow: '0 8px 22px rgba(16,185,129,0.28)',
                           }}
@@ -2367,7 +2367,7 @@ export function AIChatWidget({ userId, firstName, autoOpen = false }: AIChatWidg
                     disabled={showLoading || isSessionClosed || isClosing}
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-on-dark shadow-lg transition active:scale-95 disabled:opacity-40"
                     style={{
-                      background: 'linear-gradient(145deg, #047857, #10b981)',
+                      background: 'var(--brand-fill)',
                       boxShadow: '0 6px 18px rgba(16,185,129,0.35)',
                     }}
                     aria-label="שלח"

@@ -144,7 +144,7 @@ export function ActionHubProvider({ children }: { children: ReactNode }) {
                   <div
                     className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl"
                     style={{
-                      background: 'linear-gradient(145deg, #047857, #10b981)',
+                      background: 'var(--brand-fill)',
                       boxShadow: '0 8px 22px rgba(4,120,87,0.28), inset 0 1px 0 rgba(246,242,233,0.25)',
                     }}
                   >

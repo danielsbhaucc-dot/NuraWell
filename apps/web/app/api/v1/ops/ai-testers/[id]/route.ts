@@ -32,8 +32,13 @@ async function guard(request: Request, ctx: RouteCtx, limit: number) {
 export async function GET(request: Request, ctx: RouteCtx) {
   const g = await guard(request, ctx, 120);
   if (!g.ok) return g.response;
-  const thread = await readThread(g.admin, g.tester.id);
-  return NextResponse.json({ tester: g.tester, thread }, { headers: NO_STORE });
+  try {
+    const thread = await readThread(g.admin, g.tester.id);
+    return NextResponse.json({ tester: g.tester, thread }, { headers: NO_STORE });
+  } catch (e) {
+    console.error('[ops/ai-testers] thread', e instanceof Error ? e.message : e);
+    return fail(500, 'השיחה לא נטענה.');
+  }
 }
 
 /** PATCH: pause / resume / end / new_link / mark_read / update. */

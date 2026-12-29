@@ -53,23 +53,23 @@ export function OpsAdminNotificationDialog({
       onClose={onDismiss}
       zIndex={340}
       aria-labelledby="ops-notif-popup-title"
-      backdropClassName="absolute inset-0 bg-ink-900/35 backdrop-blur-sm"
-      panelClassName="max-w-sm overflow-hidden rounded-3xl border border-hairline bg-glass/95 p-0 shadow-2xl backdrop-blur-xl"
+      backdropClassName="absolute inset-0 bg-ink-900/35"
+      panelClassName="max-w-sm overflow-hidden rounded-3xl border border-hairline bg-glass/95 p-0 shadow-2xl"
     >
-      <div className="flex items-center justify-between border-b border-[#d3cec6] bg-glass-hi/90 px-4 py-3">
+      <div className="flex items-center justify-between border-b border-hairline bg-glass-hi/90 px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-100 text-lg">
             {notification.icon_emoji || '🔔'}
           </span>
           <div>
-            <p className="text-[11px] font-bold text-primary-800">התראת מערכת</p>
-            <p className="text-[10px] text-ink-500">{fmtTime(notification.created_at)}</p>
+            <p className="text-xs font-bold text-primary-800">התראת מערכת</p>
+            <p className="text-xs text-ink-500">{fmtTime(notification.created_at)}</p>
           </div>
         </div>
         <button
           type="button"
           onClick={onDismiss}
-          aria-label="סגור"
+          aria-label="סגירה"
           className="rounded-lg p-1.5 text-ink-500 hover:bg-ink-100"
         >
           <X className="h-4 w-4" />
@@ -87,10 +87,10 @@ export function OpsAdminNotificationDialog({
             <Link
               href={href}
               onClick={onDismiss}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-l from-primary-700 to-secondary-700 px-4 py-2.5 text-sm font-black text-on-dark shadow-md"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-700 px-4 py-2.5 text-sm font-black text-on-dark shadow-md"
             >
               <ExternalLink className="h-4 w-4" />
-              פתח בפאנל
+              פתיחה בפאנל
             </Link>
           ) : null}
           <button
@@ -99,7 +99,7 @@ export function OpsAdminNotificationDialog({
               onDismiss();
               onOpenPanel();
             }}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#d3cec6] bg-background-card px-4 py-2.5 text-sm font-bold text-ink-700"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-surface ring-1 ring-hairline/70 px-4 py-2.5 text-sm font-bold text-ink-700"
           >
             <Bell className="h-4 w-4" />
             כל ההתראות

@@ -1,5 +1,6 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
 import { useEffect, useState } from 'react';
 import { Globe, Loader2, Sparkles } from 'lucide-react';
 import { PUBLIC_APP_URL_DEFAULT } from '@/lib/public-app-url';
@@ -53,7 +54,7 @@ export function SiteSettingsForm() {
         body: JSON.stringify({ public_app_url: PRESET_PROD }),
       });
       const j = await res.json();
-      if (!res.ok) setError(typeof j.error === 'string' ? j.error : 'בדיקה נכשלה');
+      if (!res.ok) setError(hebrewError(j.error, 'בדיקה נכשלה'));
       else setPreview({ live: Boolean(j.live) });
     } catch {
       setError('בדיקה נכשלה');
@@ -75,7 +76,7 @@ export function SiteSettingsForm() {
       });
       const j = await res.json();
       if (!res.ok) {
-        setError(typeof j.error === 'string' ? j.error : 'שמירה נכשלה');
+        setError(hebrewError(j.error, 'שמירה נכשלה'));
         return;
       }
       if (typeof j.public_app_url === 'string') setUrl(j.public_app_url);
@@ -128,7 +129,7 @@ export function SiteSettingsForm() {
       <section className="py-6">
         <p className="flex items-center gap-2 text-sm font-bold text-ink">
           <span className="h-4 w-1 rounded-full bg-accent-600" aria-hidden />
-          שלב מעבר — הפניה ל־NuraWell</p>
+          שלב מעבר: הפניה ל־NuraWell</p>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">
           לחיצה אחת מעדכנת את כתובת ההפניות ל־<strong className="font-semibold">{PRESET_PROD}</strong> ומעתיקה תזכורת לניקוי
           ההגדרה כשתסיים עם השלב.
@@ -149,7 +150,7 @@ export function SiteSettingsForm() {
               <li>ישתנה: כתובת האתר במסד ({url || '—'} ← {PRESET_PROD}).</li>
               <li>לא ישתנה: הגדרת Vercel (NEXT_PUBLIC_APP_URL), כתובות Supabase, ה-DNS והדומיין ב-Vercel. אלה נעשים בנפרד.</li>
               <li>
-                {preview.live ? `✅ ${PRESET_PROD} עונה.` : `⛔ ${PRESET_PROD} לא עונה עדיין, לכן השמירה תיחסם כדי לא לשבור קישורים.`}
+                {preview.live ? `${PRESET_PROD} עונה.` : `${PRESET_PROD} לא עונה עדיין, לכן השמירה תיחסם כדי לא לשבור קישורים.`}
               </li>
             </ul>
             <div className="mt-3 flex gap-2">
@@ -159,7 +160,7 @@ export function SiteSettingsForm() {
                 onClick={() => void applyProdPreset()}
                 className="min-h-11 rounded-xl bg-primary-700 px-4 font-bold text-on-dark disabled:opacity-40"
               >
-                אשר ושמור
+                אישור ושמירה
               </button>
               <button type="button" onClick={() => setPreview(null)} className="min-h-11 rounded-xl bg-surface px-4 font-bold text-ink ring-1 ring-hairline">
                 ביטול

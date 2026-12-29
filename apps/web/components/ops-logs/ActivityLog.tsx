@@ -17,13 +17,13 @@ function EventRow({ e }: { e: Explained }) {
   return (
     <li className="relative">
       <Stripe status={e.status} />
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-3 px-4 py-3.5 text-start transition hover:bg-gc/50">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-3 px-4 py-3.5 text-start transition hover:bg-surface-elevated">
         <CatIcon cat={e.category} className="shrink-0 text-ink-500" />
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2"><Dot status={e.status} pulse={e.status === 'pending'} /><span className="truncate text-[14px] font-medium text-ink-900 dark:text-gc">{e.title}</span></span>
-          <span className="mt-0.5 block truncate ps-4 text-[12.5px] text-ink-500">{e.why}</span>
+          <span className="flex items-center gap-2"><Dot status={e.status} pulse={e.status === 'pending'} /><span className="truncate text-[14px] font-medium text-ink-900 dark:text-on-dark">{e.title}</span></span>
+          <span className="mt-0.5 block truncate ps-4 text-[13px] text-ink-500">{e.why}</span>
         </span>
-        <span className="shrink-0 text-[12px] tabular-nums text-ink-500" title={fmtIl(e.at)}>{ago(e.at)}</span>
+        <span className="shrink-0 text-[13px] tabular-nums text-ink-500" title={fmtIl(e.at)}>{ago(e.at)}</span>
       </button>
       {open ? (
         <div className="px-4 pb-4 ps-11 text-[13px]">
@@ -31,11 +31,11 @@ function EventRow({ e }: { e: Explained }) {
           <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1.5 text-ink-600 dark:text-ink-300">
             <dt className="text-ink-500">סטטוס</dt><dd><Pill status={e.status} /> {e.severity >= 6 ? <span className="text-ink-500">· חומרה {e.severity}/10</span> : null}</dd>
             <dt className="text-ink-500">זמן</dt><dd>{fmtIl(e.at)}</dd>
-            <dt className="text-ink-500">אירוע</dt><dd dir="ltr" className="text-end font-mono text-[12px]">{e.event}</dd>
-            {e.actor ? <Fragment><dt className="text-ink-500">מבצע</dt><dd dir="ltr" className="text-end font-mono text-[12px]">{e.actor}</dd></Fragment> : null}
+            <dt className="text-ink-500">אירוע</dt><dd dir="ltr" className="text-end font-mono text-[13px]">{e.event}</dd>
+            {e.actor ? <Fragment><dt className="text-ink-500">מבצע</dt><dd dir="ltr" className="text-end font-mono text-[13px]">{e.actor}</dd></Fragment> : null}
             {Object.entries(e.detail).filter(([, v]) => v != null && v !== '').map(([k, v]) => <Fragment key={k}><dt className="text-ink-500">{k}</dt><dd className="break-words">{String(v)}</dd></Fragment>)}
           </dl>
-          <p className="mt-3 text-[11.5px] text-ink-500">פרטים מצונזרים — בלי קודים, טוקנים, מיילים או מזהים מלאים.</p>
+          <p className="mt-3 text-xs text-ink-500">הפרטים מצונזרים: בלי קודים, טוקנים, מיילים או מזהים מלאים.</p>
         </div>
       ) : null}
     </li>
@@ -47,11 +47,11 @@ function StoryRow({ s }: { s: Story }) {
   return (
     <li className="relative">
       <Stripe status={s.outcome} />
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-3 px-4 py-3.5 text-start hover:bg-gc/50">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-3 px-4 py-3.5 text-start hover:bg-surface-elevated">
         <CatIcon cat="login" className="shrink-0 text-ink-500" />
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2"><Dot status={s.outcome} /><span className="truncate text-[14px] font-medium text-ink-900 dark:text-gc">{s.headline}</span></span>
-          <span className="mt-0.5 block ps-4 text-[12.5px] text-ink-500">{s.events.length} שלבים · {fmtIl(s.start)}</span>
+          <span className="flex items-center gap-2"><Dot status={s.outcome} /><span className="truncate text-[14px] font-medium text-ink-900 dark:text-on-dark">{s.headline}</span></span>
+          <span className="mt-0.5 block ps-4 text-[13px] text-ink-500">{s.events.length} שלבים · {fmtIl(s.start)}</span>
         </span>
         <ChevronLeft size={16} className={cn('shrink-0 text-ink-500 transition', open && '-rotate-90')} />
       </button>
@@ -110,11 +110,11 @@ export function ActivityLog() {
           <Stripe status="failed" />
           <Dot status="failed" pulse />
           <div className="min-w-0 flex-1">
-            <div className="text-[14px] font-medium text-ink-900 dark:text-gc">{top.title}</div>
+            <div className="text-[14px] font-medium text-ink-900 dark:text-on-dark">{top.title}</div>
             <div className="mt-0.5 text-[13px] text-ink-500">{top.why} {top.todo}</div>
-            {feed!.anomalies.length > 1 ? <div className="mt-1 text-[12px] text-ink-500">ועוד {feed!.anomalies.length - 1} חריגות</div> : null}
+            {feed!.anomalies.length > 1 ? <div className="mt-1 text-[13px] text-ink-500">ועוד {feed!.anomalies.length - 1} חריגות</div> : null}
           </div>
-          <Link prefetch={false} href="/ops/ceo/security" className="shrink-0 text-[13px] font-medium text-ink-800 underline underline-offset-4 dark:text-gc">מכשירים</Link>
+          <Link prefetch={false} href="/ops/ceo/security" className="shrink-0 text-[13px] font-medium text-ink-800 underline underline-offset-4 dark:text-on-dark">מכשירים</Link>
         </Glass>
       ) : null}
 
@@ -128,7 +128,7 @@ export function ActivityLog() {
       <Section title={view === 'feed' ? 'אירועים' : 'סיפורי כניסה'} aside={<Segmented value={view} options={[['feed', 'אירועים'], ['stories', 'סיפורים']]} onChange={setView} />}>
         <div className="flex flex-col gap-3">
           <SearchBar value={q} onChange={setQ} placeholder="חיפוש ביומן" onFilters={sheet.show} activeCount={parts.length}
-            trailing={<button type="button" onClick={() => setLive(!live)} aria-pressed={live} title={live ? 'עדכון חי פעיל' : 'עדכון חי מושהה'} className="flex h-10 items-center gap-1.5 rounded-xl px-2 text-[12px] text-ink-500"><Dot status={live ? 'success' : 'info'} pulse={live} />{live ? 'חי' : 'מושהה'}</button>} />
+            trailing={<button type="button" onClick={() => setLive(!live)} aria-pressed={live} title={live ? 'עדכון חי פעיל' : 'עדכון חי מושהה'} className="flex h-10 items-center gap-1.5 rounded-xl px-2 text-[13px] text-ink-500"><Dot status={live ? 'success' : 'info'} pulse={live} />{live ? 'חי' : 'מושהה'}</button>} />
           <div className="flex items-center justify-between gap-2">
             <Segmented value={range} options={RANGES} onChange={setRange} />
             <button type="button" onClick={() => void load()} aria-label="רענון" className="grid h-8 w-8 place-items-center rounded-lg text-ink-500 hover:text-ink-700"><RefreshCw size={15} /></button>
@@ -143,15 +143,15 @@ export function ActivityLog() {
               : (shown.length ? <ul className="divide-y divide-forest-950/[0.05] dark:divide-gc/10">{shown.map((e) => <EventRow key={e.id} e={e} />)}</ul> : <Empty title="שקט כאן" sub="אין אירועים שמתאימים לסינון." />)}
           </Glass>
         )}
-        {err && feed ? <p className="px-1 text-[12px] text-coral-800">{err}</p> : null}
+        {err && feed ? <p className="px-1 text-[13px] text-coral-800">{err}</p> : null}
       </Section>
 
       <Sheet open={sheet.open} onClose={sheet.hide} title="סינון">
         <OptionGroup label="סטטוס" value={status} options={STATUSES} onChange={setStatus} />
         <OptionGroup label="קטגוריה" value={cat} options={CATS as [string, string][]} onChange={setCat} />
         <div className="flex gap-2 pt-1">
-          <button type="button" onClick={sheet.hide} className="flex-1 rounded-xl bg-ink-900 py-2.5 text-[14px] font-medium text-gc dark:bg-gc dark:text-ink-900">הצג {shown.length} תוצאות</button>
-          <button type="button" onClick={() => { setCat('all'); setStatus('all'); }} className="rounded-xl px-4 py-2.5 text-[14px] text-ink-600">נקה</button>
+          <button type="button" onClick={sheet.hide} className="flex-1 rounded-xl bg-ink-900 py-2.5 text-[14px] font-medium text-on-dark dark:bg-gc dark:text-ink-900">הצג {shown.length} תוצאות</button>
+          <button type="button" onClick={() => { setCat('all'); setStatus('all'); }} className="rounded-xl px-4 py-2.5 text-[14px] text-ink-600">ניקוי</button>
         </div>
       </Sheet>
     </div>

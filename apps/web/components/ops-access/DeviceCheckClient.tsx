@@ -213,7 +213,7 @@ export function DeviceCheckClient({ initialError }: { initialError: string | nul
                     <ShieldAlert className="h-5 w-5" />זה לא אני
                   </button>
                 ) : (
-                  <div className="rounded-2xl border-s-4 border-s-coral-600 bg-surface/85 ring-1 ring-hairline/70 p-3 ring-1 ring-coral-200">
+                  <div className="rounded-2xl bg-coral-100 p-3 ring-1 ring-coral-200">
                     <p className="mb-2 text-sm text-coral-900">לחסום את הכניסה הזו ולנתק את כל החיבורים לחשבון בכל המכשירים?</p>
                     <div className="flex gap-2">
                       <button type="button" onClick={denySelf} disabled={busy === 'deny'} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-coral-700 py-2.5 text-sm font-bold text-on-dark">{busy === 'deny' ? <Loader2 className="h-4 w-4 animate-spin" /> : null}כן, לחסום</button>

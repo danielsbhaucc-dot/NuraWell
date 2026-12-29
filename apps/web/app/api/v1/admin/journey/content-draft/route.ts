@@ -4,8 +4,8 @@ import { readJsonBody } from '@/lib/api/json-request';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { readDraft } from '@platform/content-engine';
-import { createAsk } from '@/lib/journey/content-engine-llm';
-import { checkStage, researchStage, writeStage } from '@/lib/journey/content-produce';
+import { createAsk } from '@/lib/module-api/journey/lib-journey-content-engine-llm';
+import { checkStage, researchStage, writeStage } from '@/lib/module-api/journey/lib-journey-content-produce';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

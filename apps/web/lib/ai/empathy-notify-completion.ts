@@ -113,7 +113,7 @@ const openrouterPrimaryAi = createAiProvider({ apiKey: process.env.OPENROUTER_AP
 
 /** זיהוי מודלי reasoning — דורשים budget גדול יותר ל-text הסופי. */
 function looksLikeReasoningModel(model: string): boolean {
-  return /gpt-5|deepseek-v4|deepseek-r|deepseek-reasoner|nemotron|glm-4\.\d|minimax-m\d|kimi-k2|mimo|reasoning|thinking|o1|o3|o4/i.test(
+  return /gpt-[5-9]|deepseek-v4|deepseek-r|deepseek-reasoner|nemotron|glm-4\.\d|minimax-m\d|kimi-k2|mimo|reasoning|thinking|o1|o3|o4/i.test(
     model
   );
 }
@@ -194,10 +194,6 @@ function resolveMaxOutputTokens(
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function hasUnresolvedPlaceholder(value: string): boolean {
-  return /\[(?:PERSON_NAME|USER_FIRST_NAME|FIRST_NAME|שם|Task|TASK|task|משימה)\]/i.test(value);
 }
 
 function stripLeadingRecipientName(value: string, firstName?: string): string {

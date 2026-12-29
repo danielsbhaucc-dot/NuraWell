@@ -73,6 +73,7 @@ const countOrThrow = async (query: CountResult): Promise<number> => {
 const addAiTotals = (metrics: Record<string, number>, rows: AiRow[]): void => {
   const add = (key: string, amount: number) => { metrics[key] = (metrics[key] ?? 0) + amount; };
   for (const row of rows) {
+    if (row.feature?.startsWith('tts_')) continue; // voice: counted in characters, not tokens
     const tokensIn = Number(row.prompt_tokens) || 0;
     const tokensOut = Number(row.completion_tokens) || 0;
     const cost = Number(row.cost_usd) || 0;

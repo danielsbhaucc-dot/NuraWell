@@ -22,6 +22,11 @@ export function withAiUsage<T>(meta: AiUsageMeta, fn: () => T): T {
   return als ? als.run({ ...(als.getStore() ?? {}), ...meta }, fn) : fn();
 }
 
+/** Names a shared helper's own AI call. A name already set by the caller (route, cron, job) wins. */
+export function withDefaultAiFeature<T>(feature: string, fn: () => T): T {
+  return als?.getStore()?.feature ? fn() : withAiUsage({ feature }, fn);
+}
+
 /**
  * Per-user AI scope: every AI call inside redacts only this user's identifiers (stable tokens)
  * and is attributed to them. Use around any per-user cron / batch / workflow AI call.
@@ -94,6 +99,7 @@ async function record(row: Record<string, unknown>) {
 /**
  * For calls that bypass meteredFetch (OpenRouter Batch API): record the usage a batch result carries,
  * so batch jobs (periodic chat summaries) show up in ai_usage_events instead of looking like they never ran.
+ * Voice calls use it too: `model` starts with `elevenlabs/` and prompt_tokens holds characters.
  */
 export async function recordBatchUsage(params: {
   feature: string;

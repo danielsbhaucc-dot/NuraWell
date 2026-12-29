@@ -16,7 +16,7 @@ type AlmogScreenCoachProps = {
 
 const toneMap = {
   emerald: {
-    bg: 'linear-gradient(145deg, #047857, #10b981)',
+    bg: 'var(--brand-fill)',
     soft: 'rgba(16,185,129,0.10)',
     border: 'rgba(16,185,129,0.28)',
     text: '#065f46',

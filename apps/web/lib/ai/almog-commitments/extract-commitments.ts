@@ -10,6 +10,7 @@
  */
 
 import { openrouter } from '@/lib/module-api/agent/lib-ai-client';
+import { withDefaultAiFeature } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import { normalizeFrictionCategory } from './friction';
 import {
   correctLateNightMorning,
@@ -679,7 +680,7 @@ export async function extractAlmogCommitments(params: {
   let modelDecided = false;
   if (process.env.OPENROUTER_API_KEY?.trim()) {
     try {
-      const completion = await openrouter.chat.completions.create({
+      const completion = await withDefaultAiFeature('commitment_extraction', () => openrouter.chat.completions.create({
         model: ALMOG_COMMITMENTS_MODEL,
         temperature: 0.1,
         max_tokens: 900,
@@ -688,7 +689,7 @@ export async function extractAlmogCommitments(params: {
           { role: 'system', content: SYSTEM },
           { role: 'user', content: userContent },
         ],
-      });
+      }));
       const raw = completion.choices[0]?.message?.content ?? '';
       const parsed = raw.trim() ? parseJsonObject(raw) : null;
       if (parsed) {

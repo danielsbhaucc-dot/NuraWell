@@ -57,13 +57,6 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
     ? Math.round(((quizCorrect + gameCorrect) / (quizTotal + gameTotal)) * 100)
     : 0;
 
-  const getScoreEmoji = (score: number) => {
-    if (score >= 90) return '🏆';
-    if (score >= 70) return '⭐';
-    if (score >= 50) return '👍';
-    return '💪';
-  };
-
   const getScoreMessage = (score: number) => {
     if (score >= 90) return 'וואו, שליטה ממש מרשימה! אני גאה בך.';
     if (score >= 70) return 'מצוין! הבנת את רוב החומר, וזה בדיוק מה שרציתי.';
@@ -137,12 +130,11 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
           >
             <div
               className="px-5 sm:px-7 py-6 sm:py-8"
-              style={{ background: 'linear-gradient(155deg, #065f46 0%, #047857 38%, #059669 65%, #34d399 100%)' }}
+              style={{ background: 'var(--brand-band)' }}
             >
               <div className="flex flex-col items-center gap-5 sm:flex-row sm:justify-center sm:gap-8">
                 <LessonScoreRing percent={overallScore} />
                 <div className="text-center sm:text-start flex flex-col items-center sm:items-end gap-2 min-w-0">
-                  <div className="text-4xl sm:text-5xl leading-none drop-shadow-xs">{getScoreEmoji(overallScore)}</div>
                   <p className="text-on-dark/95 font-bold text-base sm:text-base leading-snug max-w-[240px] sm:max-w-xs">
                     {getScoreMessage(overallScore)}
                   </p>
@@ -156,7 +148,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
           <SummaryGlassSection
             title="מדדים מהשיעור"
             subtitle="שאלות, משחק והתחייבות"
-            headerGradient="linear-gradient(145deg, #047857, #059669, #10b981)"
+            headerGradient="var(--brand-band)"
             icon={<FileCheck className="h-5 w-5 text-on-dark" strokeWidth={2.2} aria-hidden />}
           >
             <div className="flex flex-wrap justify-center gap-3 sm:gap-4 text-sm w-full">
@@ -170,6 +162,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                 <span className="text-ink-600 block text-xs mb-0.5">שאלות</span>
                 <strong className="text-primary-800 text-base">{quizCorrect}/{quizTotal}</strong>
               </div>
+              {gameTotal > 0 ? (
               <div
                 className="px-3 py-2.5 rounded-2xl flex-1 min-w-[calc(50%-6px)] sm:min-w-[120px] text-center border border-primary-900/10 shadow-xs"
                 style={{
@@ -180,6 +173,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                 <span className="text-ink-600 block text-xs mb-0.5">משחק</span>
                 <strong className="text-accent-800 text-base">{gameCorrect}/{gameTotal}</strong>
               </div>
+              ) : null}
               {step.commitment && isCommitmentGateResolved(true, progress) && (
                 <div
                   className="px-3 py-2.5 rounded-2xl flex-1 min-w-full sm:min-w-[120px] text-center border border-primary-900/10 shadow-xs"
@@ -196,7 +190,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                   <span
                     className={`font-bold block text-sm ${progress.commitment_accepted ? 'text-primary-800' : 'text-accent-900'}`}
                   >
-                    {progress.commitment_accepted ? 'התחייבות ✓' : 'בלי התחייבות בשלב זה'}
+                    {progress.commitment_accepted ? 'יש התחייבות' : 'בלי התחייבות בשלב זה'}
                   </span>
                 </div>
               )}
@@ -205,25 +199,17 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
         </div>
 
         {timelineSectionCount > 0 ? (() => {
-          const nextTimeline = (() => {
-            let v = 0;
-            return () => ++v;
-          })();
           return (
             <div className="px-3 sm:px-6 pb-1 pt-6">
               <div className="relative mx-auto w-full max-w-lg min-w-0">
-                <div
-                  className="pointer-events-none absolute inset-s-[27px] top-16 bottom-14 z-0 border-s-2 border-dashed border-primary-400/45"
-                  aria-hidden
-                />
-                <div className="relative z-1 space-y-12 pt-2">
+                <div className="space-y-4 pt-2">
         {/* מה למדנו */}
         {step.summary_text && (
-          <TimelineRailRow stepNum={nextTimeline()} accent="emerald">
+          <div className="min-w-0">
             <AccordionSummarySection
               title="מה למדנו?"
               subtitle={copy.summaryLearnSubtitle}
-              headerGradient="linear-gradient(145deg, #065f46, #047857, #059669)"
+              headerGradient="var(--brand-band)"
               icon={<BookOpen className="h-5 w-5 text-on-dark" strokeWidth={2.2} aria-hidden />}
               isOpen={accordionOpen.learn}
               onToggle={() => toggleAccordion('learn')}
@@ -236,17 +222,17 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                 {step.summary_text}
               </p>
             </AccordionSummarySection>
-          </TimelineRailRow>
+          </div>
         )}
 
         {/* Tasks */}
         {step.tasks.length > 0 && (
-          <TimelineRailRow stepNum={nextTimeline()} accent="amber">
+          <div className="min-w-0">
             <div className="w-full min-w-0 max-w-full overflow-x-clip">
             <AccordionSummarySection
               title="משימות לביצוע"
-              subtitle="בחר מה מקובל עליך כרגע, אלמוג יזכור ויתאים את ההכוונה"
-              headerGradient="linear-gradient(145deg, #b45309, #d97706, #f59e0b)"
+              subtitle="מה מתאים עכשיו? אלמוג יזכור ויתאים את עצמו"
+              headerGradient="var(--brand-band)"
               icon={<ListChecks className="h-5 w-5 text-on-dark" strokeWidth={2.2} aria-hidden />}
               isOpen={accordionOpen.tasks}
               onToggle={() => toggleAccordion('tasks')}
@@ -286,9 +272,9 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
 
                 const accentBar =
                   status === 'accepted'
-                    ? 'linear-gradient(180deg, #059669, #34d399)'
+                    ? 'var(--color-primary-600)'
                     : status === 'rejected'
-                      ? 'linear-gradient(180deg, #e11d48, #fb7185)'
+                      ? 'var(--color-coral-600)'
                       : 'linear-gradient(180deg, rgba(5,150,105,0.35), rgba(52,211,153,0.2))';
 
                 return (
@@ -335,7 +321,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                                       boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.7)',
                                     }}
                                   >
-                                    תזמון · {scheduleText}
+                                    מתי: {scheduleText}
                                   </span>
                                 ) : null}
                               </div>
@@ -398,7 +384,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                                 className="text-xs sm:text-xs font-bold tracking-wide text-primary-900 bg-linear-to-r from-primary-50 to-secondary-50/90 border border-primary-300/50 rounded-full px-3 py-1.5 shadow-xs shadow-primary-900/5"
                                 style={{ boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.65)' }}
                               >
-                                נשמר · מקובל
+                                נשמר: מקובל
                               </span>
                             )}
                             {status === 'rejected' && (
@@ -406,7 +392,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                                 className="text-xs sm:text-xs font-bold tracking-wide text-coral-900 bg-linear-to-r from-coral-50 to-energy-50/90 border border-coral-300/45 rounded-full px-3 py-1.5 shadow-xs shadow-coral-900/5"
                                 style={{ boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.65)' }}
                               >
-                                נשמר · לא מקובל כרגע
+                                נשמר: לא מקובל כרגע
                               </span>
                             )}
                             {status === 'pending' && (
@@ -416,7 +402,7 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                             )}
                             {status === 'accepted' && !isRecurring && decision?.execution_done && (
                               <span className="text-xs sm:text-xs font-bold text-secondary-900 bg-secondary-50/95 border border-secondary-300/50 rounded-full px-3 py-1.5 shadow-xs">
-                                דווח: בוצע ✓
+                                דווח: בוצע
                               </span>
                             )}
                           </div>
@@ -434,16 +420,16 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
               <LessonTaskLevels stepId={step.id} />
             </AccordionSummarySection>
             </div>
-          </TimelineRailRow>
+          </div>
         )}
 
         {/* Habits */}
         {step.habits.length > 0 && (
-          <TimelineRailRow stepNum={nextTimeline()} accent="emerald">
+          <div className="min-w-0">
             <AccordionSummarySection
               title="הרגלים חדשים"
               subtitle="אלו ההרגלים של השלב, אלמוג יתבסס עליהם בשיחות"
-              headerGradient="linear-gradient(145deg, #047857, #10b981, #34d399)"
+              headerGradient="var(--brand-band)"
               icon={<Heart className="h-5 w-5 text-on-dark" strokeWidth={2.2} aria-hidden />}
               isOpen={accordionOpen.habits}
               onToggle={() => toggleAccordion('habits')}
@@ -515,12 +501,12 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
                               boxShadow: '0 4px 14px rgba(16,185,129,0.12), inset 0 1px 0 rgba(246,242,233,0.75)',
                             }}
                           >
-                            תדירות · {getHabitFrequencyLabel(habit.frequency)}
+                            כל כמה: {getHabitFrequencyLabel(habit.frequency)}
                             {habit.frequency === 'weekly' &&
                             typeof habit.weekly_day === 'number' &&
                             habit.weekly_day >= 0 &&
                             habit.weekly_day <= 6
-                              ? ` · יום ${WEEKDAY_HE[habit.weekly_day]}`
+                              ? `, יום ${WEEKDAY_HE[habit.weekly_day]}`
                               : ''}
                           </span>
                         </div>
@@ -531,16 +517,16 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
               })}
             </div>
             </AccordionSummarySection>
-          </TimelineRailRow>
+          </div>
         )}
 
         {/* Research accordion */}
         {step.researches.length > 0 && (
-          <TimelineRailRow stepNum={nextTimeline()} accent="sky">
+          <div className="min-w-0">
             <AccordionSummarySection
               title="מחקרים תומכים"
               subtitle="מקורות וממצאים לעיון"
-              headerGradient="linear-gradient(145deg, #1d4ed8, #3b82f6, #60a5fa)"
+              headerGradient="var(--brand-band)"
               icon={<Award className="h-5 w-5 text-on-dark" strokeWidth={2.2} aria-hidden />}
               isOpen={accordionOpen.research}
               onToggle={() => toggleAccordion('research')}
@@ -556,16 +542,16 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
               ))}
             </div>
             </AccordionSummarySection>
-          </TimelineRailRow>
+          </div>
         )}
 
         {/* PDF Download */}
         {step.pdf_url && (
-          <TimelineRailRow stepNum={nextTimeline()} accent="teal">
+          <div className="min-w-0">
             <AccordionSummarySection
               title="חומר להורדה"
               subtitle="סיכום בקובץ PDF"
-              headerGradient="linear-gradient(145deg, #0f766e, #14b8a6, #2dd4bf)"
+              headerGradient="var(--brand-band)"
               icon={<Download className="h-5 w-5 text-on-dark" strokeWidth={2.2} aria-hidden />}
               isOpen={accordionOpen.pdf}
               onToggle={() => toggleAccordion('pdf')}
@@ -588,14 +574,14 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-base font-bold text-ink-800" style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}>
-                  הורד סיכום PDF
+                  הורדת הסיכום
                 </p>
                 <p className="mt-0.5 text-sm text-ink-600">{step.pdf_name || 'סיכום השיעור'}</p>
               </div>
               <ExternalLink className="w-4 h-4 text-ink-500 shrink-0" />
             </a>
             </AccordionSummarySection>
-          </TimelineRailRow>
+          </div>
         )}
                 </div>
               </div>
@@ -622,13 +608,13 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
             className="w-full py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-95"
             style={{
               background: 'var(--member-glass)',
-              color: '#065f46',
+              color: 'var(--color-primary-800)',
               border: '1.5px solid rgba(16,185,129,0.35)',
               boxShadow: '0 4px 16px rgba(6,78,59,0.1)',
             }}
           >
             <RotateCcw className="w-4 h-4" />
-            <span>שחק שוב את השיעור</span>
+            <span>לעבור שוב על השיעור</span>
           </button>
 
           {!progress.is_completed ? (
@@ -636,16 +622,16 @@ export function SummarySection({ step, progress, onReplay, onComplete, onTaskDec
               type="button"
               onClick={onComplete}
               className="w-full py-4 rounded-2xl font-bold text-lg text-on-dark flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95"
-              style={{ background: 'linear-gradient(135deg, #047857, #10b981)', boxShadow: '0 6px 20px rgba(16,185,129,0.3)' }}
+              style={{ background: 'var(--brand-fill)', boxShadow: 'var(--shadow-btn)' }}
             >
               <CheckCircle2 className="w-5 h-5" />
-              <span>סיימתי! סמן כהושלם</span>
+              <span>סיימתי את השיעור</span>
             </button>
           ) : (
             <Link
               href="/journey"
               className="w-full py-4 rounded-2xl font-bold text-lg text-on-dark flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95"
-              style={{ background: 'linear-gradient(135deg, #047857, #10b981)', boxShadow: '0 6px 20px rgba(16,185,129,0.3)' }}
+              style={{ background: 'var(--brand-fill)', boxShadow: 'var(--shadow-btn)' }}
             >
               <Route className="w-5 h-5" aria-hidden />
               <span>חזרה למסע</span>
@@ -724,69 +710,6 @@ function SummaryGlassSection({
       >
         {children}
       </div>
-    </div>
-  );
-}
-
-type TimelineAccent = 'emerald' | 'amber' | 'sky' | 'teal';
-
-function timelineAccentStyle(accent: TimelineAccent): { gradient: string; shadow: string } {
-  switch (accent) {
-    case 'emerald':
-      return {
-        gradient: 'linear-gradient(155deg, #047857 0%, #059669 42%, #34d399 100%)',
-        shadow: '0 8px 22px rgba(4,120,87,0.42)',
-      };
-    case 'amber':
-      return {
-        gradient: 'linear-gradient(155deg, #c2410c 0%, #ea580c 48%, #fbbf24 100%)',
-        shadow: '0 8px 22px rgba(234,88,12,0.38)',
-      };
-    case 'sky':
-      return {
-        gradient: 'linear-gradient(155deg, #1e40af 0%, #2563eb 45%, #38bdf8 100%)',
-        shadow: '0 8px 22px rgba(37,99,235,0.35)',
-      };
-    case 'teal':
-      return {
-        gradient: 'linear-gradient(155deg, #0f766e 0%, #14b8a6 50%, #5eead4 100%)',
-        shadow: '0 8px 22px rgba(15,118,110,0.38)',
-      };
-  }
-}
-
-function TimelineStepBadge({ step, accent }: { step: number; accent: TimelineAccent }) {
-  const { gradient, shadow } = timelineAccentStyle(accent);
-  return (
-    <span
-      className="relative z-10 flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full text-[19px] font-black tabular-nums tracking-tight text-on-dark"
-      style={{
-        background: gradient,
-        boxShadow: `${shadow}, 0 0 0 3px rgba(207,208,214,0.55)`,
-        textShadow: '0 1px 2px rgba(0,0,0,0.18)',
-      }}
-      aria-hidden
-    >
-      {step}
-    </span>
-  );
-}
-
-function TimelineRailRow({
-  stepNum,
-  accent,
-  children,
-}: {
-  stepNum: number;
-  accent: TimelineAccent;
-  children: ReactNode;
-}) {
-  return (
-    <div dir="rtl" className="flex items-start gap-3 sm:gap-4">
-      <div className="flex w-[58px] shrink-0 flex-col items-center pt-1 sm:w-[60px]">
-        <TimelineStepBadge step={stepNum} accent={accent} />
-      </div>
-      <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
 }
@@ -908,7 +831,7 @@ function LessonScoreRing({ percent }: { percent: number }) {
     <div
       className="relative h-[104px] w-[104px] shrink-0 rounded-full p-[3px]"
       style={{
-        background: 'linear-gradient(145deg, #059669 0%, #10b981 55%, #34d399 100%)',
+        background: 'var(--brand-fill)',
         boxShadow: '0 10px 32px rgba(4,120,87,0.35), inset 0 1px 0 rgba(246,242,233,0.25)',
       }}
     >
@@ -1003,7 +926,7 @@ function ResearchItem({ research, isExpanded, onToggle }: { research: Research; 
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-xs text-secondary-600 hover:text-secondary-700 font-semibold dir-ltr"
                 >
-                  <ExternalLink className="w-3 h-3 shrink-0" /> צפה במחקר המלא
+                  <ExternalLink className="w-3 h-3 shrink-0" /> למחקר המלא
                 </a>
               )}
             </div>

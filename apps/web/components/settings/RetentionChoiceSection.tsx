@@ -92,7 +92,7 @@ export function RetentionChoiceSection({ onToast }: { onToast: (msg: string, kin
             onClick={() => void save()}
             disabled={!dirty || saving}
             data-testid="retention-save"
-            className="w-full min-h-[48px] rounded-xl font-bold text-on-dark bg-linear-to-l from-secondary-600 to-secondary-600 disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full min-h-[48px] rounded-xl font-bold text-on-dark bg-(image:--brand-fill) disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
             שמירת הבחירה

@@ -1,7 +1,8 @@
+import { MODEL_DEFAULTS } from '@/lib/module-api/agent/lib-ai-models';
 /**
  * `cost-model` — מודל תמחור מרכזי לעלות AI + Bunny פר-משתמש.
  *
- * מחירוני רשימה (USD ל-1M טוקנים) לפי OpenRouter, אוגוסט 2026.
+ * מחירוני רשימה (USD ל-1M טוקנים) לפי OpenRouter. גיבוי בלבד: כשהספק מחזיר עלות בפועל, היא קובעת.
  * Cache write ל-Claude מחושב לפי TTL של שעה (×2) — ברירת המחדל בצי.
  */
 
@@ -24,10 +25,12 @@ export interface ModelPricing {
  */
 const PRICING_TABLE: Array<{ match: RegExp; price: ModelPricing }> = [
   // Claude — Sonnet 5 לפני 4.x; cache write = 1h (×2 input)
+  { match: /claude[-.]?sonnet[-.]?5[.-]\d(?!\d)/i, price: { input: 2, cachedInput: 0.1, cacheWrite: 4, output: 10 } },
   {
     match: /claude[-.]?sonnet[-.]?5(?!\d)/i,
     price: { input: 2, cachedInput: 0.2, cacheWrite: 4, output: 10 },
   },
+  { match: /claude[-.]?haiku[-.]?5(?!\d)/i, price: { input: 0.1, cachedInput: 0.01, cacheWrite: 0.2, output: 0.5 } },
   { match: /claude.*haiku/i, price: { input: 0.8, cachedInput: 0.08, cacheWrite: 1.6, output: 4 } },
   { match: /claude.*opus/i, price: { input: 15, cachedInput: 1.5, cacheWrite: 30, output: 75 } },
   { match: /claude.*sonnet/i, price: { input: 3, cachedInput: 0.3, cacheWrite: 6, output: 15 } },
@@ -38,14 +41,21 @@ const PRICING_TABLE: Array<{ match: RegExp; price: ModelPricing }> = [
   },
   {
     match: /gpt-5\.6-terra|gpt-5-6-terra/i,
-    price: { input: 2.5, cachedInput: 0.25, cacheWrite: 2.5, output: 15 },
+    price: { input: 2, cachedInput: 0.2, cacheWrite: 2, output: 12 },
   },
+  // GPT-6 tiers (prices checked 2026-12-29); `sol` also covers the always-latest alias
+  { match: /gpt-([6-9][\d.]*-)?sol/i, price: { input: 2, cachedInput: 0.1, cacheWrite: 2.5, output: 10 } },
+  { match: /gpt-[6-9][\d.]*-terra/i, price: { input: 1, cachedInput: 0.1, cacheWrite: 1, output: 5 } },
+  { match: /gpt-[6-9][\d.]*-luna/i, price: { input: 0.1, cachedInput: 0.01, cacheWrite: 0.1, output: 0.5 } },
+  { match: /gpt-5\.4-mini/i, price: { input: 0.75, cachedInput: 0.075, cacheWrite: 0.75, output: 4.5 } },
   { match: /gpt-5-mini/i, price: { input: 0.25, cachedInput: 0.025, cacheWrite: 0.25, output: 2 } },
   { match: /gpt-5/i, price: { input: 1.25, cachedInput: 0.125, cacheWrite: 1.25, output: 10 } },
   { match: /gpt-4o-mini/i, price: { input: 0.15, cachedInput: 0.075, cacheWrite: 0.15, output: 0.6 } },
   { match: /gpt-4o/i, price: { input: 2.5, cachedInput: 1.25, cacheWrite: 2.5, output: 10 } },
+  { match: /gemini-3\.1-flash-lite/i, price: { input: 0.25, cachedInput: 0.025, cacheWrite: 0.25, output: 1.5 } },
   { match: /gemini.*flash/i, price: { input: 0.375, cachedInput: 0.0375, cacheWrite: 0.375, output: 1.875 } },
   { match: /qwen/i, price: { input: 0.15, cachedInput: 0.15, cacheWrite: 0.15, output: 0.6 } },
+  { match: /grok-4\.7/i, price: { input: 2, cachedInput: 0.5, cacheWrite: 2, output: 6 } },
   { match: /grok-4\.5|grok 4\.5/i, price: { input: 2, cachedInput: 0.3, cacheWrite: 2, output: 6 } },
   { match: /kimi/i, price: { input: 0.15, cachedInput: 0.15, cacheWrite: 0.15, output: 0.6 } },
   // Llama 4 — Maverick (OpenRouter כותב/נתב) לפני Scout
@@ -133,14 +143,14 @@ export function computeSimpleCostUsd(
 }
 
 /**
- * נתב כותבים + קובץ שיחה חי רצים Llama 4 Maverick בכל תור ולא נשמרים ב-ai_interactions.
+ * מיון ההודעה + קובץ השיחה החי רצים על מודל קל בכל תור ולא נשמרים ב-ai_interactions.
  * אומדן לפי גודל פרומפט טיפוסי.
  */
 export function estimateChatBackgroundUsd(assistantMessages: number): number {
   const n = Math.max(0, assistantMessages);
   if (n === 0) return 0;
-  const router = computeSimpleCostUsd('meta-llama/llama-4-maverick', 1600, 80);
-  const liveFile = computeSimpleCostUsd('meta-llama/llama-4-maverick', 1800, 350);
+  const router = computeSimpleCostUsd(MODEL_DEFAULTS.chatLaneFallback.slug, 1600, 80);
+  const liveFile = computeSimpleCostUsd(MODEL_DEFAULTS.chatRouter.slug, 1800, 350);
   return n * (router + liveFile);
 }
 
@@ -196,4 +206,81 @@ export interface CostBreakdown {
 
 export function emptyBreakdown(): CostBreakdown {
   return { chatUsd: 0, backgroundUsd: 0, notificationsUsd: 0, videoUsd: 0, sharedUsd: 0, totalUsd: 0 };
+}
+
+/** Hebrew names for the `feature` of each metered AI call (costs screen). A new feature gets a line here. */
+const AI_FEATURE_LABELS: Record<string, string> = {
+  chat: 'שיחה עם אלמוג',
+  chat_cheap: 'שיחה עם אלמוג, הודעות קצרות',
+  chat_router: 'הנתב: בחירת המודל לשיחה',
+  chat_session_title: 'כותרת לשיחה',
+  chat_session_close: 'סיכום בסוף שיחה',
+  chat_periodic_summary: 'סיכום תקופתי של השיחות',
+  chat_turn_summary: 'סיכום תור בשיחה',
+  almog_context_condenser: 'קיצור ההקשר לשיחה',
+  almog_reply_qc: 'בקרת איכות על תשובות אלמוג',
+  almog_notify_qc: 'בקרת איכות על התראות',
+  almog_notify_learn: 'למידה מהתראות קודמות',
+  almog_task_merge: 'איחוד משימות כפולות',
+  almog_blockers: 'חסמים והצעות פתרון',
+  blocker_options: 'חסמים: הצעת אפשרויות',
+  blocker_pivot: 'חסמים: הצעת צעד חלופי',
+  commitment_extraction: 'זיהוי התחייבויות מהשיחה',
+  sos_support: 'כפתור SOS',
+  memory_dossier: 'זיכרון: תיק אישי',
+  memory_ingest: 'זיכרון: שמירת עובדות',
+  memory_consolidation: 'זיכרון: איחוד וסידור',
+  insight_extraction: 'הפקת תובנות מהשיחות',
+  mentorship_strategy: 'אסטרטגיית ליווי אישית',
+  program_orchestrator: 'בניית תוכנית אישית',
+  journey_next_step: 'הצעד הבא במסע',
+  dashboard_brief: 'כרטיס אלמוג בדף הבית',
+  trend_insights: 'תובנות על מגמות',
+  lesson_feedback: 'משוב על שיעור',
+  onboarding_chat: 'שיחת היכרות',
+  challenge_interview: 'ריאיון פתיחה לאתגר',
+  landing_chat: 'שיחת הדגמה בדף הנחיתה',
+  journey_agent: 'סוכן בניית המסע',
+  journey_ai_generate: 'יצירת מסע עם AI',
+  guide_ai_generate: 'יצירת מדריך עם AI',
+  step_ai_fill: 'מילוי שיעור עם AI',
+  research_scan: 'סריקת מחקר',
+  image_alt_text: 'תיאור תמונה לנגישות',
+  gideon_chat: 'שיחה עם גדעון',
+  gideon_digest: 'הסיכום של גדעון',
+  access_audit: 'ביקורת גישה',
+  media_provenance_ai: 'בדיקת מקור של מדיה',
+  receipts_parse_ai: 'קריאת קבלות',
+  embeddings: 'אינדקס לחיפוש ידע',
+  tts_sos: 'קריינות: כפתור SOS',
+  tts_step_questions: 'קריינות: שאלות בשיעור',
+  tts_challenge_intro: 'קריינות: פתיחת האתגר',
+  'cron:ceo-digest': 'הסיכום של גדעון, משימה יומית',
+  'cron:guide-companion': 'ליווי במדריכים',
+  'cron:memory-pipeline': 'זיכרון: עיבוד לילי',
+  'cron:memory-consolidation': 'זיכרון: איחוד לילי',
+  'cron:chat-periodic-summaries': 'סיכומי שיחות, משימה קבועה',
+  'cron:auto-close-chat-sessions': 'סגירת שיחות ישנות',
+  'cron:almog-reminders/deliver': 'שליחת תזכורות',
+  'notify:master': 'התראות יומיות',
+  'notify:guardian': 'התראות לפני נפילה',
+  'notify:almog-agent': 'החלטות הסוכן של אלמוג',
+  'notify:habit-checkpoints': 'התראות על הרגלים',
+  'notify:onboarding-check-ins': 'התראות היכרות',
+  'notify:passive-presence': 'התראות למי שלא נכנס',
+  'notify:cron-ops': 'התראות תפעול',
+  'notify:life-context': 'התראות לפי מה שקורה בחיים',
+  'notify:task-celebration': 'ברכה על השלמת משימה',
+  'workflow:habit-checkpoint': 'בדיקת הרגל',
+  'workflow:journey-nudge': 'תזכורת להמשיך במסע',
+  'workflow:onboarding-check-in': 'בדיקת שלום אחרי היכרות',
+  'workflow:task-followup': 'מעקב אחרי משימה',
+};
+
+/** Unknown names stay visible as they were recorded, so new spending is never hidden behind a general word. */
+export function aiFeatureLabel(feature: string): string {
+  const known = AI_FEATURE_LABELS[feature];
+  if (known) return known;
+  if (feature === 'unknown' || feature.startsWith('untagged:')) return 'פעולה שנרשמה בלי שם';
+  return feature;
 }

@@ -1,14 +1,20 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowRight, Loader2, Save, ImagePlus, Trash2, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowRight, BookOpen, Loader2, Save, ImagePlus, Trash2, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-react';
 import { resolveGuideBackgroundUrl } from '@/lib/guides/resolve-background';
 import { useMediaManager } from '@/lib/module-api/site-content/components-media-manager-MediaManagerProvider';
 import type { MediaAsset } from '@/lib/module-api/site-content/components-media-manager-types';
 import { GuideLessonEditor } from '@/components/admin/GuideLessonEditor';
+import { OpsPageHeader } from '@/components/admin/OpsPageHeader';
+import { opsGlassBtnClass, opsGlassBtnPrimaryClass, opsGlassCardClass, opsInputClass } from '@/components/admin/OpsPanel';
+import { cn } from '@/lib/cn';
 import { promptDialog } from '@/components/shared/dialogs';
+import { Banner, ErrorState } from '@/components/ui';
+import { isoToLocalInput, localInputToIso } from '@/lib/guides/unlock-at';
 
 interface LessonRow {
   id: string;
@@ -43,6 +49,7 @@ export default function OpsGuideDetailPage() {
   const guidesListHref = pathname.startsWith('/ops') ? '/ops/guides' : '/guides';
   const [guide, setGuide] = useState<GuideDetail | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [bgKey, setBgKey] = useState('');
   const [saveMsg, setSaveMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -61,15 +68,15 @@ export default function OpsGuideDetailPage() {
         const data = await res.json().catch(() => ({}));
         throw new Error((data as { error?: string }).error ?? 'שגיאת שמירה');
       }
-      const data = await res.json();
-      setGuide(data.guide ?? guide);
-      setBgKey(data.guide?.background_image_key ?? key);
+      // only the picture was saved: keep other edits that are still open in the form
+      setGuide((prev) => (prev ? { ...prev, background_image_key: key || null } : prev));
+      setBgKey(key);
       setSaveMsg({ type: 'ok', text: 'תמונת הרקע נשמרה' });
       setTimeout(() => setSaveMsg(null), 3000);
     } catch (err) {
       setSaveMsg({
         type: 'err',
-        text: err instanceof Error ? err.message : 'שגיאה בשמירת התמונה',
+        text: hebrewError(err, 'שגיאה בשמירת התמונה'),
       });
     } finally {
       setSaving(false);
@@ -84,7 +91,7 @@ export default function OpsGuideDetailPage() {
       onSelect: (asset: MediaAsset) => {
         const key = asset.object_key?.trim();
         if (!key) {
-          setSaveMsg({ type: 'err', text: 'לתמונה שנבחרה אין מפתח אחסון — העלה מחדש' });
+          setSaveMsg({ type: 'err', text: 'לתמונה שנבחרה אין קובץ שמור. צריך להעלות אותה מחדש.' });
           return;
         }
         setBgKey(key);
@@ -95,12 +102,31 @@ export default function OpsGuideDetailPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const res = await fetch(`/api/v1/admin/guides/${id}`);
-    const data = await res.json();
-    setGuide(data.guide ?? null);
-    setBgKey(data.guide?.background_image_key ?? '');
-    setLoading(false);
+    setLoadError(false);
+    try {
+      const res = await fetch(`/api/v1/admin/guides/${id}`);
+      const data = await res.json();
+      if (!res.ok || !data.guide) throw new Error('load failed');
+      setGuide(data.guide);
+      setBgKey(data.guide.background_image_key ?? '');
+    } catch {
+      setLoadError(true);
+    } finally {
+      setLoading(false);
+    }
   }, [id]);
+
+  /** After a lesson changed: refresh the lessons only, so open guide edits and the lesson editor stay as they are. */
+  const refreshLessons = async () => {
+    try {
+      const res = await fetch(`/api/v1/admin/guides/${id}`);
+      const data = await res.json();
+      if (!res.ok || !data.guide) throw new Error('load failed');
+      setGuide((prev) => (prev ? { ...prev, lessons: data.guide.lessons ?? [] } : data.guide));
+    } catch {
+      setSaveMsg({ type: 'err', text: 'השינוי נשמר, אבל רשימת הפרקים לא התרעננה. כדאי לטעון את הדף מחדש.' });
+    }
+  };
 
   useEffect(() => {
     void load();
@@ -109,27 +135,40 @@ export default function OpsGuideDetailPage() {
   const saveGuide = async () => {
     if (!guide) return;
     setSaving(true);
-    await fetch(`/api/v1/admin/guides/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        title: guide.title,
-        description: guide.description,
-        is_published: guide.is_published,
-        is_premium: guide.is_premium,
-        visibility: guide.visibility,
-        unlock_at: guide.unlock_at,
-        background_image_key: bgKey || null,
-      }),
-    });
-    setSaving(false);
-    void load();
+    setSaveMsg(null);
+    try {
+      const res = await fetch(`/api/v1/admin/guides/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: guide.title,
+          description: guide.description,
+          is_published: guide.is_published,
+          is_premium: guide.is_premium,
+          visibility: guide.visibility,
+          unlock_at: guide.unlock_at,
+          background_image_key: bgKey || null,
+        }),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error);
+      }
+      setSaveMsg({ type: 'ok', text: 'המדריך נשמר' });
+      setTimeout(() => setSaveMsg((m) => (m?.type === 'ok' ? null : m)), 3000);
+    } catch (err) {
+      const reason = err instanceof Error && /[֐-׿]/.test(err.message) ? ` (${err.message})` : '';
+      setSaveMsg({ type: 'err', text: `המדריך לא נשמר${reason}. השינויים עדיין כאן, אפשר לנסות שוב.` });
+    } finally {
+      setSaving(false);
+    }
   };
 
   const addLesson = async () => {
-    const title = await promptDialog({ title: 'שם הפרק', placeholder: 'למשל: פרק 1', confirmLabel: 'הוסף' });
+    const title = await promptDialog({ title: 'שם הפרק', placeholder: 'למשל: פרק 1', confirmLabel: 'הוספה' });
     if (!title?.trim()) return;
-    await fetch(`/api/v1/admin/guides/${id}/lessons`, {
+    setSaveMsg(null);
+    const res = await fetch(`/api/v1/admin/guides/${id}/lessons`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -138,9 +177,17 @@ export default function OpsGuideDetailPage() {
         lesson_type: 'text',
         is_published: true,
       }),
-    });
-    void load();
+    }).catch(() => null);
+    if (!res?.ok) {
+      setSaveMsg({ type: 'err', text: `הפרק "${title.trim()}" לא נוסף. אפשר לנסות שוב.` });
+      return;
+    }
+    await refreshLessons();
   };
+
+  if (loadError && !guide) {
+    return <ErrorState title="המדריך לא נטען" description="אפשר לנסות שוב בעוד רגע." onRetry={() => void load()} />;
+  }
 
   if (loading || !guide) {
     return (
@@ -153,33 +200,42 @@ export default function OpsGuideDetailPage() {
   const bgUrl = resolveGuideBackgroundUrl(bgKey);
 
   return (
-    <div className="space-y-6 max-w-3xl" dir="rtl">
-      <Link href={guidesListHref} className="inline-flex items-center gap-1 text-sm text-ink-soft hover:text-primary-700">
-        <ArrowRight className="w-4 h-4" />
-        חזרה לרשימה
-      </Link>
+    <div className="space-y-5 [&>*:not(header)]:max-w-3xl" dir="rtl">
+      <OpsPageHeader
+        icon={BookOpen}
+        title="עריכת מדריך"
+        description={guide.title}
+        actions={
+          <>
+            <Link href={guidesListHref} className={opsGlassBtnClass}>
+              <ArrowRight className="size-4" aria-hidden />
+              כל המדריכים
+            </Link>
+            <button type="button" onClick={() => void saveGuide()} disabled={saving} className={opsGlassBtnPrimaryClass}>
+              {saving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Save className="size-4" aria-hidden />}
+              שמירה
+            </button>
+          </>
+        }
+      />
 
-      <div className="crystal-header rounded-2xl px-5 py-3 flex items-center justify-between gap-3">
-        <h1 className="text-xl font-black text-gc">עריכת מדריך</h1>
-        <button
-          type="button"
-          onClick={() => void saveGuide()}
-          disabled={saving}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-background-card/90 text-primary-800 text-sm font-bold hover:bg-background-card"
-        >
-          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          שמור
-        </button>
-      </div>
+      {saveMsg ? (
+        <Banner
+          tone={saveMsg.type === 'ok' ? 'success' : 'danger'}
+          icon={saveMsg.type === 'ok' ? <CheckCircle2 className="w-4 h-4" /> : undefined}
+          title={saveMsg.text}
+          className="sticky top-2 z-10"
+        />
+      ) : null}
 
-      <div className="crystal-surface space-y-4 p-5 rounded-2xl">
+      <div className={cn(opsGlassCardClass, 'space-y-4')}>
         <div>
           <label htmlFor="guide-edit-title" className="text-xs font-bold text-ink-soft">
             כותרת
           </label>
           <input
             id="guide-edit-title"
-            className="w-full mt-1 rounded-lg border px-3 py-2"
+            className={cn(opsInputClass, 'mt-1')}
             value={guide.title}
             onChange={(e) => setGuide({ ...guide, title: e.target.value })}
           />
@@ -190,7 +246,7 @@ export default function OpsGuideDetailPage() {
           </label>
           <textarea
             id="guide-edit-description"
-            className="w-full mt-1 rounded-lg border px-3 py-2 min-h-[80px]"
+            className={cn(opsInputClass, 'mt-1 min-h-[80px]')}
             value={guide.description ?? ''}
             onChange={(e) => setGuide({ ...guide, description: e.target.value })}
           />
@@ -236,7 +292,7 @@ export default function OpsGuideDetailPage() {
                 <button
                   type="button"
                   onClick={pickBackground}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-background-card/90 px-3 py-1.5 text-xs font-bold text-ink shadow-sm hover:bg-background-card"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-surface px-3 py-1.5 text-xs font-bold text-ink shadow-sm hover:bg-surface-elevated"
                 >
                   <ImagePlus className="w-3.5 h-3.5" />
                   החלפת תמונה
@@ -250,7 +306,7 @@ export default function OpsGuideDetailPage() {
                   className="inline-flex items-center gap-1.5 rounded-lg bg-coral-700/90 px-3 py-1.5 text-xs font-bold text-on-dark shadow-sm hover:bg-coral-800"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  הסר
+                  הסרה
                 </button>
               </div>
             </div>
@@ -261,25 +317,9 @@ export default function OpsGuideDetailPage() {
               className="flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ink-300 bg-surface-sunken/60 py-7 text-ink-faint transition hover:border-primary-400 hover:bg-primary-50/50 hover:text-primary-700"
             >
               <ImagePlus className="w-6 h-6" />
-              <span className="text-sm font-bold">בחר תמונה ממנהל הקבצים</span>
+              <span className="text-sm font-bold">בחירה מספריית המדיה</span>
               <span className="text-xs text-ink-faint">תמונת הרקע תוצג מאחורי המדריך</span>
             </button>
-          )}
-          {saveMsg && (
-            <p
-              className={`mt-2 flex items-center gap-1.5 text-xs font-bold ${
-                saveMsg.type === 'ok' ? 'text-primary-800' : 'text-coral-800'
-              }`}
-            >
-              {saveMsg.type === 'ok' && <CheckCircle2 className="w-3.5 h-3.5" />}
-              {saveMsg.text}
-            </p>
-          )}
-          {saving && (
-            <p className="mt-2 flex items-center gap-1.5 text-xs font-bold text-ink-faint">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              שומר תמונה…
-            </p>
           )}
         </div>
         <div>
@@ -289,19 +329,19 @@ export default function OpsGuideDetailPage() {
           <input
             id="guide-edit-unlock-at"
             type="datetime-local"
-            className="w-full mt-1 rounded-lg border px-3 py-2 text-sm"
-            value={guide.unlock_at ? guide.unlock_at.slice(0, 16) : ''}
+            className={cn(opsInputClass, 'mt-1 text-sm')}
+            value={isoToLocalInput(guide.unlock_at)}
             onChange={(e) =>
               setGuide({
                 ...guide,
-                unlock_at: e.target.value ? new Date(e.target.value).toISOString() : null,
+                unlock_at: localInputToIso(e.target.value),
               })
             }
           />
         </div>
       </div>
 
-      <section className="crystal-surface rounded-2xl p-5">
+      <section className={cn(opsGlassCardClass, 'rounded-2xl p-5')}>
         <div className="flex items-center justify-between mb-3 pb-3 border-b border-primary-100">
           <h2 className="font-bold text-ink">פרקים ({guide.lessons?.length ?? 0})</h2>
           <button
@@ -320,7 +360,7 @@ export default function OpsGuideDetailPage() {
                 <button
                   type="button"
                   onClick={() => setExpandedLessonId((prev) => (prev === l.id ? null : l.id))}
-                  className="crystal-pill p-3 rounded-xl flex items-center gap-3 w-full text-start"
+                  className="rounded-xl bg-surface-sunken/60 p-3 ring-1 ring-hairline/70 flex items-center gap-3 w-full text-start"
                 >
                   <span className="guide-chapter-index">{i + 1}</span>
                   <div className="flex-1 min-w-0">
@@ -340,7 +380,7 @@ export default function OpsGuideDetailPage() {
                     initialTitle={l.title}
                     initialDescription={l.description}
                     initialContent={l.text_content}
-                    onSaved={() => void load()}
+                    onSaved={() => void refreshLessons()}
                   />
                 ) : null}
               </div>

@@ -91,6 +91,9 @@ export function isClaudeSonnet5(slug: string): boolean {
   return s.includes('claude-sonnet-5') || s.includes('claude-5-sonnet');
 }
 
+/** Sonnet 5.5 and later always think: OpenRouter lists reasoning as mandatory and rejects `effort: 'none'`. */
+export const claudeMustThink = (slug: string): boolean => /claude-sonnet-(?:5[.-]\d(?!\d)|[6-9])/i.test(slug);
+
 function readTokenDetail(raw: unknown, keys: string[]): number | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
   const row = raw as Record<string, unknown>;
@@ -272,18 +275,19 @@ export async function createOpenRouterTextStreamResponse({
   const claude5 = isClaudeSonnet5(model);
   /** Haiku 5.5 etc. think by default too; thinking ate ~75% of a 700 budget in the blind test → cut mid-sentence. */
   const claudeLike = /anthropic\/claude/i.test(model);
+  const alwaysThinks = claudeMustThink(model);
   const gpt5 = isGpt5FamilySlug(model);
   const llamaLike = /llama/i.test(model);
-  /** GPT-5.6 / Claude 5 think by default; without effort:none all tokens go to thinking and content is empty. */
-  /** Grok 4.5 can't disable thinking; effort low cuts its first token from ~8s to ~3s with the same voice. */
+  /** GPT / Claude think by default; without effort:none all tokens go to thinking and content is empty. */
+  /** Grok can't disable thinking; effort low cuts its first token from ~8s to ~3s with the same voice. */
   const grokLike = /x-ai\/grok/i.test(model);
   const effectiveReasoning: OpenRouterReasoning | null =
-    gpt5 || claudeLike ? { effort: 'none' } : grokLike ? ({ effort: 'low' } as OpenRouterReasoning) : reasoning;
+    gpt5 || (claudeLike && !alwaysThinks) ? { effort: 'none' } : grokLike || alwaysThinks ? ({ effort: 'low' } as OpenRouterReasoning) : reasoning;
   const reasoningBudget =
     effectiveReasoning && 'max_tokens' in effectiveReasoning ? effectiveReasoning.max_tokens : 0;
-  /** Grok can't turn thinking off and its reasoning tokens count against max_tokens → headroom. */
+  /** Grok and Sonnet 5.5+ can't turn thinking off and reasoning tokens count against max_tokens → headroom. */
   const effectiveMaxTokens = claudeLike
-    ? Math.max(maxOutputTokens, 2500)
+    ? Math.max(maxOutputTokens, 2500) + (alwaysThinks ? 2048 : 0)
     : grokLike
       ? maxOutputTokens + 2048
       : reasoningBudget

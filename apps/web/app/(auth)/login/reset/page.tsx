@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AuthShell } from '@/components/onboarding/AuthShell';
 import { ResetPasswordForm } from './ResetPasswordForm';
 
 export const metadata: Metadata = {
@@ -9,8 +10,8 @@ export const metadata: Metadata = {
 
 export default function ResetPasswordPage() {
   return (
-    <main id="main-content" dir="rtl" className="min-h-dvh bg-surface flex items-center justify-center px-4 py-10">
+    <AuthShell hello="נסדר את זה יחד" line="דקה אחת וממשיכים.">
       <ResetPasswordForm />
-    </main>
+    </AuthShell>
   );
 }

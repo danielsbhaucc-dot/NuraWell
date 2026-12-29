@@ -471,7 +471,7 @@ const OWNER: CeoTool[] = [
     description: "Daniel's open human-only tasks (tracker).",
     schema: z.object({}),
     write: false,
-    run: (db) => openOwnerTasks(db),
+    run: (db) => openOwnerTasks(db, new Date(), true),
   },
   {
     name: 'owner_task_create',
@@ -665,7 +665,7 @@ export const PREF_TOOLS: CeoTool[] = [
   {
     name: 'owner_pref_set',
     description:
-      'Save a STANDING instruction from Daniel about when/what you message him. MUST be called before you agree to any such request ("אל תשלח לי בשבת", "בלי הודעות היום", "לא לפני 8 בבוקר", "תפסיק לשלוח עדכון יומי"). kind: shabbat (recurring, from candle lighting to tzeit, incl. Yom Tov) | quiet_hours (from/to HH:MM Israel, optional days) | quiet_until (one-off; until = end_of_shabbat | end_of_today | tomorrow_morning | ISO) | mute_topic (topics: daily, weekly, monthly, cost, owner_tasks, agent_report, dev_forward) | note (any other standing instruction about your behavior; remembered every turn but NOT code-enforced — say so). Held messages are delivered when quiet ends. Security alerts cannot be muted here.',
+      'Save a STANDING instruction from Daniel about when/what you message him. MUST be called before you agree to any such request ("אל תשלח לי בשבת", "בלי הודעות היום", "לא לפני 8 בבוקר", "תפסיק לשלוח עדכון יומי"). kind: shabbat (recurring, from candle lighting to tzeit, incl. Yom Tov) | quiet_hours (from/to HH:MM Israel, optional days) | quiet_until (one-off; until = end_of_shabbat | end_of_today | tomorrow_morning | ISO) | mute_topic (topics: daily, weekly, monthly, cost, owner_tasks, agent_report, dev_forward, model_updates) | note (any other standing instruction about your behavior; remembered every turn but NOT code-enforced — say so). Held messages are delivered when quiet ends. Security alerts cannot be muted here.',
     schema: PrefInput,
     write: false,
     run: async (db, a) => {

@@ -14,6 +14,15 @@ export async function POST(request: Request) {
   if (!auth.ok) return auth.response;
   const rl = await consumeMultiRateLimits(auth.user.id, 'admin-api', [{ limit: 10, windowSeconds: 60 }]);
   if (!rl.ok) return rateLimitResponse(rl);
-  const paused = await pauseAllTesters(createAdminClient());
-  return NextResponse.json({ ok: true, paused }, { headers: { 'Cache-Control': 'no-store' } });
+  const headers = { 'Cache-Control': 'no-store' };
+  try {
+    const { paused, failed } = await pauseAllTesters(createAdminClient());
+    if (failed.length) {
+      return NextResponse.json({ error: `הושהו ${paused}. ההשהיה לא הושלמה עבור: ${failed.join(', ')}. ייתכן שהם עדיין מחוברים. נסו שוב.`, paused, failed }, { status: 500, headers });
+    }
+    return NextResponse.json({ ok: true, paused }, { headers });
+  } catch (e) {
+    console.error('[ops/ai-testers] pause all', e instanceof Error ? e.message : e);
+    return NextResponse.json({ error: 'אף סוכן לא הושהה. נסו שוב.' }, { status: 500, headers });
+  }
 }

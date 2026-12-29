@@ -1,5 +1,6 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
 import { useCallback, useEffect, useState } from 'react';
 import { useRealtimePing } from '@/lib/hooks/useLiveRefresh';
 import { confirmDialog } from '@/components/shared/dialogs';
@@ -42,7 +43,7 @@ export function OpsDevicesPanel() {
       const j = await post({ action: 'regenerate_codes' });
       if (j.stepUp) { setStepUp(true); return; }
       if (j.codes) { setCodes(j.codes); setIssued(new Date()); setBanner(false); void load(); return; }
-      setErr(j.error ?? 'לא הצלחנו ליצור קודים. נסו שוב.');
+      setErr(hebrewError(j.error, 'לא הצלחנו ליצור קודים. נסו שוב.'));
     } catch {
       setErr('אין חיבור. נסו שוב.');
     } finally {
@@ -73,19 +74,19 @@ export function OpsDevicesPanel() {
   const revoke = async (d: Device) => {
     if (!(await confirmDialog({ title: 'לבטל את המכשיר?', message: 'החיבורים של המכשיר הזה יתנתקו מיד, והוא יצטרך רישום מחדש. מכשירים אחרים לא יושפעו.', danger: true, confirmLabel: 'ביטול המכשיר' }))) return;
     const j = await post({ action: 'revoke', id: d.id });
-    if (!j.ok) setErr(j.error ?? 'הביטול נכשל. נסו שוב.');
+    if (!j.ok) setErr(hebrewError(j.error, 'הביטול נכשל. נסו שוב.'));
     void load();
   };
   const revokeAll = async () => {
     if (!(await confirmDialog({ title: 'לנתק את כל החיבורים?', message: 'כל החיבורים בכל המכשירים יתנתקו, כולל זה. המכשירים יישארו רשומים.', danger: true, confirmLabel: 'ניתוק הכול' }))) return;
     const j = await post({ action: 'revoke_all' });
-    if (!j.ok) setErr(j.error ?? 'הניתוק נכשל. נסו שוב.');
+    if (!j.ok) setErr(hebrewError(j.error, 'הניתוק נכשל. נסו שוב.'));
   };
 
   return (
     <section className="space-y-4">
       {banner && !codes && (
-        <Banner tone="warn" icon="🔑" title={unused === 0 ? 'אין קודי גיבוי פעילים.' : 'כדאי לשמור קודי גיבוי.'}
+        <Banner tone="warn" title={unused === 0 ? 'אין קודי גיבוי פעילים.' : 'כדאי לשמור קודי גיבוי.'}
           action={<Button size="sm" variant="dark" onClick={regen} loading={busy}>{regenLabel}</Button>}>
           אם הגישה לטלגרם ולמייל תאבד, קוד גיבוי יאפשר כניסה ממכשיר חדש.
         </Banner>
@@ -149,7 +150,7 @@ export function OpsPendingLoginAlert() {
   };
   return (
     <Card tone="dark" dir="rtl" role="alertdialog" className="fixed inset-x-3 bottom-4 z-[60] mx-auto max-w-md">
-      <p className="font-bold text-on-dark">🔐 ניסיון כניסה ממכשיר חדש</p>
+      <p className="font-bold text-on-dark">ניסיון כניסה ממכשיר חדש</p>
       <p className="mt-1 text-sm text-on-dark-soft">{r.label} · {r.location} · {fmt(r.created_at)}</p>
       <div className="mt-3 flex gap-2">
         <Button variant="primary" className="flex-1" onClick={() => void decide(true)}>אישור כניסה</Button>

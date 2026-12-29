@@ -95,7 +95,7 @@ export function JourneyStationCard({ group, index, onSelect }: JourneyStationCar
           <div
             className="flex h-10 w-10 items-center justify-center rounded-2xl text-base font-black text-on-dark shadow-lg"
             style={{
-              background: 'linear-gradient(135deg, #047857, #10b981)',
+              background: 'var(--brand-fill)',
               boxShadow: '0 6px 16px rgba(4,120,87,0.45), inset 0 1px 0 rgba(246,242,233,0.35)',
             }}
           >

@@ -20,6 +20,7 @@ import { gateAlmogUserFacingTouch, withTouchBudgetScope } from '@/lib/module-api
 import { insertNotification } from '@/lib/module-api/notifications/lib-notifications-deliver';
 import { afterAlmogInAppNotification } from '@/lib/module-api/notifications/lib-notifications-after-almog-insert';
 import { validateNotifyText } from '@/lib/module-api/notifications/lib-notifications-validate-notify-text';
+import { notifySafetyFromContext } from '@/lib/module-api/notifications/lib-notifications-notify-safety';
 import { firstNameFromFull } from '@/lib/module-api/auth-signup/lib-onboarding-profile-summary-rows';
 import { groq, AI_MODELS } from '../client';
 import { parseLlmJsonObject } from '../parse-llm-json';
@@ -203,6 +204,7 @@ async function buildSnapshot(
       .filter((a) => now.getTime() - Date.parse(a.created_at) < 72 * 3_600_000)
       .map((a) => ({ ago: hebrewAgo(a.created_at, now), summary: a.summary, status: a.status })),
     hasOpenProposal: Boolean(profile.pending_ai_proposal),
+    safety: notifySafetyFromContext(ctx),
   };
   return { snapshot, plan };
 }
@@ -219,7 +221,7 @@ async function decide(snapshot: AgentSnapshot): Promise<{ decision: AgentDecisio
         { role: 'system', content: AGENT_BRAIN_SYSTEM },
         { role: 'user', content: formatAgentSnapshot(snapshot) },
       ],
-    });
+    }, { timeout: 30_000 });
     const parsed = parseLlmJsonObject(completion.choices[0]?.message?.content ?? '');
     if (!parsed) return null;
     return { decision: sanitizeAgentDecision(parsed, snapshot), model };
@@ -307,7 +309,7 @@ export async function runAgentCycleForUser(
   // describe something that did not happen → a coach never says he did what he didn't; silence instead
   const allHappened = done.length === decision.actions.length;
   if (decision.message && allHappened) {
-    const sent = await sendAgentMessage(admin, { userId, firstName: snapshot.firstName, message: decision.message, cycleId, now, actionSummaries: done });
+    const sent = await sendAgentMessage(admin, { userId, firstName: snapshot.firstName, gender: snapshot.gender, message: decision.message, cycleId, now, actionSummaries: done });
     result.messaged = sent.ok;
     if (!sent.ok) result.messageSkip = sent.reason;
   }
@@ -316,9 +318,9 @@ export async function runAgentCycleForUser(
 
 async function sendAgentMessage(
   admin: SupabaseClient,
-  p: { userId: string; firstName: string | null; message: { title: string; body: string }; cycleId: string; now: Date; actionSummaries: string[] }
+  p: { userId: string; firstName: string | null; gender: AgentSnapshot['gender']; message: { title: string; body: string }; cycleId: string; now: Date; actionSummaries: string[] }
 ): Promise<{ ok: true } | { ok: false; reason: string }> {
-  const body = validateNotifyText(p.message.body, { maxChars: 220, minChars: 8, firstName: p.firstName });
+  const body = validateNotifyText(p.message.body, { maxChars: 220, minChars: 8, firstName: p.firstName, gender: p.gender ?? 'other' });
   if (!body.ok) return { ok: false, reason: `invalid_body:${body.reason}` };
   // the sender is the title — a message from a person, not a labelled notification
   const titleText = 'אלמוג';

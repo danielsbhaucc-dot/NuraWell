@@ -1,4 +1,4 @@
-import { ALMOG_NUTRITION_SAFETY_RULES } from '@/lib/module-api/agent/lib-ai-safety-nutrition-safety';
+import { ALMOG_NUTRITION_SAFETY_RULES, findNutritionSafetyViolation } from '@/lib/module-api/agent/lib-ai-safety-nutrition-safety';
 import { hebrewAddressingRule, type HebrewGender } from '@/lib/module-api/agent/lib-ai-hebrew-output-rules';
 /**
  * מנוע התערבויות — יצירת אופציות A/B ו-pivot לחסמים.
@@ -6,7 +6,14 @@ import { hebrewAddressingRule, type HebrewGender } from '@/lib/module-api/agent/
  */
 
 import { openrouter } from '@/lib/module-api/agent/lib-ai-client';
+import { withDefaultAiFeature } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import { MEMORY_EXTRACTION_MODEL_OPENROUTER } from '@/lib/module-api/agent/lib-ai-rag-config';
+import {
+  NO_SAFETY,
+  notifySafetyPromptBlock,
+  notifySafetyViolation,
+  type NotifySafety,
+} from '@/lib/module-api/notifications/lib-notifications-notify-safety';
 import type { AssignmentRelation, BlockerOption, BlockerProposal } from './types';
 import {
   FRICTION_META,
@@ -17,6 +24,15 @@ import {
   type FrictionCategory,
   type StrategyType,
 } from './friction';
+
+/** The nutrition red lines plus this user's own restrictions, for the system prompt. */
+function safetyRules(safety: NotifySafety | undefined): string {
+  return [ALMOG_NUTRITION_SAFETY_RULES, notifySafetyPromptBlock(safety ?? NO_SAFETY)].filter(Boolean).join('\n');
+}
+
+function breaksSafety(text: string, safety: NotifySafety | undefined): boolean {
+  return notifySafetyViolation(text, safety ?? NO_SAFETY) !== null || findNutritionSafetyViolation(text) !== null;
+}
 
 export interface InterventionMemoryRow {
   barrier_type: string;
@@ -32,6 +48,8 @@ export interface ActiveTaskRef {
 }
 
 export interface GenerateOptionsParams {
+  /** health screening (no weight talk / fluid restriction): binds the prompt and the answer */
+  safety?: NotifySafety;
   description: string;
   category: string | null;
   currentStrategy: string | null;
@@ -294,16 +312,16 @@ export async function generateBlockerOptions(
     .join('\n\n');
 
   try {
-    const completion = await openrouter.chat.completions.create({
+    const completion = await withDefaultAiFeature('blocker_options', () => openrouter.chat.completions.create({
       model: MEMORY_EXTRACTION_MODEL_OPENROUTER,
       temperature: 0.35,
       max_tokens: 420,
       response_format: { type: 'json_object' },
       messages: [
-        { role: 'system', content: SYSTEM },
+        { role: 'system', content: `${SYSTEM}\n\n${safetyRules(params.safety)}` },
         { role: 'user', content: userContent },
       ],
-    });
+    }));
 
     const raw = completion.choices[0]?.message?.content ?? '';
     const parsed = parseJsonObject(raw);
@@ -328,7 +346,7 @@ export async function generateBlockerOptions(
       .map((x, i): BlockerOption | null => {
         const o = (x ?? {}) as Record<string, unknown>;
         const micro = typeof o.micro_step === 'string' ? o.micro_step.trim().slice(0, 200) : '';
-        if (!micro) return null;
+        if (!micro || breaksSafety(`${String(o.label ?? '')} ${micro}`, params.safety)) return null;
         const id = i === 0 ? 'A' : 'B';
         // relation תקף רק אם יש משימה מקורית; אחרת תמיד supports.
         const relation = relatesToRef ? normalizeRelation(o.relation) : 'supports';
@@ -433,6 +451,8 @@ export async function fetchInterventionMemory(
  * ═══════════════════════════════════════════════════════════════════════════ */
 
 export interface GeneratePivotParams {
+  /** health screening (no weight talk / fluid restriction): binds the prompt and the answer */
+  safety?: NotifySafety;
   /** profile gender → consistent 2nd-person addressing (was missing: SOS addressed women in masculine) */
   userGender?: HebrewGender;
   description: string;
@@ -565,16 +585,16 @@ export async function generateBlockerPivot(
     .join('\n\n');
 
   try {
-    const completion = await openrouter.chat.completions.create({
+    const completion = await withDefaultAiFeature('blocker_pivot', () => openrouter.chat.completions.create({
       model: MEMORY_EXTRACTION_MODEL_OPENROUTER,
       temperature: 0.4,
       max_tokens: 380,
       response_format: { type: 'json_object' },
       messages: [
-        { role: 'system', content: `${COACH_SYSTEM}\n\n${ALMOG_NUTRITION_SAFETY_RULES}\n\n${hebrewAddressingRule(params.userGender)}` },
+        { role: 'system', content: `${COACH_SYSTEM}\n\n${safetyRules(params.safety)}\n\n${hebrewAddressingRule(params.userGender)}` },
         { role: 'user', content: userContent },
       ],
-    });
+    }));
 
     const raw = fixSecondPersonPronoun(completion.choices[0]?.message?.content ?? '', params.userGender);
     const parsed = parseJsonObject(raw);
@@ -593,7 +613,7 @@ export async function generateBlockerPivot(
 
     const p = (parsed.proposal ?? {}) as Record<string, unknown>;
     const micro = typeof p.micro_step === 'string' ? p.micro_step.trim().slice(0, 200) : '';
-    if (!micro) {
+    if (!micro || breaksSafety(`${parsed.empathy} ${String(p.label ?? '')} ${micro}`, params.safety)) {
       const fb = fallbackPivot(outCategory, allowedTypes, hasOriginal);
       return { category: outCategory, ...fb, relatesToRef, usedFallback: true };
     }

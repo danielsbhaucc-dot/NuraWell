@@ -324,7 +324,7 @@ export function ProgressReportProvider({
               <div className="flex items-center gap-2 justify-end">
                 <div
                   className="flex h-11 w-11 items-center justify-center rounded-2xl text-on-dark shadow-md"
-                  style={{ background: 'linear-gradient(145deg, #047857, #10b981)' }}
+                  style={{ background: 'var(--brand-fill)' }}
                 >
                   <ClipboardCheck className="h-5 w-5" strokeWidth={2.2} />
                 </div>
@@ -352,7 +352,7 @@ export function ProgressReportProvider({
                   onClick={() => setActiveTab('task_execution')}
                   className={`min-h-[42px] flex-1 rounded-[16px] px-2 py-2 text-center text-xs font-black leading-tight transition sm:text-xs ${
                     activeTab === 'task_execution'
-                      ? 'bg-linear-to-l from-primary-600 to-secondary-500 text-on-dark shadow-md shadow-primary-900/25 ring-1 ring-on-dark/25'
+                      ? 'bg-(image:--brand-fill) text-on-dark shadow-md shadow-primary-900/25 ring-1 ring-on-dark/25'
                       : ' hover:bg-background-card/45'
                   }`}
                 >
@@ -365,7 +365,7 @@ export function ProgressReportProvider({
                   onClick={() => setActiveTab('habits')}
                   className={`min-h-[42px] flex-1 rounded-[16px] px-2 py-2 text-center text-xs font-black leading-tight transition sm:text-xs ${
                     activeTab === 'habits'
-                      ? 'bg-linear-to-l from-primary-600 to-secondary-500 text-on-dark shadow-md shadow-primary-900/25 ring-1 ring-on-dark/25'
+                      ? 'bg-(image:--brand-fill) text-on-dark shadow-md shadow-primary-900/25 ring-1 ring-on-dark/25'
                       : ' hover:bg-background-card/45'
                   }`}
                 >

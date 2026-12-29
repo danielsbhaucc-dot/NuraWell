@@ -107,6 +107,7 @@ async function upsertResearchKnowledgeDoc(params: {
     }
   }
 
+  const isNew = !row;
   if (!row) {
     const { data: inserted, error } = await supabase
       .from('almog_knowledge')
@@ -121,7 +122,14 @@ async function upsertResearchKnowledgeDoc(params: {
     row = inserted as AlmogKnowledgeRow;
   }
 
-  const { chunkCount } = await syncKnowledgeVectorsForRow(row, prevChunkCount);
+  let chunkCount: number;
+  try {
+    ({ chunkCount } = await syncKnowledgeVectorsForRow(row, prevChunkCount));
+  } catch (e) {
+    // Otherwise every retry adds another copy, because the research never got this row's id.
+    if (isNew) await supabase.from('almog_knowledge').delete().eq('id', row.id);
+    throw e;
+  }
   const { error: countErr } = await supabase
     .from('almog_knowledge')
     .update({ chunk_count: chunkCount })
