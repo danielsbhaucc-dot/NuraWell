@@ -86,7 +86,8 @@ describe('chat writer stream (lib/ai/chat-pipeline/writer-stream.ts)', () => {
   ])('%s is asked for reasoning effort %s with %i tokens', async (model, effort, maxTokens) => {
     const { impl, calls } = fakeFetch([sse('שלום, מה שלומך היום?'), sseFinish()]);
     await readAll(await createOpenRouterTextStreamResponse({ ...baseOpts(impl, vi.fn()), model }));
-    const body = JSON.parse(calls[0]!.body) as { reasoning: { effort: string }; max_tokens: number; temperature?: number };
+    expect(calls).toHaveLength(1);
+    const [body] = calls.map((c) => JSON.parse(c.body)) as { reasoning: { effort: string }; max_tokens: number; temperature?: number }[];
     expect(body.reasoning).toEqual({ effort });
     expect(body.max_tokens).toBe(maxTokens);
     if (model.includes('sonnet')) expect(body.temperature).toBeUndefined();

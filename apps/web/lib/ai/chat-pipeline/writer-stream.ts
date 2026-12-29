@@ -92,9 +92,7 @@ export function isClaudeSonnet5(slug: string): boolean {
 }
 
 /** Sonnet 5.5 and later always think: OpenRouter lists reasoning as mandatory and rejects `effort: 'none'`. */
-export function claudeMustThink(slug: string): boolean {
-  return /claude-sonnet-(?:5[.-]\d(?!\d)|[6-9])/i.test(slug);
-}
+export const claudeMustThink = (slug: string): boolean => /claude-sonnet-(?:5[.-]\d(?!\d)|[6-9])/i.test(slug);
 
 function readTokenDetail(raw: unknown, keys: string[]): number | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
