@@ -51,8 +51,15 @@ export function quotesNothing(r: Remark, d: LessonDraft): boolean {
 
 /** "Replace X with X": a wording remark whose fix changes nothing. */
 export function fixesNothing(r: Remark): boolean {
-  const m = r.by === 'clarity' ? /^(?:החלף|החליפו|שנה|שנו)\s+(?:את\s+)?["']?(.+?)["']?\s+(?:ב|ל).*["']([^"']+)["'][\s.]*$/.exec(fold(r.fix)) : null;
-  return !!m && m[1] === m[2];
+  if (r.by !== 'clarity') return false;
+  const fix = fold(r.fix).replace(/\.$/, '').trim();
+  const start = /^(?:החלף|החליפו|שנה|שנו) (?:את )?["']?/.exec(fix);
+  // the new words are the last ones in quote marks
+  const parts = fix.split(/["']/);
+  const next = parts.at(-2)?.trim();
+  if (!start || !next || parts.at(-1)) return false;
+  const old = fix.slice(start[0].length);
+  return old.startsWith(next) && /^["']? [בל]/.test(old.slice(next.length));
 }
 
 export const remarkText = (r: Remark): string => (r.fix ? `${r.problem} (${r.fix})` : r.problem);

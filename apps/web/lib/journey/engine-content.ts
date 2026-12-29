@@ -23,7 +23,7 @@ export function creditsFor(d: LessonDraft, card: StoredCard) {
     const claims = card.claims.filter((c) => used.has(c.id) && c.evidence.some((e) => e.sourceId === s.id));
     if (!claims.length) return [];
     if (!s.title || !s.by || !s.year) throw new Error(`חסרים פרטי מקור: ${s.id}`);
-    const weakest = claims.map((c) => c.strength).sort((a, b) => RANK.indexOf(a) - RANK.indexOf(b))[0]!;
+    const weakest = claims.map((c) => c.strength).reduce((a, b) => (RANK.indexOf(b) < RANK.indexOf(a) ? b : a));
     const limitations = claims.map((c) => c.caveat).filter(Boolean).join('. ');
     return [{
       title: s.title, authors: s.by, year: s.year, url: s.url, finding: claims.map((c) => c.text).join('. '), evidence_level: LEVEL[weakest],
@@ -70,7 +70,7 @@ export function toGuideRows(g: GuideDraft, card: StoredCard) {
       ].join(''),
       tasks: d.tasks.map((t, n) => ({
         id: `t${i + 1}-${n + 1}`, title: t.title, is_required: true,
-        description: `${t.description} קשה? ${t.levels[0]!.description}`,
+        description: t.levels[0] ? `${t.description} קשה? ${t.levels[0].description}` : t.description,
       })),
       habits: [{ id: `h${i + 1}`, title: d.habit.title, emoji: d.habit.emoji, frequency: 'daily' }],
       external_links: creditsFor(d, card).map((c, n) => ({ id: `s${i + 1}-${n + 1}`, url: c.url, label: `מקור: ${c.authors}, ${c.year}` })),

@@ -14,7 +14,7 @@ export const LANES: Record<Role, Lane> = {
   // the cheap model passed two wrong sentences in the first real run (2026-12-29)
   grounding: { model: 'contentChecker', maxTokens: 12_000 },
   // sees what the first one misses: another maker again (2026-12-29)
-  second: { model: 'contentSecond', maxTokens: 12_000 },
+  second: { model: 'contentSecond', maxTokens: 16_000 },
   clarity: { model: 'replyQc', maxTokens: 3000, temperature: 0 },
   // judges whether it is good, not only correct; from a different maker than the writer
   editor: { model: 'contentChecker', maxTokens: 8000 },
@@ -28,7 +28,7 @@ const CALL_MS = 230_000;
 const USD_PER_TOKEN = 10 / 1_000_000;
 
 /** The most one call of each role cost in the real runs, rounded up. */
-const MOST_USD: Record<Role, number> = { researcher: 0.05, writer: 0.15, grounding: 0.05, second: 0.05, clarity: 0.005, editor: 0.03, judge: 0.03, auditor: 0.005 };
+const MOST_USD: Record<Role, number> = { researcher: 0.05, writer: 0.15, grounding: 0.05, second: 0.08, clarity: 0.005, editor: 0.03, judge: 0.03, auditor: 0.005 };
 
 /** `strict`: a call that might pass the ceiling is not sent, and nothing is sent after it. For runs that no person watches. */
 export type Budget = { maxUsd: number; maxMs: number; strict?: boolean };

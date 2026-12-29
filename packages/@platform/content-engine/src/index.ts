@@ -8,7 +8,7 @@ export { qualityPrompt, readScores, reviewQuality, type Criterion, type QualityR
 export { reviewDraft, groundingPrompt, clarityPrompt, type ReviewResult } from './review';
 export { abstractsOf, filterRemarks, fixesNothing, judgePrompt, placeOf, quotesNothing, readDecisions, type Cleared, type Remark } from './filter';
 export { approveDraft, draftLesson, simplePrompt, writeLesson, writerPrompt, readDraft, spreadAnswers, type ApproveResult, type DraftResult, type Previous, type Step, type WriteResult } from './pipeline';
-export { checkFactRows, checkFacts, factCheckPrompt, factsPrompt, findLeaks, leakPrompt, pickClaims, readFactCheck, readFacts, readLeaks, withoutFacts, writeFacts, type FactsResult } from './facts';
-export { passageOf } from './text';
+export { checkFactRows, checkFacts, citeFacts, factCheckPrompt, factsPrompt, findLeaks, leakPrompt, pickClaims, readFactCheck, readFacts, readLeaks, withoutFacts, writeFacts, type FactsResult } from './facts';
+export { passageOf, quoteParts } from './text';
 export { applyRepair, repairPrompt } from './repair';
 export { refreshCard, toStored, pageText, type StoredCard, type StoredSource } from './refresh';

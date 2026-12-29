@@ -89,7 +89,10 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
   const pathHabit = habits[pathIdx] ?? null;
   const pathTask = active[pathIdx] ?? null;
   const pathStep = pathTask?.definition.step_id ? ((steps ?? []) as { id: string; title: string }[]).find((st) => st.id === pathTask.definition.step_id) : undefined;
-  const others = habits.map((h, i) => ({ h, t: active[i]! })).filter((_, i) => i !== pathIdx);
+  const others = habits.flatMap((h, i) => {
+    const t = active[i];
+    return t && i !== pathIdx ? [{ h, t }] : [];
+  });
   return (
     <div className="member-sheet -mt-16 px-4 pb-10 pt-20">
       <div className="mx-auto w-full max-w-lg space-y-6">

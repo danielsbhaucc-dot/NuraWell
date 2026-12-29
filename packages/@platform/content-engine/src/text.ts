@@ -28,8 +28,15 @@ export function passageOf(quote: string, source: string): string | null {
 }
 
 /** A model often joins two parts of a passage with "...", or wraps it in quote marks. Each part is a quote of its own, to be found word for word. */
-export const quoteParts = (quote: string, min: number): string[] =>
-  quote.trim().replace(/^["'“”״]+|["'“”״]+$/g, '').split(/\s*(?:\.{3,}|…)\s*/).map((q) => q.trim()).filter((q) => q.length >= min);
+export const quoteParts = (quote: string, min: number): string[] => {
+  const text = quote.trim();
+  const mark = (c: string | undefined) => !!c && '"\'“”״'.includes(c);
+  let from = 0;
+  let to = text.length;
+  while (from < to && mark(text[from])) from++;
+  while (to > from && mark(text[to - 1])) to--;
+  return text.slice(from, to).split(/\.{3,}|…/).map((q) => q.trim()).filter((q) => q.length >= min);
+};
 
 /** First JSON object in a model reply (code fences and chatter allowed), or null. */
 export function readJson(raw: string): unknown {

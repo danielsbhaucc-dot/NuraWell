@@ -81,7 +81,7 @@ function readGrounding(raw: string, d: LessonDraft): Said | null {
 export type ReviewResult = { ok: boolean; issues: Issue[]; calls: number; judged: boolean; /** Remarks that were found to be wrong, and why. Shown to a person, never sent to the writer. */ cleared: Cleared[] };
 
 /** Two independent reviewers. Whatever they raise goes through the filter, and only what stands holds the draft. */
-export async function reviewDraft(d: LessonDraft, card: EvidenceCard, ask: Ask, about?: string): Promise<ReviewResult> {
+export async function reviewDraft(d: LessonDraft, card: EvidenceCard, ask: Ask, about?: string, clean?: Set<string>): Promise<ReviewResult> {
   let calls = 0;
   const run = async (role: Remark['by'], p: { system: string; user: string }): Promise<Said> => {
     for (let i = 0; i < 2; i++) {
@@ -94,7 +94,7 @@ export async function reviewDraft(d: LessonDraft, card: EvidenceCard, ask: Ask, 
   };
   const facts = async (): Promise<Said> => {
     if (!card.facts) return run('grounding', groundingPrompt(d, card));
-    const leaks = await findLeaks(d, card, ask);
+    const leaks = await findLeaks(d, card, ask, clean);
     calls += leaks.calls;
     return { remarks: leaks.remarks, cleared: [] };
   };

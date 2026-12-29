@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  applyRepair, approveDraft, auditContent, checkCard, checkDraft, checkFactRows, createPubmed, pickClaims, readFactCheck, readLeaks, writeFacts, findPromise, fixesNothing, parsePubmed, passageOf, placeOf, quotesNothing, readAudit, readDecisions, readScores, repairPrompt, reviewQuality, spreadAnswers, toBatches, writeLesson,
+  applyRepair, approveDraft, auditContent, checkCard, checkDraft, checkFactRows, createPubmed, findLeaks, pickClaims, readFactCheck, readLeaks, writeFacts, findPromise, fixesNothing, parsePubmed, passageOf, placeOf, quoteParts, quotesNothing, readAudit, readDecisions, readScores, repairPrompt, reviewQuality, spreadAnswers, toBatches, writeLesson,
   type Ask, type EvidenceCard, type LessonDraft, type Remark, type Role,
 } from '@platform/content-engine';
 import { findNutritionSafetyViolation as safety } from '@/lib/ai/safety/nutrition-safety';
@@ -351,6 +351,28 @@ describe('writing', () => {
   });
 });
 
+describe('text from outside', () => {
+  const remark = (fix: string): Remark => ({ by: 'clarity', where: 'body 1', problem: 'x', fix, quote: '' });
+  it('a tag that is cut off or nested does not leave a tag behind', () => {
+    const xml = (t: string) => `<PubmedArticle><PMID>1</PMID><AbstractText>${t}</AbstractText></PubmedArticle>`;
+    expect(parsePubmed(xml('a <b>bold</b> p&lt;0.05'), '')[0]!.text).toBe('a bold p<0.05');
+    expect(parsePubmed(xml('a <scr<script>ipt b'), '')[0]!.text).not.toContain('<');
+    expect(parsePubmed(xml('kept <script'), '')[0]!.text).toBe('kept');
+  });
+  it('quotes and odd spacing are read in reasonable time however long they are', () => {
+    const started = Date.now();
+    expect(quoteParts(`"${'"'.repeat(200_000)}x`, 1)).toEqual(['x']);
+    expect(fixesNothing(remark(`שנה ${'  '.repeat(50_000)}x`))).toBe(false);
+    expect(quoteParts('"one two... three"', 3)).toEqual(['one two', 'three']);
+    expect(Date.now() - started).toBeLessThan(2_000);
+  });
+  it('a remark that replaces words with the same words changes nothing', () => {
+    expect(fixesNothing(remark("החלף את 'ארוחה קטנה' ב'ארוחה קטנה'."))).toBe(true);
+    expect(fixesNothing(remark("שנה 'ארוחה' ל-'ארוחה קטנה'"))).toBe(false);
+    expect(fixesNothing(remark('לקצר את המשפט'))).toBe(false);
+  });
+});
+
 describe('simple lesson', () => {
   const WHY = 'כוס מים לפני הארוחה יכולה להפחית את הרעב בשעות שאחריה.';
   const HOW = 'מים הם בחירה פשוטה וזולה.';
@@ -396,6 +418,7 @@ describe('simple lesson', () => {
     const where = (change: (d: LessonDraft) => void) => { const d = simple(); change(d); return checkFactRows(d, facts).map((i) => i.where); };
     expect(where((d) => { d.script[1]!.text = WHY.replace('יכולה להפחית', 'מפחיתה'); })).toEqual(['script', 'script 2']);
     expect(where((d) => { d.quiz[0]!.claims = ['c1']; })).toEqual(['quiz 1']);
+    expect(where((d) => { d.commitment.text = '[עובדה מאושרת] יוצאים'; })).toEqual(['commitment']);
     expect(where((d) => { d.body[3]!.claims = ['c9']; })).toEqual(['body 4']);
   });
   it('any other claim about health holds the lesson, whichever checker saw it, until it is taken out', async () => {
@@ -408,6 +431,31 @@ describe('simple lesson', () => {
     expect(m.users.writer![0]).toContain(WHY);
     expect(m.users.writer![0]).not.toContain('מחקרים קצרים');
     expect(m.users.writer![1]).toContain('זה מונע סוכרת');
+  });
+  it('code fills in the sources, so a draft that left them out is not thrown away', async () => {
+    const bare = JSON.parse(JSON.stringify(simple(), (k, v: unknown) => (k === 'claims' ? undefined : v))) as LessonDraft;
+    const m = models({ writer: [JSON.stringify(bare)] });
+    const ask: Ask = async (role, p) => (role === 'grounding' || role === 'second' ? rows(p.user) : m.ask(role, p));
+    const out = await writeLesson({ ...used(), facts }, { ask, safety, card: rules });
+    expect(out).toMatchObject({ status: 'ready', rounds: 1 });
+    expect(out.draft!.body.map((b) => b.claims)).toEqual(simple().body.map((b) => b.claims));
+  });
+  it('after a fix only the texts that changed are searched again, and nothing is remembered from a checker that did not answer', async () => {
+    const asked: string[][] = [];
+    const clean = new Set<string>();
+    const c = { ...used(), facts };
+    const ask = (at: string): Ask => async (_role, p) => { asked.push((JSON.parse(p.user) as { texts: Array<{ where: string }> }).texts.map((t) => t.where)); return rows(p.user, at); };
+    expect((await findLeaks(simple(), c, async (role, p) => (role === 'second' ? 'sorry' : rows(p.user)), clean)).remarks).toMatchObject([{ where: 'second' }]);
+    expect(clean.size).toBe(0);
+    // both saw it: the writer gets one remark
+    expect((await findLeaks(simple(), c, ask('quiz 2'), clean)).remarks).toHaveLength(1);
+    const fixed = simple();
+    fixed.quiz[1]!.explanation = 'שמים כוס ליד הצלחת';
+    fixed.title = 'שם חדש';
+    asked.length = 0;
+    expect((await findLeaks(fixed, c, ask(''), clean)).remarks).toEqual([]);
+    expect(asked).toEqual([['title', 'quiz 2'], ['title', 'quiz 2']]);
+    expect(await findLeaks(fixed, c, ask(''), clean)).toEqual({ remarks: [], calls: 0 });
   });
   it('a search that skips a text finds nothing out', () => {
     const all = ['title', 'description', 'body 1', 'body 2', 'body 3', 'body 4', 'summary 1', 'summary 2', 'script 1', 'script 2', 'script 3', 'script 4', 'quiz 1', 'quiz 2', 'quiz 3', 'trueFalse 1', 'trueFalse 2', 'trueFalse 3', 'trueFalse 4', 'task 1', 'habit', 'commitment'];

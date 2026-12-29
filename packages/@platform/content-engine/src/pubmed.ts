@@ -8,9 +8,11 @@ const BASE = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils';
 type Fetch = (url: string) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>;
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+/** Everything from "<" to the next ">" goes, and so does a tag that was cut off. In one pass, so nothing can be put together from what is left. */
+const withoutTags = (xml: string): string => xml.split('<').map((part, i) => (i === 0 ? part : part.includes('>') ? part.slice(part.indexOf('>') + 1) : '')).join('');
+
 function plain(xml: string): string {
-  return xml
-    .replace(/<[^>]+>/g, '')
+  return withoutTags(xml)
     .replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]{2,6});/gi, (all, e: string) => {
       if (e[0] !== '#') return ENTITIES[e.toLowerCase()] ?? all;
       const n = e[1]?.toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1));

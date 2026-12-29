@@ -17,7 +17,7 @@ export function findPromise(text: string): string | null {
 }
 
 /** Words that turn a sentence into a statement of fact, which then needs a claim behind it. */
-const FACTUAL = /מחקר|נמצא|נבדק|הראו|ראיות|לפי\s|\d+\s*%|מפחית|מוריד|מעלה\s|גורם|משפיע|עוזר\s+(?:להרגיש|לשובע|לרדת)|שובע|פחות\s+רעב|הורמונ/;
+const FACTUAL = /מחקר|נמצא|נבדק|הראו|ראיות|לפי\s|\d\s{0,3}%|מפחית|מוריד|מעלה\s|גורם|משפיע|עוזר\s+(?:להרגיש|לשובע|לרדת)|שובע|פחות\s+רעב|הורמונ/;
 
 export type Kind = 'lesson' | 'chapter';
 

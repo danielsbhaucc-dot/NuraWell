@@ -60,21 +60,25 @@ export type AutoLesson =
   | { status: 'rejected'; stage: 'research' | 'facts' | 'write'; draft: LessonDraft | null; issues: Issue[] };
 
 /** Topic in, verdict out, with no person in between. Only a draft that passed the whole gate gets an import file. */
-export async function autoLesson(topic: { title: string; habitKey: string }, d: ProduceDeps, o: { station: string; maxFixes?: number; /** Go on from a run that stopped. Sources are read again, quotes are checked again. */ resume?: { card: StoredCard; draft: LessonDraft }; onStep?: (s: AutoStep) => void }): Promise<AutoLesson> {
+export async function autoLesson(topic: { title: string; habitKey: string }, deps: ProduceDeps, o: { station: string; maxFixes?: number; /** Go on from a run that stopped. Sources are read again, quotes are checked again. */ resume?: { card: StoredCard; draft: LessonDraft }; onStep?: (s: AutoStep) => void }): Promise<AutoLesson> {
+  let stopped = false;
+  const d: ProduceDeps = { ...deps, ask: (role, p) => deps.ask(role, p).catch((e: unknown) => { stopped ||= e instanceof Error && e.message.includes('price ceiling'); throw e; }) };
+  // said first and in plain words: a run that ran out of money is not the same as a lesson that is wrong
+  const why = (issues: Issue[]): Issue[] => (stopped ? [{ code: 'review', where: 'budget', message: 'התקציב נגמר לפני שכל הבדיקות הסתיימו' }, ...issues] : issues);
   const found: Researched = o.resume ? { status: 'ready', card: o.resume.card, dropped: [], calls: 0 } : await researchStage(topic, d);
   o.onStep?.({ step: 'research', out: found });
-  if (found.status === 'held') return { status: 'rejected', stage: 'research', draft: null, issues: found.issues };
+  if (found.status === 'held') return { status: 'rejected', stage: 'research', draft: null, issues: why(found.issues) };
   const read = await freshCard(found.card, d);
   let facts = read.facts;
   if (!facts) {
     const said = await writeFacts(read, { ask: d.ask, safety: findNutritionSafetyViolation });
     o.onStep?.({ step: 'facts', out: said });
-    if (said.status === 'held') return { status: 'rejected', stage: 'facts', draft: null, issues: said.issues };
+    if (said.status === 'held') return { status: 'rejected', stage: 'facts', draft: null, issues: why(said.issues) };
     facts = said.facts;
   }
   const card = { ...read, facts };
   const out = await writeLesson(card, { ask: d.ask, safety: findNutritionSafetyViolation, card: rules(d), standard: CONTENT_STANDARD, maxFixes: o.maxFixes ?? 3, start: o.resume?.draft, onStep: o.onStep });
-  if (out.status === 'held') return { status: 'rejected', stage: 'write', draft: out.draft, issues: out.issues };
+  if (out.status === 'held') return { status: 'rejected', stage: 'write', draft: out.draft, issues: why(out.issues) };
   const stored = toStored(card);
   return { status: 'ready', draft: out.draft, card: stored, importSource: JSON.stringify({ lessons: [toStepImport(out.draft, stored, { station: o.station })] }) };
 }

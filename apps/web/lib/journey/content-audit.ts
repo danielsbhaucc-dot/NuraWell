@@ -33,7 +33,7 @@ export async function auditPublished(db: Db, kind: AuditKind, page: { offset: nu
   const rows = (data ?? []) as unknown as Row[];
   const { results, calls } = await auditContent(rows.map(toAuditItem), { ask, safety: findNutritionSafetyViolation });
   return {
-    results: results.map((r, i) => ({ ...r, title: rows[i]!.title ?? '' })), calls,
+    results: results.map((r, i) => ({ ...r, title: rows[i]?.title ?? '' })), calls,
     next: rows.length === page.limit ? page.offset + page.limit : null,
   };
 }

@@ -42,6 +42,8 @@ export async function readImageRights(file: Buffer): Promise<RightsRecord | null
 }
 
 export async function embedStockRights(original: Buffer, credit: StationCoverCredit): Promise<{ buffer: Buffer; contentType: string }> {
+  const policy = COMMERCIAL_POLICY.stock[credit.source];
+  if (!policy) throw new Error(`אין מדיניות זכויות למקור: ${credit.source}`);
   const { buffer, contentType } = await embedImageRights(original, {
     kind: 'stock',
     provider: credit.source,
@@ -49,7 +51,7 @@ export async function embedStockRights(original: Buffer, credit: StationCoverCre
     authorUrl: credit.photographer_url,
     sourceUrl: credit.page_url,
     licenseName: credit.source === 'pexels' ? 'Pexels License' : 'Pixabay Content License',
-    licenseUrl: COMMERCIAL_POLICY.stock[credit.source]!.licenseUrl,
+    licenseUrl: policy.licenseUrl,
     obtainedAt: new Date().toISOString(),
   });
   return { buffer, contentType };
