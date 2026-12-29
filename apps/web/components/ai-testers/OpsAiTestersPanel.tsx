@@ -33,8 +33,6 @@ import type { TesterMessage, TesterRow, TesterSummary } from '@/lib/ai-testers/s
 import { TESTER_REPORT_LABELS, daysLeft } from '@/lib/ai-testers/validation';
 import { scheduledTaskPrompt } from '@/lib/ai-testers/prompt';
 import {
-  tBubbleAgent,
-  tBubbleStaff,
   tDivider,
   tField,
   tH2,
@@ -44,7 +42,6 @@ import {
   tStat,
   tTabs,
   tTile,
-  tToneAvatar,
   tToneBar,
   type TesterTone,
   tWell,

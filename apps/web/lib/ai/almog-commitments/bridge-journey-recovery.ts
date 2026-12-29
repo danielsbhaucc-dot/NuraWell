@@ -307,7 +307,7 @@ export async function bridgeJourneyDifficultyToRecoveryPlan(params: {
     assignmentId = (easeInsert as { id: string } | null)?.id;
   }
 
-  if (assignmentId && blockerId) {
+  if (assignmentId) {
     await params.admin
       .from('almog_blockers')
       .update({ related_assignment_id: assignmentId })

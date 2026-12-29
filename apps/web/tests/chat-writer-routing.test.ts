@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MODEL_DEFAULTS } from '@/lib/ai/models';
 import {
-  analyzeWriterIntent,
   heuristicWriterDecision,
   mergeWriterDecisions,
   writerStancePrompt,

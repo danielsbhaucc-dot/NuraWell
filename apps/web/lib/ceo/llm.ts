@@ -1,5 +1,5 @@
 import type OpenAI from 'openai';
-import { AI_MODELS, deepseek, groq, openrouter } from '@/lib/module-api/agent/lib-ai-client';
+import { deepseek, groq, openrouter } from '@/lib/module-api/agent/lib-ai-client';
 import { modelSlug } from '@/lib/module-api/agent/lib-ai-models';
 
 /**

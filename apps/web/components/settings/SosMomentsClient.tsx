@@ -5,7 +5,7 @@ import { Pager } from '@/components/shared/Pager';
 
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { ArrowRight, CircleHelp } from 'lucide-react';
+import { CircleHelp } from 'lucide-react';
 
 import { normalizeFrictionCategory } from '@/lib/module-api/reminders/lib-ai-almog-commitments-friction';
 import type { SosMemorySnippet, SosRecentEvent } from '@/lib/module-api/agent/lib-ai-guardian-sos-memory';

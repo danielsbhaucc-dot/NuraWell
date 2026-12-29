@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Analysis, Review, STALE_WORKING_MS, STOPPED_MIDWAY, draftWritten, normalizeSession, parseJson } from '@/lib/admin/journey-agent/agent';
 import type { AiFilledStep } from '@/lib/admin/journey-agent/fill-core';
-import { fetchResearchText } from '@/lib/admin/research-scan';
+import { fetchResearchText, stripHtml } from '@/lib/admin/research-scan';
 import { findForeignScript } from '@/lib/text/hebrew-guard';
 
 describe('model answers with nulls and extras', () => {
@@ -50,5 +50,14 @@ describe('fetchResearchText', () => {
     vi.stubGlobal('fetch', f);
     expect(await fetchResearchText('https://example.com')).toMatchObject({ ok: false, error: expect.stringContaining('לא הצלחתי') });
     expect(f.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
+  });
+});
+
+describe('stripHtml', () => {
+  it('drops scripts and styles, also when the end tag has a space', () => {
+    expect(stripHtml('<p>before</p><script>track()</script ><style>p{}</style\n><p>after</p>')).toBe('before after');
+  });
+  it('decodes each entity once', () => {
+    expect(stripHtml('A &amp; B &amp;quot;C&amp;quot; &quot;D&quot;')).toBe('A & B &quot;C&quot; "D"');
   });
 });

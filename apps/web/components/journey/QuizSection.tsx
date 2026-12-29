@@ -60,10 +60,6 @@ export function QuizSection({
       setSelectedOption(null);
       setShowExplanation(false);
     } else {
-      const finalScore = questions.reduce(
-        (acc, q) => acc + (answers[q.id] === q.correct_index ? 1 : 0),
-        0
-      );
       setIsComplete(true);
     }
   };

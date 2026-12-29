@@ -196,10 +196,6 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function hasUnresolvedPlaceholder(value: string): boolean {
-  return /\[(?:PERSON_NAME|USER_FIRST_NAME|FIRST_NAME|שם|Task|TASK|task|משימה)\]/i.test(value);
-}
-
 function stripLeadingRecipientName(value: string, firstName?: string): string {
   const name = firstName?.trim();
   if (!name) return value;

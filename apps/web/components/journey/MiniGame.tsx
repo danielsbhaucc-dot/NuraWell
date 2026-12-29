@@ -45,10 +45,6 @@ export function MiniGame({ items, existingAnswers, onComplete, onResetGame, onTt
       setCurrentIdx(currentIdx + 1);
       setShowResult(false);
     } else {
-      const finalScore = items.reduce(
-        (acc, it) => acc + (answers[it.id] === it.is_true ? 1 : 0),
-        0
-      );
       setIsComplete(true);
     }
   };

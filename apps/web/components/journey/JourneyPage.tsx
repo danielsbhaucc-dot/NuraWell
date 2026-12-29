@@ -14,15 +14,12 @@ import {
   Play,
   Route,
   Droplets,
-  ChevronRight,
   Trophy,
   Sun,
   Moon,
   Sunrise,
   Sunset,
   Calendar,
-  Target,
-  Flame,
 } from 'lucide-react';
 import type { JourneyStepWithProgress } from '../../lib/types/journey';
 import type { JourneyStationGroup } from '../../lib/journey/group-journey-by-station';

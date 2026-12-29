@@ -1,5 +1,5 @@
 import { decInteractionResult } from '@/lib/crypto/pii-fields';
-import { decryptJson, encryptJson } from '@/lib/crypto/pii';
+import { decryptJson } from '@/lib/crypto/pii';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { normalizeFrictionCategory, normalizeStrategyType } from '@/lib/module-api/reminders/lib-ai-almog-commitments-friction';

@@ -5,9 +5,8 @@ import { PasswordInput } from '@/components/ui';
 import { PageBackButton } from '@/components/shared/PageBackButton';
 import { useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ChevronLeft, Loader2, Mail, Lock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Loader2, Mail, Lock } from 'lucide-react';
 import { completeOnboarding } from '@/lib/actions/complete-onboarding';
 import { useToast, ToastContainer } from '@/components/shared/Toast';
 import { MentorBubble } from './MentorBubble';
@@ -67,11 +66,6 @@ export function OnboardingFormClient() {
   const [screen, setScreen] = useState({ ed_history: false, pregnancy: false, fluid_restriction: false, medical_followup: false });
   const [legalConsent, setLegalConsent] = useState(false);
   const [retentionChoice, setRetentionChoice] = useState<RetentionChoice | null>(null);
-
-  const ageInfo = useMemo(() => {
-    if (!birthDate.trim()) return null;
-    return validateBirthDate(birthDate);
-  }, [birthDate]);
 
   const name = address('', fullName);
   const gc = useMemo(() => genderCopy(gender), [gender]);

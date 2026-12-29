@@ -248,10 +248,7 @@ export async function previewVectorMemoryIngest(params: {
     });
   }
 
-  let query_probe: { embedded: boolean; top_hits: Array<{ id: string; score: number; text: string | null }> } = {
-    embedded: false,
-    top_hits: [],
-  };
+  let query_probe: { embedded: boolean; top_hits: Array<{ id: string; score: number; text: string | null }> };
 
   try {
     const qv = await embedTextForRag(params.userMessage);

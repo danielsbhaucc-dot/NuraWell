@@ -227,7 +227,7 @@ export function FullscreenVideoPlayer({
     if (useHlsImmersive) return;
     const handler = (e: MessageEvent) => {
       if (!mountedRef.current) return;
-      if (typeof e.origin === 'string' && e.origin && !e.origin.includes('mediadelivery.net')) return;
+      if (e.origin !== PLAYER_JS_ORIGIN) return;
       let data: Record<string, unknown>;
       try {
         data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
