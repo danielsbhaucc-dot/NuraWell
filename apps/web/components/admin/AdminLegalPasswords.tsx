@@ -61,15 +61,15 @@ export function AdminLegalPasswords({ refreshKey = 0 }: { refreshKey?: number })
     <section dir="rtl" className={cn(opsGlassCardClass, 'p-4 sm:p-5')} aria-label="סיסמאות" data-testid="legal-passwords">
       <h2 className="mb-1 flex items-center gap-2 font-bold text-ink"><KeyRound size={18} className="text-accent-800" />סיסמאות</h2>
       <p className="mb-3 text-[13px] text-ink-soft">כל קובץ ראיות מוצפן בסיסמה משלו. להצגה מאשרים עם הטלפון (Face ID), קוד מאפליקציה או קוד גיבוי, וכל הצגה נרשמת. הסיסמה נמחקת יחד עם הקובץ אחרי 7 ימים.</p>
-      {err ? <p role="alert" className="mb-3 rounded-xl border border-hairline border-s-4 border-s-coral-600 bg-surface/85 px-3 py-2 text-sm font-semibold text-coral-800 backdrop-blur">{err}</p> : null}
+      {err ? <p role="alert" className="mb-3 rounded-xl bg-coral-100 px-3 py-2 text-sm font-semibold text-coral-800 backdrop-blur">{err}</p> : null}
       {!items ? <Loader2 className="mx-auto my-4 animate-spin text-ink-faint" /> : items.length === 0 ? <p className="py-4 text-center text-sm text-ink-faint">עוד לא הופקו קבצים</p> : (
         <ul className="space-y-2">
           {items.map((it) => (
-            <li key={it.id} className="rounded-2xl border border-primary-900/10 bg-[linear-gradient(135deg,rgba(246,242,233,0.72),rgba(246,242,233,0.6))] p-3 backdrop-blur-md">
+            <li key={it.id} className="rounded-2xl border border-primary-900/10 bg-[linear-gradient(135deg,rgba(246,242,233,0.72),rgba(246,242,233,0.6))] p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold text-ink">{it.label}</p>
-                  <p className="text-[11px] text-ink-faint">{KIND[it.kind] ?? it.kind} · {it.format.toUpperCase()} · הופק {fmt(it.created_at)} · נמחק בעוד {daysLeft(it.expires_at)} ימים</p>
+                  <p className="text-xs text-ink-faint">{KIND[it.kind] ?? it.kind} · {it.format.toUpperCase()} · הופק {fmt(it.created_at)} · נמחק בעוד {daysLeft(it.expires_at)} ימים</p>
                 </div>
                 {!shown[it.id] ? (
                   <button type="button" onClick={() => reveal(it)} disabled={busy === it.id} className={cn(opsGlassBtnClass, 'gap-2')} data-testid="legal-pw-reveal">
@@ -90,20 +90,20 @@ export function AdminLegalPasswords({ refreshKey = 0 }: { refreshKey?: number })
 
       <StepUpDialog open={!!pending} purpose="legal.password" reason="הצגת סיסמה של תיק ראיות" onClose={() => setPending(null)} onVerified={() => void afterStepUp()} />
       {draft ? (
-        <div className="fixed inset-0 z-50 grid place-items-end bg-primary-950/40 backdrop-blur-sm sm:place-items-center" role="dialog" aria-modal="true" aria-label="טיוטת שליחה">
-          <div className="w-full max-w-lg rounded-t-[28px] border border-accent-200/40 bg-[linear-gradient(160deg,rgba(246,242,233,0.94),rgba(232,232,237,0.92))] p-5 shadow-2xl backdrop-blur-xl sm:rounded-[28px]">
+        <div className="fixed inset-0 z-50 grid place-items-end bg-primary-950/40 sm:place-items-center" role="dialog" aria-modal="true" aria-label="טיוטת שליחה">
+          <div className="w-full max-w-lg rounded-t-[28px] border border-accent-200/40 bg-[linear-gradient(160deg,rgba(246,242,233,0.94),rgba(232,232,237,0.92))] p-5 shadow-2xl sm:rounded-[28px]">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="font-bold text-ink">טיוטה לשליחה</h3>
               <button type="button" onClick={() => setDraft(null)} aria-label="סגירה" className="rounded-full p-1.5 text-ink-soft hover:bg-glass/40"><X size={18} /></button>
             </div>
-            <p className="mb-2 text-[12px] text-ink-soft">שום דבר לא נשלח אוטומטית. אפשר לערוך, ואז לפתוח את הטיוטה באפליקציית המייל שלך ולשלוח משם.</p>
+            <p className="mb-2 text-[13px] text-ink-soft">שום דבר לא נשלח אוטומטית. אפשר לערוך, ואז לפתוח את הטיוטה באפליקציית המייל שלך ולשלוח משם.</p>
             <label className="mb-2 block text-sm text-ink-soft">למי
               <input value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} dir="ltr" placeholder="lawyer@example.com" className="mt-1 w-full rounded-xl border border-primary-900/15 bg-primary-50/40 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-accent-300" />
             </label>
             <textarea value={draft.text} onChange={(e) => setDraft({ ...draft, text: e.target.value })} rows={8} className="w-full rounded-xl border border-primary-900/15 bg-primary-50/40 px-3 py-2 text-sm leading-relaxed outline-none focus:ring-2 focus:ring-accent-300" />
             <div className="mt-3 flex flex-wrap justify-end gap-2">
               <button type="button" onClick={() => { void navigator.clipboard.writeText(draft.text).catch(() => undefined); }} className={cn(opsGlassBtnClass, 'gap-1.5')}><Copy size={16} />העתקת הטיוטה</button>
-              <a href={`mailto:${encodeURIComponent(draft.to)}?subject=${encodeURIComponent(`סיסמה לקובץ ${draft.item.file_name}`)}&body=${encodeURIComponent(draft.text)}`} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-gradient-to-l from-primary-700 to-primary-800 px-4 text-sm font-bold text-accent-50 shadow-lg">
+              <a href={`mailto:${encodeURIComponent(draft.to)}?subject=${encodeURIComponent(`סיסמה לקובץ ${draft.item.file_name}`)}&body=${encodeURIComponent(draft.text)}`} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary-700 px-4 text-sm font-bold text-on-dark shadow-lg">
                 <Mail size={16} />פתיחה באפליקציית המייל
               </a>
             </div>

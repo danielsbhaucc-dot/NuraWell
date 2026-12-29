@@ -154,12 +154,12 @@
    "subject": "feat(ai): Almog mentor, lesson feedback, streaming chat, and docs"
   },
   "last_commit": {
-   "sha": "1adbcd90825e79437f7d6c12740ecb681474d605",
-   "date": "2026-12-19T21:34:08+02:00",
+   "sha": "aee46d922312829320119a76526dc61b69508999",
+   "date": "2026-12-29T15:18:44+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "אלמוג: הקשר במקביל למסווג, לוח ניתוב ב-Ops, לימוד שמות וסטי בדיקה (#541)"
+   "subject": "Ops console redesign and AI reliability fixes"
   },
-  "commits": 127
+  "commits": 128
  },
  {
   "asset_key": "inline:apps/web/components/ai/DeletedMessageBubble.tsx#0",
@@ -264,12 +264,12 @@
    "subject": "Force sync local code to GitHub"
   },
   "last_commit": {
-   "sha": "289bcd287dadb0d170ac2804f7e8ef09aca5591e",
-   "date": "2026-12-26T21:35:18+02:00",
+   "sha": "aee46d922312829320119a76526dc61b69508999",
+   "date": "2026-12-29T15:18:44+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Member screens: one hierarchy with home, less scrolling"
+   "subject": "Ops console redesign and AI reliability fixes"
   },
-  "commits": 46
+  "commits": 47
  },
  {
   "asset_key": "inline:apps/web/components/journey/SummarySection.tsx#0",
@@ -291,12 +291,12 @@
    "subject": "Force sync local code to GitHub"
   },
   "last_commit": {
-   "sha": "289bcd287dadb0d170ac2804f7e8ef09aca5591e",
-   "date": "2026-12-26T21:35:18+02:00",
+   "sha": "aee46d922312829320119a76526dc61b69508999",
+   "date": "2026-12-29T15:18:44+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Member screens: one hierarchy with home, less scrolling"
+   "subject": "Ops console redesign and AI reliability fixes"
   },
-  "commits": 33
+  "commits": 34
  },
  {
   "asset_key": "inline:apps/web/components/legal/cookies/CookieNotice.tsx#0",
@@ -381,6 +381,33 @@
   "commits": 3
  },
  {
+  "asset_key": "inline:apps/web/components/onboarding/LoginScene.tsx#0",
+  "origin": "inline",
+  "kind": "icon",
+  "path": "apps/web/components/onboarding/LoginScene.tsx",
+  "title": "LoginScene · SVG 1",
+  "mime": "image/svg+xml",
+  "sha256": "91962b777ad88dc9eef68c5db432729f5021d0cbfe9c660e2e2b5bc8ad14b59a",
+  "content_b64": "PHN2ZyB2aWV3Qm94PSIwIDAgNzAwIDkwMCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNYXggbWVldCIgY2xhc3NOYW1lPSJsb2dpbi1zcHJpZyI+CiAgICAgICAgPGRlZnM+CiAgICAgICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImxvZ2luLWxlYWYiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIwIj4KICAgICAgICAgICAgPHN0b3Agc3RvcENvbG9yPSJ2YXIoLS1jb2xvci1wcmltYXJ5LTMwMCkiIHN0b3BPcGFjaXR5PSIuMSIgLz4KICAgICAgICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wQ29sb3I9InZhcigtLWNvbG9yLXByaW1hcnktMjAwKSIgc3RvcE9wYWNpdHk9Ii41IiAvPgogICAgICAgICAgPC9saW5lYXJHcmFkaWVudD4KICAgICAgICA8L2RlZnM+CiAgICAgICAgPHBhdGggZD0iTTE1MCA5MjBDMjEwIDc2MCAzMDAgNjAwIDM2MCA0MzBTNDUwIDIzMCA0OTIgMTcyIiBjbGFzc05hbWU9ImZpbGwtbm9uZSBzdHJva2UtcHJpbWFyeS0yMDAvNTAiIHN0cm9rZVdpZHRoPSI1IiBzdHJva2VMaW5lY2FwPSJyb3VuZCIgLz4KICAgICAgICB7TEVBVkVTLm1hcCgoW3gsIHksIGFuZ2xlLCBzaXplXSwgaSkgPT4gKAogICAgICAgICAgPGcga2V5PXt5fSB0cmFuc2Zvcm09e2B0cmFuc2xhdGUoJHt4fSAke3l9KSByb3RhdGUoJHthbmdsZX0pIHNjYWxlKCR7c2l6ZX0pYH0+CiAgICAgICAgICAgIDxnIGNsYXNzTmFtZT0ibG9naW4tbGVhZiIgc3R5bGU9e3sgYW5pbWF0aW9uRGVsYXk6IGAke2kgKiA3MH1tc2AgfX0+CiAgICAgICAgICAgICAgPHBhdGggZD0iTTAgMEMyOC01MiA5Mi02NiAxNTgtMTRDMTA0IDQwIDQwIDQ0IDAgMFoiIGZpbGw9InVybCgjbG9naW4tbGVhZikiIC8+CiAgICAgICAgICAgICAgPHBhdGggZD0iTTYgMEM1MC04IDk2LTEyIDE0MC0xMyIgY2xhc3NOYW1lPSJmaWxsLW5vbmUgc3Ryb2tlLW9uLWRhcmsvMjUiIHN0cm9rZVdpZHRoPSIxLjYiIHN0cm9rZUxpbmVjYXA9InJvdW5kIiAvPgogICAgICAgICAgICA8L2c+CiAgICAgICAgICA8L2c+CiAgICAgICAgKSl9CiAgICAgIDwvc3ZnPg==",
+  "usages": [
+   "components/onboarding/LoginScene.tsx",
+   "components/onboarding/AuthShell.tsx"
+  ],
+  "first_commit": {
+   "sha": "2ac132aca7f022b08842fa61ec3d712f19ed87aa",
+   "date": "2026-12-29T11:53:47+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "Login and journey card in the home style; Ops AI fixes and cleanup"
+  },
+  "last_commit": {
+   "sha": "2ac132aca7f022b08842fa61ec3d712f19ed87aa",
+   "date": "2026-12-29T11:53:47+02:00",
+   "author": "danielsbhaucc-dot",
+   "subject": "Login and journey card in the home style; Ops AI fixes and cleanup"
+  },
+  "commits": 1
+ },
+ {
   "asset_key": "inline:apps/web/components/plans/PlanMap.tsx#0",
   "origin": "inline",
   "kind": "icon",
@@ -401,10 +428,10 @@
    "subject": "Plans map + lesson→task choice wiring + flow tests (#76)"
   },
   "last_commit": {
-   "sha": "289bcd287dadb0d170ac2804f7e8ef09aca5591e",
-   "date": "2026-12-26T21:35:18+02:00",
+   "sha": "0b846d4040a474a094fd732a74e7b923c8435590",
+   "date": "2026-12-26T21:59:21+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Member screens: one hierarchy with home, less scrolling"
+   "subject": "Member screens: one hierarchy with home, less scrolling, drawers and carousels (#561)"
   },
   "commits": 9
  },
@@ -477,16 +504,16 @@
    "components/summaries/SummariesPageClient.tsx"
   ],
   "first_commit": {
-   "sha": "289bcd287dadb0d170ac2804f7e8ef09aca5591e",
-   "date": "2026-12-26T21:35:18+02:00",
+   "sha": "0b846d4040a474a094fd732a74e7b923c8435590",
+   "date": "2026-12-26T21:59:21+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Member screens: one hierarchy with home, less scrolling"
+   "subject": "Member screens: one hierarchy with home, less scrolling, drawers and carousels (#561)"
   },
   "last_commit": {
-   "sha": "289bcd287dadb0d170ac2804f7e8ef09aca5591e",
-   "date": "2026-12-26T21:35:18+02:00",
+   "sha": "0b846d4040a474a094fd732a74e7b923c8435590",
+   "date": "2026-12-26T21:59:21+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Member screens: one hierarchy with home, less scrolling"
+   "subject": "Member screens: one hierarchy with home, less scrolling, drawers and carousels (#561)"
   },
   "commits": 1
  },
@@ -500,9 +527,7 @@
   "sha256": null,
   "content_b64": null,
   "usages": [
-   "app/(auth)/login/forgot/ForgotPasswordForm.tsx",
    "/login",
-   "app/(auth)/login/reset/ResetPasswordForm.tsx",
    "/settings/privacy",
    "/about",
    "/accessibility",
@@ -511,7 +536,9 @@
    "/ops/accessibility",
    "/ops/ai-testers",
    "/ops/audio",
-   "/ops/billing"
+   "/ops/billing",
+   "/ops/business",
+   "/ops/ceo/dev-forwards"
   ],
   "library": {
    "name": "lucide-react",

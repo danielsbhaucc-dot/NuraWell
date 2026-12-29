@@ -15,6 +15,7 @@ import {
   type PartOfDay,
 } from './momentum-psychology';
 import { normalizeHebrewDashes } from '../text/hebrew-dashes';
+import { findForeignScript } from '../text/hebrew-guard';
 import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 /** פעולות שה-CTA האדפטיבי יכול להפעיל בקליינט. */
@@ -31,7 +32,7 @@ export type DashboardBriefMood = 'celebrate' | 'encourage' | 'gentle' | 'neutral
 export type DashboardBrief = {
   /** שורת פתיחה קצרה ואישית */
   headline: string;
-  /** 2-3 משפטים אישיים */
+  /** משפט או שניים, אישיים */
   body: string;
   /** טקסט הכפתור הראשי */
   cta_label: string;
@@ -69,7 +70,7 @@ ${MOMENTUM_PSYCHOLOGY_PROMPT_BLOCK}
 החזר JSON בלבד (בלי markdown, בלי טקסט מסביב) בפורמט הבא:
 {
   "headline": "שורת פתיחה אישית קצרה מאוד, עד 5 מילים. רגש או תנועה, לא תיאור יבש",
-  "body": "2-3 משפטים אישיים, חמים וספציפיים בעברית. מבוססים אך ורק על הנתונים. משקפים מה קורה איתו, מדגישים את הצעד/הניצחון הקטן ומסתיימים בתחושת תנועה קדימה. שזור עיקרון מוטיבציה אחד שמתאים למצב, בלי לצטט אותו.",
+  "body": "משפט אחד או שניים, עד 160 תווים בסך הכול, חמים וספציפיים בעברית. מבוססים אך ורק על הנתונים. נושא אחד בלבד: הדבר הכי חשוב עכשיו. מסתיימים בתחושת תנועה קדימה.",
   "cta_label": "טקסט כפתור קצר, 2-4 מילים, פעולה מזמינה ולא פקודה",
   "cta_action": "open_chat | open_journey | open_tasks | open_progress | open_courses",
   "cta_prompt": "אם cta_action=open_chat, משפט פתיחה לשיחה שייכתב *מנקודת מבט המשתמש* (גוף ראשון), טבעי וקצר. אחרת null",
@@ -77,6 +78,8 @@ ${MOMENTUM_PSYCHOLOGY_PROMPT_BLOCK}
 }
 
 כללי תוכן (קריטי):
+- קצר ונקי: רעיון אחד, מילים פשוטות. לא מונים דברים שפתוחים ברקע, לא מזכירים "התחייבויות", "פעילות ברקע" או מספרים פנימיים, ולא מנתחים את המצב של המשתמש.
+- כל מילה באותיות עבריות בלבד. אסור לשלב מילה בערבית, ברוסית, באנגלית או בכל שפה אחרת (חוץ מ-NuraWell).
 - ספציפי לנתונים, לא גנרי. אם יש רצף, חגוג אותו עם המספר ותן לו ערך. אם יש היעדרות, חזור בעדינות עם חמלה, בלי אשמה ובלי "ראיתי שלא".
 - בלי שפת מערכת: לא "המערכת", לא "סימנתי", לא "השלמת משימה", לא "ראיתי שלא".
 - בלי הטפה ובלי רשימות. חם, אנושי, כמו הודעת וואטסאפ מחבר אמיתי.
@@ -94,6 +97,43 @@ function clampText(value: unknown, max: number): string {
   if (typeof value !== 'string') return '';
   const trimmed = value.replace(/\s+/g, ' ').trim();
   return trimmed.length > max ? `${trimmed.slice(0, max).trim()}…` : trimmed;
+}
+
+/** Longest run of whole sentences within max; only a single over-long sentence is cut mid-way. */
+function clampSentences(value: unknown, max: number): string {
+  if (typeof value !== 'string') return '';
+  const text = value.replace(/\s+/g, ' ').trim();
+  if (text.length <= max) return text;
+  const whole = text.slice(0, max + 1).match(/^.*[.!?](?=\s)/u)?.[0];
+  if (whole) return whole.trim();
+  return `${text.slice(0, max).replace(/\s+\S*$/u, '')}…`;
+}
+
+/** Turns the model's reply into a brief, or null when it must not be shown (cut off, broken, or another script inside). */
+export function parseBriefReply(raw: string, finishReason?: string | null): DashboardBrief | null {
+  if (finishReason === 'length') return null;
+  let parsed: Record<string, unknown>;
+  try {
+    parsed = JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== 'object') return null;
+  if (findForeignScript([parsed.headline, parsed.body, parsed.cta_label, parsed.cta_prompt]) !== null) return null;
+
+  const headline = clampText(parsed.headline, 60);
+  const body = clampSentences(parsed.body, 200);
+  if (!headline || !body) return null;
+
+  const action = coerceAction(parsed.cta_action);
+  return {
+    headline: normalizeHebrewDashes(headline),
+    body: normalizeHebrewDashes(body),
+    cta_label: normalizeHebrewDashes(clampText(parsed.cta_label, 28)) || 'בוא נדבר',
+    cta_action: action,
+    cta_prompt: action === 'open_chat' ? normalizeHebrewDashes(clampText(parsed.cta_prompt, 200)) || null : null,
+    mood: coerceMood(parsed.mood),
+  };
 }
 
 function coerceAction(value: unknown): DashboardBriefCtaAction {
@@ -311,41 +351,30 @@ export async function buildDashboardBrief(params: {
   }
 
   try {
-    const completion = await openrouter.chat.completions.create({
-      model: BRIEF_MODEL,
-      temperature: 0.7,
-      max_tokens: 600,
-      response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: BRIEF_SYSTEM_PROMPT },
-        { role: 'user', content: userContent },
-      ],
-    });
-
-    const raw = completion.choices[0]?.message?.content ?? '';
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-
-    const headline = clampText(parsed.headline, 60);
-    const body = clampText(parsed.body, 360);
-    if (!headline || !body) {
-      return { brief: buildFallbackBrief(signals, firstName, gender ?? null), used_fallback: true, model: BRIEF_MODEL };
+    // The route has 30s in total: one try, and a second only when the first came back quickly but unusable.
+    const startedAt = Date.now();
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      if (attempt > 0 && Date.now() - startedAt > 10_000) break;
+      const completion = await openrouter.chat.completions.create(
+        {
+          model: BRIEF_MODEL,
+          temperature: 0.7,
+          max_tokens: 600,
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: BRIEF_SYSTEM_PROMPT },
+            { role: 'user', content: userContent },
+          ],
+        },
+        { timeout: attempt === 0 ? 15_000 : 10_000, maxRetries: 0 }
+      );
+      const choice = completion.choices[0];
+      const brief = parseBriefReply(choice?.message?.content ?? '', choice?.finish_reason);
+      if (brief) return { brief, used_fallback: false, model: BRIEF_MODEL };
     }
-
-    const action = coerceAction(parsed.cta_action);
-    const ctaPromptRaw = clampText(parsed.cta_prompt, 200);
-
-    const brief: DashboardBrief = {
-      headline: normalizeHebrewDashes(headline),
-      body: normalizeHebrewDashes(body),
-      cta_label: normalizeHebrewDashes(clampText(parsed.cta_label, 28)) || 'בוא נדבר',
-      cta_action: action,
-      cta_prompt: action === 'open_chat' ? normalizeHebrewDashes(ctaPromptRaw) || null : null,
-      mood: coerceMood(parsed.mood),
-    };
-
-    return { brief, used_fallback: false, model: BRIEF_MODEL };
+    console.warn('[dashboard-brief-llm] unusable reply, showing the built-in brief');
   } catch (error) {
     console.error('[dashboard-brief-llm] generation failed', error);
-    return { brief: buildFallbackBrief(signals, firstName, gender ?? null), used_fallback: true, model: BRIEF_MODEL };
   }
+  return { brief: buildFallbackBrief(signals, firstName, gender ?? null), used_fallback: true, model: BRIEF_MODEL };
 }

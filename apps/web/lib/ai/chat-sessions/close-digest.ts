@@ -1,4 +1,5 @@
 import { openrouter } from '../client';
+import { dropForeignItems, userSideOfTranscript } from '../foreign-script-source';
 import { MEMORY_EXTRACTION_MODEL_OPENROUTER } from '../rag-config';
 import type { ExtractedMemoryFact } from '../extract-memory-facts';
 import { MEMORY_FACT_CATEGORIES } from '../memory-dossier/types';
@@ -102,7 +103,7 @@ export async function buildCloseDigest(
       ],
     });
     const parsed = parseCombined(completion.choices[0]?.message?.content ?? '', opts.needTitle);
-    if (parsed) return { ...parsed, mode: 'combined' };
+    if (parsed) return { ...parsed, facts: dropForeignItems(parsed.facts, userSideOfTranscript(transcript)), mode: 'combined' };
   } catch {
     /* fall through to the proven separate calls */
   }

@@ -1,22 +1,26 @@
 'use client';
 
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
-  BookOpen,
-  Bot,
+  AlertTriangle,
   DollarSign,
   FlaskConical,
   Footprints,
   Globe,
   Layers,
+  LayoutDashboard,
   FileUp,
   Music,
   Sparkles,
+  TrendingUp,
   UserCircle,
 } from 'lucide-react';
+import { OpsArea } from '@/components/admin/OpsArea';
 import { OpsGroup, OpsRow } from '@/components/admin/ios/OpsGroup';
-import { AdminAiAssistantCard } from '@/components/admin/AdminAiAssistantCard';
+import { OpsPageHeader } from '@/components/admin/OpsPageHeader';
+import { OpsAiHub } from '@/components/admin/OpsAiHub';
 
 type OpsHomeDashboardProps = {
   publishedCount: number;
@@ -30,22 +34,29 @@ function usd(n: number): string {
   return `$${n.toFixed(2)}`;
 }
 
-/** One figure in the hero strip: pearl number on forest, quiet label above, context below. */
-function Stat({ label, value, sub, loading }: { label: string; value: string; sub?: string; loading?: boolean }) {
+/** One figure in the top band. It is a link: the number leads to the screen that explains it. */
+function Stat({ href, label, value, sub, loading, share }: { href: string; label: string; value: string; sub?: string; loading?: boolean; share?: number }) {
   return (
-    <div className="min-w-0 px-4 py-3.5 sm:px-5">
-      <dt className="text-[12px] font-medium text-on-dark-soft/80">{label}</dt>
-      <dd className="mt-1">
-        {loading ? (
-          <span className="block h-8 w-16 animate-pulse rounded-lg bg-on-dark/10 motion-reduce:animate-none" aria-label="טוען" />
-        ) : (
-          <span className="block font-display text-[1.75rem] font-black tabular-nums leading-none text-on-dark sm:text-[2rem]">
-            <bdi>{value}</bdi>
-          </span>
-        )}
-        {sub ? <span className="mt-1.5 block truncate text-[12px] text-on-dark-soft/75">{sub}</span> : null}
-      </dd>
-    </div>
+    <Link
+      prefetch={false}
+      href={href}
+      className="block min-w-0 px-4 py-4 transition-colors duration-200 hover:bg-on-dark/6 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-glow-teal sm:px-5"
+    >
+      <span className="block text-[13px] font-medium text-on-dark-soft">{label}</span>
+      {loading ? (
+        <span className="mt-1.5 block h-8 w-16 animate-pulse rounded-lg bg-on-dark/10 motion-reduce:animate-none" role="img" aria-label="טוען" />
+      ) : (
+        <span className="mt-1.5 block font-display text-[1.75rem] font-extrabold tabular-nums leading-none text-on-dark">
+          <bdi>{value}</bdi>
+        </span>
+      )}
+      {share === undefined ? null : (
+        <span aria-hidden className="mt-2.5 block h-1 overflow-hidden rounded-full bg-on-dark/15">
+          <span className="block h-full rounded-full bg-glow" style={{ width: `${Math.round(share * 100)}%` }} />
+        </span>
+      )}
+      {sub ? <span className="mt-1.5 block truncate text-[13px] text-on-dark-soft">{sub}</span> : null}
+    </Link>
   );
 }
 
@@ -84,62 +95,56 @@ export function OpsHomeDashboard({ publishedCount, totalSteps }: OpsHomeDashboar
   const today = new Intl.DateTimeFormat('he-IL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Jerusalem' }).format(new Date());
 
   return (
-    <div className="space-y-6 sm:space-y-8">
-      <section aria-labelledby="ops-home-title" className="public-dark ops-hero relative overflow-hidden rounded-3xl shadow-lift">
-        <div className="px-5 pb-2 pt-5 sm:px-7 sm:pt-7">
-          <p className="text-[12px] font-semibold text-glow-teal" suppressHydrationWarning>
-            לוח בקרה · {today}
-          </p>
-          <h1 id="ops-home-title" className="mt-1 font-display text-[1.9rem] font-black leading-tight tracking-tight text-on-dark sm:text-[2.4rem]">
-            מבט-על
-          </h1>
-          <p className="mt-1 max-w-xl text-[14px] leading-relaxed text-on-dark-soft/85">
-            מה פורסם, כמה זה עולה ומי פעיל. כל השאר במרחק לחיצה.
-          </p>
-        </div>
-        <dl className="mt-3 grid grid-cols-2 border-t border-on-dark/10 lg:grid-cols-4 [&>div]:border-on-dark/10 [&>div:nth-child(odd)]:border-e [&>div:nth-child(-n+2)]:border-b lg:[&>div]:border-b-0 lg:[&>div:not(:last-child)]:border-e">
-          <Stat label="צעדים שפורסמו" value={String(publishedCount)} sub={`מתוך ${totalSteps}`} />
-          <Stat label="טיוטות" value={String(drafts)} sub={drafts ? 'מחכות לפרסום' : 'הכול פורסם'} />
+    <div className="space-y-8">
+      <OpsPageHeader icon={LayoutDashboard} title="מה קורה עכשיו" description={<span suppressHydrationWarning>{today}</span>}>
+        <div className="-mx-4 mt-5 grid grid-cols-2 gap-y-2 sm:mx-0 lg:grid-cols-4 lg:divide-x lg:divide-x-reverse lg:divide-on-dark/15">
           <Stat
-            label="עלות ממוצעת"
+            href={to('/journey')}
+            label="שיעורים באוויר"
+            value={`${publishedCount}/${totalSteps}`}
+            share={totalSteps ? publishedCount / totalSteps : 0}
+          />
+          <Stat href={to('/journey')} label="טיוטות" value={String(drafts)} sub={drafts ? 'מחכות לפרסום' : 'הכול פורסם'} />
+          <Stat
+            href={to('/costs')}
+            label="עלות למשתמש פעיל"
             value={avgCost ? usd(avgCost.active) : '—'}
-            sub={costState === 'error' ? 'לא נטען כרגע' : 'למשתמש פעיל · 30 יום'}
+            sub={costState === 'error' ? 'לא נטען כרגע' : 'ממוצע ל־30 יום'}
             loading={costState === 'loading'}
           />
           <Stat
+            href={to('/users')}
             label="משתמשים פעילים"
             value={avgCost ? String(avgCost.activeUsers) : '—'}
             sub={costState === 'error' ? 'לא נטען כרגע' : 'ב־30 הימים האחרונים'}
             loading={costState === 'loading'}
           />
-        </dl>
-      </section>
-
-      <AdminAiAssistantCard opsHref={(p) => to(p.startsWith('/') ? p : `/${p}`)} />
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start [&>*]:min-w-0">
-        <OpsGroup title="תוכן">
-          <OpsRow href={to('/journey/content')} icon={Layers} tone="emerald" title="מרכז התוכן" desc="איפה ממלאים שיעורים, מדריכים, אתגר וידע" />
-          <OpsRow href={to('/journey/import')} icon={FileUp} tone="emerald" title="ייבוא שיעורים מקובץ" desc="הרבה שיעורים בבת אחת, כטיוטות" />
-          <OpsRow href={to('/journey')} icon={Footprints} tone="cyan" title="מסע וצעדים" desc="תחנות, יצירה, עריכה ופרסום" />
-          <OpsRow href={to('/mentors')} icon={Sparkles} tone="violet" title="מנטורים" desc="אלמוג ודולב" />
-          <OpsRow href={to('/audio')} icon={Music} tone="rose" title="מוזיקת רקע" desc="פלייליסטים לשיעורים" />
-          <OpsRow href={to('/system-rag-ingest')} icon={BookOpen} tone="sky" title="ניהול ידע" desc="מה שאלמוג יודע בשיחות" />
-        </OpsGroup>
-
-        <div className="space-y-6">
-          <OpsGroup title="אנשים">
-            <OpsRow href={to('/users')} icon={UserCircle} tone="emerald" title="משתמשים" desc="פרופילים, מסע וזיכרון אלמוג" />
-            <OpsRow href={to('/demo-access')} icon={FlaskConical} tone="amber" title="קישורי דמו" desc="גישה זמנית בלי הרשמה" />
-            <OpsRow href={to('/ceo')} icon={Bot} tone="violet" title="גדעון" desc="המנכ״ל הדיגיטלי, אבטחה והעדפות" />
-          </OpsGroup>
-
-          <OpsGroup title="מערכת">
-            <OpsRow href={to('/costs')} icon={DollarSign} tone="amber" title="עלויות" desc="AI ווידאו פר-משתמש" />
-            <OpsRow href={to('/site-settings')} icon={Globe} tone="slate" title="הגדרות אתר" desc="כתובת, רקעים ומסך בקרוב" />
-          </OpsGroup>
         </div>
+      </OpsPageHeader>
+
+      <OpsAiHub opsHref={to} />
+
+      <OpsArea title="כל המסכים">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
+        <OpsGroup nested title="תוכן">
+          <OpsRow href={to('/journey/content')} icon={Layers} title="מרכז התוכן" desc="איפה ממלאים כל דבר" />
+          <OpsRow href={to('/journey')} icon={Footprints} title="מסע וצעדים" desc="תחנות, עריכה ופרסום" />
+          <OpsRow href={to('/journey/import')} icon={FileUp} title="ייבוא מקובץ" desc="הרבה שיעורים בבת אחת, כטיוטות" />
+          <OpsRow href={to('/audio')} icon={Music} title="מוזיקת רקע" desc="פלייליסטים לשיעורים" />
+        </OpsGroup>
+        <OpsGroup nested title="אנשים">
+          <OpsRow href={to('/users')} icon={UserCircle} title="משתמשים" desc="פרופיל, מסע וזיכרון של אלמוג" />
+          <OpsRow href={to('/mentors')} icon={Sparkles} title="מנטורים" desc="אלמוג ודולב" />
+          <OpsRow href={to('/demo-access')} icon={FlaskConical} title="קישורי דמו" desc="גישה זמנית בלי הרשמה" />
+        </OpsGroup>
+        <OpsGroup nested title="מערכת">
+          <OpsRow href={to('/business')} icon={TrendingUp} title="מדדים עסקיים" desc="הרשמות, שימור והכנסות" />
+          <OpsRow href={to('/costs')} icon={DollarSign} title="עלויות" desc="AI ווידאו לכל משתמש" />
+          <OpsRow href={to('/errors')} icon={AlertTriangle} title="יומנים ושגיאות" desc="מה נכשל ומתי" />
+          <OpsRow href={to('/site-settings')} icon={Globe} title="הגדרות אתר" desc="כתובת, רקעים ומסך בקרוב" />
+        </OpsGroup>
       </div>
+      </OpsArea>
     </div>
   );
 }

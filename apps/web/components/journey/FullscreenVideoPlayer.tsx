@@ -227,7 +227,7 @@ export function FullscreenVideoPlayer({
     if (useHlsImmersive) return;
     const handler = (e: MessageEvent) => {
       if (!mountedRef.current) return;
-      if (typeof e.origin === 'string' && e.origin && !e.origin.includes('mediadelivery.net')) return;
+      if (e.origin !== PLAYER_JS_ORIGIN) return;
       let data: Record<string, unknown>;
       try {
         data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
@@ -493,7 +493,7 @@ export function FullscreenVideoPlayer({
                 type="button"
                 onClick={onExit}
                 className="w-full py-3.5 rounded-2xl font-bold text-on-dark"
-                style={{ background: 'linear-gradient(135deg, #047857, #10b981)' }}
+                style={{ background: 'var(--brand-fill)' }}
               >
                 כן, חזרה למסע
               </button>
@@ -627,7 +627,7 @@ export function FullscreenVideoPlayer({
                             style={{
                               background: 'linear-gradient(135deg, rgba(16,185,129,0.35), rgba(52,211,153,0.45))',
                               border: '1px solid rgba(248,251,246,0.55)',
-                              boxShadow: '0 4px 12px rgba(16,185,129,0.2)',
+                              boxShadow: 'var(--shadow-btn)',
                             }}
                           >
                             אלמוג
@@ -648,7 +648,7 @@ export function FullscreenVideoPlayer({
                         onClick={finishAttentionStop}
                         className="w-full sm:flex-1 min-h-[50px] px-4 py-3 rounded-2xl font-black text-[15px] text-on-dark"
                         style={{
-                          background: 'linear-gradient(135deg, #059669, #10b981)',
+                          background: 'var(--brand-fill)',
                           border: '1px solid rgba(246,242,233,0.28)',
                           boxShadow: '0 10px 22px rgba(5,150,105,0.3), inset 0 1px 0 rgba(246,242,233,0.25)',
                         }}

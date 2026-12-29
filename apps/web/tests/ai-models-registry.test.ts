@@ -14,7 +14,7 @@ describe('central model registry', () => {
     expect(MEMORY_RECONCILE_LLM_CONFIG.model).not.toMatch(/gpt-4o/);
   });
   it('every default is a provider/model slug, and the check script can parse them all', () => {
-    for (const s of allDefaultModelSlugs()) expect(s).toMatch(/^[a-z0-9-]+\/[a-z0-9.:_-]+$/);
+    for (const s of allDefaultModelSlugs()) expect(s).toMatch(/^~?[a-z0-9-]+\/[a-z0-9.:_-]+$/);
     const src = readFileSync(new URL('../lib/ai/models.ts', import.meta.url), 'utf8');
     const parsed = [...src.matchAll(/^\s*(\w+):\s*\{\s*slug:\s*'([^']+)',\s*env:\s*(?:'([^']+)'|null)\s*\}/gm)];
     expect(parsed.length).toBe(Object.keys(MODEL_DEFAULTS).length);

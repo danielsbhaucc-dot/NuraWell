@@ -8,6 +8,7 @@ import type { JourneyTask, JourneyTaskDifficultyLevel } from '../../types/journe
 import { generateBlockerPivot } from './intervention-engine';
 import { fetchInterventionMemory } from './intervention-engine';
 import { normalizeFrictionCategory } from './friction';
+import { loadNotifySafety } from '@/lib/module-api/notifications/lib-notifications-notify-safety';
 import { getPreviousLevelId } from '@/lib/module-api/journey/lib-journey-task-level-meta';
 import {
   computeTaskLevelProgressSnapshot,
@@ -135,6 +136,7 @@ export async function bridgeJourneyDifficultyToRecoveryPlan(params: {
       currentStrategy: easedLevel?.description ?? params.task.description ?? null,
       attemptCount: 0,
       memory,
+      safety: await loadNotifySafety(params.admin, params.userId),
       activeTasks: [{ ref: 'T1', title: params.task.title }],
       originalTaskTitle: params.task.title,
     });
@@ -305,7 +307,7 @@ export async function bridgeJourneyDifficultyToRecoveryPlan(params: {
     assignmentId = (easeInsert as { id: string } | null)?.id;
   }
 
-  if (assignmentId && blockerId) {
+  if (assignmentId) {
     await params.admin
       .from('almog_blockers')
       .update({ related_assignment_id: assignmentId })

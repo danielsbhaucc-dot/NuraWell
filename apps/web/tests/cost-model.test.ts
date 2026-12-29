@@ -23,8 +23,8 @@ describe('resolveModelPricing', () => {
 
   it('prices GPT-5.6 Terra at OpenRouter list', () => {
     const p = resolveModelPricing('openai/gpt-5.6-terra');
-    expect(p.input).toBe(2.5);
-    expect(p.output).toBe(15);
+    expect(p.input).toBe(2);
+    expect(p.output).toBe(12);
   });
 
   it('prices Llama 4 Maverick above Groq Scout', () => {
@@ -59,7 +59,7 @@ describe('computeChatCostUsd', () => {
       inputTokens: 80,
       outputTokens: 20,
     });
-    expect(usd).toBeCloseTo((80 * 2.5 + 20 * 15) / 1_000_000, 10);
+    expect(usd).toBeCloseTo((80 * 2 + 20 * 12) / 1_000_000, 10);
   });
 });
 

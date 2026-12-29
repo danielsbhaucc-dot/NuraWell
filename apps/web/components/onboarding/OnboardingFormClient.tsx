@@ -1,12 +1,12 @@
 'use client';
 import { AuthBackdrop } from './AuthBackdrop';
+import { PasswordInput } from '@/components/ui';
 
 import { PageBackButton } from '@/components/shared/PageBackButton';
 import { useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ChevronLeft, Loader2, Mail, Lock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Loader2, Mail, Lock } from 'lucide-react';
 import { completeOnboarding } from '@/lib/actions/complete-onboarding';
 import { useToast, ToastContainer } from '@/components/shared/Toast';
 import { MentorBubble } from './MentorBubble';
@@ -66,11 +66,6 @@ export function OnboardingFormClient() {
   const [screen, setScreen] = useState({ ed_history: false, pregnancy: false, fluid_restriction: false, medical_followup: false });
   const [legalConsent, setLegalConsent] = useState(false);
   const [retentionChoice, setRetentionChoice] = useState<RetentionChoice | null>(null);
-
-  const ageInfo = useMemo(() => {
-    if (!birthDate.trim()) return null;
-    return validateBirthDate(birthDate);
-  }, [birthDate]);
 
   const name = address('', fullName);
   const gc = useMemo(() => genderCopy(gender), [gender]);
@@ -708,14 +703,13 @@ export function OnboardingFormClient() {
                         <Lock className="w-4 h-4 text-primary-400" />
                         סיסמה (לפחות 12 תווים, אותיות וספרה)
                       </span>
-                      <input
-                        type="password"
+                      <PasswordInput
                         autoComplete="new-password"
                         minLength={12}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className="onboarding-input-dark w-full"
-                        dir="ltr"
+                        toggleClassName="text-primary-100/80 hover:text-on-dark"
                         required
                       />
                     </label>
@@ -751,7 +745,7 @@ export function OnboardingFormClient() {
               <button
                 type="button"
                 onClick={goNext}
-                className="flex-1 min-h-[52px] rounded-2xl font-black text-on-dark bg-linear-to-l from-primary-600 to-secondary-500 flex items-center justify-center gap-2"
+                className="flex-1 min-h-[52px] rounded-2xl font-black text-on-dark bg-(image:--brand-fill) flex items-center justify-center gap-2"
               >
                 המשך
                 <ArrowRight className="w-5 h-5 rotate-180" />
@@ -761,7 +755,7 @@ export function OnboardingFormClient() {
                 type="button"
                 onClick={submit}
                 disabled={pending}
-                className="flex-1 min-h-[52px] rounded-2xl font-black text-on-dark bg-linear-to-l from-primary-600 to-secondary-500 flex items-center justify-center gap-2 disabled:opacity-60"
+                className="flex-1 min-h-[52px] rounded-2xl font-black text-on-dark bg-(image:--brand-fill) flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 {pending ? <Loader2 className="w-5 h-5 animate-spin" /> : 'סיום ושליחת אימות 🎉'}
               </button>

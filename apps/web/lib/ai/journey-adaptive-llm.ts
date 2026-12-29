@@ -1,3 +1,4 @@
+import { hasForeignScript } from '@/lib/text/hebrew-guard';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { sealRow } from '@/lib/security/field-crypto';
 import { rowKeyFor } from '@/lib/security/field-registry';
@@ -67,9 +68,9 @@ export function buildFallback(
       step_id: null,
       step_number: null,
       step_title: null,
-      headline: 'סיימת את כל מה שפתוח 🎯',
+      headline: 'סיימת את כל מה שפתוח',
       why: 'עברת את כל הצעדים הזמינים, זה הישג אמיתי. נמשיך כשייפתחו צעדים חדשים.',
-      nudge: 'בינתיים, בוא נשמור על ההרגלים שכבר בנית.',
+      nudge: 'בינתיים שומרים על ההרגלים שכבר בנית.',
       commitment_suggestion: null,
       pace: 'complete',
       phase: pick.phase,
@@ -82,7 +83,7 @@ export function buildFallback(
     step_title: step.title,
     headline:
       pace === 'return'
-        ? 'בוא נחזור בעדינות'
+        ? 'חוזרים בעדינות, בקצב שלך'
         : pick.phase === 'foundation'
           ? `הצעד הבא: ${step.title}`
           : `נבחר עבורך: ${step.title}`,
@@ -209,7 +210,7 @@ export async function buildAdaptiveNextStep(params: {
 
     const headline = typeof parsed.headline === 'string' ? parsed.headline.trim() : '';
     const why = typeof parsed.why === 'string' ? parsed.why.trim() : '';
-    if (!headline || !why) {
+    if (!headline || !why || hasForeignScript(JSON.stringify(parsed))) {
       return { recommendation: fallback, used_fallback: true, model: ADAPTIVE_MODEL };
     }
 

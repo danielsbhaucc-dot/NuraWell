@@ -78,7 +78,7 @@ function ChatFabPlaceholder({ onOpen }: { onOpen: () => void }) {
         opacity: fabHidden ? 0 : 1,
         pointerEvents: fabHidden ? 'none' : undefined,
         transition: 'transform 220ms ease, opacity 220ms ease',
-        background: 'linear-gradient(145deg, #047857, #10b981)',
+        background: 'var(--brand-fill)',
         boxShadow: '0 10px 28px rgba(16,185,129,0.35)',
       }}
     >

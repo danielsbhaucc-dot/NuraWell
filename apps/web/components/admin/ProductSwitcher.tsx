@@ -58,7 +58,7 @@ export function ProductSwitcher() {
   };
 
   if (s.status === 'loading') {
-    return <div className="h-11 w-11 animate-pulse rounded-xl bg-surface/70 ring-1 ring-hairline/60 sm:w-32" aria-label="טוען מוצרים" />;
+    return <div className="h-11 w-11 animate-pulse rounded-xl bg-on-dark/10 sm:w-32" aria-label="טוען מוצרים" />;
   }
   if (s.status === 'error') {
     return (
@@ -79,19 +79,19 @@ export function ProductSwitcher() {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="group inline-flex min-h-11 items-center gap-2 rounded-xl bg-surface/85 p-1.5 text-sm font-bold text-ink shadow-float ring-1 ring-hairline/70 backdrop-blur-md transition-[background-color] duration-200 hover:bg-surface disabled:cursor-default sm:pe-2.5"
+        className="group inline-flex min-h-11 items-center gap-2 rounded-xl bg-on-dark/8 p-1.5 text-sm font-bold text-on-dark ring-1 ring-on-dark/20 transition-[background-color] duration-200 hover:bg-on-dark/15 disabled:cursor-default sm:pe-2.5"
         title={current?.name}
         aria-label={`מוצר פעיל: ${current?.name ?? 'אין מוצרים'}`}
       >
-        <span className="flex size-8 items-center justify-center rounded-lg bg-linear-to-br from-forest-700 to-forest-900 text-on-dark shadow-btn">
+        <span className="flex size-8 items-center justify-center rounded-lg bg-secondary-600 text-on-dark">
           {current?.id === ALL ? <Layers size={15} /> : <span className="text-xs font-black">{current?.name.slice(0, 1) ?? '?'}</span>}
         </span>
         <span className="hidden max-w-28 truncate sm:inline">{current?.name ?? 'אין מוצרים'}</span>
-        {!single && <ChevronDown size={15} className={`hidden text-ink-500 transition sm:block ${open ? 'rotate-180' : ''}`} />}
+        {!single && <ChevronDown size={15} className={`hidden text-on-dark-soft transition sm:block ${open ? 'rotate-180' : ''}`} />}
       </button>
       {open && (
-        <div role="listbox" aria-label="בחירת מוצר" className="absolute inset-e-0 top-12 z-40 w-64 max-w-[85vw] origin-top overflow-hidden rounded-2xl border border-hairline/70 bg-surface-elevated/95 p-1.5 shadow-lift backdrop-blur-xl animate-in fade-in zoom-in-95">
-          <p className="flex items-center gap-1.5 px-2.5 pb-1.5 pt-1 text-[11px] font-semibold text-ink-500">
+        <div role="listbox" aria-label="בחירת מוצר" className="absolute inset-e-0 top-12 z-40 w-64 max-w-[85vw] origin-top overflow-hidden rounded-2xl border border-hairline/70 bg-surface-elevated/95 p-1.5 shadow-lift animate-in fade-in zoom-in-95">
+          <p className="flex items-center gap-1.5 px-2.5 pb-1.5 pt-1 text-[13px] font-semibold text-ink-500">
             <ShieldCheck size={13} className="text-primary-800" /> מוצגים רק מוצרים שיש לך הרשאה אליהם
           </p>
           {items.map((p) => (
@@ -110,7 +110,7 @@ export function ProductSwitcher() {
               {busy === p.id ? <Loader2 size={15} className="animate-spin text-primary-800" /> : p.id === s.selected && <Check size={15} className="text-primary-800" />}
             </button>
           ))}
-          {err && <p role="alert" className="m-1 rounded-lg border-s-4 border-s-coral-600 bg-surface/85 ring-1 ring-hairline/70 px-2.5 py-2 text-xs font-semibold text-coral-800">{err}</p>}
+          {err && <p role="alert" className="m-1 rounded-lg bg-coral-100 px-2.5 py-2 text-xs font-semibold text-coral-800">{err}</p>}
         </div>
       )}
     </div>

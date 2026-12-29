@@ -24,6 +24,8 @@ import type { AiUserContext } from '../memory';
 import { isGroqLaneAvailable } from '../groq-compat';
 import { HEBREW_JSON_VALUES_RULE } from '../hebrew-output-rules';
 import { tinyStepTitle } from './shrink-task-title';
+import { notifySafetyFromContext, notifySafetyPromptBlock, notifySafetyViolation } from '@/lib/module-api/notifications/lib-notifications-notify-safety';
+import { ALMOG_NUTRITION_SAFETY_RULES, findNutritionSafetyViolation } from '../safety/nutrition-safety';
 
 export type BuildProposalInput = {
   decision: ProgramStateDecision;
@@ -66,7 +68,7 @@ function stateInstruction(input: BuildProposalInput): string {
     input.aiCtx.current_focus ||
     input.companion?.stepTitle ||
     'ההרגל הנוכחי';
-  const goal = input.aiCtx.current_goal ? ` המטרה האישית שלו: "${input.aiCtx.current_goal}".` : '';
+  const goal = input.aiCtx.current_goal && !notifySafetyViolation(input.aiCtx.current_goal, notifySafetyFromContext({ ...input.aiCtx })) ? ` המטרה האישית שלו: "${input.aiCtx.current_goal}".` : '';
 
   switch (input.decision.proposalKind) {
     case 'level_up':
@@ -195,7 +197,8 @@ export async function buildProgramProposal(
     const kind = input.decision.proposalKind;
     const wantsNextStep = kind === 'level_up' || kind === 'pivot';
     const restoreTo = kind === 'pivot' ? pivotFocus(input) : null;
-    const system = `${SAFETY_BLOCK}
+    const safety = notifySafetyFromContext({ ...input.aiCtx });
+    const system = `${[SAFETY_BLOCK, ALMOG_NUTRITION_SAFETY_RULES, notifySafetyPromptBlock(safety)].filter(Boolean).join('\n\n')}
 
 ${stateInstruction(input)}
 
@@ -225,11 +228,14 @@ ${HEBREW_JSON_VALUES_RULE}`;
             content: `שם המשתמש: ${input.firstName || 'המשתמש'}. נסח את ההצעה עכשיו.`,
           },
         ],
-      });
+      }, { timeout: 30_000 });
       const parsed = parseJsonObject(completion.choices[0]?.message?.content ?? '');
       const h = parsed ? asText(parsed.headline, 60) : null;
       const b = parsed ? asText(parsed.body, 320) : null;
-      if (h && b) {
+      // checked on the whole answer: a safe headline with an unsafe step is still an unsafe proposal
+      const whole = [h, b, asText(parsed?.next_step_title, 120), asText(parsed?.next_step_detail, 160)].filter(Boolean).join(' ');
+      const safe = notifySafetyViolation(whole, safety) === null && findNutritionSafetyViolation(whole) === null;
+      if (h && b && safe) {
         headline = h;
         body = b;
         model = AI_MODELS.background_groq_strong;

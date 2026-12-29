@@ -45,10 +45,6 @@ export function MiniGame({ items, existingAnswers, onComplete, onResetGame, onTt
       setCurrentIdx(currentIdx + 1);
       setShowResult(false);
     } else {
-      const finalScore = items.reduce(
-        (acc, it) => acc + (answers[it.id] === it.is_true ? 1 : 0),
-        0
-      );
       setIsComplete(true);
     }
   };
@@ -89,7 +85,7 @@ export function MiniGame({ items, existingAnswers, onComplete, onResetGame, onTt
             type="button"
             onClick={() => onComplete(answers, score)}
             className="w-full py-4 rounded-2xl font-bold text-lg text-on-dark flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95"
-            style={{ background: 'linear-gradient(135deg, #047857, #10b981)', boxShadow: '0 6px 20px rgba(16,185,129,0.3)' }}
+            style={{ background: 'var(--brand-fill)', boxShadow: '0 6px 20px rgba(16,185,129,0.3)' }}
           >
             <span>המשך לשלב הבא</span>
             <ArrowLeft className="w-5 h-5" />
@@ -163,7 +159,7 @@ export function MiniGame({ items, existingAnswers, onComplete, onResetGame, onTt
           className="rounded-2xl overflow-hidden"
           style={{ border: '1px solid rgba(0,0,0,0.06)', boxShadow: '0 4px 20px rgba(0,0,0,0.06)' }}
         >
-          <div className="px-6 py-5 text-center" style={{ background: 'linear-gradient(145deg, #047857, #059669, #10b981)' }}>
+          <div className="px-6 py-5 text-center" style={{ background: 'var(--brand-band)' }}>
             <p className="text-lg font-bold leading-relaxed text-on-dark">
               &ldquo;{item.statement}&rdquo;
             </p>
@@ -208,7 +204,7 @@ export function MiniGame({ items, existingAnswers, onComplete, onResetGame, onTt
           animate={{ opacity: 1, y: 0 }}
           onClick={handleNext}
           className="w-full py-4 rounded-2xl font-bold text-lg text-on-dark flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95"
-          style={{ background: 'linear-gradient(135deg, #047857, #10b981)', boxShadow: '0 6px 20px rgba(16,185,129,0.3)' }}>
+          style={{ background: 'var(--brand-fill)', boxShadow: '0 6px 20px rgba(16,185,129,0.3)' }}>
           <span>{currentIdx < items.length - 1 ? 'הבא' : 'סיום המשחק'}</span>
           <ArrowLeft className="w-5 h-5" />
         </motion.button>

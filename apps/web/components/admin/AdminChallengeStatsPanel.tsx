@@ -51,7 +51,7 @@ export function AdminChallengeStatsPanel() {
   ];
 
   return (
-    <div className="rounded-3xl border border-hairline/60 bg-background-card/70 p-5 shadow-xs backdrop-blur-md sm:p-6">
+    <div className="rounded-3xl bg-surface ring-1 ring-hairline/70 p-5 shadow-xs sm:p-6">
       <h2 className="mb-4 text-lg font-bold text-ink">אנליטיקס אתגר</h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {cards.map(({ label, value, icon: Icon, color }) => (

@@ -182,32 +182,76 @@ export async function listTesters(admin: SupabaseClient, now = new Date()): Prom
   );
 }
 
+/** Supabase reports failures in `error` instead of throwing. A stop action must never look done when it isn't. */
+async function must<T extends { error: { message: string } | null }>(step: string, q: PromiseLike<T>): Promise<T> {
+  const r = await q;
+  if (r.error) throw new Error(`${step}: ${r.error.message}`);
+  return r;
+}
+
+const failed = (what: string, e: unknown, error: string): Fail => {
+  console.error('[ai-testers]', what, e instanceof Error ? e.message : e);
+  return { ok: false, status: 500, error };
+};
+
 /** Ends every open session of a link (the agent is signed out) without revoking it. */
 async function disconnectLink(admin: SupabaseClient, linkId: string): Promise<void> {
   const nowIso = new Date().toISOString();
-  await db(admin).from('demo_access_sessions').update({ revoked_at: nowIso }).eq('link_id', linkId).is('revoked_at', null);
-  const { data } = await db(admin).from('demo_access_links').select('session_epoch').eq('id', linkId).maybeSingle();
-  await db(admin)
-    .from('demo_access_links')
-    .update({ session_epoch: Number(data?.session_epoch ?? 1) + 1, updated_at: nowIso })
-    .eq('id', linkId);
+  await must('sessions', db(admin).from('demo_access_sessions').update({ revoked_at: nowIso }).eq('link_id', linkId).is('revoked_at', null));
+  const { data } = await must<{ data: { session_epoch: number } | null; error: { message: string } | null }>(
+    'epoch read',
+    db(admin).from('demo_access_links').select('session_epoch').eq('id', linkId).maybeSingle(),
+  );
+  await must(
+    'epoch',
+    db(admin)
+      .from('demo_access_links')
+      .update({ session_epoch: Number(data?.session_epoch ?? 1) + 1, updated_at: nowIso })
+      .eq('id', linkId),
+  );
   await killDeadDemoAuthSessions(linkId);
 }
 
+/** Throws when any step fails (the agent may still be running). The status changes last, so the card still offers a retry. */
 async function setPaused(admin: SupabaseClient, t: TesterRow, paused: boolean): Promise<void> {
   const nowIso = new Date().toISOString();
-  await db(admin).from('ai_testers').update({ status: paused ? 'paused' : 'active', updated_at: nowIso }).eq('id', t.id);
-  if (!t.link_id) return;
-  await db(admin).from('demo_access_links').update({ paused_at: paused ? nowIso : null, updated_at: nowIso }).eq('id', t.link_id);
-  if (paused) await disconnectLink(admin, t.link_id);
+  if (t.link_id) {
+    await must('link', db(admin).from('demo_access_links').update({ paused_at: paused ? nowIso : null, updated_at: nowIso }).eq('id', t.link_id));
+    if (paused) await disconnectLink(admin, t.link_id);
+  }
+  await must('status', db(admin).from('ai_testers').update({ status: paused ? 'paused' : 'active', updated_at: nowIso }).eq('id', t.id));
 }
 
-/** Kill switch: pauses every active agent and signs them out. Returns how many were paused. */
-export async function pauseAllTesters(admin: SupabaseClient): Promise<number> {
-  const { data } = await db(admin).from('ai_testers').select(TESTER_COLS).eq('status', 'active');
-  const rows = ((data ?? []) as unknown[]).map(asTester);
-  for (const t of rows) await setPaused(admin, t, true);
-  return rows.length;
+/** revokeDemoSessionsForLink reports no errors, so check that the link is really closed. */
+async function revokeLink(admin: SupabaseClient, linkId: string): Promise<void> {
+  await revokeDemoSessionsForLink(linkId);
+  const { data } = await must<{ data: { revoked_at: string | null } | null; error: { message: string } | null }>(
+    'revoke check',
+    db(admin).from('demo_access_links').select('revoked_at').eq('id', linkId).maybeSingle(),
+  );
+  if (data && !data.revoked_at) throw new Error('link still open');
+}
+
+/**
+ * Kill switch: pauses every active agent and signs them out. One failure does not stop the rest;
+ * `failed` holds the names that may still be running. Throws when the list itself can't be read.
+ */
+export async function pauseAllTesters(admin: SupabaseClient): Promise<{ paused: number; failed: string[] }> {
+  const { data } = await must<{ data: unknown[] | null; error: { message: string } | null }>(
+    'list',
+    db(admin).from('ai_testers').select(TESTER_COLS).eq('status', 'active'),
+  );
+  const rows = (data ?? []).map(asTester);
+  const notPaused: string[] = [];
+  for (const t of rows) {
+    try {
+      await setPaused(admin, t, true);
+    } catch (e) {
+      console.error('[ai-testers] pause all', t.id, e instanceof Error ? e.message : e);
+      notPaused.push(t.name);
+    }
+  }
+  return { paused: rows.length - notPaused.length, failed: notPaused };
 }
 
 export async function patchTester(
@@ -220,27 +264,49 @@ export async function patchTester(
   switch (input.action) {
     case 'pause':
       if (t.status === 'ended') return { ok: false, status: 409, error: 'הסוכן כבר הסתיים.' };
-      await setPaused(admin, t, true);
+      try {
+        await setPaused(admin, t, true);
+      } catch (e) {
+        return failed('pause', e, 'ההשהיה לא הושלמה. ייתכן שהסוכן עדיין מחובר. נסו שוב.');
+      }
       return { ok: true };
     case 'resume':
       if (t.status === 'ended') return { ok: false, status: 409, error: 'הסוכן הסתיים. פתחו קישור חדש כדי להחזיר אותו.' };
-      await setPaused(admin, t, false);
+      try {
+        await setPaused(admin, t, false);
+      } catch (e) {
+        return failed('resume', e, 'ההפעלה לא הושלמה. נסו שוב.');
+      }
       return { ok: true };
     case 'end':
-      if (t.link_id) await revokeDemoSessionsForLink(t.link_id);
-      await db(admin).from('ai_testers').update({ status: 'ended', updated_at: nowIso }).eq('id', t.id);
+      try {
+        if (t.link_id) await revokeLink(admin, t.link_id);
+        await must('end', db(admin).from('ai_testers').update({ status: 'ended', updated_at: nowIso }).eq('id', t.id));
+      } catch (e) {
+        return failed('end', e, 'הסיום לא הושלם. ייתכן שהסוכן עדיין מחובר. נסו שוב.');
+      }
       return { ok: true };
     case 'new_link': {
       if (new Date(t.ends_at).getTime() <= Date.now()) return { ok: false, status: 409, error: 'התקופה הסתיימה. האריכו אותה קודם.' };
-      if (t.link_id) await revokeDemoSessionsForLink(t.link_id);
+      try {
+        if (t.link_id) await revokeLink(admin, t.link_id);
+      } catch (e) {
+        return failed('new_link', e, 'הקישור הקודם לא בוטל, ולכן לא הונפק חדש. נסו שוב.');
+      }
       const link = await issueLink(admin, t, actorId);
       if (!link.ok) return link;
-      await db(admin).from('ai_testers').update({ link_id: link.id, status: 'active', updated_at: nowIso }).eq('id', t.id);
+      const { error } = await db(admin).from('ai_testers').update({ link_id: link.id, status: 'active', updated_at: nowIso }).eq('id', t.id);
+      if (error) {
+        // an open link that no card points to could not be stopped from here
+        await revokeDemoSessionsForLink(link.id);
+        return failed('new_link', error.message, 'הקישור החדש לא נשמר ובוטל. נסו שוב.');
+      }
       return { ok: true, url: link.demo_url };
     }
-    case 'mark_read':
-      await db(admin).from('ai_tester_messages').update({ read_at: nowIso }).eq('tester_id', t.id).eq('direction', 'from_agent').is('read_at', null);
-      return { ok: true };
+    case 'mark_read': {
+      const { error } = await db(admin).from('ai_tester_messages').update({ read_at: nowIso }).eq('tester_id', t.id).eq('direction', 'from_agent').is('read_at', null);
+      return error ? failed('mark_read', error.message, 'סימון הדיווחים כנקראו נכשל.') : { ok: true };
+    }
     case 'update': {
       const patch: Record<string, unknown> = { updated_at: nowIso };
       if (input.persona !== undefined) patch.persona = input.persona;
@@ -253,7 +319,8 @@ export async function patchTester(
       const { error } = await db(admin).from('ai_testers').update(patch).eq('id', t.id);
       if (error) return { ok: false, status: 500, error: 'העדכון נכשל.' };
       if (patch.ends_at && t.link_id && t.status !== 'ended') {
-        await db(admin).from('demo_access_links').update({ expires_at: patch.ends_at, updated_at: nowIso }).eq('id', t.link_id).is('revoked_at', null);
+        const { error: linkErr } = await db(admin).from('demo_access_links').update({ expires_at: patch.ends_at, updated_at: nowIso }).eq('id', t.link_id).is('revoked_at', null);
+        if (linkErr) return failed('extend link', linkErr.message, 'התקופה הוארכה, אבל תוקף הקישור לא עודכן. הנפיקו קישור חדש.');
       }
       return { ok: true };
     }
@@ -261,12 +328,13 @@ export async function patchTester(
 }
 
 export async function readThread(admin: SupabaseClient, testerId: string, limit = 100): Promise<TesterMessage[]> {
-  const { data } = await db(admin)
+  const { data, error } = await db(admin)
     .from('ai_tester_messages')
     .select(MESSAGE_COLS)
     .eq('tester_id', testerId)
     .order('created_at', { ascending: false })
     .limit(limit);
+  if (error) throw new Error(error.message);
   return ((data ?? []) as TesterMessage[]).reverse();
 }
 
@@ -297,7 +365,7 @@ export async function testerForUser(admin: SupabaseClient, userId: string): Prom
 
 /** Everything the /tester page shows. Staff messages are marked read once shown. */
 export async function loadAgentView(admin: SupabaseClient, t: TesterRow): Promise<{ thread: TesterMessage[]; newFromStaff: number }> {
-  const thread = await readThread(admin, t.id, 60);
+  const thread = await readThread(admin, t.id, 60).catch(() => [] as TesterMessage[]); // the agent's page still opens
   const unread = thread.filter((m) => m.direction === 'to_agent' && !m.read_at);
   const nowIso = new Date().toISOString();
   await Promise.all([

@@ -6,6 +6,7 @@ import { openrouter } from './client';
 import { buildCoachingStylePromptBlock } from './almog-coaching-style';
 import { buildUserContext } from './memory';
 import { MODEL_DEFAULTS } from '@/lib/ai/models';
+import { findForeignScript } from '@/lib/text/hebrew-guard';
 
 export type WeightTrendStats = {
   count: number;
@@ -214,7 +215,7 @@ export async function buildTrendInsight(params: {
         { role: 'system', content: TREND_SYSTEM_PROMPT },
         { role: 'user', content: userContent },
       ],
-    });
+    }, { timeout: 20_000, maxRetries: 0 }); // the route has 30s; the ready-made fallback covers a slow model
 
     const parsed = JSON.parse(completion.choices[0]?.message?.content ?? '{}') as Record<
       string,
@@ -231,6 +232,10 @@ export async function buildTrendInsight(params: {
           .map((x) => x.trim().slice(0, 120))
           .slice(0, 3)
       : [];
+
+    if (findForeignScript([summary, checklist]) !== null) {
+      return { stats, insight: fallback, used_fallback: true, model: TREND_MODEL };
+    }
 
     const tone = ['positive', 'plateau', 'concern', 'neutral'].includes(parsed.tone as string)
       ? (parsed.tone as TrendInsight['tone'])

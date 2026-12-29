@@ -137,7 +137,7 @@ export function ProgramOrchestratorGate({ onAccepted }: { onAccepted?: () => voi
               className="flex flex-col items-center px-6 pb-5 pt-7 text-center"
               style={{
                 background:
-                  'linear-gradient(160deg, #047857 0%, #059669 55%, #10b981 100%)',
+                  'var(--brand-band)',
               }}
             >
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-background-card/20">
@@ -181,7 +181,7 @@ export function ProgramOrchestratorGate({ onAccepted }: { onAccepted?: () => voi
                   disabled={submitting}
                   onClick={() => respond('accept')}
                   className="w-full rounded-2xl py-3.5 text-[15px] font-extrabold text-on-dark transition active:scale-[0.98] disabled:opacity-60"
-                  style={{ background: 'linear-gradient(145deg, #047857, #10b981)' }}
+                  style={{ background: 'var(--brand-fill)' }}
                 >
                   {proposal.cta_accept_label}
                 </button>

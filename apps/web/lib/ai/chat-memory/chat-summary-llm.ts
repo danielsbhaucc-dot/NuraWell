@@ -69,9 +69,18 @@ async function callOpenRouterSync(params: {
         { role: 'user', content: params.userContent },
       ],
     }),
+    // users run one after the other in one cron: a hung call must not take the whole run
+    signal: AbortSignal.timeout(30_000),
+  }).catch((e: unknown) => {
+    console.warn('[chat_periodic_summary] model call failed', { error: e instanceof Error ? e.name : 'unknown' });
+    return null;
   });
 
-  if (!res.ok) return '';
+  if (!res) return '';
+  if (!res.ok) {
+    console.warn('[chat_periodic_summary] model call failed', { status: res.status, model: CHAT_SUMMARY_MODEL });
+    return '';
+  }
   const data = (await res.json()) as {
     choices?: Array<{ message?: { content?: string | null } }>;
   };

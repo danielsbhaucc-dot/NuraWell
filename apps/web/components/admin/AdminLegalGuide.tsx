@@ -17,7 +17,7 @@ export function AdminLegalGuide() {
         {ADMIN_GUIDE.map((s) => {
           const isOpen = open === s.id;
           return (
-            <li key={s.id} className="overflow-hidden rounded-2xl border border-primary-900/10 bg-primary-50/40 backdrop-blur-md">
+            <li key={s.id} className="overflow-hidden rounded-2xl border border-primary-900/10 bg-primary-50/40">
               <button
                 type="button"
                 aria-expanded={isOpen}

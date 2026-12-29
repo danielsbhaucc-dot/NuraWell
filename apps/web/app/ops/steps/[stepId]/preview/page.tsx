@@ -17,5 +17,9 @@ export default async function OpsStepPreviewPage({ params }: { params: Promise<{
     .maybeSingle();
   if (!step) notFound();
   const s = step as unknown as JourneyStep;
-  return <StepLessonPreview stepId={s.id} isPublished={Boolean(s.is_published)} lesson={previewFromStep(s)} />;
+  return (
+    <div data-member-preview>
+      <StepLessonPreview stepId={s.id} isPublished={Boolean(s.is_published)} lesson={previewFromStep(s)} />
+    </div>
+  );
 }

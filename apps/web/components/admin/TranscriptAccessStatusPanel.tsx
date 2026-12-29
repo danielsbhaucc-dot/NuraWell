@@ -23,7 +23,7 @@ function fmt(iso: string | null): string {
 function StepIcon({ status }: { status: TranscriptAccessTimelineStep['status'] }) {
   switch (status) {
     case 'done':
-      return <CheckCircle2 className="h-4 w-4 shrink-0 text-primary-600" />;
+      return <CheckCircle2 className="h-4 w-4 shrink-0 text-ok" />;
     case 'active':
       return <Loader2 className="h-4 w-4 shrink-0 animate-spin text-accent-600" />;
     case 'failed':
@@ -36,9 +36,9 @@ function StepIcon({ status }: { status: TranscriptAccessTimelineStep['status'] }
 }
 
 const INSIGHT_STYLES: Record<TranscriptAccessInsight['tone'], string> = {
-  success: 'border-hairline border-s-4 border-s-primary-600 bg-surface/85 text-primary-900',
-  info: 'border-hairline border-s-4 border-s-secondary-600 bg-surface/85 text-secondary-900',
-  warning: 'border-hairline border-s-4 border-s-accent-600 bg-surface/85 text-accent-900',
+  success: 'bg-success-light text-ok-ink',
+  info: 'border-hairline bg-surface/85 text-secondary-900',
+  warning: 'bg-accent-100 text-accent-900',
   neutral: 'border-ink-200 bg-glass/80 text-ink-700',
 };
 
@@ -61,10 +61,10 @@ export function TranscriptAccessStatusPanel({
     <div className="space-y-2">
       {showSuccess && successMessage ? (
         <div
-          className="flex items-start gap-2 rounded-xl border border-hairline border-s-4 border-s-primary-600 bg-surface/85 px-3 py-2.5 text-primary-900"
+          className="flex items-start gap-2 rounded-xl border border-hairline bg-surface/85 px-3 py-2.5 text-primary-900"
           role="status"
         >
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" />
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ok" />
           <div>
             <p className="text-sm font-bold">הבקשה נשלחה בהצלחה</p>
             <p className="text-xs leading-relaxed text-primary-800/90">{successMessage}</p>
@@ -79,13 +79,13 @@ export function TranscriptAccessStatusPanel({
       ) : null}
 
       {timeline.length > 0 ? (
-        <div className="overflow-hidden rounded-xl border border-[#d3cec6] bg-glass/80">
-          <div className="border-b border-[#d3cec6] bg-glass-hi/80 px-3 py-1.5 text-xs font-bold text-ink-700">
+        <div className="overflow-hidden rounded-xl border border-hairline bg-glass/80">
+          <div className="border-b border-hairline bg-glass-hi/80 px-3 py-1.5 text-xs font-bold text-ink-700">
             מעקב סטטוס בקשה
           </div>
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-[#d3cec6]/80 text-ink-500">
+              <tr className="border-b border-hairline/80 text-ink-500">
                 <th className="px-2 py-1.5 text-start font-semibold w-8" aria-label="סטטוס" />
                 <th className="px-2 py-1.5 text-start font-semibold">שלב</th>
                 <th className="px-2 py-1.5 text-start font-semibold whitespace-nowrap">תאריך ושעה</th>
@@ -97,7 +97,7 @@ export function TranscriptAccessStatusPanel({
                 <tr
                   key={step.key}
                   className={cn(
-                    'border-b border-[#d3cec6]/50 last:border-0',
+                    'border-b border-hairline/50 last:border-0',
                     step.status === 'active' && 'bg-accent-50/50',
                     step.status === 'failed' && 'bg-coral-50/40',
                   )}

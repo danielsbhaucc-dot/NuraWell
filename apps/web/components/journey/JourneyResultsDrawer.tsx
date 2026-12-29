@@ -9,7 +9,7 @@ type Variant = 'quiz' | 'game';
 
 const HEADER: Record<Variant, { gradient: string; accent: string }> = {
   quiz: {
-    gradient: 'linear-gradient(160deg, #064e3b 0%, #047857 45%, #10b981 100%)',
+    gradient: 'var(--brand-band)',
     accent: '#34d399',
   },
   game: {

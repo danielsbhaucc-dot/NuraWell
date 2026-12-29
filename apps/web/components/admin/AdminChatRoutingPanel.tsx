@@ -1,5 +1,6 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
 import { useCallback, useEffect, useState } from 'react';
 import { ChevronDown, Loader2, Route } from 'lucide-react';
 import type { ChatRoutingReport, RoutingGroup } from '@/lib/admin/chat-routing-report';
@@ -54,7 +55,7 @@ function GroupRows({ rows, labelOf }: { rows: RoutingGroup[]; labelOf: (key: str
             </span>
             <span className="w-24 shrink-0 text-end">
               <span className="block text-[14px] font-bold tabular-nums text-ink"><Secs ms={row.ttftP50} /></span>
-              <span className="block text-[12px] tabular-nums text-ink-soft">
+              <span className="block text-[13px] tabular-nums text-ink-soft">
                 מלאה <Secs ms={row.totalP50} />
               </span>
             </span>
@@ -83,10 +84,10 @@ export function AdminChatRoutingPanel({ days }: { days: number }) {
     try {
       const res = await fetch(`/api/v1/admin/chat-routing?days=${windowDays}`, { cache: 'no-store' });
       const body = (await res.json()) as ChatRoutingReport & { error?: string };
-      if (!res.ok) throw new Error(body.error ?? 'שגיאה');
+      if (!res.ok) throw new Error(body.error ?? 'הפעולה נכשלה. אפשר לנסות שוב.');
       setData(body);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'שגיאת טעינה');
+      setError(hebrewError(e, 'הטעינה נכשלה. אפשר לנסות שוב.'));
     } finally {
       setLoading(false);
     }
@@ -116,23 +117,23 @@ export function AdminChatRoutingPanel({ days }: { days: number }) {
         </button>
         {open ? (
           <div className="space-y-3 px-4 pb-5 sm:px-5">
-            <p className="text-[12px] text-on-dark-soft">ב-{days} הימים האחרונים</p>
+            <p className="text-[13px] text-on-dark-soft">ב-{days} הימים האחרונים</p>
             {data && data.turns > 0 && !loading && !error ? (
               <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
                 <div className="border-s-2 border-glow ps-3">
-                  <dt className="text-[12px] text-on-dark-soft">הודעות</dt>
+                  <dt className="text-[13px] text-on-dark-soft">הודעות</dt>
                   <dd className="text-xl font-black tabular-nums"><bdi dir="ltr">{data.turns}</bdi></dd>
                 </div>
                 <div className="border-s-2 border-glow ps-3">
-                  <dt className="text-[12px] text-on-dark-soft">עלות להודעה</dt>
+                  <dt className="text-[13px] text-on-dark-soft">עלות להודעה</dt>
                   <dd className="text-xl font-black tabular-nums"><bdi dir="ltr">{usd(data.avgCostPerTurnUsd)}</bdi></dd>
                 </div>
                 <div className="border-s-2 border-glow ps-3">
-                  <dt className="text-[12px] text-on-dark-soft">מילה ראשונה (הכי מהיר)</dt>
+                  <dt className="text-[13px] text-on-dark-soft">מילה ראשונה (הכי מהיר)</dt>
                   <dd className="text-xl font-black tabular-nums"><Secs ms={fastestTtft === Number.POSITIVE_INFINITY ? null : fastestTtft} /></dd>
                 </div>
                 <div className="border-s-2 border-glow ps-3">
-                  <dt className="text-[12px] text-on-dark-soft">מסווג (חציון)</dt>
+                  <dt className="text-[13px] text-on-dark-soft">מסווג (חציון)</dt>
                   <dd className="text-xl font-black tabular-nums"><Secs ms={data.classifier.routerP50} /></dd>
                 </div>
               </dl>
@@ -180,7 +181,7 @@ export function AdminChatRoutingPanel({ days }: { days: number }) {
                         <span className="w-20 shrink-0 text-[13px] tabular-nums text-ink-soft"><bdi dir="ltr">{c.calls}</bdi> קריאות</span>
                         <span className="w-24 shrink-0 text-end">
                           <bdi dir="ltr" className="block text-[14px] font-bold tabular-nums text-ink">{usd(c.avgCostUsd)}</bdi>
-                          <span className="block text-[12px] tabular-nums text-ink-soft">מטמון {c.cachedPct == null ? '—' : <bdi dir="ltr">{c.cachedPct}%</bdi>}</span>
+                          <span className="block text-[13px] tabular-nums text-ink-soft">מטמון {c.cachedPct == null ? '—' : <bdi dir="ltr">{c.cachedPct}%</bdi>}</span>
                         </span>
                       </li>
                     ))}
@@ -199,7 +200,7 @@ export function AdminChatRoutingPanel({ days }: { days: number }) {
                   <div className="flex justify-between gap-3"><dt className="text-ink-soft">עלות מסווג להודעה</dt><dd><bdi dir="ltr">{usd(data.classifier.avgCostUsd, 5)}</bdi></dd></div>
                 </dl>
                 {data.lanes.length === 1 && data.lanes[0]?.key === 'לא נרשם' ? (
-                  <p className="pb-2 text-[12px] text-ink-soft">המסלול נרשם רק מהודעות שנשלחו אחרי מיגרציה 000280.</p>
+                  <p className="pb-2 text-[13px] text-ink-soft">להודעות ישנות אין מסלול רשום. הוא נשמר רק בהודעות חדשות.</p>
                 ) : null}
               </details>
             </>

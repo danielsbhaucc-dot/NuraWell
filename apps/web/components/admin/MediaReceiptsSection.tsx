@@ -33,12 +33,12 @@ function Row({ r, onSaved }: { r: Receipt; onSaved: () => void }) {
   if (r.source === 'gmail_confirmation') {
     if (r.confirmed_at) return (
       <li className="flex items-center gap-2 rounded-2xl border border-primary-300/60 bg-primary-500/10 px-3 py-2 text-xs font-bold text-primary-900">
-        <CheckCircle2 size={14} className="text-primary-800" />ההעברה האוטומטית מ־Gmail אושרה ופועלת
+        <CheckCircle2 size={14} className="text-ok-ink" />ההעברה האוטומטית מ־Gmail אושרה ופועלת
       </li>
     );
     const safeLink = r.confirmation_link && /^https:\/\/([\w-]+\.)*google\.com\//.test(r.confirmation_link) ? r.confirmation_link : null;
     return (
-      <li className="rounded-2xl border border-hairline border-s-4 border-s-accent-600 bg-surface/85 p-3 text-sm text-accent-950">
+      <li className="rounded-2xl bg-accent-100 p-3 text-sm text-accent-950">
         <p className="font-bold">Gmail מבקש לאשר העברה אוטומטית לכתובת הקבלות</p>
         {r.confirmation_code ? <p className="mt-1">קוד האישור: <span className="font-mono text-base font-black" dir="ltr">{r.confirmation_code}</span></p> : null}
         {!r.confirmation_code && !safeLink ? <p className="mt-1 text-xs">אפשר לאשר מתוך הגדרות ההעברה ב־Gmail.</p> : null}
@@ -46,17 +46,17 @@ function Row({ r, onSaved }: { r: Receipt; onSaved: () => void }) {
           {safeLink ? <a href={safeLink} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-full border border-accent-600/35 bg-surface/85 px-3 py-1 text-xs font-bold text-accent-950 underline-offset-2 hover:underline">לאישור בלחיצה אחת ב־Gmail</a> : null}
           <button type="button" disabled={!!busy} onClick={async () => { setBusy('confirm'); await fetch('/api/v1/ops/legal/receipts/item', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: r.id, confirmed: true }) }).catch(() => undefined); setBusy(null); onSaved(); }} className="inline-flex rounded-full border border-primary-300/70 bg-primary-500/10 px-3 py-1 text-xs font-bold text-primary-900">כבר אישרתי</button>
         </div>
-        <p className="mt-2 text-[11px] text-accent-900/80">ברגע שתגיע לכאן קבלה ראשונה דרך ההעברה, ההודעה תסומן כמאושרת לבד.</p>
+        <p className="mt-2 text-xs text-accent-900/80">ברגע שתגיע לכאן קבלה ראשונה דרך ההעברה, ההודעה תסומן כמאושרת לבד.</p>
       </li>
     );
   }
   return (
-    <li className="rounded-2xl border border-hairline bg-glass/55 backdrop-blur-md p-3">
+    <li className="rounded-2xl border border-hairline bg-glass/55 p-3">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="font-bold text-ink">{VENDORS[r.vendor]?.label ?? r.vendor}</span>
         {r.plan ? <span className="text-ink-soft">· {r.plan}</span> : null}
         {r.amount !== null ? <span className="text-ink-soft" dir="ltr">· {r.amount} {r.currency ?? ''}</span> : null}
-        <span className={cn('rounded-full border px-2 py-0.5 text-[11px] font-bold', TRUST[r.trust].c)}>{r.trust === 'verified' ? <ShieldCheck size={11} className="inline" /> : <ShieldAlert size={11} className="inline" />} {TRUST[r.trust].l}</span>
+        <span className={cn('rounded-full border px-2 py-0.5 text-xs font-bold', TRUST[r.trust].c)}>{r.trust === 'verified' ? <ShieldCheck size={11} className="inline" /> : <ShieldAlert size={11} className="inline" />} {TRUST[r.trust].l}</span>
       </div>
       <p className="mt-1 truncate text-xs text-ink-faint">{r.subject} · {r.source === 'email' ? 'הגיע במייל' : 'הועלה ידנית'}{r.attachments.length ? ` · ${r.attachments.length} קבצים` : ''}</p>
       <div className="mt-2 grid gap-2 sm:grid-cols-4">
@@ -69,7 +69,7 @@ function Row({ r, onSaved }: { r: Receipt; onSaved: () => void }) {
         <button type="button" disabled={!!busy || !dirty} onClick={() => save()} className={cn(opsGlassBtnClass, !dirty && 'opacity-50')} title={dirty ? undefined : 'אין שינויים לשמירה'}>{busy === 'save' ? <Loader2 size={14} className="animate-spin" /> : null}שמירת השינויים</button>
         {r.trust !== 'verified' ? <button type="button" disabled={!!busy} onClick={() => save('verified')} className={opsGlassBtnPrimaryClass}>{busy === 'verified' ? <Loader2 size={14} className="animate-spin" /> : null}אישור הקבלה</button> : null}
         {r.trust !== 'rejected' ? <button type="button" disabled={!!busy} onClick={() => save('rejected')} className={opsGlassBtnClass}>{busy === 'rejected' ? <Loader2 size={14} className="animate-spin" /> : null}לא רלוונטי</button> : null}
-        {msg ? <span role="status" aria-live="polite" className={cn('text-xs font-bold', msg.ok ? 'text-secondary-800' : 'text-coral-800')}>{msg.text}</span> : !dirty && !busy ? <span className="text-[11px] text-ink-faint">כדי לשמור, קודם משנים ספק, מסלול או תאריכים</span> : null}
+        {msg ? <span role="status" aria-live="polite" className={cn('text-xs font-bold', msg.ok ? 'text-secondary-800' : 'text-coral-800')}>{msg.text}</span> : !dirty && !busy ? <span className="text-xs text-ink-faint">כדי לשמור, קודם משנים ספק, מסלול או תאריכים</span> : null}
       </div>
     </li>
   );
@@ -119,7 +119,7 @@ export function ReceiptsSection({ onChanged, defaultOpen = false }: { onChanged:
         <div className="mt-3 space-y-3">
           <Divider tone="gold" />
           <p className="text-sm text-ink-soft">קבלות שמגיעות לכתובת <span className="font-bold" dir="ltr">{data.address}</span> נשמרות כאן אוטומטית, עם המייל המקורי, בדיקת חתימת הספק וחותמת זמן. כך כל תמונה ושיר מ־AI מראים אם נוצרו בזמן מנוי בתשלום.</p>
-          {!data.configured ? <p className="rounded-xl border-s-4 border-s-energy-600 bg-surface/85 ring-1 ring-hairline/70 px-3 py-2 text-xs font-bold text-energy-800">קליטת המיילים עוד לא הופעלה. בינתיים אפשר להעלות קבלה ידנית.</p> : null}
+          {!data.configured ? <p className="rounded-xl bg-energy-100 px-3 py-2 text-xs font-bold text-energy-800">קליטת המיילים עוד לא הופעלה. בינתיים אפשר להעלות קבלה ידנית.</p> : null}
           <Divider variant="section" label="הוספה ידנית" className="pt-1" />
           <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-hairline p-3">
             <select value={vendor} onChange={(e) => setVendor(e.target.value as VendorId)} className={cn(opsInputClass, 'w-40 py-1.5 text-xs')} aria-label="ספק">{Object.entries(VENDORS).filter(([k]) => k !== 'unknown').map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select>

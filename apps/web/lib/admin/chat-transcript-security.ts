@@ -259,7 +259,8 @@ export type ChatTranscriptAuditAction =
   | 'send_to_user'
   | 'request_access'
   | 'cancel_access_request'
-  | 'share_summary';
+  | 'share_summary'
+  | 'delete_session';
 
 export async function logChatTranscriptAdminAudit(
   admin: SupabaseClient,

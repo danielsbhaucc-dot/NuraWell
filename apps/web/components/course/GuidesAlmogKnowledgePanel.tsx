@@ -35,7 +35,7 @@ export function GuidesAlmogKnowledgePanel({ entries }: GuidesAlmogKnowledgePanel
       >
         <div
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-          style={{ background: 'linear-gradient(145deg, #047857, #14b8a6)' }}
+          style={{ background: 'var(--brand-fill)' }}
         >
           <Database className="h-5 w-5 text-on-dark" />
         </div>
@@ -43,7 +43,9 @@ export function GuidesAlmogKnowledgePanel({ entries }: GuidesAlmogKnowledgePanel
           <p className="font-display text-base font-black text-primary-950">מה אלמוג יודע על המדריכים שלך</p>
           <p className="text-xs text-ink-soft mt-0.5">
             {allIndexed
-              ? `אלמוג מכיר את כל ${entries.length} המדריכים: תוכן מלא, פרקים ומשימות`
+              ? entries.length === 1
+                ? 'אלמוג מכיר את המדריך: תוכן מלא, פרקים ומשימות'
+                : `אלמוג מכיר את כל ${entries.length} המדריכים: תוכן מלא, פרקים ומשימות`
               : `אלמוג מכיר ${indexed.length} מתוך ${entries.length} מדריכים`}
           </p>
         </div>
@@ -68,7 +70,7 @@ export function GuidesAlmogKnowledgePanel({ entries }: GuidesAlmogKnowledgePanel
                 <p className="font-bold text-primary-950 truncate">{entry.title}</p>
                 <p className="text-xs text-ink-soft">
                   {entry.chapterCount} פרקים
-                  {entry.indexed ? ` · ${entry.chunkCount} קטעי ידע` : ' · עדיין לא נסרק ל-RAG'}
+                  {entry.indexed ? ` · ${entry.chunkCount} קטעי ידע` : ' · אלמוג עוד לא מכיר'}
                 </p>
               </div>
               <span

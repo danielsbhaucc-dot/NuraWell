@@ -1,5 +1,6 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
 import { useCallback, useEffect, useState } from 'react';
 import { Loader2, Wand2 } from 'lucide-react';
 import type { AccessibilityAuditSummary } from '@/lib/module-api/a11y/lib-a11y-types';
@@ -21,7 +22,7 @@ export function AdminAccessibilityPanel() {
       if (!res.ok) throw new Error(data.error || 'טעינת ביקורת נכשלה');
       setAudit(data);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'שגיאה');
+      setError(hebrewError(e, 'הפעולה נכשלה. אפשר לנסות שוב.'));
     } finally {
       setLoading(false);
     }
@@ -44,7 +45,7 @@ export function AdminAccessibilityPanel() {
       if (!res.ok) throw new Error(data.error || 'יצירת alt נכשלה');
       await loadAudit();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'שגיאה');
+      setError(hebrewError(e, 'הפעולה נכשלה. אפשר לנסות שוב.'));
     } finally {
       setBusyId(null);
     }
@@ -52,16 +53,16 @@ export function AdminAccessibilityPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-hairline bg-background-card/35 p-4 backdrop-blur-xl">
+      <div className="rounded-2xl bg-surface ring-1 ring-hairline/70 p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="font-display text-sm font-black text-ink">ביקורת alt במדיה</p>
+            <p className="font-display text-sm font-black text-ink">תמונות בלי תיאור</p>
             <p className="mt-1 text-xs leading-relaxed text-ink-soft">
-              סריקה של תמונות במאגר המדיה ללא טקסט חלופי. ניתן ליצור alt אוטומטי בעברית ולשמור.
+              מי שמשתמש בקורא מסך שומע את התיאור במקום התמונה. אפשר ליצור תיאור בעברית בלחיצה.
             </p>
           </div>
           <button type="button" onClick={() => void loadAudit()} className={opsGlassBtnClass}>
-            רענן
+            רענון
           </button>
         </div>
 
@@ -73,7 +74,7 @@ export function AdminAccessibilityPanel() {
         ) : null}
 
         {error ? (
-          <p className="mt-4 rounded-xl border border-hairline border-s-4 border-s-coral-600 bg-surface/85 px-3 py-2 text-sm text-coral-800" role="alert">
+          <p className="mt-4 rounded-xl bg-coral-100 px-3 py-2 text-sm text-coral-800" role="alert">
             {error}
           </p>
         ) : null}
@@ -81,16 +82,16 @@ export function AdminAccessibilityPanel() {
         {audit && !loading ? (
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <StatCard label="סה״כ תמונות" value={audit.totalImages} />
-            <StatCard label="חסר alt" value={audit.missingAlt} tone="warn" />
-            <StatCard label="alt ריק" value={audit.emptyAlt} tone="warn" />
+            <StatCard label="בלי תיאור" value={audit.missingAlt} tone="warn" />
+            <StatCard label="תיאור ריק" value={audit.emptyAlt} tone="warn" />
           </div>
         ) : null}
       </div>
 
       {audit && audit.samples.length > 0 ? (
-        <div className="overflow-hidden rounded-2xl border border-hairline bg-background-card/30 backdrop-blur-xl">
+        <div className="overflow-hidden rounded-2xl bg-surface ring-1 ring-hairline/70">
           <div className="border-b border-hairline px-4 py-3">
-            <p className="text-sm font-black text-ink">דוגמאות לתיקון</p>
+            <p className="text-sm font-black text-ink">מה כדאי לתקן</p>
           </div>
           <ul className="divide-y divide-hairline/60">
             {audit.samples.map((sample) => (
@@ -99,14 +100,14 @@ export function AdminAccessibilityPanel() {
                   <p className="truncate text-sm font-bold text-ink">
                     {sample.title || 'ללא כותרת'}
                   </p>
-                  <p className="truncate text-[11px] text-ink-faint">{sample.folder || 'ללא תיקייה'}</p>
+                  <p className="truncate text-xs text-ink-faint">{sample.folder || 'ללא תיקייה'}</p>
                 </div>
                 <button
                   type="button"
                   disabled={busyId === sample.id}
                   onClick={() => void generateAndSave(sample.id)}
                   className={cn(
-                    'inline-flex items-center gap-1 rounded-xl bg-primary-800/85 px-3 py-2 text-xs font-bold text-gc disabled:opacity-50',
+                    'inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary-700 px-4 text-sm font-semibold text-on-dark disabled:opacity-50',
                   )}
                 >
                   {busyId === sample.id ? (
@@ -114,7 +115,7 @@ export function AdminAccessibilityPanel() {
                   ) : (
                     <Wand2 className="h-3.5 w-3.5" aria-hidden />
                   )}
-                  צור alt
+                  יצירת תיאור
                 </button>
               </li>
             ))}
@@ -122,11 +123,8 @@ export function AdminAccessibilityPanel() {
         </div>
       ) : null}
 
-      <div className="rounded-2xl border border-hairline border-s-4 border-s-secondary-600 bg-surface/85 px-4 py-3 text-xs leading-relaxed text-secondary-950">
-        <p className="font-bold">טיפ</p>
-        <p className="mt-1">
-          בעריכת מדיה בודדת ניתן גם ליצור alt ולערוך לפני שמירה. מומלץ לבדוק alt אוטומטי לפני פרסום.
-        </p>
+      <div className="rounded-2xl border border-hairline bg-surface/85 px-4 py-3 text-xs leading-relaxed text-secondary-950">
+        <p>כדאי לקרוא כל תיאור לפני שמפרסמים. אפשר לערוך אותו במסך של התמונה עצמה.</p>
       </div>
     </div>
   );
@@ -146,11 +144,11 @@ function StatCard({
       className={cn(
         'rounded-xl border px-3 py-3',
         tone === 'warn'
-          ? 'border-hairline border-s-4 border-s-accent-600 bg-surface/85'
-          : 'border-hairline/70 bg-background-card/70',
+          ? 'bg-accent-100'
+          : 'border-hairline/70 bg-surface',
       )}
     >
-      <p className="text-[11px] font-bold text-ink-soft">{label}</p>
+      <p className="text-xs font-bold text-ink-soft">{label}</p>
       <p className="mt-1 text-2xl font-black text-ink">{value}</p>
     </div>
   );

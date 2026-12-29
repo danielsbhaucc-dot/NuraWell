@@ -550,7 +550,7 @@ export function TaskDailySlots({
                   isCompleted
                     ? {
                         minHeight: 56,
-                        background: 'linear-gradient(135deg, #047857 0%, #10b981 100%)',
+                        background: 'var(--brand-fill)',
                         border: '1px solid rgba(207,208,214,0.55)',
                         boxShadow:
                           '0 6px 16px rgba(6,78,59,0.25), inset 0 1px 0 rgba(246,242,233,0.30)',

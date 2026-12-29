@@ -301,7 +301,7 @@ export function VideoSection({
       >
         {isPlaceholder ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center"
-            style={{ background: 'linear-gradient(135deg, #064e3b, #047857, #10b981)' }}>
+            style={{ background: 'var(--brand-band)' }}>
             <div className="w-20 h-20 rounded-full flex items-center justify-center mb-4"
               style={{ background: 'rgba(246,242,233,0.15)', border: '2px solid rgba(246,242,233,0.3)' }}>
               <Play className="w-10 h-10 text-on-dark me-1" fill="#f6f2e9" />
@@ -435,7 +435,7 @@ export function VideoSection({
         ) : null}
         <button onClick={onComplete}
           className="mt-3 w-full py-4 rounded-2xl font-bold text-lg text-on-dark flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95"
-          style={{ background: 'linear-gradient(135deg, #047857, #10b981)', boxShadow: '0 6px 20px rgba(16,185,129,0.3)' }}>
+          style={{ background: 'var(--brand-fill)', boxShadow: '0 6px 20px rgba(16,185,129,0.3)' }}>
           <span>{isWatched ? copy.watchedToQuestions : copy.watchedContinue}</span>
           <ArrowLeft className="w-5 h-5" />
         </button>

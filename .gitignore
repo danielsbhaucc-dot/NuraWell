@@ -45,6 +45,7 @@ playwright/.cache/
 logs/
 !apps/web/lib/logs/
 !apps/web/app/api/v1/ops/legal/logs/
+!apps/web/app/api/v1/admin/logs/
 
 # Misc
 *.tmp

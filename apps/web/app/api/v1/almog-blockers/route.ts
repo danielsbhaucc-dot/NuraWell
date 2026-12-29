@@ -11,6 +11,7 @@ import {
   generateBlockerOptions,
   generateBlockerPivot,
 } from '@/lib/module-api/reminders/lib-ai-almog-commitments-intervention-engine';
+import { loadNotifySafety } from '@/lib/module-api/notifications/lib-notifications-notify-safety';
 import { mirrorAlmogAssignmentToPlan } from '@/lib/module-api/agent/lib-ai-agent-actions';
 import { packCoachContext } from '@/lib/module-api/reminders/lib-ai-almog-commitments-coach-context';
 import {
@@ -331,6 +332,7 @@ export async function POST(request: Request) {
     }
 
     const generated = await generateBlockerPivot({
+      safety: await loadNotifySafety(admin, user.id),
       description: blocker.description,
       category: blocker.category,
       currentStrategy: blocker.strategy,
@@ -466,6 +468,7 @@ export async function POST(request: Request) {
     const ctx = await packCoachContext(admin, user.id, blocker);
 
     const generated = await generateBlockerPivot({
+      safety: await loadNotifySafety(admin, user.id),
       description: blocker.description,
       category: blocker.category,
       currentStrategy: blocker.strategy,
@@ -547,6 +550,7 @@ export async function POST(request: Request) {
 
     enterAiUsage({ feature: 'almog_blockers', userId: user.id });
     const generated = await generateBlockerOptions({
+      safety: await loadNotifySafety(admin, user.id),
       description: blocker.description,
       category: blocker.category,
       currentStrategy: blocker.strategy,
@@ -640,6 +644,7 @@ export async function POST(request: Request) {
 
     enterAiUsage({ feature: 'almog_blockers', userId: user.id });
     const generated = await generateBlockerOptions({
+      safety: await loadNotifySafety(admin, user.id),
       description: blocker.description,
       category: blocker.category,
       currentStrategy: blocker.strategy,

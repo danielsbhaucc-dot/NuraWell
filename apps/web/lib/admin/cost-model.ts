@@ -1,7 +1,8 @@
+import { MODEL_DEFAULTS } from '@/lib/module-api/agent/lib-ai-models';
 /**
  * `cost-model` — מודל תמחור מרכזי לעלות AI + Bunny פר-משתמש.
  *
- * מחירוני רשימה (USD ל-1M טוקנים) לפי OpenRouter, אוגוסט 2026.
+ * מחירוני רשימה (USD ל-1M טוקנים) לפי OpenRouter. גיבוי בלבד: כשהספק מחזיר עלות בפועל, היא קובעת.
  * Cache write ל-Claude מחושב לפי TTL של שעה (×2) — ברירת המחדל בצי.
  */
 
@@ -28,6 +29,7 @@ const PRICING_TABLE: Array<{ match: RegExp; price: ModelPricing }> = [
     match: /claude[-.]?sonnet[-.]?5(?!\d)/i,
     price: { input: 2, cachedInput: 0.2, cacheWrite: 4, output: 10 },
   },
+  { match: /claude[-.]?haiku[-.]?5(?!\d)/i, price: { input: 0.1, cachedInput: 0.01, cacheWrite: 0.2, output: 0.5 } },
   { match: /claude.*haiku/i, price: { input: 0.8, cachedInput: 0.08, cacheWrite: 1.6, output: 4 } },
   { match: /claude.*opus/i, price: { input: 15, cachedInput: 1.5, cacheWrite: 30, output: 75 } },
   { match: /claude.*sonnet/i, price: { input: 3, cachedInput: 0.3, cacheWrite: 6, output: 15 } },
@@ -38,12 +40,18 @@ const PRICING_TABLE: Array<{ match: RegExp; price: ModelPricing }> = [
   },
   {
     match: /gpt-5\.6-terra|gpt-5-6-terra/i,
-    price: { input: 2.5, cachedInput: 0.25, cacheWrite: 2.5, output: 15 },
+    price: { input: 2, cachedInput: 0.2, cacheWrite: 2, output: 12 },
   },
+  // GPT-6 tiers (prices checked 2026-12-29); `sol` also covers the always-latest alias
+  { match: /gpt-([6-9][\d.]*-)?sol/i, price: { input: 2, cachedInput: 0.1, cacheWrite: 2.5, output: 10 } },
+  { match: /gpt-[6-9][\d.]*-terra/i, price: { input: 1, cachedInput: 0.1, cacheWrite: 1, output: 5 } },
+  { match: /gpt-[6-9][\d.]*-luna/i, price: { input: 0.1, cachedInput: 0.01, cacheWrite: 0.1, output: 0.5 } },
+  { match: /gpt-5\.4-mini/i, price: { input: 0.75, cachedInput: 0.075, cacheWrite: 0.75, output: 4.5 } },
   { match: /gpt-5-mini/i, price: { input: 0.25, cachedInput: 0.025, cacheWrite: 0.25, output: 2 } },
   { match: /gpt-5/i, price: { input: 1.25, cachedInput: 0.125, cacheWrite: 1.25, output: 10 } },
   { match: /gpt-4o-mini/i, price: { input: 0.15, cachedInput: 0.075, cacheWrite: 0.15, output: 0.6 } },
   { match: /gpt-4o/i, price: { input: 2.5, cachedInput: 1.25, cacheWrite: 2.5, output: 10 } },
+  { match: /gemini-3\.1-flash-lite/i, price: { input: 0.25, cachedInput: 0.025, cacheWrite: 0.25, output: 1.5 } },
   { match: /gemini.*flash/i, price: { input: 0.375, cachedInput: 0.0375, cacheWrite: 0.375, output: 1.875 } },
   { match: /qwen/i, price: { input: 0.15, cachedInput: 0.15, cacheWrite: 0.15, output: 0.6 } },
   { match: /grok-4\.5|grok 4\.5/i, price: { input: 2, cachedInput: 0.3, cacheWrite: 2, output: 6 } },
@@ -133,14 +141,14 @@ export function computeSimpleCostUsd(
 }
 
 /**
- * נתב כותבים + קובץ שיחה חי רצים Llama 4 Maverick בכל תור ולא נשמרים ב-ai_interactions.
+ * מיון ההודעה + קובץ השיחה החי רצים על מודל קל בכל תור ולא נשמרים ב-ai_interactions.
  * אומדן לפי גודל פרומפט טיפוסי.
  */
 export function estimateChatBackgroundUsd(assistantMessages: number): number {
   const n = Math.max(0, assistantMessages);
   if (n === 0) return 0;
-  const router = computeSimpleCostUsd('meta-llama/llama-4-maverick', 1600, 80);
-  const liveFile = computeSimpleCostUsd('meta-llama/llama-4-maverick', 1800, 350);
+  const router = computeSimpleCostUsd(MODEL_DEFAULTS.chatLaneFallback.slug, 1600, 80);
+  const liveFile = computeSimpleCostUsd(MODEL_DEFAULTS.chatRouter.slug, 1800, 350);
   return n * (router + liveFile);
 }
 

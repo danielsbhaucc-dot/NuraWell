@@ -102,7 +102,7 @@ export function StepLessonPreview({
   return (
     <div className={cn('mx-auto w-full space-y-4', compact ? 'max-w-full' : 'max-w-xl')} dir="rtl">
       {!compact ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-s-4 border-s-secondary-600 bg-surface/85 ring-1 ring-hairline/70 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-surface/85 ring-1 ring-hairline/70 px-4 py-3">
           <p className="flex items-center gap-2 text-sm font-bold text-secondary-950">
             <Eye className="h-4 w-4" aria-hidden />
             תצוגה מקדימה: כך המשתמשים יראו את השיעור. תשובות כאן לא נשמרות.
@@ -112,7 +112,7 @@ export function StepLessonPreview({
               <span
                 className={cn(
                   'rounded-full px-2.5 py-1 text-xs font-bold',
-                  isPublished ? 'bg-primary-500/15 text-primary-900' : 'bg-accent-400/20 text-accent-950',
+                  isPublished ? 'bg-ok/15 text-ok-ink' : 'bg-accent-400/20 text-accent-950',
                 )}
               >
                 {isPublished ? 'מפורסם' : 'טיוטה'}

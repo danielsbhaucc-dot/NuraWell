@@ -449,7 +449,7 @@ export function TodayTasksPopup({
                           onClick={() => openChatForAlmog(task)}
                           className="flex items-center justify-center gap-1.5 rounded-xl bg-glass/85 backdrop-blur-md py-2.5 text-xs font-black text-primary-800 shadow-[0_1px_3px_rgba(4,47,36,0.08)] ring-1 ring-primary-200 transition hover:bg-primary-50 active:scale-[0.98]"
                         >
-                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-linear-to-br from-secondary-500 to-primary-500 text-on-dark">
+                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-(image:--brand-fill) text-on-dark">
                             <MessageCircle className="h-3 w-3" aria-hidden />
                           </span>
                           לדבר על זה עם אלמוג
@@ -555,7 +555,7 @@ export function TodayTasksPopup({
                           onClick={() => openChatForJourney(task)}
                           className="flex items-center justify-center gap-1.5 rounded-xl bg-glass/85 backdrop-blur-md py-2.5 text-xs font-black text-primary-800 shadow-[0_1px_3px_rgba(4,47,36,0.08)] ring-1 ring-primary-200 transition hover:bg-primary-50 active:scale-[0.98]"
                         >
-                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-linear-to-br from-secondary-500 to-primary-500 text-on-dark">
+                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-(image:--brand-fill) text-on-dark">
                             <MessageCircle className="h-3 w-3" aria-hidden />
                           </span>
                           לדבר על זה עם אלמוג

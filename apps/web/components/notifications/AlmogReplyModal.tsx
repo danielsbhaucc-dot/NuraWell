@@ -87,7 +87,7 @@ export function AlmogReplyModal() {
            */
           className="fixed bottom-0 inset-e-0 inset-s-0 z-270 mx-auto flex w-full max-w-md flex-col rounded-t-[28px] border border-primary-300/40 text-on-dark outline-hidden shadow-2xl"
           style={{
-            background: 'linear-gradient(160deg, #064e3b 0%, #047857 45%, #10b981 100%)',
+            background: 'var(--brand-band)',
             boxShadow: '0 -24px 60px rgba(6,78,59,0.45)',
           }}
         >

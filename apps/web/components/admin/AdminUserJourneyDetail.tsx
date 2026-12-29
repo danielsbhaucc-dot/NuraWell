@@ -45,7 +45,7 @@ function groupByStation(steps: AdminUserJourneyStepRow[]) {
 function DetailBlock({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <p className="text-[10px] font-bold text-ink-faint mb-1">{title}</p>
+      <p className="text-xs font-bold text-ink-faint mb-1">{title}</p>
       {children}
     </div>
   );
@@ -53,7 +53,7 @@ function DetailBlock({ title, children }: { title: string; children: ReactNode }
 
 function StepCard({ step }: { step: AdminUserJourneyStepRow }) {
   return (
-    <article className="rounded-xl border border-hairline/90 bg-background-card/90 p-3 space-y-2">
+    <article className="rounded-xl bg-surface ring-1 ring-hairline/70 p-3 space-y-2">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="text-sm font-black text-ink">
@@ -61,23 +61,23 @@ function StepCard({ step }: { step: AdminUserJourneyStepRow }) {
           </p>
           <Link
             href={`/ops/steps/${step.id}`}
-            className="text-[10px] text-primary-800 hover:underline font-medium"
+            className="text-xs text-primary-800 hover:underline font-medium"
           >
             עריכת צעד ב-Ops
           </Link>
         </div>
         <div className="flex flex-wrap gap-1">
           {!step.is_published ? (
-            <span className="text-[10px] rounded-md bg-hairline text-ink-soft px-1.5 py-0.5 font-bold">
+            <span className="text-xs rounded-md bg-hairline text-ink-soft px-1.5 py-0.5 font-bold">
               טיוטה
             </span>
           ) : null}
           {step.is_completed ? (
-            <span className="text-[10px] rounded-md bg-primary-700 text-on-dark px-1.5 py-0.5 font-bold">
+            <span className="text-xs rounded-md bg-primary-700 text-on-dark px-1.5 py-0.5 font-bold">
               הושלם
             </span>
           ) : step.started ? (
-            <span className="text-[10px] rounded-md bg-secondary-100 text-secondary-900 px-1.5 py-0.5 font-bold">
+            <span className="text-xs rounded-md bg-secondary-100 text-secondary-900 px-1.5 py-0.5 font-bold">
               בתהליך
             </span>
           ) : null}
@@ -85,7 +85,7 @@ function StepCard({ step }: { step: AdminUserJourneyStepRow }) {
       </div>
 
       {step.started ? (
-        <ul className="flex flex-wrap gap-1.5 text-[10px]">
+        <ul className="flex flex-wrap gap-1.5 text-xs">
           {step.video_watched ? (
             <li className="rounded-md bg-secondary-100 text-secondary-900 px-1.5 py-0.5">צפה בוידאו</li>
           ) : null}
@@ -255,7 +255,7 @@ function TaskRow({ task }: { task: AdminUserJourneyTaskRow }) {
               <span
                 className={[
                   'rounded px-1.5 py-0.5 font-bold',
-                  task.execution_done ? 'bg-primary-700 text-on-dark' : 'bg-surface text-ink-soft',
+                  task.execution_done ? 'bg-ok-ink text-on-dark' : 'bg-surface text-ink-soft',
                 ].join(' ')}
               >
                 {task.execution_done ? 'בוצע פעם' : 'לא סומן'}
@@ -297,13 +297,13 @@ export function AdminUserJourneyDetail({ steps }: { steps: AdminUserJourneyStepR
       >
         <span className="text-sm font-black text-ink flex items-center gap-2">
           <MapPin className="w-4 h-4 text-primary-600" />
-          מסע — פירוט צעדים, משימות והרגלים
+          המסע: צעדים, משימות והרגלים
         </span>
         <ChevronDown className={`w-4 h-4 text-ink-faint transition-transform ${sectionOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {hasHidden ? (
-        <p className="text-[11px] text-ink-faint">
+        <p className="text-xs text-ink-faint">
           מוצגים {filteredSteps.length} צעדים עם התקדמות מתוך {steps.length}.
         </p>
       ) : null}
@@ -326,7 +326,7 @@ export function AdminUserJourneyDetail({ steps }: { steps: AdminUserJourneyStepR
             ) : (
               groups.map((group) => (
                 <div key={group.title} className="space-y-2">
-                  <h3 className="text-xs font-black text-primary-900 sticky top-0 bg-background-card/95 py-1 z-10">
+                  <h3 className="text-xs font-black text-primary-900 sticky top-0 bg-surface py-1 z-10">
                     {group.title}
                   </h3>
                   <div className="space-y-2">

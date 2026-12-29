@@ -1,5 +1,6 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
 import { piiFetch } from '@/lib/platform/access/pii-fetch';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -12,7 +13,6 @@ import {
   Snowflake,
   Sparkles,
 } from 'lucide-react';
-import { glassCardStyle, glassPanelStyle } from '@/lib/module-api/site-content/components-media-manager-glass-styles';
 
 type Assignment = {
   id: string;
@@ -96,7 +96,7 @@ const REMINDER_KIND: Record<Reminder['kind'], string> = {
 
 const REMINDER_STATUS: Record<Reminder['status'], { label: string; cls: string }> = {
   pending: { label: 'ממתינה', cls: 'bg-accent-100/90 text-accent-950 border-accent-200/80' },
-  sent: { label: 'נשלחה', cls: 'bg-primary-100/90 text-primary-900 border-primary-200/80' },
+  sent: { label: 'נשלחה', cls: 'bg-ok/90 text-ok-ink border-ok/80' },
   cancelled: { label: 'בוטלה', cls: 'bg-surface/90 text-ink-soft border-hairline/80' },
   skipped: { label: 'דולגה', cls: 'bg-surface/90 text-ink-soft border-hairline/80' },
 };
@@ -130,7 +130,7 @@ function fmt(iso: string | null): string {
 
 function Pill({ label, cls }: { label: string; cls: string }) {
   return (
-    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${cls}`}>{label}</span>
+    <span className={`text-xs font-bold px-1.5 py-0.5 rounded-md border ${cls}`}>{label}</span>
   );
 }
 
@@ -149,10 +149,10 @@ export function AlmogCommitmentsPanel({ userId }: { userId: string }) {
         cache: 'no-store',
       });
       const json = (await res.json()) as Payload & { error?: string };
-      if (!res.ok) throw new Error(json.error ?? 'שגיאה');
+      if (!res.ok) throw new Error(json.error ?? 'הפעולה נכשלה. אפשר לנסות שוב.');
       setData(json);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'שגיאת טעינה');
+      setError(hebrewError(e, 'הטעינה נכשלה. אפשר לנסות שוב.'));
       setData(null);
     } finally {
       setLoading(false);
@@ -170,12 +170,11 @@ export function AlmogCommitmentsPanel({ userId }: { userId: string }) {
     (data?.blockers.length ?? 0);
 
   return (
-    <section className="rounded-2xl overflow-hidden" style={glassPanelStyle}>
+    <section className="rounded-2xl overflow-hidden bg-surface ring-1 ring-hairline/70">
       <header className="flex items-start justify-between gap-3 px-4 py-3 border-b border-hairline">
         <div className="flex items-center gap-2">
           <div
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-primary-800"
-            style={glassCardStyle}
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-primary-800 bg-surface-sunken/60 ring-1 ring-hairline/70"
           >
             <Sparkles className="w-5 h-5" aria-hidden />
           </div>
@@ -187,7 +186,7 @@ export function AlmogCommitmentsPanel({ userId }: { userId: string }) {
           </div>
         </div>
         {!loading && total > 0 ? (
-          <span className="shrink-0 rounded-lg bg-background-card/40 px-2 py-1 text-[10px] font-bold text-primary-900 border border-hairline">
+          <span className="shrink-0 rounded-lg bg-surface px-2 py-1 text-xs font-bold text-primary-900 border border-hairline">
             {total} פריטים
           </span>
         ) : null}
@@ -224,18 +223,18 @@ export function AlmogCommitmentsPanel({ userId }: { userId: string }) {
             {data.focus.length > 0 ? (
               <Group icon={Snowflake} title="מצבי פוקוס" tint="text-secondary-800">
                 {data.focus.map((f) => (
-                  <li key={f.id} className="rounded-xl px-3 py-2.5" style={glassCardStyle}>
+                  <li key={f.id} className="rounded-xl px-3 py-2.5 bg-surface-sunken/60 ring-1 ring-hairline/70">
                     <div className="flex flex-wrap items-center gap-1.5 mb-1">
                       <Pill {...FOCUS_STATUS[f.status]} />
-                      <span className="text-[10px] text-ink-faint">
+                      <span className="text-xs text-ink-faint">
                         {f.paused_scope === 'reminders_and_dim' ? 'עצירה + עמעום' : 'עצירת תזכורות'}
                       </span>
                       {f.user_confirmed ? (
-                        <span className="text-[10px] font-bold text-primary-800">אושר ע״י המשתמש</span>
+                        <span className="text-xs font-bold text-primary-800">אושר ע״י המשתמש</span>
                       ) : null}
                     </div>
                     {f.reason ? <p className="text-sm text-ink">{f.reason}</p> : null}
-                    <p className="text-[10px] text-ink-faint mt-1">
+                    <p className="text-xs text-ink-faint mt-1">
                       נוצר {fmt(f.created_at)} · עד {fmt(f.ends_at)}
                     </p>
                   </li>
@@ -247,10 +246,10 @@ export function AlmogCommitmentsPanel({ userId }: { userId: string }) {
             {data.assignments.length > 0 ? (
               <Group icon={Sparkles} title="משימות אישיות" tint="text-primary-800">
                 {data.assignments.map((a) => (
-                  <li key={a.id} className="rounded-xl px-3 py-2.5" style={glassCardStyle}>
+                  <li key={a.id} className="rounded-xl px-3 py-2.5 bg-surface-sunken/60 ring-1 ring-hairline/70">
                     <div className="flex flex-wrap items-center gap-1.5 mb-1">
                       <Pill {...ASSIGNMENT_STATUS[a.status]} />
-                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-ink-soft">
+                      <span className="inline-flex items-center gap-0.5 text-xs font-bold text-ink-soft">
                         {a.schedule === 'one_time' ? (
                           <Sparkles className="w-3 h-3" />
                         ) : (
@@ -259,7 +258,7 @@ export function AlmogCommitmentsPanel({ userId }: { userId: string }) {
                         {SCHEDULE_LABEL[a.schedule]}
                       </span>
                       {a.done_count > 0 ? (
-                        <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-primary-800">
+                        <span className="inline-flex items-center gap-0.5 text-xs font-bold text-primary-800">
                           <CheckCircle2 className="w-3 h-3" />
                           בוצע {a.done_count}×
                         </span>
@@ -270,7 +269,7 @@ export function AlmogCommitmentsPanel({ userId }: { userId: string }) {
                       <p className="text-xs text-ink-soft mt-0.5">למה: {a.reason}</p>
                     ) : null}
                     {a.detail ? <p className="text-xs text-ink-faint mt-0.5">{a.detail}</p> : null}
-                    <p className="text-[10px] text-ink-faint mt-1">
+                    <p className="text-xs text-ink-faint mt-1">
                       ניתנה {fmt(a.given_at)}
                       {a.last_done_at ? ` · בוצע לאחרונה ${fmt(a.last_done_at)}` : ''}
                     </p>
@@ -283,7 +282,7 @@ export function AlmogCommitmentsPanel({ userId }: { userId: string }) {
             {data.blockers.length > 0 ? (
               <Group icon={AlertTriangle} title="חסמים במעקב" tint="text-coral-800">
                 {data.blockers.map((b) => (
-                  <li key={b.id} className="rounded-xl px-3 py-2.5" style={glassCardStyle}>
+                  <li key={b.id} className="rounded-xl px-3 py-2.5 bg-surface-sunken/60 ring-1 ring-hairline/70">
                     <div className="flex flex-wrap items-center gap-1.5 mb-1">
                       <Pill {...BLOCKER_STATUS[b.status]} />
                     </div>
@@ -298,14 +297,14 @@ export function AlmogCommitmentsPanel({ userId }: { userId: string }) {
                           .slice(-5)
                           .reverse()
                           .map((h, i) => (
-                            <li key={i} className="text-[11px] text-ink-soft">
+                            <li key={i} className="text-xs text-ink-soft">
                               <span className="text-ink-faint">{fmt(h.at)}: </span>
                               {h.note ?? h.status}
                             </li>
                           ))}
                       </ul>
                     ) : null}
-                    <p className="text-[10px] text-ink-faint mt-1">
+                    <p className="text-xs text-ink-faint mt-1">
                       זוהה {fmt(b.identified_at)}
                       {b.last_checked_at ? ` · נבדק ${fmt(b.last_checked_at)}` : ''}
                       {b.next_check_at ? ` · בדיקה הבאה ${fmt(b.next_check_at)}` : ''}
@@ -319,20 +318,20 @@ export function AlmogCommitmentsPanel({ userId }: { userId: string }) {
             {data.reminders.length > 0 ? (
               <Group icon={Bell} title="תזכורות מתוזמנות" tint="text-accent-800">
                 {data.reminders.map((r) => (
-                  <li key={r.id} className="rounded-xl px-3 py-2.5" style={glassCardStyle}>
+                  <li key={r.id} className="rounded-xl px-3 py-2.5 bg-surface-sunken/60 ring-1 ring-hairline/70">
                     <div className="flex flex-wrap items-center gap-1.5 mb-1">
                       <Pill {...REMINDER_STATUS[r.status]} />
-                      <span className="text-[10px] font-bold text-ink-soft">
+                      <span className="text-xs font-bold text-ink-soft">
                         {REMINDER_KIND[r.kind]}
                       </span>
-                      <span className="inline-flex items-center gap-0.5 text-[10px] text-ink-faint">
+                      <span className="inline-flex items-center gap-0.5 text-xs text-ink-faint">
                         <Clock className="w-3 h-3" />
                         {fmt(r.fire_at)}
                       </span>
                     </div>
                     <p className="text-sm text-ink leading-relaxed">{r.body}</p>
                     {r.sent_at ? (
-                      <p className="text-[10px] text-ink-faint mt-1">נשלחה {fmt(r.sent_at)}</p>
+                      <p className="text-xs text-ink-faint mt-1">נשלחה {fmt(r.sent_at)}</p>
                     ) : null}
                   </li>
                 ))}
@@ -347,9 +346,9 @@ export function AlmogCommitmentsPanel({ userId }: { userId: string }) {
 
 function SummaryPill({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-xl px-2.5 py-2 text-center" style={glassCardStyle}>
+    <div className="rounded-xl px-2.5 py-2 text-center bg-surface-sunken/60 ring-1 ring-hairline/70">
       <p className="text-lg font-black text-ink">{value}</p>
-      <p className="text-[10px] font-bold text-ink-faint">{label}</p>
+      <p className="text-xs font-bold text-ink-faint">{label}</p>
     </div>
   );
 }
@@ -367,7 +366,7 @@ function Group({
 }) {
   return (
     <div>
-      <p className="mb-2 flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wide text-ink-faint">
+      <p className="mb-2 flex items-center gap-1.5 text-xs font-black text-ink-faint">
         <Icon className={`w-3.5 h-3.5 ${tint}`} aria-hidden />
         {title}
       </p>

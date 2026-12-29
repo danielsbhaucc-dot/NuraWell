@@ -174,12 +174,12 @@ export function SecuritySettingsClient() {
               : 'לחשבון ניהול אפשר להוסיף דרכי כניסה רק ממכשיר שכבר אושר. המכשיר הזה עוד לא אושר.'}
           </p>
           {blocked === 'reauth' && (state?.passkeys.length ?? 0) > 0 ? (
-            <button type="button" onClick={() => setStepUp(true)} data-testid="security-stepup" className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-linear-to-l from-primary-600 to-secondary-500 font-bold text-on-dark">
+            <button type="button" onClick={() => setStepUp(true)} data-testid="security-stepup" className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-(image:--brand-fill) font-bold text-on-dark">
               <Smartphone className="h-4 w-4" aria-hidden />לאשר עם Face ID או עם הטלפון
             </button>
           ) : null}
           {blocked === 'reauth' ? (
-            <button type="button" onClick={() => void reauth()} className={(state?.passkeys.length ?? 0) > 0 ? 'min-h-[44px] w-full rounded-xl font-bold text-primary-800 ring-1 ring-primary-300/70' : 'min-h-[44px] w-full rounded-xl bg-linear-to-l from-primary-600 to-secondary-500 font-bold text-on-dark'}>
+            <button type="button" onClick={() => void reauth()} className={(state?.passkeys.length ?? 0) > 0 ? 'min-h-[44px] w-full rounded-xl font-bold text-primary-800 ring-1 ring-primary-300/70' : 'min-h-[44px] w-full rounded-xl bg-(image:--brand-fill) font-bold text-on-dark'}>
               להתחבר מחדש
             </button>
           ) : null}
@@ -246,7 +246,7 @@ export function SecuritySettingsClient() {
                 type="button"
                 onClick={() => void addPasskey()}
                 disabled={busy !== null}
-                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-linear-to-l from-primary-600 to-secondary-500 font-bold text-on-dark shadow-[0_8px_24px_rgba(16,185,129,0.35)] disabled:opacity-60"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-(image:--brand-fill) font-bold text-on-dark shadow-[0_8px_24px_rgba(16,185,129,0.35)] disabled:opacity-60"
               >
                 {busy === 'add' ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Fingerprint className="h-5 w-5" aria-hidden />}
                 הוספת מפתח גישה במכשיר הזה
@@ -350,7 +350,7 @@ export function SecuritySettingsClient() {
           <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} className="h-4 w-4 accent-primary-600" />
           שמרתי את הקודים במקום בטוח
         </label>
-        <button type="button" onClick={() => setCodes(null)} disabled={!saved} className="mt-3 min-h-[48px] w-full rounded-xl bg-linear-to-l from-primary-600 to-secondary-500 font-bold text-on-dark disabled:opacity-40">
+        <button type="button" onClick={() => setCodes(null)} disabled={!saved} className="mt-3 min-h-[48px] w-full rounded-xl bg-(image:--brand-fill) font-bold text-on-dark disabled:opacity-40">
           סיום
         </button>
       </AnimatedDialog>
