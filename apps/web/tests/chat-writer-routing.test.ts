@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 import {
   analyzeWriterIntent,
   heuristicWriterDecision,
@@ -249,8 +250,8 @@ describe('Almog voice: enter world without people-pleasing', () => {
 
 describe('openRouterSlugForWriter', () => {
   it('maps grok and claude5 to fleet slugs, never llama', () => {
-    expect(openRouterSlugForWriter('grok')).toBe('x-ai/grok-4.5');
-    expect(openRouterSlugForWriter('claude5')).toBe('anthropic/claude-sonnet-5');
+    expect(openRouterSlugForWriter('grok')).toBe(MODEL_DEFAULTS.chatWriterGrok.slug);
+    expect(openRouterSlugForWriter('claude5')).toBe(MODEL_DEFAULTS.chatWriterClaude.slug);
     expect(openRouterSlugForWriter('grok')).not.toMatch(/llama|qwen|mini/i);
     expect(openRouterSlugForWriter('claude5')).not.toMatch(/llama|qwen|mini/i);
   });
@@ -258,9 +259,9 @@ describe('openRouterSlugForWriter', () => {
 
 describe('chat safety net model', () => {
   it('rejects stale Llama env so Voice DNA is not replaced by a cheap writer', () => {
-    expect(resolveChatSafetyNetModel('meta-llama/llama-4-maverick')).toBe('x-ai/grok-4.5');
-    expect(resolveChatSafetyNetModel('meta-llama/llama-4-scout')).toBe('x-ai/grok-4.5');
-    expect(resolveChatSafetyNetModel('x-ai/grok-4.5')).toBe('x-ai/grok-4.5');
+    expect(resolveChatSafetyNetModel('meta-llama/llama-4-maverick')).toBe(MODEL_DEFAULTS.chatWriterGrok.slug);
+    expect(resolveChatSafetyNetModel('meta-llama/llama-4-scout')).toBe(MODEL_DEFAULTS.chatWriterGrok.slug);
+    expect(resolveChatSafetyNetModel(MODEL_DEFAULTS.chatWriterGrok.slug)).toBe(MODEL_DEFAULTS.chatWriterGrok.slug);
   });
 });
 

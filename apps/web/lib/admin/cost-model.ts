@@ -42,6 +42,10 @@ const PRICING_TABLE: Array<{ match: RegExp; price: ModelPricing }> = [
     match: /gpt-5\.6-terra|gpt-5-6-terra/i,
     price: { input: 2, cachedInput: 0.2, cacheWrite: 2, output: 12 },
   },
+  // GPT-6 tiers (prices checked 2026-12-29); `sol` also covers the always-latest alias
+  { match: /gpt-([6-9][\d.]*-)?sol/i, price: { input: 2, cachedInput: 0.1, cacheWrite: 2.5, output: 10 } },
+  { match: /gpt-[6-9][\d.]*-terra/i, price: { input: 1, cachedInput: 0.1, cacheWrite: 1, output: 5 } },
+  { match: /gpt-[6-9][\d.]*-luna/i, price: { input: 0.1, cachedInput: 0.01, cacheWrite: 0.1, output: 0.5 } },
   { match: /gpt-5\.4-mini/i, price: { input: 0.75, cachedInput: 0.075, cacheWrite: 0.75, output: 4.5 } },
   { match: /gpt-5-mini/i, price: { input: 0.25, cachedInput: 0.025, cacheWrite: 0.25, output: 2 } },
   { match: /gpt-5/i, price: { input: 1.25, cachedInput: 0.125, cacheWrite: 1.25, output: 10 } },

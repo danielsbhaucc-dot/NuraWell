@@ -37,7 +37,7 @@ for (const e of entries) {
 }
 
 const known = new Set(toCheck.map((c) => c.slug));
-const SLUG = /['"`]((?:openai|google|meta-llama|anthropic|x-ai|deepseek|qwen|mistralai|moonshotai|z-ai)\/[a-z0-9][a-z0-9.:_-]*)['"`]/g;
+const SLUG = /['"`](~?(?:openai|google|meta-llama|anthropic|x-ai|deepseek|qwen|mistralai|moonshotai|z-ai)\/[a-z0-9][a-z0-9.:_-]*)['"`]/g;
 function walk(dir) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);

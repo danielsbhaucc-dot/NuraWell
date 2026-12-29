@@ -204,10 +204,11 @@ describe('digests', () => {
 });
 
 describe('full admin tools + routing', () => {
-  it('all conversational turns use gpt-5.4-mini by default', async () => {
+  it('all conversational turns use the Gideon model by default', async () => {
     const { pickModel } = await import('@/lib/ceo/agent');
-    expect(pickModel('כמה משתמשים יש?')).toBe('openai/gpt-5.4-mini');
-    expect(pickModel('תנתח לי למה משתמשים נוטשים')).toBe('openai/gpt-5.4-mini');
+    const { MODEL_DEFAULTS } = await import('@/lib/ai/models');
+    expect(pickModel('כמה משתמשים יש?')).toBe(MODEL_DEFAULTS.gideonChat.slug);
+    expect(pickModel('תנתח לי למה משתמשים נוטשים')).toBe(MODEL_DEFAULTS.gideonStrong.slug);
   });
   it('blocks role escalation and non-allowlisted tables; destructive gets warning', async () => {
     const { db } = fakeDb();

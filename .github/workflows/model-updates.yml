@@ -1,0 +1,49 @@
+name: Weekly AI model updates
+
+# Looks for newer versions of the AI models (same family, same price or less), prepares them on the branch
+# auto/model-updates and reports in one issue. Never changes main: a person opens and merges the pull request.
+on:
+  schedule:
+    - cron: '0 6 * * 0' # Sunday morning in Israel
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: model-updates
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { ref: main }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Look for newer versions
+        run: node apps/web/scripts/model-updates.mjs --write > "$RUNNER_TEMP/report.md" && cat "$RUNNER_TEMP/report.md"
+      - name: Prepare the branch and the report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: auto/model-updates
+          TITLE: 'עדכון מודלי AI'
+        run: |
+          set -euo pipefail
+          BODY="$RUNNER_TEMP/report.md"
+          ISSUE=$(gh issue list --state open --author 'app/github-actions' --json number,title -q "[.[] | select(.title == \"$TITLE\")][0].number // empty")
+          if git diff --quiet; then
+            grep -q '^## ' "$BODY" || { echo "Everything is up to date."; exit 0; }
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git switch -C "$BRANCH"
+            git commit -qam 'AI: newer model versions (weekly check)'
+            git push --force origin "$BRANCH"
+            printf '\n\n**[לפתיחת PR עם העדכון](%s/compare/main...%s?expand=1)**\n\nלפני המיזוג כדאי לדבר עם אלמוג כמה הודעות בסביבת התצוגה המקדימה.\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$BRANCH" >> "$BODY"
+          fi
+          if [ -n "$ISSUE" ]; then gh issue edit "$ISSUE" --body-file "$BODY"; else gh issue create --title "$TITLE" --body-file "$BODY"; fi

@@ -99,7 +99,7 @@ export const AI_MODELS = {
   /** Default user-facing model: empathetic, fast, cheap. */
   empathy: MODEL_DEFAULTS.cheapCard.slug,
   /** Reserved for high-stakes moments (re-engagement after long absence). */
-  critical: MODEL_DEFAULTS.critical.slug,
+  critical: process.env.AI_CRITICAL_MODEL?.trim() || MODEL_DEFAULTS.critical.slug,
   /** Legacy DeepSeek background id; cron uses `getDeepseekAnalysisModel()` (same default, env override). */
   background: 'deepseek-chat',
   /**

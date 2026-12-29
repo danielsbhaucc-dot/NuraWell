@@ -4,6 +4,7 @@
  * Every slug lives here once, with its env override. Swapping a model = one env var or one line.
  * `node scripts/check-model-slugs.mjs` validates the defaults (and any set overrides) against
  * GET https://openrouter.ai/api/v1/models — run it before a deploy that touches models.
+ * `scripts/model-updates.mjs` runs every week and proposes newer versions of the same family at the same price or less.
  *
  * The chat writer fleet keeps its own per-writer env vars (lib/ai/chat-writer-fleet.ts) but reads its
  * defaults from here. Groq-lane ids (`AI_MODELS` in lib/ai/client.ts) are mirrored here for the check.
@@ -49,7 +50,8 @@ export const MODEL_DEFAULTS = {
   /** Gideon, the ops AI (lib/ceo/llm.ts): everyday turns / analysis, content and digests */
   gideonChat: { slug: 'openai/gpt-5.4-mini', env: 'CEO_CHAT_MODEL' },
   gideonStrong: { slug: 'openai/gpt-5.4-mini', env: 'CEO_STRONG_MODEL' },
-  critical: { slug: 'openai/gpt-5', env: null },
+  /** admin lesson blueprint (a person reviews the draft). `~…-latest` always points to the newest Sol version, so it never retires */
+  critical: { slug: '~openai/gpt-sol-latest', env: 'AI_CRITICAL_MODEL' },
   replyQc: { slug: 'google/gemini-3.1-flash-lite', env: null },
   /** Hebrew alt text from an image (needs a model that reads images) */
   altText: { slug: 'google/gemini-3.1-flash-lite', env: 'AI_ALT_TEXT_MODEL' },
