@@ -4,7 +4,7 @@ import { createClient } from '../../../lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { CoursesClientWrapper } from '../../../components/course/CoursesClientWrapper';
 import type { CourseWithProgress } from '../../../lib/types/course';
-import { canAccessGuide, type GuideCourseRow, type GuideEnrollmentRow } from '../../../lib/guides/access';
+import { canAccessGuide, openChapters, type GuideCourseRow, type GuideEnrollmentRow } from '../../../lib/guides/access';
 import { computeGuideProgress } from '../../../lib/guides/progress';
 
 export const dynamic = 'force-dynamic';
@@ -29,13 +29,12 @@ export default async function CoursesPage() {
   const profile = profileRow as {
     full_name: string | null;
     gender: 'male' | 'female' | null;
-    ai_context: { guide_companion?: { almog_note?: string; next_pick?: { courseTitle?: string } } } | null;
+    ai_context: { guide_companion?: { almog_note?: string; next_pick?: { courseId?: string; courseTitle?: string } } } | null;
   } | null;
 
   const firstName = profile?.full_name?.trim().split(/\s+/)[0] || 'חבר';
   const gender = profile?.gender ?? null;
-  const almogNote = profile?.ai_context?.guide_companion?.almog_note ?? null;
-  const nextPickTitle = profile?.ai_context?.guide_companion?.next_pick?.courseTitle ?? null;
+  const companion = profile?.ai_context?.guide_companion;
 
   interface RawEnrollmentRow {
     course_id: string;
@@ -53,7 +52,7 @@ export default async function CoursesPage() {
     is_published?: boolean | null;
     unlock_at?: string | null;
     visibility?: string | null;
-    lessons: { id: string; title?: string; sort_order?: number; duration_minutes?: number | null }[];
+    lessons: { id: string; title?: string; sort_order?: number; duration_minutes?: number | null; is_published?: boolean | null }[];
   }
   interface RawProgressRow {
     lesson_id: string;
@@ -61,9 +60,9 @@ export default async function CoursesPage() {
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: rawEnrollments } = await supabase
+  const { data: rawEnrollments, error: enrollmentsError } = await supabase
     .from('enrollments')
-    .select('course_id, is_active, access_type, trial_ends_at, course:courses(id, title, description, thumbnail_url, is_premium, is_published, unlock_at, visibility, lessons(id, title, sort_order, duration_minutes))')
+    .select('course_id, is_active, access_type, trial_ends_at, course:courses(id, title, description, thumbnail_url, is_premium, is_published, unlock_at, visibility, lessons(id, title, sort_order, duration_minutes, is_published))')
     .eq('user_id', user.id)
     .eq('is_active', true);
 
@@ -72,6 +71,9 @@ export default async function CoursesPage() {
     .from('lesson_progress')
     .select('lesson_id, is_completed')
     .eq('user_id', user.id);
+
+  // a failed read must not look like "no guides" without a trace
+  if (enrollmentsError) console.error('[guides] enrollments read failed', enrollmentsError.message);
 
   const enrollments = (rawEnrollments as RawEnrollmentRow[]) || [];
   const progressRows = (rawProgressRows as RawProgressRow[]) || [];
@@ -88,7 +90,7 @@ export default async function CoursesPage() {
       const enrollment = e as GuideEnrollmentRow;
       if (!canAccessGuide(courseRow, enrollment)) return null;
 
-      const lessons = course.lessons || [];
+      const lessons = openChapters(course.lessons);
       const summary = computeGuideProgress(
         { id: course.id, title: course.title, description: course.description },
         lessons.map((l) => ({ id: l.id, title: l.title ?? '', sort_order: l.sort_order ?? 0 })),
@@ -111,6 +113,12 @@ export default async function CoursesPage() {
       } as CourseWithProgress;
     })
     .filter((c): c is CourseWithProgress => c !== null);
+
+  // The note is written once a day. If it points at a guide that is no longer open, it is out of date.
+  const pickedId = companion?.next_pick?.courseId;
+  const noteIsCurrent = !pickedId || enrolledCourses.some((c) => c.id === pickedId);
+  const almogNote = noteIsCurrent ? companion?.almog_note ?? null : null;
+  const nextPickTitle = noteIsCurrent ? companion?.next_pick?.courseTitle ?? null : null;
 
   const totalLessonsCompleted = completedLessonIds.size;
   const activeCoursesCount = enrolledCourses.length;

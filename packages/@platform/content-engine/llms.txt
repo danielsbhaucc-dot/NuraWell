@@ -1,0 +1,8 @@
+# @platform/content-engine (content-engine)
+Product-agnostic content engine: real studies from PubMed, evidence cards with verified quotes, a writer, two independent reviewers plus a judge, and a strict batch content audit that fails closed. Pure logic.
+Install: node scripts/modules/install.mjs content-engine --target <repo>
+API: createPubmed, researchTopic, checkCard, checkDraft, draftLesson, writeLesson, approveDraft, reviewQuality, auditContent. Inject `ask(role, prompt)` and `safety(text)`.
+Simple lesson: writeFacts gives card.facts (two checked sentences), and every step then allows no other health claim.
+writeLesson runs write, check and targeted fixes (applyRepair) with no person in between, and returns ready or held.
+Must not change: a missing or broken model answer is never "clear"; a quote must appear word for word in its source.
+Read README.he.md for the full page. Do not add env reads or app imports.

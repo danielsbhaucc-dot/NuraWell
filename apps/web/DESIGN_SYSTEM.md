@@ -33,7 +33,7 @@ Banned: `#fff`, `#ffffff`, `white`, `bg-white`, `rgb(255,255,255)`, `*-white` ut
 - `Input` — sunken well with an emerald focus halo.
 - `Sheet` / `Dialog` — native `<dialog>` (no alert/confirm/prompt), elevated glass, forest scrim.
 - `Banner` (`info | success | warn | danger`), `Badge` (`brand | soft | warm | dark`), `ListRow` (admin tables/lists).
-- `EmptyState`, `ErrorState`, `LoadingState`, `Skeleton`, `PageSkeleton`.
+- `EmptyState`, `ErrorState` (in a list or panel), `ErrorPage` (a whole page), `LoadingState`, `Skeleton`, `PageSkeleton`.
 
 Feature code must not hand-style `<button>`; use `Button`. A missing variant goes into `components/ui` first, then gets used.
 

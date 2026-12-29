@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { ErrorState } from '@/components/ui/ErrorState';
+import { ErrorPage } from '@/components/ui/ErrorPage';
 
 /** Best-effort report of a render error (message + digest + path only; the server scrubs before any sink). */
 function reportClientError(error: Error & { digest?: string }) {
@@ -22,5 +22,5 @@ export default function RouteError({ error, reset }: { error: Error & { digest?:
     console.error('[route-error]', error.digest ?? error.message);
     reportClientError(error);
   }, [error]);
-  return <ErrorState onRetry={reset} />;
+  return <ErrorPage onRetry={reset} />;
 }

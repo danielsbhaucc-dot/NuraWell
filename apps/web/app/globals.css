@@ -159,6 +159,8 @@
   /* On-dark text: warm pearl, not #fff (AA ≥ 12:1 on forest-800) */
   --color-on-dark: #f6f2e9;
   --color-on-dark-soft: #e2ddd5;
+  /* // design-lint-allow: text and shapes on petrol / forest, never a surface. The owner asked for cream: on-dark reads as white */
+  --color-on-dark-cream: #f0e3c6;
   /* Accent glow (emerald → teal only; never yellow→green) */
   --color-glow: #34d399;
   --color-glow-teal: #2dd4bf;

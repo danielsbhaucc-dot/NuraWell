@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { createClient } from '../../../../lib/supabase/server';
 import { LessonPageClient } from '../../../../components/course/LessonPageClient';
 import type { LessonDetail, MediaFile, LessonTask, LessonHabit, ExternalLink } from '../../../../lib/types/course';
+import { isEnrollmentActive, type GuideEnrollmentRow } from '../../../../lib/guides/access';
 import { sanitizeLessonHtml } from '../../../../lib/sanitize-lesson-html';
 
 interface PageProps {
@@ -90,13 +91,14 @@ export default async function LessonPage({ params }: PageProps) {
 
   const { data: enrollment } = await supabase
     .from('enrollments')
-    .select('id')
+    .select('id, is_active, access_type, trial_ends_at')
     .eq('user_id', user.id)
     .eq('course_id', lesson.course_id)
     .eq('is_active', true)
     .maybeSingle();
 
-  if (!enrollment) redirect(`/guides/${lesson.course_id}`);
+  // the guide page answers 404 without access; the list explains it and offers to reopen
+  if (!isEnrollmentActive(enrollment as GuideEnrollmentRow | null)) redirect('/guides');
 
   const { data: rawProgress } = await supabase
     .from('lesson_progress')

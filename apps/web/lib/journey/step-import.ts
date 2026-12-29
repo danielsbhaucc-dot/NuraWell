@@ -64,6 +64,32 @@ const taskInputSchema = z
     description: z.string().max(2000).optional(),
     emoji: z.string().max(32).optional(),
     schedule: z.enum(TASK_SCHEDULES).optional(),
+    /** Easiest first. Exactly one is recommended; members start there and move down or up. */
+    levels: z
+      .array(
+        z.object({
+          label: z.string().trim().min(1).max(500),
+          description: z.string().trim().min(1).max(2000),
+          role: z.enum(['minimum', 'recommended', 'step']),
+        }).strict()
+      )
+      .min(2)
+      .max(12)
+      .refine((l) => l.filter((x) => x.role === 'recommended').length === 1, 'צריך רמה מומלצת אחת')
+      .optional(),
+  })
+  .strict();
+
+const sourceInputSchema = z
+  .object({
+    title: z.string().trim().min(1).max(500),
+    authors: z.string().trim().min(1).max(500),
+    year: z.string().trim().min(4).max(32),
+    journal: z.string().max(500).optional(),
+    url: z.string().url().max(2000).refine((u) => u.startsWith('https://'), 'קישור חייב להתחיל ב-https://'),
+    finding: z.string().trim().min(1).max(8000),
+    limitations: z.string().max(8000).optional(),
+    evidence_level: z.enum(['low', 'moderate', 'high']).optional(),
   })
   .strict();
 
@@ -83,6 +109,8 @@ export const stepImportLessonSchema = z
     true_false: z.array(trueFalseInputSchema).max(80).optional(),
     commitment: commitmentInputSchema.optional(),
     tasks: z.array(taskInputSchema).max(40).optional(),
+    habit: z.object({ title: z.string().trim().min(1).max(500), description: z.string().max(2000).optional(), emoji: z.string().max(32).optional() }).strict().optional(),
+    sources: z.array(sourceInputSchema).max(40).optional(),
   })
   .strict();
 
@@ -192,6 +220,11 @@ const FIELD_LABELS: Record<string, string> = {
   is_true: 'נכון/לא נכון',
   emoji: 'אימוג׳י',
   schedule: 'תזמון',
+  levels: 'רמות קושי',
+  habit: 'הרגל',
+  sources: 'מקורות',
+  url: 'קישור',
+  finding: 'ממצא',
   lessons: 'שיעורים',
   stations: 'תחנות',
   quiz_questions: 'שאלות',
@@ -809,10 +842,37 @@ export function buildStepImportPlan(params: {
       schedule: t.schedule ?? 'one_time',
       times_per_day: 1,
       weekly_day: 0,
+      ...(t.levels
+        ? {
+            leveling: {
+              levels: t.levels.map((l, order) => ({
+                id: `level-${order}`,
+                label: l.label,
+                description: l.description,
+                order,
+                is_recommended: l.role === 'recommended',
+                is_minimum_viable: l.role === 'minimum',
+              })),
+              start_level_id: `level-${t.levels.findIndex((l) => l.role === 'recommended')}`,
+              recommended_level_id: `level-${t.levels.findIndex((l) => l.role === 'recommended')}`,
+              level_up_after_success_days: 7,
+              allow_user_downgrade: true,
+              allow_user_upgrade: true,
+            },
+          }
+        : {}),
     }));
     if (L.tasks !== undefined) {
       payload.tasks = tasks;
       parts.push(`${tasks.length} משימות`);
+    }
+    if (L.habit) {
+      payload.habits = [{ id: genId('h'), title: L.habit.title, description: L.habit.description?.trim() || null, emoji: L.habit.emoji?.trim() || '🌱', frequency: 'daily' }];
+      parts.push('הרגל');
+    }
+    if (L.sources !== undefined) {
+      payload.researches = L.sources.map((s) => ({ id: genId('r'), title: s.title, authors: s.authors, year: s.year, journal: s.journal ?? '', finding: s.finding, url: s.url, ...(s.limitations ? { limitations: s.limitations } : {}), ...(s.evidence_level ? { evidence_level: s.evidence_level } : {}) }));
+      parts.push(`${L.sources.length} מקורות`);
     }
     if (!match) payload.is_published = false;
 

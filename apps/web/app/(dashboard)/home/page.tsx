@@ -6,6 +6,7 @@ import { buildDailyStep, loadDailyStepInputs } from '@/lib/module-api/agent/lib-
 import { isSensitiveMentalState, isStrategyRecent } from '@/lib/module-api/agent/lib-ai-mentorship-is-sensitive-state';
 import { fetchUserMentorshipStrategy } from '@/lib/module-api/agent/lib-ai-mentorship-persist-strategy';
 import { israelDateKey } from '@/lib/module-api/journey/lib-tasks';
+import { openChapters, splitGuideEnrollments, type GuideAccessType } from '@/lib/module-api/journey/lib-guides-access';
 import { fetchSosContext } from '@/lib/module-api/agent/lib-ai-guardian-sos-memory';
 import { createAdminClient } from '../../../lib/supabase/admin';
 import { firstNameFromFull } from '@/lib/module-api/auth-signup/lib-onboarding-profile-summary-rows';
@@ -26,9 +27,17 @@ export default async function HomePage() {
 
   if (!user) redirect('/login');
 
+  interface RawCourseRow {
+    is_published: boolean | null;
+    unlock_at: string | null;
+    lessons: { id: string; is_published: boolean | null }[];
+  }
   interface RawEnrollmentRow {
     course_id: string;
-    course: { lessons: { id: string }[] } | { lessons: { id: string }[] }[] | null;
+    is_active: boolean;
+    access_type: GuideAccessType | null;
+    trial_ends_at: string | null;
+    course: RawCourseRow | RawCourseRow[] | null;
   }
   interface RawProgressRow {
     lesson_id: string;
@@ -46,7 +55,7 @@ export default async function HomePage() {
   ] = await Promise.all([
     supabase
       .from('enrollments')
-      .select('course_id, course:courses(lessons(id))')
+      .select('course_id, is_active, access_type, trial_ends_at, course:courses(is_published, unlock_at, lessons(id, is_published))')
       .eq('user_id', user.id)
       .eq('is_active', true),
     supabase.from('lesson_progress').select('lesson_id, is_completed').eq('user_id', user.id),
@@ -57,7 +66,7 @@ export default async function HomePage() {
     loadDailyStepInputs(admin, user.id).catch(() => null),
   ]);
 
-  const enrollments = (rawEnrollments as RawEnrollmentRow[]) || [];
+  const { open: openGuides } = splitGuideEnrollments<RawCourseRow, RawEnrollmentRow>(rawEnrollments as RawEnrollmentRow[] | null);
   const progressRows = (rawProgressRows as RawProgressRow[]) || [];
   const completedLessonIds = new Set(
     progressRows.filter((p) => p.is_completed).map((p) => p.lesson_id)
@@ -65,11 +74,9 @@ export default async function HomePage() {
 
   let activeCoursesCount = 0;
   let progressSum = 0;
-  for (const e of enrollments) {
-    const course = Array.isArray(e.course) ? e.course[0] : e.course;
-    if (!course) continue;
+  for (const { course } of openGuides) {
     activeCoursesCount++;
-    const lessons = course.lessons || [];
+    const lessons = openChapters(course.lessons);
     const total = lessons.length || 1;
     const done = lessons.filter((l) => completedLessonIds.has(l.id)).length;
     progressSum += Math.round((done / total) * 100);

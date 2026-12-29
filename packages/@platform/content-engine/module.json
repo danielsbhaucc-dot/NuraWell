@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../modules/module.schema.json",
+  "id": "content-engine",
+  "package": "@platform/content-engine",
+  "version": "0.3.0",
+  "distribution": "shareable",
+  "category": "feature",
+  "toggleable": true,
+  "description": "Product-agnostic content engine: real studies from PubMed, evidence cards with verified quotes, a writer, two independent reviewers plus a judge, and a strict batch content audit that fails closed. Pure logic.",
+  "provides": {
+    "routes": [],
+    "apis": [],
+    "jobs": [],
+    "ui": [],
+    "tables": []
+  },
+  "requires": {
+    "modules": {}
+  },
+  "env": [],
+  "migrations": [],
+  "conformance": [
+    "quotes-are-verbatim",
+    "audit-fails-closed",
+    "rules-beat-models"
+  ],
+  "tests": [
+    "apps/web/tests/platform-content-engine.test.ts"
+  ],
+  "dataPolicy": "המודול לא שומר כלום. המוצר המתקין מחליט איפה לשמור טיוטות וממצאים.",
+  "store": {
+    "name": "מנוע תוכן",
+    "summary": "מחקר, כתיבה ובקרת איכות של תוכן: כל טענה קשורה למקור שנקרא באמת, ושום דבר לא מאושר אם בדיקה נכשלה.",
+    "descriptionHe": "המנוע מחפש מחקרים אמיתיים, שומר לכל טענה ציטוט מהמקור, כותב טיוטה בשפה פשוטה ובודק אותה. שני בודקים עוברים על כל טיוטה, ושלישי מכריע רק כשהם לא מסכימים. בקרה נפרדת סורקת הרבה טקסטים יחד במודל זול ועוצרת תוכן שעלול לסבך את בעל המוצר.",
+    "audience": [
+      "מוצרי תוכן שחייבים מקור לכל טענה",
+      "מי שמפרסם תוכן שנכתב על ידי AI ורוצה לישון בשקט"
+    ],
+    "useCases": [
+      "שיעור חדש על הרגל, עם מקורות",
+      "סריקה של כל התוכן הקיים באתר",
+      "בדיקת הודעה לפני שליחה"
+    ],
+    "features": [
+      "מנושא לכרטיס ראיות: חיפוש וקריאה של מחקרים אמיתיים",
+      "בדיקה שהציטוט באמת מופיע במקור",
+      "חוזק הניסוח מוגבל לפי חוזק המחקר",
+      "שני בודקים, ומכריע רק במחלוקת",
+      "בקרה בקבוצות גדולות כדי לחסוך",
+      "בדיקה שנכשלה נחשבת לא מאושרת"
+    ],
+    "dataTouched": [
+      "טקסטים של תוכן בלבד",
+      "תקצירי מחקרים ציבוריים"
+    ],
+    "permissions": [
+      "אין הרשאות משלו. המוצר מחליט מי מפעיל אותו"
+    ],
+    "security": [
+      "אין לשלוח אליו מידע על משתמשים",
+      "הוראות שמוסתרות בתוך טקסט נבדק לא מבוצעות"
+    ],
+    "whereDataLives": "המודול לא שומר כלום. המוצר המתקין מחליט איפה לשמור טיוטות וממצאים.",
+    "installConfig": "המוצר מעביר שתי פונקציות: קריאה למודל לפי תפקיד, וכלל בטיחות משלו.",
+    "compatibility": "TypeScript, Node 20 ומעלה. בלי תלויות חיצוניות.",
+    "limitations": [
+      "קורא תקציר ולא מאמר מלא",
+      "כללי הניסוח כתובים לעברית",
+      "הבקרה מקטינה סיכון ולא מחליפה ייעוץ משפטי"
+    ],
+    "support": "תמיכה דרך בעל הספרייה. תיקונים חוזרים לספרייה כ-PR לריפו NuraWell, עם בדיקות."
+  }
+}

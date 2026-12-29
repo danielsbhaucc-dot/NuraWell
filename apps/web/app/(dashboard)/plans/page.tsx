@@ -18,6 +18,9 @@ import { PlanAccordion } from '@/components/plans/PlanAccordion';
 import { PlanProgressRing } from '@/components/plans/PlanProgressRing';
 import { PlanTaskFocus } from '@/components/plans/PlanTaskFocus';
 import { PlanHabitCard } from '@/components/plans/PlanHabitCard';
+import { HabitPath } from '@/components/plans/HabitPath';
+import { buildHabitPath, pathHabitIndex } from '@/lib/plans/habit-path';
+import { targetFromStableKey } from '@/lib/module-api/agent/lib-ai-daily-step-load';
 import { AlmogAvatarChip } from '@/lib/module-api/journey/components-journey-AlmogPresence';
 import { almogChangeNote, almogPlanSummary, buildPlanHabit, formatPlanDate, planGoalLine, type Gender } from '@/lib/plans/plan-document';
 import { mainObstacleLabelHe } from '@/lib/module-api/reminders/lib-churn-reengagement-prompt-blocks';
@@ -28,7 +31,7 @@ export const dynamic = 'force-dynamic';
 
 /**
  * "התוכנית שלך" — a written personal plan Almog keeps up to date. First view: hero (goal + why, progress ring,
- * current phase, one "today" focus), then the habits. Dense parts (route, reminders, change log, fallbacks) live
+ * current phase), then the main habit as a path of steps (HabitPath) and the other habits. Dense parts (route, reminders, change log, fallbacks) live
  * in collapsed accordions. Fully server-rendered from real data; no AI call on render. ?task=<id> highlights a task.
  */
 export default async function PlansPage({ searchParams }: { searchParams: Promise<{ task?: string | string[] }> }) {
@@ -46,7 +49,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
     listOffers(admin, user.id),
     supabase.from('profiles').select('full_name, gender, main_goal, main_obstacle, main_obstacle_detail').eq('id', user.id).maybeSingle().then(decProfileResult(user.id)),
     supabase.from('journey_stations').select('id, title, sort_order, habit_key, track, description').order('sort_order'),
-    supabase.from('journey_steps').select('id, station_id').eq('is_published', true),
+    supabase.from('journey_steps').select('id, station_id, title').eq('is_published', true),
     supabase.from('journey_progress').select('step_id, is_completed').eq('user_id', user.id),
   ]);
 
@@ -66,7 +69,10 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
     .sort((a, b) => b.note.at.localeCompare(a.note.at))
     .slice(0, 12);
 
-  const currentIdx = Math.max(0, mapStations.findIndex((st) => st.state === 'current'));
+  // every open lesson is done: the next stations have nothing in them yet, so the last finished one is shown as finished
+  const nowIdx = mapStations.findIndex((st) => st.state === 'current');
+  const caughtUp = nowIdx < 0 && mapStations.some((st) => st.state === 'done');
+  const currentIdx = Math.max(0, caughtUp ? mapStations.findLastIndex((st) => st.state === 'done') : nowIdx);
   const curStation = mapStations[currentIdx] ?? null;
   const journeySummary = summarizeJourneyProgress(
     ((steps ?? []) as { id: string }[]).map((st) => st.id),
@@ -79,16 +85,14 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
     .filter((p) => p.text)
     .slice(-3);
 
-  const focusIdx = (() => {
-    const pending = habits.findIndex((h) => h.doneToday < h.targetToday);
-    const main = habits.findIndex((h) => h.isMain && h.doneToday < h.targetToday);
-    return main >= 0 ? main : pending;
-  })();
-  const today = focusIdx >= 0 ? habits[focusIdx]! : null;
-  const allDone = habits.length > 0 && !today;
-  const you = (f: string, m: string, n: string) => (gender === 'female' ? f : gender === 'male' ? m : n);
-
-  const hasMain = habits.some((h) => h.isMain);
+  const pathIdx = pathHabitIndex(habits);
+  const pathHabit = habits[pathIdx] ?? null;
+  const pathTask = active[pathIdx] ?? null;
+  const pathStep = pathTask?.definition.step_id ? ((steps ?? []) as { id: string; title: string }[]).find((st) => st.id === pathTask.definition.step_id) : undefined;
+  const others = habits.flatMap((h, i) => {
+    const t = active[i];
+    return t && i !== pathIdx ? [{ h, t }] : [];
+  });
   return (
     <div className="member-sheet -mt-16 px-4 pb-10 pt-20">
       <div className="mx-auto w-full max-w-lg space-y-6">
@@ -104,38 +108,22 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
             <p className="mt-2 text-sm font-semibold leading-snug text-cream/95">{planGoalLine(prof.main_goal)}</p>
             {obstacle ? <p className="mt-1.5 text-sm leading-snug text-on-dark">למה ככה: התוכנית בנויה סביב {obstacle}</p> : null}
           </div>
-          <PlanProgressRing pct={pct} label="מהמסע" />
+          <PlanProgressRing pct={pct} label={caughtUp ? 'הושלם' : 'מהמסע'} />
         </div>
         {curStation ? (
           <div className="relative mt-4 flex items-center gap-3 rounded-2xl bg-hero-row px-3.5 py-2.5 border border-hero-row-line shadow-lg">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-300 text-xs font-black text-[#022c22]">{currentIdx + 1}</span>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-primary-100">השלב הנוכחי · {currentIdx + 1} מתוך {mapStations.length}</p>
+              <p className="text-xs font-semibold text-primary-100">{caughtUp ? 'סיימת שלב' : 'השלב הנוכחי ·'} {currentIdx + 1} מתוך {mapStations.length}</p>
               <p className="truncate text-sm font-bold">{curStation.title}</p>
             </div>
             <span className="shrink-0 text-xs font-semibold text-primary-100">{curStation.done}/{curStation.total} שיעורים</span>
           </div>
         ) : null}
 
-        <div className="relative mt-3 rounded-[22px] bg-hero-card border border-hero-card-line p-4 text-brand shadow-xl">
-          <p className="text-sm font-bold text-primary-800">{allDone ? 'היום' : 'הפוקוס של היום'}</p>
-          {today ? (
-            <a href={`#task-${today.id}`} className="mt-1 flex items-center gap-3">
-              <span className="text-3xl" aria-hidden>{today.emoji}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-lg font-extrabold leading-snug">{today.currentStep}</span>
-                <span className="mt-0.5 block text-xs font-medium text-ink-soft">
-                  {today.doneToday}/{today.targetToday} היום{today.streakDays > 0 ? ` · ${today.streakDays} ${today.streakDays === 1 ? 'יום' : 'ימים'} ברצף` : ''}
-                </span>
-              </span>
-              <span aria-hidden className="text-lg text-primary-800">←</span>
-            </a>
-          ) : (
-            <p className="mt-1 text-base font-bold leading-snug">
-              {allDone ? you('סגרת את כל ההרגלים של היום. כל הכבוד, את בדרך הנכונה.', 'סגרת את כל ההרגלים של היום. כל הכבוד, אתה בדרך הנכונה.', 'כל ההרגלים של היום הושלמו. כל הכבוד.') : 'השיעור הבא במסע יפתח את ההרגל הראשון שלך.'}
-            </p>
-          )}
-        </div>
+        {pathHabit ? null : (
+          <p className="relative mt-4 text-base font-semibold leading-snug">השיעור הבא במסע יפתח את ההרגל הראשון שלך.</p>
+        )}
       </header>
 
       <section aria-label="מילה מאלמוג" className="flex gap-3 px-1">
@@ -161,11 +149,28 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
               </Carousel>
             ) : null}
             {offers.length && habits.length ? <LeafDivider /> : null}
-            {habits.length ? (
-              <div>
-                <RevealList limit={3} noun="הרגלים">
-                  {habits.map((h, i) => <PlanHabitCard key={h.id} habit={h} canStepDown={active[i]!.canStepDown} canStepUp={active[i]!.canStepUp} highlighted={focusTaskId === h.id} compact={habits.length > 1 && (hasMain ? !h.isMain : i > 0)} />)}
-                </RevealList>
+            {pathHabit && pathTask ? (
+              <div className="space-y-6">
+                <HabitPath
+                  key={pathHabit.id}
+                  habit={pathHabit}
+                  stops={buildHabitPath(pathTask)}
+                  tip={pathTask.definition.description?.trim() || null}
+                  target={targetFromStableKey(pathTask.definition.stable_key, pathTask.id)}
+                  lesson={pathStep ? { href: `/journey/${pathStep.id}`, title: pathStep.title, done: completed.has(pathStep.id) } : null}
+                  canStepDown={pathTask.canStepDown}
+                  canStepUp={pathTask.canStepUp}
+                  highlighted={focusTaskId === pathHabit.id}
+                />
+                {others.length ? (
+                  <section aria-labelledby="plan-more-habits" className="space-y-3">
+                    <LeafDivider />
+                    <h3 id="plan-more-habits" className="font-display text-lg font-semibold text-ink">עוד הרגלים בתוכנית</h3>
+                    <RevealList limit={3} noun="הרגלים">
+                      {others.map(({ h, t }) => <PlanHabitCard key={h.id} habit={h} canStepDown={t.canStepDown} canStepUp={t.canStepUp} highlighted={focusTaskId === h.id} compact />)}
+                    </RevealList>
+                  </section>
+                ) : null}
               </div>
             ) : (
               <EmptyState
