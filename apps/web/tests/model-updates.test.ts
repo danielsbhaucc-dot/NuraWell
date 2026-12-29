@@ -37,6 +37,18 @@ describe('weekly model updates', () => {
     expect(p.pricier.map((u: { to: string }) => u.to)).toEqual(['x-ai/grok-4.6']);
     expect(report(p)).toContain('עולות יותר');
   });
+  it('never prepares a version that rejects the thinking level we ask for', () => {
+    const can = { reasoning: { mandatory: false, supported_efforts: ['high', 'low', 'none'] } };
+    const must = { reasoning: { mandatory: true, supported_efforts: ['high', 'low'] } };
+    const check = (from: object, to: object) =>
+      planUpdates([{ key: 'k', slug: 'anthropic/claude-sonnet-5' }], [model('anthropic/claude-sonnet-5', 2, 10, { created: 1, ...from }), model('anthropic/claude-sonnet-5.5', 2, 10, to)] as never, NOW);
+    const blocked = check(can, must);
+    expect(blocked.updates).toEqual([]);
+    expect(blocked.manual.map((u: { to: string }) => u.to)).toEqual(['anthropic/claude-sonnet-5.5']);
+    expect(report(blocked)).toContain('דורשות התאמה בקוד');
+    expect(check(must, must).updates).toHaveLength(1);
+    expect(check(can, can).updates).toHaveLength(1);
+  });
   it('goes by release date too: grok-4.20 is older than grok-4.5', () => {
     const old = { created: Date.parse('2026-03-01') / 1000 };
     expect(plan('x-ai/grok-4.5', [model('x-ai/grok-4.20', 1, 2, old)]).updates).toEqual([]);

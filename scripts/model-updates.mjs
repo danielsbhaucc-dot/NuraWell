@@ -29,12 +29,17 @@ const price = (m) => [Number(m.pricing?.prompt), Number(m.pricing?.completion)];
 /** request options this app sends; other listed options do not matter */
 const USED = new Set(['response_format', 'structured_outputs', 'tools', 'temperature', 'reasoning', 'max_tokens']);
 const includesAll = (have = [], need = []) => need.every((x) => have.includes(x));
+/** The app asks some models for no thinking or little thinking; a version that rejects that needs a code change first. */
+const needsCode = (from, to) =>
+  Boolean(to.reasoning?.mandatory && !from.reasoning?.mandatory) ||
+  ['none', 'minimal', 'low'].some((e) => from.reasoning?.supported_efforts?.includes(e) && !to.reasoning?.supported_efforts?.includes(e));
 
 /** entries: [{ key, slug }], models: OpenRouter's list → what to change, what costs more, what is retiring */
 export function planUpdates(entries, models, now = Date.now()) {
   const byId = new Map(models.map((m) => [m.id, m]));
   const updates = [];
   const pricier = [];
+  const manual = [];
   const retiring = [];
   for (const { key, slug } of entries) {
     const current = byId.get(slug);
@@ -60,13 +65,14 @@ export function planUpdates(entries, models, now = Date.now()) {
       )
       .sort((a, b) => b.m.created - a.m.created || newer(b.p.version, a.p.version));
     const [cIn, cOut] = price(current);
-    const same = candidates.find(({ m }) => price(m)[0] <= cIn && price(m)[1] <= cOut);
+    const ready = candidates.filter(({ m }) => !needsCode(current, m));
+    const same = ready.find(({ m }) => price(m)[0] <= cIn && price(m)[1] <= cOut);
     const row = (m) => ({ key, from: slug, to: m.id, fromPrice: [cIn, cOut], toPrice: price(m) });
     if (same) updates.push(row(same.m));
     const top = candidates[0];
-    if (top && top !== same) pricier.push(row(top.m));
+    if (top && top !== same) (needsCode(current, top.m) ? manual : pricier).push(row(top.m));
   }
-  return { updates, pricier, retiring };
+  return { updates, pricier, manual, retiring };
 }
 
 export function readEntries(src) {
@@ -83,10 +89,12 @@ const usd = ([i, o]) => `$${(i * 1e6).toFixed(2)} / $${(o * 1e6).toFixed(2)}`;
 const table = (rows) =>
   ['| תפקיד | היום | חדש | מחיר היום | מחיר חדש |', '|---|---|---|---|---|', ...rows.map((r) => `| ${r.key} | \`${r.from}\` | \`${r.to}\` | ${usd(r.fromPrice)} | ${usd(r.toPrice)} |`)].join('\n');
 
-export function report({ updates, pricier, retiring }) {
+/** The section titles are read by Gideon's message (apps/web/lib/ceo/dev-forward-notify.ts). */
+export function report({ updates, pricier, manual, retiring }) {
   const parts = [];
   if (updates.length) parts.push(`## גרסאות חדשות, באותו מחיר או בזול יותר\n\n${table(updates)}`);
   if (pricier.length) parts.push(`## גרסאות חדשות שעולות יותר (לא מתעדכנות לבד)\n\n${table(pricier)}`);
+  if (manual.length) parts.push(`## גרסאות חדשות שדורשות התאמה בקוד (לא מתעדכנות לבד)\n\n${table(manual)}`);
   if (retiring.length) parts.push(`## יוצאים משימוש בקרוב\n\n${retiring.map((r) => `- ${r.key}: \`${r.slug}\`, עד ${r.date}`).join('\n')}`);
   if (parts.length) parts.push('המחירים הם למיליון טוקנים (קלט / פלט).');
   return parts.join('\n\n');

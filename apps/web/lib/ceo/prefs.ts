@@ -6,9 +6,9 @@ import { CITY_HE, DEFAULT_SHABBAT, fmtIl, holyWindows, resolveUntil, shabbatPara
  * Daniel's standing instructions to Gideon (public.gideon_owner_prefs). Everything except `note` is
  * ENFORCED in code at the Telegram send layer (outbound.ts); notes are loaded into every turn.
  */
-export const MUTABLE_TOPICS = ['daily', 'weekly', 'monthly', 'cost', 'owner_tasks', 'agent_report', 'dev_forward'] as const;
+export const MUTABLE_TOPICS = ['daily', 'weekly', 'monthly', 'cost', 'owner_tasks', 'agent_report', 'dev_forward', 'model_updates'] as const;
 export const TOPIC_HE: Record<string, string> = {
-  daily: 'עדכון יומי', weekly: 'סיכום שבועי', monthly: 'דוח חודשי', cost: 'התראות עלות', owner_tasks: 'תזכורות משימות', agent_report: 'דיווחי סוכן התוכן', dev_forward: 'עדכונים מאורי על משימות שהועברו', security: 'התראות אבטחה',
+  daily: 'עדכון יומי', weekly: 'סיכום שבועי', monthly: 'דוח חודשי', cost: 'התראות עלות', owner_tasks: 'תזכורות משימות', agent_report: 'דיווחי סוכן התוכן', dev_forward: 'עדכונים מאורי על משימות שהועברו', model_updates: 'גרסאות חדשות של מודלי ה-AI', security: 'התראות אבטחה',
 };
 const DAY_HE = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 const HHMM = z.string().regex(/^([01]?\d|2[0-3]):([0-5]\d)$/, 'שעה בפורמט HH:MM');
@@ -23,7 +23,7 @@ export const PrefInput = z.object({
   to: HHMM.optional().describe('quiet_hours: end HH:MM Israel time'),
   days: z.array(z.number().int().min(0).max(6)).max(7).optional().describe('quiet_hours: weekdays the window STARTS on, 0=Sunday; omit = every day'),
   until: z.string().max(40).optional().describe('quiet_until: end_of_shabbat | end_of_today | tomorrow_morning | ISO timestamp with offset'),
-  topics: z.array(z.enum(MUTABLE_TOPICS)).min(1, 'צריך לבחור לפחות סוג הודעה אחד').max(7).optional().describe('mute_topic: which automatic messages to stop'),
+  topics: z.array(z.enum(MUTABLE_TOPICS)).min(1, 'צריך לבחור לפחות סוג הודעה אחד').max(MUTABLE_TOPICS.length).optional().describe('mute_topic: which automatic messages to stop'),
   note: z.string().max(400, 'ההערה ארוכה מדי (עד 400 תווים)').optional().describe('note: a behavioral instruction that is not about sending (remembered every turn, not code-enforced)'),
 });
 export type PrefInput = z.infer<typeof PrefInput>;

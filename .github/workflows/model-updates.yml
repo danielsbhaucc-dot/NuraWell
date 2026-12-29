@@ -1,7 +1,8 @@
 name: Weekly AI model updates
 
 # Looks for newer versions of the AI models (same family, same price or less), prepares them on the branch
-# auto/model-updates and reports in one issue. Never changes main: a person opens and merges the pull request.
+# auto/model-updates and reports in one issue, which Gideon also sends on Telegram (lib/ceo/dev-forward-notify.ts).
+# Never changes main: a person opens and merges the pull request.
 on:
   schedule:
     - cron: '0 6 * * 0' # Sunday morning in Israel
@@ -37,13 +38,17 @@ jobs:
           BODY="$RUNNER_TEMP/report.md"
           ISSUE=$(gh issue list --state open --author 'app/github-actions' --json number,title -q "[.[] | select(.title == \"$TITLE\")][0].number // empty")
           if git diff --quiet; then
-            grep -q '^## ' "$BODY" || { echo "Everything is up to date."; exit 0; }
+            if ! grep -q '^## ' "$BODY"; then
+              echo "Everything is up to date."
+              if [ -n "$ISSUE" ]; then gh issue close "$ISSUE"; fi
+              exit 0
+            fi
           else
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git switch -C "$BRANCH"
             git commit -qam 'AI: newer model versions (weekly check)'
             git push --force origin "$BRANCH"
-            printf '\n\n**[לפתיחת PR עם העדכון](%s/compare/main...%s?expand=1)**\n\nלפני המיזוג כדאי לדבר עם אלמוג כמה הודעות בסביבת התצוגה המקדימה.\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$BRANCH" >> "$BODY"
+            printf '\n\n**[לפתיחת PR עם העדכון](%s/compare/main...%s?expand=1)**\n\nלפני המיזוג כדאי לקרוא כמה תשובות של אלמוג עם המודלים החדשים.\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$BRANCH" >> "$BODY"
           fi
           if [ -n "$ISSUE" ]; then gh issue edit "$ISSUE" --body-file "$BODY"; else gh issue create --title "$TITLE" --body-file "$BODY"; fi
