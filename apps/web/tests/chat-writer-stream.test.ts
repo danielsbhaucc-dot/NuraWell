@@ -74,6 +74,25 @@ describe('chat writer stream (lib/ai/chat-pipeline/writer-stream.ts)', () => {
     expect(onFinish.mock.calls[0]![0]).toMatchObject({ text: 'שלום, מה שלומך היום?', finishReason: 'stop' });
   });
 
+  it.each([
+    ['openai/gpt-6.1-terra', 'none', 400],
+    ['openai/gpt-6-luna', 'none', 400],
+    ['x-ai/grok-4.7', 'low', 2448],
+    ['anthropic/claude-sonnet-5', 'none', 2500],
+    ['anthropic/claude-haiku-5.5', 'none', 2500],
+    // thinking is mandatory here: 'none' would be rejected, and thinking needs its own room
+    ['anthropic/claude-sonnet-5.5', 'low', 4548],
+    ['anthropic/claude-sonnet-5.6', 'low', 4548],
+  ])('%s is asked for reasoning effort %s with %i tokens', async (model, effort, maxTokens) => {
+    const { impl, calls } = fakeFetch([sse('שלום, מה שלומך היום?'), sseFinish()]);
+    await readAll(await createOpenRouterTextStreamResponse({ ...baseOpts(impl, vi.fn()), model }));
+    expect(calls).toHaveLength(1);
+    const [body] = calls.map((c) => JSON.parse(c.body)) as { reasoning: { effort: string }; max_tokens: number; temperature?: number }[];
+    expect(body.reasoning).toEqual({ effort });
+    expect(body.max_tokens).toBe(maxTokens);
+    if (model.includes('sonnet')) expect(body.temperature).toBeUndefined();
+  });
+
   it('client cancels the body mid-stream → upstream aborted, no retry, exactly one save of what was shown', async () => {
     const { impl, calls } = fakeFetch([sse('אני כאן איתך, '), sse('בוא נדבר רגע.')], 'hang');
     const onFinish = vi.fn();

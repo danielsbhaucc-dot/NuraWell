@@ -15,6 +15,11 @@ describe('resolveModelPricing', () => {
     expect(p.cacheWrite).toBe(4);
   });
 
+  it('knows the cache-read prices of Sonnet 5.5 and Grok 4.7', () => {
+    expect(resolveModelPricing('anthropic/claude-sonnet-5.5')).toMatchObject({ input: 2, output: 10, cachedInput: 0.1 });
+    expect(resolveModelPricing('x-ai/grok-4.7')).toMatchObject({ input: 2, output: 6, cachedInput: 0.5 });
+  });
+
   it('keeps older Sonnet on the 4.x table', () => {
     const p = resolveModelPricing('anthropic/claude-sonnet-4.6');
     expect(p.input).toBe(3);

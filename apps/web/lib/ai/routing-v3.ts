@@ -2,7 +2,7 @@
  * Router v3 (Daniel, 2026-10-13) — OFF unless ALMOG_ROUTING_V3=1. The router is the core:
  *  • claude (sonnet-5): crisis / self-harm / eating-disorder signs + boundaries as originally defined
  *    (lying/covering, skipping rules, "tell me I'm right", adult-line requests)
- *  • grok (grok-4.5):   argument / attack / accusation (incl. subtle & indirect) / soft disagreement / excuses
+ *  • grok (grok-4.7):   argument / attack / accusation (incl. subtle & indirect) / soft disagreement / excuses
  *  • gpt (empathy):     sadness, breaking down, shame, loneliness, hard day → terra (or AI_CHAT_WRITER_EMPATHY, e.g. gpt-5.4-mini)
  *  • cheap (luna, Daniel round 2): everything else — routine, chit-chat, light turns, nutrition questions (non-crisis)
  *  • abuse-only daily soft cap → cheap lane for non-safety turns (never blocks)

@@ -85,16 +85,24 @@ const COST_WINDOWS = [
   { days: 90, label: '90 יום' },
 ];
 
+/** First match wins, so a newer version comes before the general name. */
+const MODEL_NAMES: [RegExp, string][] = [
+  [/claude-sonnet-5\.5/i, 'Claude Sonnet 5.5'],
+  [/gpt-6\.1-terra/i, 'GPT-6.1 Terra'],
+  [/gpt-6-luna/i, 'GPT-6 Luna'],
+  [/grok-4\.7/i, 'Grok 4.7'],
+  [/claude-sonnet-5/i, 'Claude Sonnet 5'],
+  [/gpt-5\.6-terra/i, 'GPT-5.6 Terra'],
+  [/gpt-5\.6-luna/i, 'GPT-5.6 Luna'],
+  [/grok-4\.5/i, 'Grok 4.5'],
+  [/llama-4-maverick/i, 'Llama 4 Maverick'],
+  [/llama-4-scout/i, 'Llama 4 Scout'],
+  [/gpt-5-mini/i, 'GPT-5 mini'],
+];
+
 function shortModelName(model: string): string {
   const slug = model.split('/').pop() ?? model;
-  if (/claude-sonnet-5/i.test(slug)) return 'Claude Sonnet 5';
-  if (/gpt-5\.6-terra/i.test(slug)) return 'GPT-5.6 Terra';
-  if (/gpt-5\.6-luna/i.test(slug)) return 'GPT-5.6 Luna';
-  if (/grok-4\.5/i.test(slug)) return 'Grok 4.5';
-  if (/llama-4-maverick/i.test(slug)) return 'Llama 4 Maverick';
-  if (/llama-4-scout/i.test(slug)) return 'Llama 4 Scout';
-  if (/gpt-5-mini/i.test(slug)) return 'GPT-5 mini';
-  return slug;
+  return MODEL_NAMES.find(([match]) => match.test(slug))?.[1] ?? slug;
 }
 
 function usdFmt(n: number): string {
