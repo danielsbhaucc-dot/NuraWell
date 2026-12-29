@@ -87,40 +87,35 @@ ${sourceText.slice(0, MAX_SOURCE)}
 }`;
 }
 
-async function callLlm(prompt: string, timeout: number): Promise<{ text: string; provider: string; model: string }> {
-  const orKey = process.env.OPENROUTER_API_KEY?.trim();
-  const model = process.env.GUIDE_AI_MODEL?.trim() || AI_MODELS.empathy;
+type LlmAnswer = { text: string; provider: string; model: string };
 
-  const startedAt = Date.now();
-  if (orKey) try {
-    const res = await openrouter.chat.completions.create({
-      model,
-      temperature: 0.4,
-      max_tokens: 16000, // reasoning models spend part of the budget thinking — headroom avoids truncated JSON
-      response_format: { type: 'json_object' },
-      messages: [{ role: 'user', content: prompt }],
-    }, { timeout, maxRetries: 0 });
-    return {
-      text: res.choices[0]?.message?.content ?? '',
-      provider: 'openrouter',
-      model,
-    };
-  } catch (e) {
-    // the backup model answers only if a whole guide still fits in the time that is left
-    timeout -= Date.now() - startedAt;
-    console.warn('[guide-generate] main model failed', { model, status: (e as { status?: number } | null)?.status ?? null, error: e instanceof Error ? e.name : 'unknown', leftMs: timeout });
-    if (timeout < 35_000) throw new Error('המודל לא ענה בזמן. אפשר לנסות שוב, או לקצר את הטקסט.');
-  }
-
-  const groqModel = process.env.GUIDE_AI_GROQ_MODEL?.trim() || AI_MODELS.background_groq_strong;
-  const res = await groq.chat.completions.create({
-    model: groqModel,
+async function askModel(provider: 'openrouter' | 'groq', model: string, prompt: string, timeout: number): Promise<LlmAnswer> {
+  const client = provider === 'openrouter' ? openrouter : groq;
+  const res = await client.chat.completions.create({
+    model,
     temperature: 0.4,
     max_tokens: 16000, // reasoning models spend part of the budget thinking — headroom avoids truncated JSON
     response_format: { type: 'json_object' },
     messages: [{ role: 'user', content: prompt }],
   }, { timeout, maxRetries: 0 });
-  return { text: res.choices[0]?.message?.content ?? '', provider: 'groq', model: groqModel };
+  return { text: res.choices[0]?.message?.content ?? '', provider, model };
+}
+
+async function callLlm(prompt: string, timeout: number): Promise<LlmAnswer> {
+  const backupModel = process.env.GUIDE_AI_GROQ_MODEL?.trim() || AI_MODELS.background_groq_strong;
+  if (!process.env.OPENROUTER_API_KEY?.trim()) return askModel('groq', backupModel, prompt, timeout);
+
+  const model = process.env.GUIDE_AI_MODEL?.trim() || AI_MODELS.empathy;
+  const startedAt = Date.now();
+  try {
+    return await askModel('openrouter', model, prompt, timeout);
+  } catch (e) {
+    // the backup model answers only if a whole guide still fits in the time that is left
+    const left = timeout - (Date.now() - startedAt);
+    console.warn('[guide-generate] main model failed', { model, status: (e as { status?: number } | null)?.status ?? null, error: e instanceof Error ? e.name : 'unknown', leftMs: left });
+    if (left < 35_000) throw new Error('המודל לא ענה בזמן. אפשר לנסות שוב, או לקצר את הטקסט.');
+    return askModel('groq', backupModel, prompt, left);
+  }
 }
 
 function extractJson(text: string): unknown {
@@ -131,6 +126,165 @@ function extractJson(text: string): unknown {
   } catch {
     return null;
   }
+}
+
+type Guide = ReturnType<typeof normalizeGuide>;
+type Station = Guide['stations'][number];
+type Send = (event: Record<string, unknown>) => void;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Db = any;
+type Cover = { key: string | null; credit: StationCoverCredit | null };
+
+/** Stock photo for a station, reused from R2 when the same picture is already there. No photo is not an error. */
+async function stationCover(station: Station): Promise<Cover> {
+  const none: Cover = { key: null, credit: null };
+  try {
+    const image = await downloadStockImage(station.coverImage.searchQuery, station.coverImage.provider);
+    const optimized = await optimizeImageToWebP(image.buffer, 1200, 630, 80);
+    const contentHash = computeContentHash(optimized);
+    const cached = getCachedContentHash(contentHash);
+    if (cached && (await imageExistsInR2(cached.objectKey))) return { key: cached.objectKey, credit: cached.credit };
+
+    const bucket = r2ImageBucketName();
+    if (!bucket) return none;
+    const objectKey = journeyStationCoverObjectKey(`station-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
+    await getR2Client().send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: objectKey,
+        Body: optimized,
+        ContentType: 'image/webp',
+        CacheControl: 'public, max-age=31536000, immutable',
+      })
+    );
+    cacheContentHash(contentHash, objectKey, image.credit);
+    return { key: objectKey, credit: image.credit };
+  } catch (imgErr) {
+    console.warn('[ai-generate] image download failed for station', station.title, imgErr);
+    return none;
+  }
+}
+
+/** Saves one station with its lessons. Returns the error text, or null when it was saved. */
+async function saveStation(db: Db, courseId: string, station: Station): Promise<string | null> {
+  const cover = await stationCover(station);
+  const { data: row, error } = await db
+    .from('journey_stations')
+    .insert({
+      course_id: courseId,
+      title: station.title,
+      description: station.description,
+      sort_order: station.sort_order,
+      cover_image_key: cover.key,
+      cover_image_credit: cover.credit ? JSON.stringify(cover.credit) : null,
+      is_published: true,
+    })
+    .select('id')
+    .single();
+  if (error || !row) return error?.message ?? 'שגיאה ביצירת תחנה';
+
+  for (const lesson of station.lessons) {
+    await db.from('lessons').insert({
+      course_id: courseId,
+      station_id: row.id,
+      title: lesson.title,
+      description: lesson.description,
+      lesson_type: lesson.lesson_type,
+      text_content: lesson.text_content,
+      tasks: lesson.tasks,
+      habits: lesson.habits,
+      sort_order: lesson.sort_order,
+      duration_minutes: lesson.duration_minutes,
+      is_published: true,
+    });
+  }
+  return null;
+}
+
+/** Almog learns the saved guide. A failure here does not undo the save. */
+async function teachAlmog(db: Db, userId: string, courseId: string): Promise<void> {
+  try {
+    const { data: full } = await db.from('courses').select('*, lessons(*)').eq('id', courseId).single();
+    if (!full) return;
+    await syncGuideToAlmogKnowledge({
+      supabase: db,
+      guide: {
+        id: full.id,
+        title: full.title,
+        description: full.description,
+        is_premium: full.is_premium,
+        lessons: full.lessons ?? [],
+      },
+      createdBy: userId,
+    });
+  } catch (syncErr) {
+    console.warn('[guides/ai-generate] rag_sync', syncErr);
+  }
+}
+
+/** Saves the guide as a draft. Returns its id, or null after an error event was sent. */
+async function saveGuide(db: Db, userId: string, guide: Guide, title: string, send: Send): Promise<string | null> {
+  send({ phase: 'saving', message: 'שומר מדריך ופרקים…' });
+  const { data: course, error } = await db
+    .from('courses')
+    .insert({ title, description: guide.description, is_published: false, created_by: userId })
+    .select('id')
+    .single();
+  if (error || !course) {
+    send({ phase: 'error', message: error?.message ?? 'שגיאת שמירה' });
+    return null;
+  }
+  for (const station of guide.stations) {
+    const failure = await saveStation(db, course.id, station);
+    if (failure) {
+      send({ phase: 'error', message: failure });
+      return null;
+    }
+  }
+  send({ phase: 'syncing_rag', message: 'מסנכרן לידע אלמוג…' });
+  await teachAlmog(db, userId, course.id);
+  return course.id;
+}
+
+async function writeGuide(prompt: string) {
+  const startedAt = Date.now();
+  const timeLeft = () => LLM_BUDGET_MS - (Date.now() - startedAt);
+  return withHebrewRetry(
+    async (hint) => {
+      const { text, ...by } = await callLlm(prompt + hint, timeLeft());
+      const raw = extractJson(text);
+      if (!raw) throw new Error('ה-AI החזיר תשובה לא תקינה. אפשר לנסות שוב.');
+      return { guide: normalizeGuide(raw), ...by };
+    },
+    (r) => r.guide,
+    () => timeLeft() >= RETRY_MIN_MS
+  );
+}
+
+/** The whole job: write, ask back when something is unclear, save, report. Each step is one event to the screen. */
+async function generateGuide(input: z.infer<typeof aiGenerateSchema>, db: Db, userId: string, send: Send): Promise<void> {
+  send({ phase: 'analyzing', message: 'מנתח את הטקסט…' });
+  const prompt = buildPrompt(input.sourceText, input.clarificationAnswers);
+  send({ phase: 'generating', message: 'מחולל מדריך ופרקים…' });
+  const { guide, provider, model } = await writeGuide(prompt);
+
+  if (guide.clarification_questions.length > 0 && !input.clarificationAnswers) {
+    send({ phase: 'questions', questions: guide.clarification_questions, provider, model });
+    return;
+  }
+  const lessons = flattenStations(guide.stations);
+  if (lessons.length === 0) {
+    send({ phase: 'error', message: 'ה-AI לא החזיר פרקים. אפשר לנסות שוב או להוסיף עוד טקסט.' });
+    return;
+  }
+
+  const title = input.title || guide.title;
+  let guideId: string | null = null;
+  if (input.save !== false) {
+    guideId = await saveGuide(db, userId, guide, title, send);
+    if (!guideId) return;
+  }
+  send({ phase: 'done', provider, model, guide: { title, description: guide.description, lessons }, guide_id: guideId });
 }
 
 export async function POST(request: Request) {
@@ -151,7 +305,7 @@ export async function POST(request: Request) {
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
-      const send = (obj: Record<string, unknown>) => {
+      const send: Send = (obj) => {
         try {
           controller.enqueue(encoder.encode(`${JSON.stringify(obj)}\n`));
         } catch {
@@ -160,200 +314,7 @@ export async function POST(request: Request) {
       };
 
       try {
-        send({ phase: 'analyzing', message: 'מנתח את הטקסט…' });
-
-        const prompt = buildPrompt(parsed.data.sourceText, parsed.data.clarificationAnswers);
-        send({ phase: 'generating', message: 'מחולל מדריך ופרקים…' });
-
-        const startedAt = Date.now();
-        const timeLeft = () => LLM_BUDGET_MS - (Date.now() - startedAt);
-        const { guide, provider, model } = await withHebrewRetry(
-          async (hint) => {
-            const { text, ...by } = await callLlm(prompt + hint, timeLeft());
-            const raw = extractJson(text);
-            if (!raw) throw new Error('ה-AI החזיר תשובה לא תקינה. אפשר לנסות שוב.');
-            return { guide: normalizeGuide(raw), ...by };
-          },
-          (r) => r.guide,
-          () => timeLeft() >= RETRY_MIN_MS
-        );
-
-        if (guide.clarification_questions.length > 0 && !parsed.data.clarificationAnswers) {
-          send({
-            phase: 'questions',
-            questions: guide.clarification_questions,
-            provider,
-            model,
-          });
-          return;
-        }
-
-        const lessons = flattenStations(guide.stations);
-        if (lessons.length === 0) {
-          send({ phase: 'error', message: 'ה-AI לא החזיר פרקים. אפשר לנסות שוב או להוסיף עוד טקסט.' });
-          return;
-        }
-
-        let savedGuideId: string | null = null;
-
-        if (parsed.data.save !== false) {
-          send({ phase: 'saving', message: 'שומר מדריך ופרקים…' });
-
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const { data: course, error: courseErr } = await (auth.supabase as any)
-            .from('courses')
-            .insert({
-              title: parsed.data.title || guide.title,
-              description: guide.description,
-              is_published: false,
-              created_by: auth.user.id,
-            })
-            .select('id')
-            .single();
-
-          if (courseErr || !course) {
-            send({ phase: 'error', message: courseErr?.message ?? 'שגיאת שמירה' });
-            return;
-          }
-
-          savedGuideId = course.id;
-
-          // Create stations with cover images
-          for (const station of guide.stations) {
-            let coverImageKey: string | null = null;
-            let coverCredit: StationCoverCredit | null = null;
-
-            try {
-              const imageResult = await downloadStockImage(
-                station.coverImage.searchQuery,
-                station.coverImage.provider
-              );
-
-              const optimized = await optimizeImageToWebP(
-                imageResult.buffer,
-                1200,
-                630,
-                80
-              );
-
-              // בדיקה אם תמונה עם אותו hash כבר קיימת ב-R2
-              const contentHash = computeContentHash(optimized);
-              const cached = getCachedContentHash(contentHash);
-
-              if (cached) {
-                // תמונה קיימת - נשתמש במפתח הקיים
-                const exists = await imageExistsInR2(cached.objectKey);
-                if (exists) {
-                  coverImageKey = cached.objectKey;
-                  coverCredit = cached.credit;
-                }
-              }
-
-              if (!coverImageKey) {
-                const stationId = `station-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-                const objectKey = journeyStationCoverObjectKey(stationId);
-
-                const bucket = r2ImageBucketName();
-                if (bucket) {
-                  const s3 = getR2Client();
-                  await s3.send(
-                    new PutObjectCommand({
-                      Bucket: bucket,
-                      Key: objectKey,
-                      Body: optimized,
-                      ContentType: 'image/webp',
-                      CacheControl: 'public, max-age=31536000, immutable',
-                    })
-                  );
-                  coverImageKey = objectKey;
-                  coverCredit = imageResult.credit;
-
-                  // שמירה במטמון hash
-                  cacheContentHash(contentHash, objectKey, imageResult.credit);
-                }
-              }
-            } catch (imgErr) {
-              console.warn(
-                '[ai-generate] image download failed for station',
-                station.title,
-                imgErr
-              );
-            }
-
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const { data: stationRow, error: stationErr } = await (auth.supabase as any)
-              .from('journey_stations')
-              .insert({
-                course_id: course.id,
-                title: station.title,
-                description: station.description,
-                sort_order: station.sort_order,
-                cover_image_key: coverImageKey,
-                cover_image_credit: coverCredit ? JSON.stringify(coverCredit) : null,
-                is_published: true,
-              })
-              .select('id')
-              .single();
-
-            if (stationErr || !stationRow) {
-              send({
-                phase: 'error',
-                message: stationErr?.message ?? 'שגיאה ביצירת תחנה',
-              });
-              return;
-            }
-
-            for (const lesson of station.lessons) {
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              await (auth.supabase as any).from('lessons').insert({
-                course_id: course.id,
-                station_id: stationRow.id,
-                title: lesson.title,
-                description: lesson.description,
-                lesson_type: lesson.lesson_type,
-                text_content: lesson.text_content,
-                tasks: lesson.tasks,
-                habits: lesson.habits,
-                sort_order: lesson.sort_order,
-                duration_minutes: lesson.duration_minutes,
-                is_published: true,
-              });
-            }
-          }
-
-          send({ phase: 'syncing_rag', message: 'מסנכרן לידע אלמוג…' });
-          try {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const { data: full } = await (auth.supabase as any)
-              .from('courses')
-              .select('*, lessons(*)')
-              .eq('id', course.id)
-              .single();
-            if (full) {
-              await syncGuideToAlmogKnowledge({
-                supabase: auth.supabase,
-                guide: {
-                  id: full.id,
-                  title: full.title,
-                  description: full.description,
-                  is_premium: full.is_premium,
-                  lessons: full.lessons ?? [],
-                },
-                createdBy: auth.user.id,
-              });
-            }
-          } catch (syncErr) {
-            console.warn('[guides/ai-generate] rag_sync', syncErr);
-          }
-        }
-
-        send({
-          phase: 'done',
-          provider,
-          model,
-          guide: { title: parsed.data.title || guide.title, description: guide.description, lessons },
-          guide_id: savedGuideId,
-        });
+        await generateGuide(parsed.data, auth.supabase, auth.user.id, send);
       } catch (err) {
         console.error('[guides/ai-generate] failed', err);
         send({ phase: 'error', message: aiErrorHebrew(err) });

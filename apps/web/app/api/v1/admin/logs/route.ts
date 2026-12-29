@@ -30,18 +30,25 @@ async function guard(request: Request) {
   return rl.ok ? null : rateLimitResponse(rl);
 }
 
+/** The feed's range and page cursor from the address, or null when they are not valid. */
+function feedQuery(params: URLSearchParams) {
+  const range = params.get('range') ?? '24h';
+  const before = params.get('before');
+  if (!isLogRange(range) || (before !== null && Number.isNaN(Date.parse(before)))) return null;
+  return { range, before: before ? new Date(before).toISOString() : undefined };
+}
+
 /** GET ?range=1h|24h|7d|30d → activity feed · GET ?view=errors → grouped errors. Always redacted. */
 export async function GET(request: Request) {
   const denied = await guard(request);
   if (denied) return denied;
-  const q = new URL(request.url).searchParams;
-  const range = q.get('range') ?? '24h';
-  const before = q.get('before');
-  if (!isLogRange(range) || (before !== null && Number.isNaN(Date.parse(before)))) return fail('טווח לא תקין', 400);
+  const params = new URL(request.url).searchParams;
+  const query = feedQuery(params);
+  if (!query) return fail('טווח לא תקין', 400);
   try {
     const db = createAdminClient();
-    if (q.get('view') === 'errors') return NextResponse.json({ issues: await listIssues(db) }, noStore);
-    return NextResponse.json(await buildFeed(db, range, before ? new Date(before).toISOString() : undefined), noStore);
+    if (params.get('view') === 'errors') return NextResponse.json({ issues: await listIssues(db) }, noStore);
+    return NextResponse.json(await buildFeed(db, query.range, query.before), noStore);
   } catch (e) {
     console.error('[admin/logs GET]', e instanceof Error ? e.message : e);
     return fail('טעינת היומן נכשלה', 500);

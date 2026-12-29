@@ -29,7 +29,9 @@ const lessonFeedbackSchema = z.object({
   summary: z.string().trim().max(1200).optional(),
 });
 
-function buildFallbackFeedback(payload: z.infer<typeof lessonFeedbackSchema>): string {
+type LessonEvent = z.infer<typeof lessonFeedbackSchema>;
+
+function buildFallbackFeedback(payload: LessonEvent): string {
   if (payload.interaction_type === 'quiz') {
     if ((payload.score ?? 0) >= 80) {
       return 'אהבתי את הדרך שבה שמרת פוקוס בחידון. רואים שאתה כבר תופס את העיקר, ועכשיו מספיק לחזק נקודה אחת קטנה כדי לעגן את זה סופית.';
@@ -52,6 +54,41 @@ function buildFallbackFeedback(payload: z.infer<typeof lessonFeedbackSchema>): s
 
 /** groqCompatFetch: low reasoning + token headroom, so the thinking never eats the whole answer budget */
 const openrouter = createAiProvider({ fetch: groqCompatFetch, timeoutMs: 20_000 });
+
+/** What happened in the lesson, as the message the model answers. */
+function describeEvent(payload: LessonEvent): string {
+  return [
+    `סוג אינטראקציה: ${payload.interaction_type}`,
+    payload.score !== undefined ? `ציון: ${payload.score}` : null,
+    payload.is_correct !== undefined ? `תשובה נכונה: ${payload.is_correct ? 'כן' : 'לא'}` : null,
+    payload.commitment_text ? `התחייבות שנבחרה: ${payload.commitment_text}` : null,
+    payload.summary ? `פירוט נוסף מהלקוח: ${payload.summary}` : null,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+type ModelAnswer = {
+  /** empty when the call failed or came back blank: the caller shows the canned text */
+  text: string;
+  usage?: { totalTokens?: number; promptTokens?: number; completionTokens?: number };
+};
+
+async function askModel(instructions: string, event: string): Promise<ModelAnswer> {
+  try {
+    const out = await generateText({
+      model: openrouter.chat(MODEL_DEFAULTS.cheapCard.slug),
+      temperature: 0.72,
+      maxOutputTokens: 180,
+      instructions,
+      messages: [{ role: 'user', content: event }],
+    });
+    return { text: (out.text ?? '').trim(), usage: out.usage };
+  } catch (e) {
+    console.warn('[lesson-feedback] model call failed, canned text used', { error: e instanceof Error ? e.name : 'unknown' });
+    return { text: '' };
+  }
+}
 
 export async function POST(request: Request) {
   try {
@@ -92,15 +129,7 @@ export async function POST(request: Request) {
       .filter(Boolean)
       .join('\n\n');
 
-    const userEventText = [
-      `סוג אינטראקציה: ${payload.interaction_type}`,
-      payload.score !== undefined ? `ציון: ${payload.score}` : null,
-      payload.is_correct !== undefined ? `תשובה נכונה: ${payload.is_correct ? 'כן' : 'לא'}` : null,
-      payload.commitment_text ? `התחייבות שנבחרה: ${payload.commitment_text}` : null,
-      payload.summary ? `פירוט נוסף מהלקוח: ${payload.summary}` : null,
-    ]
-      .filter(Boolean)
-      .join('\n');
+    const userEventText = describeEvent(payload);
 
     await insertAiInteraction(supabase, {
       user_id: user.id,
@@ -115,31 +144,9 @@ export async function POST(request: Request) {
       },
     });
 
-    let assistantReply = '';
-    let usage:
-      | { totalTokens?: number; promptTokens?: number; completionTokens?: number }
-      | undefined;
-    let fallbackUsed = false;
-
-    try {
-      const out = await generateText({
-        model: openrouter.chat(MODEL_DEFAULTS.cheapCard.slug),
-        temperature: 0.72,
-        maxOutputTokens: 180,
-        instructions: systemPrompt,
-        messages: [{ role: 'user', content: userEventText }],
-      });
-      assistantReply = (out.text ?? '').trim();
-      usage = out.usage;
-    } catch (e) {
-      console.warn('[lesson-feedback] model call failed, canned text used', { error: e instanceof Error ? e.name : 'unknown' });
-      fallbackUsed = true;
-    }
-
-    if (!assistantReply) {
-      fallbackUsed = true;
-      assistantReply = buildFallbackFeedback(payload);
-    }
+    const answer = await askModel(systemPrompt, userEventText);
+    const assistantReply = answer.text || buildFallbackFeedback(payload);
+    const { usage } = answer;
 
     await insertAiInteraction(supabase, {
       user_id: user.id,
@@ -154,7 +161,7 @@ export async function POST(request: Request) {
         interaction_type: payload.interaction_type,
         input_tokens: usage?.promptTokens,
         output_tokens: usage?.completionTokens,
-        fallback_used: fallbackUsed,
+        fallback_used: !answer.text,
       },
     });
 

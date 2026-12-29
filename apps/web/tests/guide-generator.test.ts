@@ -5,7 +5,7 @@ import { POST } from '@/app/api/v1/admin/guides/ai-generate/route';
 import { PATCH } from '@/app/api/v1/admin/guides/[id]/route';
 
 const llm = vi.hoisted(() => ({ create: vi.fn() }));
-const db = vi.hoisted(() => ({ update: vi.fn() }));
+const db = vi.hoisted(() => ({ update: vi.fn(), insert: vi.fn(), failOn: null as string | null }));
 vi.mock('@/lib/module-api/agent/lib-ai-client', () => ({
   AI_MODELS: { empathy: 'm', background_groq_strong: 'g' },
   openrouter: { chat: { completions: { create: llm.create } } },
@@ -16,7 +16,13 @@ vi.mock('@/lib/api/require-ops-api-admin', () => ({
     ok: true,
     user: { id: 'u' },
     supabase: {
-      from: () => ({
+      from: (table: string) => ({
+        insert: (row: unknown) => {
+          db.insert(table, row);
+          const result = db.failOn === table ? { data: null, error: { message: 'db down' } } : { data: { id: `${table}-id` }, error: null };
+          return { select: () => ({ single: async () => result }) };
+        },
+        select: () => ({ eq: () => ({ single: async () => ({ data: null }) }) }),
         update: (patch: unknown) => {
           db.update(patch);
           return { eq: () => ({ select: () => ({ single: async () => ({ data: { id: 'g', is_published: false }, error: null }) }) }) };
@@ -59,14 +65,16 @@ describe('guide generator output', () => {
 
 describe('POST guides/ai-generate stream', () => {
   const answer = (content: unknown) => ({ choices: [{ message: { content: typeof content === 'string' ? content : JSON.stringify(content) } }] });
-  const run = async () => {
+  const run = async (save = false) => {
     const res = await POST(
-      new Request('http://localhost/x', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sourceText: 'טקסט '.repeat(20), save: false }) })
+      new Request('http://localhost/x', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sourceText: 'טקסט '.repeat(20), save }) })
     );
     return (await res.text()).trim().split('\n').map((l) => JSON.parse(l) as Record<string, never>);
   };
   beforeEach(() => {
     llm.create.mockReset();
+    db.insert.mockReset();
+    db.failOn = null;
     vi.stubEnv('OPENROUTER_API_KEY', 'k');
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
@@ -84,6 +92,21 @@ describe('POST guides/ai-generate stream', () => {
   it('delivers a Hebrew error for a broken answer', async () => {
     llm.create.mockResolvedValue(answer('סליחה'));
     expect((await run()).at(-1)).toMatchObject({ phase: 'error', message: expect.stringContaining('לא תקינה') });
+  });
+  it('saves a draft guide with its stations and lessons, also without cover photos', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    llm.create.mockResolvedValue(answer(model));
+    const events = await run(true);
+    expect(events.map((e) => e.phase)).toEqual(['analyzing', 'generating', 'saving', 'syncing_rag', 'done']);
+    expect(events.at(-1)).toMatchObject({ guide_id: 'courses-id' });
+    expect(db.insert.mock.calls.map((c) => c[0]).sort()).toEqual(['courses', 'journey_stations', 'journey_stations', 'lessons', 'lessons', 'lessons']);
+    expect(db.insert).toHaveBeenCalledWith('courses', expect.objectContaining({ is_published: false, created_by: 'u' }));
+  });
+  it('ends with an error when a station was not saved', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    db.failOn = 'journey_stations';
+    llm.create.mockResolvedValue(answer(model));
+    expect((await run(true)).at(-1)).toMatchObject({ phase: 'error', message: 'db down' });
   });
   it('retries once when Arabic slipped in', async () => {
     llm.create.mockResolvedValueOnce(answer({ ...model, title: 'שינה ظاهر' })).mockResolvedValueOnce(answer(model));

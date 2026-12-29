@@ -334,7 +334,7 @@ const LoginFormContent = () => { // skipcq: JS-R1005
             {passkeySupported ? (
               <Button
                 variant="secondary"
-                onClick={() => void handlePasskey()}
+                onClick={() => handlePasskey()}
                 aria-label="כניסה עם Face ID או טביעת אצבע"
                 loading={passkeyBusy}
                 type="button"

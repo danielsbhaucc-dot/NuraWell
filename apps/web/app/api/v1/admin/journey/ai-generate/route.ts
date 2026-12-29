@@ -134,44 +134,41 @@ function pickJsonObject(text: string): string {
 /** All model calls together stay under the 120s limit, so the admin gets an answer and not a gateway page. */
 const LLM_BUDGET_MS = 110_000;
 
+type ChatMessages = Parameters<typeof openrouter.chat.completions.create>[0]['messages'];
+
+/** One model's answer as a blueprint; null when the call failed or the answer cannot be used. */
+async function askForBlueprint(
+  provider: 'openrouter' | 'groq',
+  messages: ChatMessages,
+  timeout: number
+): Promise<JourneyBlueprint | null> {
+  const main = provider === 'openrouter';
+  try {
+    const completion = await (main ? openrouter : groq).chat.completions.create({
+      model: main ? AI_MODELS.critical : AI_MODELS.background_groq_strong,
+      temperature: 0.6,
+      max_tokens: 16000, // reasoning models spend part of the budget thinking — headroom avoids truncated JSON
+      response_format: { type: 'json_object' },
+      messages,
+    }, { timeout, maxRetries: 0 });
+    return coerceBlueprint(JSON.parse(pickJsonObject(completion.choices[0]?.message?.content ?? '{}')));
+  } catch (error) {
+    console.error(`[journey/ai-generate] ${provider} failed`, error);
+    return null;
+  }
+}
+
 async function generateBlueprint(userPrompt: string, timeLeft: () => number): Promise<JourneyBlueprint | null> {
-  const messages = [
-    { role: 'system' as const, content: SYSTEM_PROMPT },
-    { role: 'user' as const, content: userPrompt },
+  const messages: ChatMessages = [
+    { role: 'system', content: SYSTEM_PROMPT },
+    { role: 'user', content: userPrompt },
   ];
-
   if (process.env.OPENROUTER_API_KEY?.trim()) {
-    try {
-      const completion = await openrouter.chat.completions.create({
-        model: AI_MODELS.critical,
-        temperature: 0.6,
-        max_tokens: 16000, // reasoning models spend part of the budget thinking — headroom avoids truncated JSON
-        response_format: { type: 'json_object' },
-        messages,
-      }, { timeout: timeLeft(), maxRetries: 0 });
-      const bp = coerceBlueprint(JSON.parse(pickJsonObject(completion.choices[0]?.message?.content ?? '{}')));
-      if (bp) return bp;
-    } catch (error) {
-      console.error('[journey/ai-generate] openrouter failed', error);
-    }
+    const blueprint = await askForBlueprint('openrouter', messages, timeLeft());
+    if (blueprint) return blueprint;
   }
-
-  if (isGroqLaneAvailable() && timeLeft() > 10_000) {
-    try {
-      const completion = await groq.chat.completions.create({
-        model: AI_MODELS.background_groq_strong,
-        temperature: 0.6,
-        max_tokens: 16000, // reasoning models spend part of the budget thinking — headroom avoids truncated JSON
-        response_format: { type: 'json_object' },
-        messages,
-      }, { timeout: timeLeft(), maxRetries: 0 });
-      return coerceBlueprint(JSON.parse(pickJsonObject(completion.choices[0]?.message?.content ?? '{}')));
-    } catch (error) {
-      console.error('[journey/ai-generate] groq failed', error);
-    }
-  }
-
-  return null;
+  if (!isGroqLaneAvailable() || timeLeft() <= 10_000) return null;
+  return askForBlueprint('groq', messages, timeLeft());
 }
 
 /** כתיבת המסע כטיוטה: תחנות + צעדים (is_published=false). */
@@ -253,6 +250,40 @@ async function persistBlueprint(blueprint: JourneyBlueprint): Promise<{
   return { stationIds, stepIds, failed };
 }
 
+/** What the admin asked for, with the requested size, as one message for the model. */
+function journeyRequest({ prompt, stations, stepsPerStation }: z.infer<typeof bodySchema>): string {
+  return [
+    prompt,
+    stations ? `מספר תחנות מבוקש: ${stations}` : null,
+    stepsPerStation ? `מספר צעדים לכל תחנה: ${stepsPerStation}` : null,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+async function saveAndRespond(blueprint: JourneyBlueprint): Promise<NextResponse> {
+  try {
+    const { stationIds, stepIds, failed } = await persistBlueprint(blueprint);
+    if (stepIds.length === 0) {
+      return NextResponse.json(
+        { blueprint, persisted: false, error: 'המסע נוצר, אבל לא הצלחנו לשמור אותו. אפשר לנסות שוב.' },
+        { status: 500 }
+      );
+    }
+    return NextResponse.json({
+      blueprint,
+      persisted: true,
+      created: { stations: stationIds.length, steps: stepIds.length },
+      failed,
+      station_ids: stationIds,
+      step_ids: stepIds,
+    });
+  } catch (error) {
+    console.error('[journey/ai-generate] persist failed', error);
+    return NextResponse.json({ blueprint, persisted: false, error: 'המסע נוצר, אבל לא הצלחנו לשמור אותו. אפשר לנסות שוב.' }, { status: 500 });
+  }
+}
+
 export async function POST(request: Request) {
   const auth = await requireOpsApiAdmin(request);
   if (!auth.ok) return auth.response;
@@ -274,14 +305,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { prompt, stations, stepsPerStation, persist } = parsed.data;
-  const fullPrompt = [
-    prompt,
-    stations ? `מספר תחנות מבוקש: ${stations}` : null,
-    stepsPerStation ? `מספר צעדים לכל תחנה: ${stepsPerStation}` : null,
-  ]
-    .filter(Boolean)
-    .join('\n');
+  const fullPrompt = journeyRequest(parsed.data);
 
   const startedAt = Date.now();
   const timeLeft = () => LLM_BUDGET_MS - (Date.now() - startedAt);
@@ -302,28 +326,8 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!persist) {
+  if (!parsed.data.persist) {
     return NextResponse.json({ blueprint, persisted: false });
   }
-
-  try {
-    const { stationIds, stepIds, failed } = await persistBlueprint(blueprint);
-    if (stepIds.length === 0) {
-      return NextResponse.json(
-        { blueprint, persisted: false, error: 'המסע נוצר, אבל לא הצלחנו לשמור אותו. אפשר לנסות שוב.' },
-        { status: 500 }
-      );
-    }
-    return NextResponse.json({
-      blueprint,
-      persisted: true,
-      created: { stations: stationIds.length, steps: stepIds.length },
-      failed,
-      station_ids: stationIds,
-      step_ids: stepIds,
-    });
-  } catch (error) {
-    console.error('[journey/ai-generate] persist failed', error);
-    return NextResponse.json({ blueprint, persisted: false, error: 'המסע נוצר, אבל לא הצלחנו לשמור אותו. אפשר לנסות שוב.' }, { status: 500 });
-  }
+  return saveAndRespond(blueprint);
 }

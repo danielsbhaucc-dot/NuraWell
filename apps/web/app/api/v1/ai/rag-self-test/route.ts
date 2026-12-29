@@ -14,6 +14,24 @@ const bodySchema = z.object({
   write: z.boolean().optional(),
 });
 
+const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
+
+/** The optional extra lock: a 403 when RAG_SELF_TEST_SECRET is set and the header does not match it. */
+function secretDenied(request: Request): Response | null {
+  const expectedSecret = process.env.RAG_SELF_TEST_SECRET?.trim();
+  if (!expectedSecret) return null;
+  const secret = request.headers.get('x-rag-self-test-secret');
+  if (secret && timingSafeEqualStr(secret, expectedSecret)) return null;
+  return new Response(
+    JSON.stringify({
+      error: secret ? 'קוד הבדיקה לא נכון' : 'נדרש קוד בדיקה',
+      code: 'secret_required',
+      hint: 'הקוד מוגדר בשרת במשתנה RAG_SELF_TEST_SECRET.',
+    }),
+    { status: 403, headers: JSON_HEADERS }
+  );
+}
+
 /**
  * בדיקת מסלול RAG: חילוץ, מועמדים לאיחוד, שליפה סמנטית — ובחירה לכתיבה.
  * Admin guard, like /rag-debug/status (an unmapped path, so IAM asks for owner.actions).
@@ -23,23 +41,8 @@ export async function POST(request: Request) {
   const auth = await requireApiAdmin(request);
   if (!auth.ok) return auth.response;
 
-  const expectedSecret = process.env.RAG_SELF_TEST_SECRET?.trim();
-  if (expectedSecret) {
-    const secret = request.headers.get('x-rag-self-test-secret');
-    if (!secret || !timingSafeEqualStr(secret, expectedSecret)) {
-      return new Response(
-        JSON.stringify({
-          error: secret ? 'קוד הבדיקה לא נכון' : 'נדרש קוד בדיקה',
-          code: 'secret_required',
-          hint: 'הקוד מוגדר בשרת במשתנה RAG_SELF_TEST_SECRET.',
-        }),
-        {
-          status: 403,
-          headers: { 'Content-Type': 'application/json; charset=utf-8' },
-        }
-      );
-    }
-  }
+  const denied = secretDenied(request);
+  if (denied) return denied;
 
   const rawBody = await readJsonBody(request);
   if (!rawBody.ok) return rawBody.response;
@@ -48,7 +51,7 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return new Response(JSON.stringify({ error: 'Invalid body', details: parsed.error.flatten() }), {
       status: 400,
-      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      headers: JSON_HEADERS,
     });
   }
 
@@ -81,6 +84,6 @@ export async function POST(request: Request) {
       ingest_result,
       wrote_to_upstash: Boolean(ingest_result?.upserts.length),
     }),
-    { headers: { 'Content-Type': 'application/json; charset=utf-8' } }
+    { headers: JSON_HEADERS }
   );
 }
