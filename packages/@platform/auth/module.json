@@ -2,7 +2,7 @@
   "$schema": "../../../modules/module.schema.json",
   "id": "auth",
   "package": "@platform/auth",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "distribution": "shareable",
   "category": "platform",
   "toggleable": false,
@@ -24,7 +24,8 @@
     "server-verified-user"
   ],
   "tests": [
-    "apps/web/tests/platform-packages.test.ts"
+    "apps/web/tests/platform-packages.test.ts",
+    "apps/web/tests/auth-connection.test.ts"
   ],
   "dataPolicy": "המשתמשים נשמרים במערכת ההתחברות של המוצר המתקין, על השרתים שלו.",
   "store": {
@@ -42,7 +43,8 @@
       "זיהוי משתמש שאומת מול השרת, לא לפי עוגייה בלבד",
       "בדיקת חברות במוצר",
       "סגירה בכל שגיאה",
-      "מתאם לבדיקות בלי שרת"
+      "מתאם לבדיקות בלי שרת",
+      "ממשק אחיד לחיבור הכניסה: סיסמה, שינוי ואיפוס סיסמה, מחיקת חשבון ובדיקת תוקף. רק ההגדרה, בלי מימוש"
     ],
     "dataTouched": [
       "מזהה משתמש ומייל מהתחברות קיימת",

@@ -79,3 +79,7 @@ export function memoryAuthAdapter(user: AuthUser | null, memberships: { userId: 
     isMember: async (u, p) => memberships.some((m) => m.userId === u && m.productId === p),
   };
 }
+
+export type {
+  AccountDeletion, AuthConnection, AuthConnectionText, ConnectionSession, ConnectionTypes, CredentialsOwner, PasswordReset,
+} from './connection';
