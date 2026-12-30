@@ -7972,8 +7972,14 @@ html:has(main.lr-page), html:has(main.lr-page) body { background-color: #071210;
     border-top: 1px solid rgba(240, 246, 244, 0.5);
     border-radius: 28px 28px 0 0;
     box-shadow: 0 -14px 36px -18px rgba(2, 30, 38, 0.55);
-    & .input-field { background: #dfeaec; border-color: #7f9da5; }
-    & .input-field:focus { border-color: var(--color-primary-700); box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.22); }
+    /* a tinted well, a step deeper than the sheet: a lighter field reads as white here */
+    --login-field: #b9d5ce; --login-well: inset 0 2px 5px -2px rgba(2, 46, 42, 0.38);
+    & .input-field { background: var(--login-field); border-color: #4a7770; box-shadow: var(--login-well); }
+    & .input-field::placeholder { color: #36554f; }
+    & .input-field:focus { border-color: var(--color-primary-700); box-shadow: var(--login-well), 0 0 0 3px rgba(4, 120, 87, 0.28); }
+    /* a saved email or password: the browser paints its own pale colour, and only an inner shadow covers it */
+    & .input-field:autofill { box-shadow: var(--login-well), inset 0 0 0 5rem var(--login-field); -webkit-text-fill-color: var(--color-ink); caret-color: var(--color-ink); }
+    & .input-field:autofill:focus { box-shadow: var(--login-well), inset 0 0 0 5rem var(--login-field), 0 0 0 3px rgba(4, 120, 87, 0.28); }
   }
   .login-form { width: 100%; max-width: 27rem; margin-inline: auto; }
   .login-or { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; font-size: 0.875rem; color: var(--color-ink-soft); }
