@@ -5,21 +5,37 @@ import { readClaims, readQueries, type Ask, type LessonDraft, type Source, type 
 import { autoLesson, checkStage, readOfficialPage, researchStage, writeStage } from '@/lib/journey/content-produce';
 import { contentDraftBody } from '@/lib/journey/content-draft-body';
 import { CONTENT_STANDARD } from '@/lib/journey/content-standard';
+import { LESSON_AVOID, LESSON_TEXT_AVOID } from '@/lib/journey/lesson-avoid';
 import { buildStepImportPlan } from '@/lib/journey/step-import';
 import { permissionFor } from '@/lib/platform/route-permissions';
 
 const now = () => new Date('2026-12-29');
 const article = (id: string, author: string, type: string, abstract: string) => `<PubmedArticle><MedlineCitation><PMID Version="1">${id}</PMID><Article><Journal><JournalIssue><PubDate><Year>2020</Year></PubDate></JournalIssue></Journal><ArticleTitle>Study ${id}</ArticleTitle><Abstract><AbstractText>${abstract}</AbstractText></Abstract><AuthorList><Author><LastName>${author}</LastName></Author></AuthorList><PublicationTypeList><PublicationType UI="1">${type}</PublicationType></PublicationTypeList></Article></MedlineCitation></PubmedArticle>`;
-const XML = `<PubmedArticleSet>${article('1', 'Levi', 'Meta-Analysis', 'Walking after a meal lowered glucose in adults.')}${article('2', 'Cohen', 'Randomized Controlled Trial', 'Short walks were easy to keep for ten weeks.')}</PubmedArticleSet>`;
+const XML = `<PubmedArticleSet>${article('1', 'Levi', 'Meta-Analysis', 'Walking after a meal lifted mood in adults.')}${article('2', 'Cohen', 'Randomized Controlled Trial', 'Short walks were easy to keep for ten weeks.')}</PubmedArticleSet>`;
 const library = (ids = ['1', '2']) => vi.fn(async (url: string) => new Response(url.includes('esearch') ? JSON.stringify({ esearchresult: { idlist: ids } }) : XML));
 const asFetch = (f: unknown) => f as typeof fetch;
 
 const claim = (text: string, sourceId: string, quote: string, strength = 'moderate', caveat = 'נבדקו מבוגרים', use = 'why') => ({ use, text, strength, caveat, evidence: [{ sourceId, quote }] });
-const good = [claim('הליכה אחרי ארוחה הורידה סוכר בדם', 'pmid-1', 'Walking after a meal lowered glucose'), claim('הליכות קצרות היו קלות להתמדה', 'pmid-2', 'Short walks were easy to keep', 'strong', undefined, 'how')];
+const good = [claim('הליכה אחרי ארוחה שיפרה את מצב הרוח', 'pmid-1', 'Walking after a meal lifted mood'), claim('הליכות קצרות היו קלות להתמדה', 'pmid-2', 'Short walks were easy to keep', 'strong', undefined, 'how')];
 const researcher = (claims: unknown[], queries: unknown = { queries: ['walking after meals'] }): Ask => async (_r, p) => JSON.stringify(p.system.startsWith('You help') ? queries : { claims, askFirst: ['סוכרת'] });
 /** A scripted fact checker that says "none" for every cited sentence it was given. */
 const checkedAll = (answer: string, user: string) => (answer.startsWith('{"ok"') ? JSON.stringify({ checked: (JSON.parse(user) as { sentences: Array<{ where: string; claims?: string[] }> }).sentences.filter((s) => s.claims?.length).map(({ where }) => ({ where, gap: 'none' })), ...JSON.parse(answer) }) : answer);
 const topic = { title: 'הליכה אחרי ארוחה', habitKey: 'walk' };
+
+describe('no blood sugar in a lesson', () => {
+  it.each(['הליכה מורידה את רמות הסוכר', 'פחות סוכר בדם אחרי האוכל', 'העלייה בסוכר קטנה יותר', 'מונע קפיצות סוכר', 'הסוכר קופץ אחרי הארוחה', 'האינסולין עולה', 'lower glucose response', 'Glycaemic control'])('stops: %s', (t) => expect(LESSON_AVOID.find(t)).toBeTruthy());
+  it.each(['יש לכם סוכרת? שאלו רופא לפני שמתחילים', 'אם אתם נוטלים אינסולין או תרופות להורדת סוכר בדם, דברו עם הרופא', 'כוס תה בלי סוכר', 'שתי כפיות סוכר בקפה', 'יוצאים לעשר דקות אחרי ארוחת הערב'])('allows: %s', (t) => expect(LESSON_AVOID.find(t)).toBeNull());
+  it.each(['הליכה יכולה לתרום לבריאות הלב', 'זה מחזק את הלב', 'טוב לבריאות', 'עשר דקות ביום יכולות להועיל לבריאות', 'מוריד לחץ דם', 'העלייה בסוכר קטנה יותר'])('a lesson never says: %s', (t) => expect(LESSON_TEXT_AVOID.find(t)).toBeTruthy());
+  it.each(['שימו לב למסלול', 'מי שיש לו מחלת לב או לחץ דם גבוה שואל רופא קודם', 'עשר דקות לעצמכם, בלי מסך', 'אנחנו בעד הרגלים קטנים, מכל הלב'])('a lesson may say: %s', (t) => expect(LESSON_TEXT_AVOID.find(t)).toBeNull());
+  it('a topic whose only benefit is blood sugar ends at the research, and the researcher is told to look for another', async () => {
+    const seen: string[] = [];
+    const sugar = [claim('הליכה הורידה סוכר בדם', 'pmid-1', 'Walking after a meal lifted mood'), good[1]];
+    const ask: Ask = async (r, p) => { seen.push(p.system); return researcher(sugar)(r, p); };
+    expect(await researchStage(topic, { ask, fetch: asFetch(library()), now, pause: async () => {} })).toMatchObject({ status: 'held', dropped: ['הליכה הורידה סוכר בדם'] });
+    expect(seen[0]).toContain('blood sugar');
+    expect(seen.at(-1)).toContain('סוכר בדם');
+  });
+});
 
 describe('research', () => {
   it('from a topic to a card that holds only what was really read', async () => {
@@ -44,7 +60,7 @@ describe('research', () => {
     ['one source is not enough', researcher([good[0]]), library()],
     ['nothing but invented quotes', researcher([claim('מומצא', 'pmid-9', 'This was never written anywhere')]), library()],
     ['nothing on how to do it', researcher(good.map((c) => ({ ...c, use: 'why' }))), library()],
-    ['claims that are not in Hebrew', researcher(good.map((c) => ({ ...c, text: 'Walking lowers glucose' }))), library()],
+    ['claims that are not in Hebrew', researcher(good.map((c) => ({ ...c, text: 'Walking lifts mood' }))), library()],
     ['no studies found', researcher(good), library([])],
     ['a researcher that does not answer', (async () => 'sorry') as Ask, library()],
   ])('held: %s', async (_n, ask, f) => {
@@ -52,9 +68,9 @@ describe('research', () => {
   });
   it('reads the studies that are about the habit, not the first ones found', async () => {
     const many = Array.from({ length: 12 }, (_, i) => String(i + 1));
-    const xml = `<PubmedArticleSet>${many.map((id) => article(id, `A${id}`, 'Meta-Analysis', id === '11' ? 'Walking after a meal lowered glucose in adults.' : id === '12' ? 'Short walks were easy to keep for ten weeks.' : 'Something else entirely.')).join('')}</PubmedArticleSet>`;
+    const xml = `<PubmedArticleSet>${many.map((id) => article(id, `A${id}`, 'Meta-Analysis', id === '11' ? 'Walking after a meal lifted mood in adults.' : id === '12' ? 'Short walks were easy to keep for ten weeks.' : 'Something else entirely.')).join('')}</PubmedArticleSet>`;
     const f = async (url: string) => new Response(url.includes('esearch') ? JSON.stringify({ esearchresult: { idlist: many } }) : xml);
-    const base = researcher([{ ...good[0], evidence: [{ sourceId: 'pmid-11', quote: 'Walking after a meal lowered glucose' }] }, { ...good[1], evidence: [{ sourceId: 'pmid-12', quote: 'Short walks were easy to keep' }] }]);
+    const base = researcher([{ ...good[0], evidence: [{ sourceId: 'pmid-11', quote: 'Walking after a meal lifted mood' }] }, { ...good[1], evidence: [{ sourceId: 'pmid-12', quote: 'Short walks were easy to keep' }] }]);
     const ask: Ask = async (r, p) => (p.system.startsWith('You choose') ? '{"ids":["pmid-11","pmid-12","pmid-99"]}' : base(r, p));
     const out = await researchStage(topic, { ask, fetch: asFetch(f), now, pause: async () => {} });
     expect(out).toMatchObject({ status: 'ready', calls: 3, card: { sources: [{ id: 'pmid-11' }, { id: 'pmid-12' }] } });
@@ -63,14 +79,14 @@ describe('research', () => {
     await expect(researchStage(topic, { ask: researcher(good), fetch: asFetch(async () => new Response('', { status: 500 })), now, pause: async () => {} })).rejects.toThrow('500');
   });
   it('a quote joined with "..." is checked part by part', () => {
-    const src = [{ id: 'a', design: 'review', text: 'Walking after a meal lowered glucose, and in one study also mood. Trials were short and small.' }] as Source[];
+    const src = [{ id: 'a', design: 'review', text: 'Walking after a meal lifted mood, and in one study also mood. Trials were short and small.' }] as Source[];
     const read = (quote: string) => readClaims(JSON.stringify({ claims: [claim('הליכה עוזרת', 'a', quote)] }), src)!;
-    expect(read('Walking after a meal lowered glucose ... Trials were short and small').claims[0]!.evidence.map((e) => e.quote)).toEqual(['Walking after a meal lowered glucose', 'Trials were short and small']);
-    expect(read('Walking after a meal lowered glucose ... and cured everyone for good').claims).toEqual([]);
+    expect(read('Walking after a meal lifted mood ... Trials were short and small').claims[0]!.evidence.map((e) => e.quote)).toEqual(['Walking after a meal lifted mood', 'Trials were short and small']);
+    expect(read('Walking after a meal lifted mood ... and cured everyone for good').claims).toEqual([]);
   });
   it('when a needed claim is thrown away, the researcher gets one more try with the reason', async () => {
     const seen: string[] = [];
-    const bad = [{ ...good[0], evidence: [{ sourceId: 'pmid-1', quote: 'Walking lowered glucose a great deal' }] }, good[1]];
+    const bad = [{ ...good[0], evidence: [{ sourceId: 'pmid-1', quote: 'Walking lifted mood a great deal' }] }, good[1]];
     const ask = (second: unknown[]): Ask => async (_r, p) => {
       if (p.system.startsWith('You help')) return '{"queries":["walking after meals"]}';
       seen.push(p.user);
@@ -79,7 +95,7 @@ describe('research', () => {
     const run = (second: unknown[]) => researchStage(topic, { ask: ask(second), fetch: asFetch(library()), now, pause: async () => {} });
     expect(await run(good)).toMatchObject({ status: 'ready', calls: 3 });
     expect(seen[0]).not.toContain('rejected');
-    expect(seen[1]).toContain('Walking lowered glucose a great deal');
+    expect(seen[1]).toContain('Walking lifted mood a great deal');
     expect(await run(bad)).toMatchObject({ status: 'held', calls: 3 });
     // a lost finding against the habit is asked for again, and a worse second answer does not replace a good first one
     const limit = (quote: string) => claim('לא ידוע מה קורה לאורך זמן', 'pmid-2', quote, 'weak', 'מחקר אחד', 'limits');
@@ -91,7 +107,7 @@ describe('research', () => {
   });
   it('search words are cleaned, and a claim without a caveat is dropped', () => {
     expect(readQueries('{"queries":["water[pt] OR (x)","מים",7,"water[pt] OR (x)"]}')).toEqual(['water pt OR x']);
-    const src = [{ id: 'a', design: 'trial', text: 'Walking after a meal lowered glucose' }] as Source[];
+    const src = [{ id: 'a', design: 'trial', text: 'Walking after a meal lifted mood' }] as Source[];
     expect(readClaims(JSON.stringify({ claims: [claim('בלי סייג', 'a', 'Walking after a meal', 'moderate', '')] }), src)).toMatchObject({ claims: [], dropped: ['בלי סייג'] });
   });
 });
@@ -128,7 +144,7 @@ describe('write', () => {
   it('from a topic to a verdict with no person: only a lesson that passed gets an import file, still unpublished', async () => {
     const run = (writing: Ask) => {
       const steps: string[] = [];
-      const facts = good.map((c, i) => ({ claim: `c${i + 1}`, text: i ? 'הליכות קצרות קל יותר להתמיד בהן.' : 'הליכה אחרי ארוחה יכולה למתן את הסוכר בדם.' }));
+      const facts = good.map((c, i) => ({ claim: `c${i + 1}`, text: i ? 'הליכות קצרות קל יותר להתמיד בהן.' : 'הליכה אחרי ארוחה יכולה לשפר את מצב הרוח.' }));
       const simple = structuredClone(lesson);
       for (const x of [...simple.body, ...simple.summary, ...simple.script, ...simple.quiz, ...simple.trueFalse]) x.claims = [];
       simple.body = [...facts.map((f) => ({ text: f.text, claims: [f.claim] })), { text: 'נועלים נעליים ויוצאים', claims: [] }, { text: 'חוזרים הביתה', claims: [] }];
@@ -138,8 +154,9 @@ describe('write', () => {
         if (role === 'researcher') return researcher(good)(role, p);
         if (role === 'writer') return JSON.stringify(asked.claims ? { facts } : simple);
         if (role === 'editor') return marks().replaceAll(lesson.body[0]!.text, simple.body[2]!.text);
+        if (role === 'auditor' && !p.user.includes('"draft"')) return JSON.stringify({ items: (JSON.parse(p.user) as { items: Array<{ id: string }> }).items.map(({ id }) => ({ id, findings: [] })) });
         if (role !== 'grounding' && role !== 'second') return writing(role, p);
-        if (asked.facts) return JSON.stringify({ facts: facts.map((_f, i) => ({ n: i + 1, studied: 'מבוגרים', says: 'פחות סוכר', ok: true, problem: '' })) });
+        if (asked.facts) return JSON.stringify({ facts: facts.map((_f, i) => ({ n: i + 1, studied: 'מבוגרים', says: 'מצב רוח טוב יותר', ok: true, problem: '' })) });
         return JSON.stringify({ rows: asked.texts!.map(({ where }) => ({ where, says: '', kind: 'none' })) });
       };
       return autoLesson(topic, { ask, fetch: asFetch(library()), now, pause: async () => {} }, { station: 'תנועה', maxFixes: 1, onStep: (s) => steps.push(s.step) }).then((out) => ({ out, steps }));
