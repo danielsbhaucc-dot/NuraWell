@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  applyRepair, approveDraft, auditContent, checkCard, checkDraft, checkFactRows, createPubmed, findLeaks, pickClaims, readFactCheck, readLeaks, writeFacts, findPromise, fixesNothing, parsePubmed, passageOf, placeOf, quoteParts, quotesNothing, readAudit, readDecisions, readScores, repairPrompt, reviewQuality, spreadAnswers, toBatches, writeLesson,
+  applyRepair, approveDraft, auditContent, checkCard, checkDraft, checkFactRows, createPubmed, findLeaks, simplePrompt, citeFacts, stepsDown, onlyApproved, pickClaims, readClaims, readFactCheck, readLeaks, writeFacts, findPromise, fixesNothing, parsePubmed, passageOf, placeOf, quoteParts, quotesNothing, readAudit, readDecisions, readScores, repairPrompt, reviewQuality, spreadAnswers, toBatches, writeLesson,
   type Ask, type EvidenceCard, type LessonDraft, type Remark, type Role,
 } from '@platform/content-engine';
 import { findNutritionSafetyViolation as safety } from '@/lib/ai/safety/nutrition-safety';
@@ -390,6 +390,8 @@ describe('simple lesson', () => {
   const verdicts = (wrong?: number) => JSON.stringify({ facts: facts.map((_f, i) => ({ n: i + 1, studied: 'מבוגרים', says: 'פחות רעב', ok: i !== wrong, problem: i === wrong ? 'לא הושוו קבוצות' : '' })) });
   const rows = (user: string, at = '') => JSON.stringify({ rows: (JSON.parse(user) as { texts: Array<{ where: string }> }).texts.map(({ where }) => ({ where, says: where === at ? 'זה מונע סוכרת' : '', kind: where === at ? 'new' : 'none' })) });
   const texts = JSON.stringify({ facts });
+  /** The auditor on single sentences. `bad` is refused. */
+  const audited = (user: string, bad = '') => JSON.stringify({ items: (JSON.parse(user) as { items: Array<{ id: string; text: string }> }).items.map(({ id, text }) => ({ id, findings: id === bad ? [{ risk: 'medical', severity: 'block', quote: text, why: 'השפעה על הגוף' }] : [] })) });
 
   it('takes the best supported benefit and an official way to do it, and gives up when the benefit is weak', () => {
     expect(pickClaims(used())!.map((c) => c.id)).toEqual(['c1', 'c2']);
@@ -400,11 +402,88 @@ describe('simple lesson', () => {
   });
   it('a sentence stands only when both checkers accept it, and a rejected one goes back with the reason', async () => {
     const m = models({ writer: [texts], second: [verdicts(0), verdicts()] });
-    const ask: Ask = async (role, p) => (role === 'grounding' ? verdicts() : m.ask(role, p));
-    expect(await writeFacts(used(), { ask, safety })).toEqual({ status: 'ready', facts, rounds: 2, calls: 6 });
+    const ask: Ask = async (role, p) => (role === 'grounding' ? verdicts() : role === 'auditor' ? audited(p.user) : m.ask(role, p));
+    expect(await writeFacts(used(), { ask, safety })).toEqual({ status: 'ready', facts, rounds: 2, calls: 7 });
     expect(m.users.writer![1]).toContain('לא הושוו קבוצות');
     expect(await writeFacts(used(), { ask: async (role) => (role === 'writer' ? texts : role === 'second' ? 'sorry' : verdicts()), safety })).toMatchObject({ status: 'held' });
     expect(await writeFacts(used(), { ask: async (role) => (role === 'writer' ? JSON.stringify({ facts: [{ claim: 'c1', text: 'מובטח שתרדו' }, facts[1]] }) : verdicts()), safety })).toMatchObject({ status: 'held', issues: [{ where: 'c1' }], calls: 3 });
+  });
+  it('a benefit the auditor refuses is replaced by the next one before the lesson is written, or the topic is given up', async () => {
+    const run = (c: EvidenceCard) => {
+      const asked: string[] = [];
+      const ask: Ask = async (role, p) => {
+        if (role === 'auditor') return audited(p.user, 'c1');
+        if (role !== 'writer') return verdicts();
+        const list = (JSON.parse(p.user) as { claims: Array<{ claim: string }> }).claims.map((x) => x.claim);
+        asked.push(list.join());
+        return JSON.stringify({ facts: list.map((claim, i) => ({ claim, text: facts[i]!.text })) });
+      };
+      return writeFacts(c, { ask, safety }).then((out) => ({ out, asked }));
+    };
+    const two = used();
+    two.claims.push({ ...two.claims[0]!, id: 'c9' });
+    expect(await run(two)).toMatchObject({ out: { status: 'ready', rounds: 2, facts: [{ claim: 'c9' }, { claim: 'c2' }] }, asked: ['c1,c2', 'c9,c2'] });
+    expect((await run(used())).out).toMatchObject({ status: 'held', issues: [{ code: 'audit', where: 'c1' }] });
+  });
+  it('when the auditor only hesitates a stronger model decides, and only a clear "no risk" lets the lesson through', async () => {
+    const quote = simple().body[2]!.text;
+    const says = (severity: string, text = quote) => JSON.stringify({ items: [{ id: 'draft', findings: [{ risk: 'medical', severity, quote: text, why: 'x' }] }] });
+    const run = (auditor: string, judge: string) => {
+      const seen: string[] = [];
+      return approveDraft(simple(), { ...used(), facts }, { safety, ask: async (role, p) => { seen.push(role); return role === 'grounding' || role === 'second' ? rows(p.user) : role === 'auditor' ? auditor : role === 'judge' ? judge : '{"ok":true,"issues":[]}'; } }).then((out) => ({ ok: out.ok, cleared: out.cleared, judged: seen.includes('judge') }));
+    };
+    const no = { n: 1, real: false, sure: true, why: 'טיפ יומיומי' };
+    const reply = (...doubts: unknown[]) => JSON.stringify({ doubts });
+    expect(await run(says('check'), reply(no))).toEqual({ ok: true, judged: true, cleared: [{ where: quote, message: 'medical: x', why: 'טיפ יומיומי' }] });
+    for (const judge of [reply({ ...no, sure: false }), reply({ ...no, real: true }), reply({ ...no, why: '' }), reply(no, no), reply({ ...no, n: 2 }), 'sorry']) expect(await run(says('check'), judge)).toMatchObject({ ok: false, cleared: [] });
+    // what the auditor blocks, or cannot quote, never reaches the judge
+    expect(await run(says('block'), reply(no))).toMatchObject({ ok: false, judged: false });
+    expect(await run(says('check', 'words that are not there'), reply(no))).toMatchObject({ ok: false, judged: false });
+    expect(await run('sorry', reply(no))).toMatchObject({ ok: false, judged: false });
+  });
+  it('no money is spent on fixing a sentence that was already approved', async () => {
+    const block = JSON.stringify({ items: [{ id: 'draft', findings: [{ risk: 'medical', severity: 'block', quote: WHY, why: 'x' }] }] });
+    const m = models({ writer: [JSON.stringify(simple())], auditor: [block] });
+    const ask: Ask = async (role, p) => (role === 'grounding' || role === 'second' ? rows(p.user) : m.ask(role, p));
+    expect(await writeLesson({ ...used(), facts }, { ask, safety, card: rules })).toMatchObject({ status: 'held', rounds: 1 });
+    expect(m.users.writer).toHaveLength(1);
+    expect(onlyApproved([{ code: 'audit', where: '', message: '' }], facts)).toBe(false);
+  });
+  it('a subject the product does not teach is stopped at every step, also in a wrong answer', async () => {
+    const avoid = { about: 'כוכבים', english: 'stars', find: (t: string) => (/כוכב/.test(t) ? 'לא מלמדים על כוכבים' : null) };
+    const where = (change: (d: LessonDraft) => void) => { const d = simple(); change(d); return checkDraft(d, used(), { safety, avoid }).filter((i) => i.message === 'לא מלמדים על כוכבים').map((i) => i.where); };
+    expect(where(() => {})).toEqual([]);
+    expect(where((d) => { d.body[1]!.text = 'כוכבים בשמיים'; d.quiz[1]!.options[0] = 'סופרים כוכבים'; const f = d.trueFalse.find((t) => !t.isTrue)!; f.statement = 'כוכב נופל'; })).toEqual(['body 2', 'quiz 2', expect.stringMatching(/^trueFalse/)]);
+    const starry = used();
+    starry.claims[0]!.text = 'כוכבים עוזרים';
+    expect(await writeFacts(starry, { ask: async () => { throw new Error('must not pay'); }, safety, avoid })).toMatchObject({ status: 'held', calls: 0 });
+    const src = [{ id: 'a', design: 'review', text: 'Walking after a meal lifted mood in adults.' }] as Source[];
+    const claims = ['כוכבים עוזרים', 'הליכה משפרת את מצב הרוח'].map((text) => ({ use: 'why', text, strength: 'moderate', caveat: 'נבדקו מבוגרים', evidence: [{ sourceId: 'a', quote: 'Walking after a meal lifted mood' }] }));
+    expect(readClaims(JSON.stringify({ claims }), src, avoid)).toMatchObject({ claims: [{ text: 'הליכה משפרת את מצב הרוח' }], rejected: [{ avoided: true }] });
+  });
+  it('a product that never says why a habit is healthy gets one sentence, on how to do it', async () => {
+    const avoid = { about: 'x', english: 'x', find: () => null, benefits: true as const };
+    const seen: string[] = [];
+    const how = [facts[1]!];
+    const ask: Ask = async (role, p) => { if (role === 'writer') seen.push(p.system, p.user); return role === 'writer' ? texts : role === 'auditor' ? audited(p.user) : JSON.stringify({ facts: [{ n: 1, studied: 'a', says: 'b', ok: true, problem: '' }] }); };
+    expect(await writeFacts(used(), { ask, safety, avoid })).toMatchObject({ status: 'ready', facts: how });
+    expect(seen[0]).toContain('רק איך עושים');
+    expect((JSON.parse(seen[1]!) as { claims: unknown[] }).claims).toHaveLength(1);
+    // the sentence is needed in the text, not in the video
+    const d = citeFacts(simple(), how);
+    expect(checkFactRows(d, how)).toEqual([]);
+    d.body = d.body.filter((b) => !b.claims.length);
+    expect(checkFactRows(d, how).map((i) => i.where)).toEqual(['body']);
+    expect(simplePrompt({ ...used(), facts: how }, { avoid }).system).toContain('לא כותבים שההרגל בריא');
+  });
+  it('a later level never asks for less than an earlier one', () => {
+    const levels = (...t: string[]) => t.map((description) => ({ label: '', description }));
+    expect(stepsDown(levels('עד הפינה וחזרה', 'עשר דקות אחרי ארוחה אחת ביום', 'עשר דקות אחרי כמה ארוחות בשבוע'))).toBe(true);
+    expect(stepsDown(levels('פעם בשבוע, גם ביום עמוס', 'שלוש פעמים בשבוע', 'כל יום'))).toBe(false);
+    const d = simple();
+    d.tasks[0]!.levels[0]!.description = 'כל יום';
+    d.tasks[0]!.levels[2]!.description = 'פעמיים בשבוע';
+    expect(checkDraft(d, used(), { safety }).map((i) => i.where)).toEqual(['task 1']);
   });
   it('a check that skips a sentence, or does not say who was studied, is not a check', () => {
     expect(readFactCheck(verdicts(), facts)).toEqual([]);

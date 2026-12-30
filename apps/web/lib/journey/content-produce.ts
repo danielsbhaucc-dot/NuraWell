@@ -9,6 +9,7 @@ import {
 } from '@platform/content-engine';
 import { findNutritionSafetyViolation } from '@/lib/module-api/agent/lib-ai-safety-nutrition-safety';
 import { CONTENT_STANDARD } from './content-standard';
+import { LESSON_AVOID, LESSON_TEXT_AVOID } from './lesson-avoid';
 import { OFFICIAL_HOSTS, toStepImport } from './engine-content';
 import { OFFICIAL_PAGES } from './official-pages';
 
@@ -35,7 +36,7 @@ export async function researchStage(topic: { title: string; habitKey: string }, 
   const known = { topic: topic.title, habitKey: topic.habitKey, claims: [], askFirst: [], sources: OFFICIAL_PAGES[topic.habitKey] ?? [] };
   const { sources: pages } = await refreshCard(known, { readStudies: async () => [], readPage: (url) => readOfficialPage(url, d), now: d.now?.() });
   const search = async (q: string) => [...await pubmed.search(q, { limit: 7, kind: 'reviews' }), ...await pubmed.search(q, { limit: 7, kind: 'trials' })];
-  const out = await researchTopic(topic, { ask: d.ask, search, readStudies: pubmed.read, pages, card: rules(d) });
+  const out = await researchTopic(topic, { ask: d.ask, search, readStudies: pubmed.read, pages, card: rules(d), avoid: LESSON_AVOID });
   return out.status === 'ready' ? { ...out, card: toStored(out.card) } : out;
 }
 
@@ -48,7 +49,7 @@ const freshCard = (card: StoredCard, d: ProduceDeps): Promise<EvidenceCard> => r
 
 /** One writer call and the free rules. Problems come back with the draft, before any reviewer is paid. */
 export async function writeStage(input: { card: StoredCard; kind: Kind; brief?: string; previous?: Previous }, d: ProduceDeps): Promise<DraftResult> {
-  return draftLesson(await freshCard(input.card, d), { ask: d.ask, safety: findNutritionSafetyViolation, card: rules(d), kind: input.kind, brief: input.brief, standard: CONTENT_STANDARD, previous: input.previous });
+  return draftLesson(await freshCard(input.card, d), { ask: d.ask, safety: findNutritionSafetyViolation, avoid: LESSON_TEXT_AVOID, card: rules(d), kind: input.kind, brief: input.brief, standard: CONTENT_STANDARD, previous: input.previous });
 }
 
 export type Checked = { status: 'ready' | 'held'; issues: Issue[]; importSource: string | null; calls: number; scores?: Score[]; /** Remarks the filter found to be wrong, for a person to see. */ cleared?: Cleared[] };
@@ -60,7 +61,7 @@ export type AutoLesson =
   | { status: 'rejected'; stage: 'research' | 'facts' | 'write'; draft: LessonDraft | null; issues: Issue[] };
 
 /** Topic in, verdict out, with no person in between. Only a draft that passed the whole gate gets an import file. */
-export async function autoLesson(topic: { title: string; habitKey: string }, deps: ProduceDeps, o: { station: string; maxFixes?: number; /** Go on from a run that stopped. Sources are read again, quotes are checked again. */ resume?: { card: StoredCard; draft: LessonDraft }; onStep?: (s: AutoStep) => void }): Promise<AutoLesson> {
+export async function autoLesson(topic: { title: string; habitKey: string }, deps: ProduceDeps, o: { station: string; maxFixes?: number; /** Go on from a run that stopped. Sources are read again, quotes are checked again. */ resume?: { card: StoredCard; draft?: LessonDraft }; onStep?: (s: AutoStep) => void }): Promise<AutoLesson> {
   let stopped = false;
   const d: ProduceDeps = { ...deps, ask: (role, p) => deps.ask(role, p).catch((e: unknown) => { stopped ||= e instanceof Error && e.message.includes('price ceiling'); throw e; }) };
   // said first and in plain words: a run that ran out of money is not the same as a lesson that is wrong
@@ -71,13 +72,13 @@ export async function autoLesson(topic: { title: string; habitKey: string }, dep
   const read = await freshCard(found.card, d);
   let facts = read.facts;
   if (!facts) {
-    const said = await writeFacts(read, { ask: d.ask, safety: findNutritionSafetyViolation });
+    const said = await writeFacts(read, { ask: d.ask, safety: findNutritionSafetyViolation, avoid: LESSON_TEXT_AVOID });
     o.onStep?.({ step: 'facts', out: said });
     if (said.status === 'held') return { status: 'rejected', stage: 'facts', draft: null, issues: why(said.issues) };
     facts = said.facts;
   }
   const card = { ...read, facts };
-  const out = await writeLesson(card, { ask: d.ask, safety: findNutritionSafetyViolation, card: rules(d), standard: CONTENT_STANDARD, maxFixes: o.maxFixes ?? 3, start: o.resume?.draft, onStep: o.onStep });
+  const out = await writeLesson(card, { ask: d.ask, safety: findNutritionSafetyViolation, avoid: LESSON_TEXT_AVOID, card: rules(d), standard: CONTENT_STANDARD, maxFixes: o.maxFixes ?? 3, start: o.resume?.draft, onStep: o.onStep });
   if (out.status === 'held') return { status: 'rejected', stage: 'write', draft: out.draft, issues: why(out.issues) };
   const stored = toStored(card);
   return { status: 'ready', draft: out.draft, card: stored, importSource: JSON.stringify({ lessons: [toStepImport(out.draft, stored, { station: o.station })] }) };
@@ -88,7 +89,7 @@ export async function checkStage(input: { card: StoredCard; draft: LessonDraft; 
   const card = await freshCard(input.card, d);
   const bad = checkCard(card, rules(d));
   if (bad.length) return { status: 'held', issues: bad, importSource: null, calls: 0 };
-  const out = await approveDraft(input.draft, card, { ask: d.ask, safety: findNutritionSafetyViolation, kind: input.kind, standard: CONTENT_STANDARD });
+  const out = await approveDraft(input.draft, card, { ask: d.ask, safety: findNutritionSafetyViolation, avoid: LESSON_TEXT_AVOID, kind: input.kind, standard: CONTENT_STANDARD });
   const importSource = out.ok && input.kind === 'lesson' && input.station ? JSON.stringify({ lessons: [toStepImport(input.draft, toStored(card), { station: input.station })] }) : null;
   return { status: out.ok ? 'ready' : 'held', issues: out.issues, importSource, calls: out.calls, scores: out.scores, cleared: out.cleared };
 }

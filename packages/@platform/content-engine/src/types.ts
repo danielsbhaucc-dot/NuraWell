@@ -75,3 +75,6 @@ export type Ask = (role: Role, prompt: { system: string; user: string }) => Prom
 
 /** Product rule that returns the name of a violation, or null (NuraWell: nutrition safety). */
 export type SafetyRule = (text: string) => string | null;
+
+/** A subject the product decided not to teach, whatever the sources say. It is left out from the search on, so nobody pays to write about it. */
+export type Avoid = { /** In the language of the lesson, for the prompts. */ about: string; /** In English, for the library search. */ english: string; /** The reason a text is refused, or null. */ find: SafetyRule; /** Lessons never say why the habit is healthy. The research still has to find a reason, so only habits with evidence are taught, but a lesson says only how to do it. */ benefits?: true };

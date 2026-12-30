@@ -2,7 +2,7 @@
   "$schema": "../../../modules/module.schema.json",
   "id": "content-engine",
   "package": "@platform/content-engine",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "distribution": "shareable",
   "category": "feature",
   "toggleable": true,
