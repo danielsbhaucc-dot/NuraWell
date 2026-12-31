@@ -21,23 +21,26 @@ import { MobileHeader } from '@/components/shared/MobileHeader';
 import { ProfilePageClient } from '@/components/profile/ProfilePageClient';
 import { internalConnectionText } from '@/lib/central/auth-connection-text';
 
-const link = internalConnectionText.account!;
+const link = internalConnectionText.account;
+if (!link) throw new Error('the internal connection has an outside account page');
 
 /** The open mobile menu. */
-async function openMenu(Header: typeof MobileHeader = MobileHeader): Promise<string> {
+const openMenu = async (): Promise<string> => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   const box = document.body.appendChild(document.createElement('div'));
   const root = createRoot(box);
-  await act(() => root.render(createElement(Header, { user: { id: 'u' } as ComponentProps<typeof MobileHeader>['user'], profileFullName: 'בדיקה' })));
-  await act(() => box.querySelector<HTMLButtonElement>('[aria-controls="mobile-main-menu"]')!.click());
+  await act(() => root.render(createElement(MobileHeader, { user: { id: 'u' } as ComponentProps<typeof MobileHeader>['user'], profileFullName: 'בדיקה' })));
+  const button = box.querySelector<HTMLButtonElement>('[aria-controls="mobile-main-menu"]');
+  if (!button) throw new Error('the menu button is missing');
+  await act(() => button.click());
   const html = document.body.innerHTML;
   await act(() => root.unmount());
   box.remove();
   return html;
-}
+};
 
-const profile = (Page: typeof ProfilePageClient = ProfilePageClient) =>
-  renderToStaticMarkup(createElement(Page, { profile: null, email: 'a@example.test', totalCompleted: 0, enrolledCount: 0, rhythm: { meal_times: [] }, planCard: null } as unknown as ComponentProps<typeof ProfilePageClient>));
+const profile = () =>
+  renderToStaticMarkup(createElement(ProfilePageClient, { profile: null, email: 'a@example.test', totalCompleted: 0, enrolledCount: 0, rhythm: { meal_times: [] }, planCard: null } as unknown as ComponentProps<typeof ProfilePageClient>));
 
 describe('outside account link', () => {
   afterEach(() => { account.now = undefined; });

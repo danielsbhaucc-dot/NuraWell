@@ -24,6 +24,25 @@ const menuItems = [
   { href: '/profile',    label: 'הפרופיל שלי',  icon: UserCircle, color: '#f59e0b' },
 ];
 
+/** The outside account page, when the sign-in connection has one. */
+const AccountLink = ({ onNavigate }: { onNavigate: () => void }) => {
+  const { account } = connectionText;
+  if (!account) return null;
+  return (
+    <a
+      href={account.href}
+      onClick={onNavigate}
+      className="flex items-center gap-3.5 border-t border-primary-950/10 px-5 py-4 transition-all hover:bg-ink-50 active:bg-ink-100 no-tap-highlight"
+    >
+      <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 bg-primary-50 border border-primary-100">
+        <ShoppingBag className="text-primary-800" />
+      </div>
+      <span className="font-bold text-ink-800 flex-1">{account.label}</span>
+      <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 text-ink-500" />
+    </a>
+  );
+};
+
 export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   /** Escape closes the menu (keyboard users) */
@@ -125,17 +144,7 @@ export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
                     <item.icon className="w-3.5 h-3.5 text-ink-500" />
                   </Link>
                 ))}
-                {connectionText.account && <a
-                  href={connectionText.account.href}
-                  onClick={() => setIsMenuOpen(false)}
-                  className="flex items-center gap-3.5 border-t border-primary-950/10 px-5 py-4 transition-all hover:bg-ink-50 active:bg-ink-100 no-tap-highlight"
-                >
-                  <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 bg-primary-50 border border-primary-100">
-                    <ShoppingBag className="text-primary-800" />
-                  </div>
-                  <span className="font-bold text-ink-800 flex-1">{connectionText.account.label}</span>
-                  <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 text-ink-500" />
-                </a>}
+                <AccountLink onNavigate={() => setIsMenuOpen(false)} />
                 <button
                   type="button"
                   disabled={isSigningOut}
