@@ -6,6 +6,7 @@ import { browserSupportsWebAuthn, startAuthentication } from '@simplewebauthn/br
 import { CheckCircle2, Fingerprint, KeyRound, Loader2, ShieldCheck, Smartphone, X } from 'lucide-react';
 import { opsGlassBtnClass, opsGlassBtnPrimaryClass, opsInputClass } from '@/components/admin/OpsPanel';
 import { cn } from '@/lib/cn';
+import { connectionText } from '@/lib/module-api/auth-signup/lib-auth-connection-text';
 
 /**
  * Step-up sheet for sensitive Ops actions. Primary: QR → approve with Face ID on the phone.
@@ -38,7 +39,7 @@ export function StepUpDialog({ open, purpose, reason, onClose, onVerified, varia
     if (r.status === 403) {
       const denied = await r.json().catch(() => ({})) as { error?: string };
       const parentStop = denied.error === 'parent_method_unsupported' || denied.error === 'parent_not_migrated' || denied.error === 'parent_unsupported';
-      setErr(parentStop ? 'השיטה הזו עדיין לא מחוברת לחשבון המרכזי.' : 'לא הצלחנו ליצור קוד. נסו שוב.');
+      setErr(parentStop ? connectionText.methodUnavailable : 'לא הצלחנו ליצור קוד. נסו שוב.');
       return;
     }
     if (r.status === 409) { setErr('כדי לאשר מהטלפון צריך קודם להוסיף בו מפתח גישה (Face ID) בהגדרות האבטחה.'); return; }
