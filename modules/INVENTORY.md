@@ -2,7 +2,7 @@
 # Module inventory
 
 Catalog modules: 21 (core: 8). Packaged modules (module.json): 12.
-App code already modular: 100% (2044/2044 files; the rest is on modules/legacy-app-files.txt and may only shrink).
+App code already modular: 100% (2042/2042 files; the rest is on modules/legacy-app-files.txt and may only shrink).
 
 | id | name | core (cannot disable) | tier | always-on | area manifest | owned app files | packaged |
 |---|---|---|---|---|---|---|---|
@@ -26,7 +26,7 @@ App code already modular: 100% (2044/2044 files; the rest is on modules/legacy-a
 | `reminders` | תזכורות | no | internal | - | yes | 98 | not yet |
 | `journey` | מסע, מדריכים ואתגר | no | internal | - | yes | 237 | not yet |
 | `gideon` | גדעון (בוט מנכ"ל) | no | internal | - | yes | 51 | not yet |
-| `site-content` | תוכן האתר ומדיה | no | internal | - | yes | 82 | not yet |
+| `site-content` | תוכן האתר ומדיה | no | internal | - | yes | 80 | not yet |
 
 ## Starter kit for every new product
 

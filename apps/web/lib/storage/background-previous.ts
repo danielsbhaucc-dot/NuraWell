@@ -48,7 +48,7 @@ async function readPicture({ bucket, key }: Slot): Promise<StoredPicture | null>
   }
 }
 
-async function writePicture({ bucket, key }: Slot, picture: StoredPicture): Promise<void> {
+export async function writePicture({ bucket, key }: Slot, picture: StoredPicture): Promise<void> {
   await getR2Client().send(
     new PutObjectCommand({
       Bucket: bucket, Key: key, Body: picture.body, ContentType: picture.contentType,

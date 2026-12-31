@@ -401,10 +401,10 @@
    "subject": "Ops console redesign, login polish and AI reliability fixes (#564)"
   },
   "last_commit": {
-   "sha": "da1e92a191cc80cbf50f94cfab45c0e891f8e854",
-   "date": "2026-12-31T21:21:42+02:00",
+   "sha": "a0e97095e2ca0bab4ba0d181947437968e31ace8",
+   "date": "2026-12-31T21:37:22+02:00",
    "author": "danielsbhaucc-dot",
-   "subject": "Site settings: a replaced login background is kept and can come back; picture stage instead of white cards"
+   "subject": "Site settings: a replaced login background is kept and can come back (#577)"
   },
   "commits": 2
  },
