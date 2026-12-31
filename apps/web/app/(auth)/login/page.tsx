@@ -14,9 +14,11 @@ import { createClient } from '../../../lib/supabase/client';
 import { useToast, ToastContainer } from '../../../components/shared/Toast';
 import { APP_HOME_PATH } from '../../../lib/navigation/app-home-path';
 import { isPasswordLeaked } from '../../../lib/auth/password-leak-client';
-import { NO_LICENSE_COPY, NO_LICENSE_HREF, NO_LICENSE_LINK, SIGNIN_ERRORS } from '../../../lib/central/parent-signin-text';
+import { connectionText } from '../../../lib/auth/connection-text';
 
 export const dynamic = 'force-dynamic';
+
+const { errors: signinErrors, noMembership, methodUnavailable } = connectionText;
 
 /**
  * מאמת ש-redirect הוא נתיב יחסי בטוח של האתר. חוסם open-redirect לאתרים זרים
@@ -123,7 +125,7 @@ const LoginFormContent = () => { // skipcq: JS-R1005
     }
     if (d?.error === 'credentials') toast.error('התחברות נכשלה', 'אימייל או סיסמה שגויים');
     else if (d?.error === 'rate_limited' || d?.error === 'locked') toast.error('יותר מדי ניסיונות', 'אפשר לנסות שוב בעוד כמה דקות');
-    else if (d?.error && SIGNIN_ERRORS[d.error]) window.location.assign(`/login?e=${encodeURIComponent(d.error)}`);
+    else if (d?.error && signinErrors[d.error]) window.location.assign(`/login?e=${encodeURIComponent(d.error)}`);
     else toast.error('שגיאה', 'משהו השתבש, נסו שוב');
     return 'stop';
   };
@@ -188,7 +190,7 @@ const LoginFormContent = () => { // skipcq: JS-R1005
       const o = await fetch('/api/v1/auth/passkey', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step: 'options' }) });
       const od = (await o.json().catch(() => ({}))) as { options?: unknown; error?: string };
       if (od.error === 'parent_method_unsupported') {
-        toast.error('השיטה הזו לא זמינה', 'השיטה הזו עדיין לא מחוברת לחשבון המרכזי.');
+        toast.error('השיטה הזו לא זמינה', methodUnavailable);
         return;
       }
       if (!o.ok || !od.options) {
@@ -269,14 +271,14 @@ const LoginFormContent = () => { // skipcq: JS-R1005
       >
         <h1 className="font-display text-2xl font-extrabold text-ink lg:text-[2rem]">כניסה לחשבון</h1>
 
-        {parentError === 'parent_no_license' ? (
+        {noMembership && parentError === noMembership.code ? (
           <p role="alert" data-testid="login-parent-error" className="mt-4 rounded-2xl bg-accent-500/15 px-4 py-3 text-sm font-medium leading-relaxed text-ink ring-1 ring-accent-600/40">
-            {NO_LICENSE_COPY}
-            <a href={NO_LICENSE_HREF} className="mt-1 block font-bold underline underline-offset-2">{NO_LICENSE_LINK}</a>
+            {noMembership.text}
+            <a href={noMembership.href} className="mt-1 block font-bold underline underline-offset-2">{noMembership.linkText}</a>
           </p>
-        ) : parentError && SIGNIN_ERRORS[parentError] ? (
+        ) : parentError && signinErrors[parentError] ? (
           <p role="alert" data-testid="login-parent-error" className="mt-4 rounded-2xl bg-accent-500/15 px-4 py-3 text-sm font-medium leading-relaxed text-ink ring-1 ring-accent-600/40">
-            {SIGNIN_ERRORS[parentError]}
+            {signinErrors[parentError]}
           </p>
         ) : null}
 

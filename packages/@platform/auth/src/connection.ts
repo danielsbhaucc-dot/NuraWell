@@ -68,8 +68,10 @@ export interface AuthConnection<T extends ConnectionTypes = ConnectionTypes> {
 export type AuthConnectionText = {
   /** Sign-in error code (as in /login?e=…) → what the person reads. */
   errors: Readonly<Record<string, string>>;
-  /** Shown to a person who has an account but no membership. Null when the product has no such state. */
-  noMembership: { text: string; linkText: string; href: string } | null;
+  /** Shown with a link, for the one error code that means: an account, but no membership. Null when there is no such state. */
+  noMembership: { code: string; text: string; linkText: string; href: string } | null;
+  /** A sign-in method the product has, but the connection does not accept. */
+  methodUnavailable: string;
   /** The outside account page. Null when there is none. */
   account: { href: string; label: string; hint: string } | null;
 };

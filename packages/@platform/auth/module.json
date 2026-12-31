@@ -2,7 +2,7 @@
   "$schema": "../../../modules/module.schema.json",
   "id": "auth",
   "package": "@platform/auth",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "distribution": "shareable",
   "category": "platform",
   "toggleable": false,
@@ -25,7 +25,8 @@
   ],
   "tests": [
     "apps/web/tests/platform-packages.test.ts",
-    "apps/web/tests/auth-connection.test.ts"
+    "apps/web/tests/auth-connection.test.ts",
+    "apps/web/tests/connection-text-screens.test.ts"
   ],
   "dataPolicy": "המשתמשים נשמרים במערכת ההתחברות של המוצר המתקין, על השרתים שלו.",
   "store": {
