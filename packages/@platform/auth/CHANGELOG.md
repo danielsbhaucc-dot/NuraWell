@@ -1,5 +1,9 @@
 # שינויים
 
+## 0.4.0
+- `PasswordReset`: כשהסיסמה שייכת לחשבון חיצוני, החיבור נותן גם את משפט המייל (`mail`).
+- `AuthConnectionText`: נוסף `externalReset`, המילים של מסך האיפוס במקרה הזה.
+
 ## 0.3.0
 - `AuthConnectionText`: נוספו `noMembership.code` (קוד השגיאה שמציג את הקישור) ו-`methodUnavailable`.
 

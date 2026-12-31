@@ -3,13 +3,15 @@
 import { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { Button, PasswordInput } from '@/components/ui';
+import { connectionText } from '@/lib/auth/connection-text';
 
 const MIN = 12;
+const { externalReset } = connectionText;
 const noopSubscribe = () => () => undefined;
 /** The one-time token arrives in the URL fragment (#t=…), so it never reaches a server log. */
 const readToken = () => new URLSearchParams(window.location.hash.slice(1)).get('t') ?? '';
 
-type Done = { kind: 'ok' } | { kind: 'parent'; url: string } | { kind: 'expired' };
+type Done = { kind: 'ok' } | { kind: 'external'; url: string } | { kind: 'expired' };
 
 export function ResetPasswordForm() {
   const token = useSyncExternalStore(noopSubscribe, readToken, () => '');
@@ -38,7 +40,7 @@ export function ResetPasswordForm() {
         window.history.replaceState(null, '', window.location.pathname);
         setDone({ kind: 'ok' });
       } else if (body.error === 'parent_owned' && body.reset_url) {
-        setDone({ kind: 'parent', url: body.reset_url });
+        setDone({ kind: 'external', url: body.reset_url });
       } else if (body.error === 'token_invalid' || body.token_used) {
         setDone({ kind: 'expired' });
       } else if (body.error === 'password' && body.message) {
@@ -69,11 +71,11 @@ export function ResetPasswordForm() {
           <p>הסיסמה עודכנה. מטעמי אבטחה נותקו כל החיבורים הקודמים, אז צריך להתחבר שוב עם הסיסמה החדשה.</p>
           {back}
         </div>
-      ) : done?.kind === 'parent' ? (
+      ) : done?.kind === 'external' && externalReset ? (
         <div role="status" className="mt-4 space-y-3 text-ink-soft">
-          <p>הכניסה לחשבון הזה נעשית עם החשבון המרכזי, ולכן את הסיסמה מאפסים שם.</p>
+          <p>{externalReset.text}</p>
           <a href={done.url} className="inline-flex min-h-[44px] items-center text-sm font-bold text-primary-800 underline-offset-4 hover:underline">
-            לאיפוס בחשבון המרכזי
+            {externalReset.linkText}
           </a>
         </div>
       ) : done?.kind === 'expired' || (hydrated && !token) ? (

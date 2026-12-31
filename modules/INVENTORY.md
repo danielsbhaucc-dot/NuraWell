@@ -2,7 +2,7 @@
 # Module inventory
 
 Catalog modules: 21 (core: 8). Packaged modules (module.json): 12.
-App code already modular: 100% (2044/2044 files; the rest is on modules/legacy-app-files.txt and may only shrink).
+App code already modular: 100% (2046/2046 files; the rest is on modules/legacy-app-files.txt and may only shrink).
 
 | id | name | core (cannot disable) | tier | always-on | area manifest | owned app files | packaged |
 |---|---|---|---|---|---|---|---|
@@ -14,7 +14,7 @@ App code already modular: 100% (2044/2044 files; the rest is on modules/legacy-a
 | `field-encryption` | הצפנת שדות | yes | internal | pii-encryption | yes | 8 | not yet |
 | `logs` | יומנים | yes | shareable | error-logs | yes | 18 | not yet |
 | `app-shell` | מעטפת האפליקציה | yes | internal | layout, error-pages | yes | 161 | not yet |
-| `auth-signup` | הרשמה וקליטה | no | shareable | - | yes | 112 | not yet |
+| `auth-signup` | הרשמה וקליטה | no | shareable | - | yes | 114 | not yet |
 | `privacy-retention` | פרטיות ושמירה | no | shareable | consents, data-export, deletion-with-approval | yes | 50 | not yet |
 | `billing` | תשלומים | no | shareable | - | yes | 53 | not yet |
 | `notifications` | התראות למשתמשים | no | shareable | - | yes | 88 | not yet |

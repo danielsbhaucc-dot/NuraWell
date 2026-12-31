@@ -18,6 +18,7 @@ vi.mock('@/lib/module-api/notifications/components-notifications-NotificationsBe
 vi.mock('@/lib/client/useProfileAvatarUrl', () => ({ useProfileAvatarUrl: () => ({ avatarUrl: null, refresh: () => undefined, applyUploadedUrl: () => undefined }) }));
 
 import { MobileHeader } from '@/components/shared/MobileHeader';
+import { ResetPasswordForm } from '@/app/(auth)/login/reset/ResetPasswordForm';
 import { ProfilePageClient } from '@/components/profile/ProfilePageClient';
 import { internalConnectionText } from '@/lib/central/auth-connection-text';
 
@@ -64,6 +65,40 @@ describe('outside account link', () => {
       expect(html).not.toContain(link.label);
     }
   });
+});
+
+/** The new-password screen after the server answers that this password belongs outside. */
+const resetAnsweredOutside = async (): Promise<string> => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  window.location.hash = '#t=synthetic-token-0000';
+  vi.stubGlobal('fetch', async () => Response.json({ error: 'parent_owned', reset_url: 'https://outside.example/reset/' }, { status: 409 }));
+  const box = document.body.appendChild(document.createElement('div'));
+  const root = createRoot(box);
+  await act(() => root.render(createElement(ResetPasswordForm)));
+  for (const field of box.querySelectorAll('input')) {
+    await act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(field, 'Synthetic-pass-1');
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+  await act(async () => { box.querySelector('form')?.requestSubmit(); await new Promise((r) => setTimeout(r, 20)); });
+  const html = box.innerHTML;
+  await act(() => root.unmount());
+  box.remove();
+  vi.unstubAllGlobals();
+  window.location.hash = '';
+  return html;
+};
+
+describe('new password for an account whose password belongs outside', () => {
+  it('today\'s words and the link the server gave', async () => {
+    expect(await resetAnsweredOutside()).toMatchInlineSnapshot(`"<section aria-labelledby="reset-h"><h1 id="reset-h" class="font-display text-2xl font-extrabold text-ink lg:text-[2rem]">בחירת סיסמה חדשה</h1><div role="status" class="mt-4 space-y-3 text-ink-soft"><p>הכניסה לחשבון הזה נעשית עם החשבון המרכזי, ולכן את הסיסמה מאפסים שם.</p><a href="https://outside.example/reset/" class="inline-flex min-h-[44px] items-center text-sm font-bold text-primary-800 underline-offset-4 hover:underline">לאיפוס בחשבון המרכזי</a></div></section>"`);
+  });
+});
+
+it('password, reset and deletion code asks the connection, not the outside identity', () => {
+  for (const file of ['lib/auth/password-reset.ts', 'app/api/v1/account/password/route.ts', 'app/api/v1/account/delete/route.ts'])
+    expect(readFileSync(file, 'utf8'), file).not.toMatch(/lib\/central\//);
 });
 
 it('no screen reads the words of one connection directly', () => {

@@ -28,7 +28,7 @@ import { centralPasswordLogin } from '@/lib/central/parent-password';
 import { changePassword } from '@/lib/central/parent-password-change';
 import { deleteWithParent } from '@/lib/central/parent-leave';
 import { allowUserServerAction, enforceParentSessionPage, refuseParentSession, rememberParentSession, revokeBrowserParentSession } from '@/lib/central/parent-data-plane';
-import { PARENT_RESET_URL } from '@/lib/auth/password-reset';
+import { PARENT } from '@/lib/central/parent-connect';
 import { PARENT_PURCHASES_HREF } from '@/lib/central/parent-links';
 import { NO_LICENSE_HREF, SIGNIN_ERRORS } from '@/lib/central/parent-signin-text';
 
@@ -93,7 +93,7 @@ describe('internal connection', () => {
       seen[mode] = [];
       for (const id of ['u-plain', 'u-flagged']) {
         const r = await connection.passwordReset(world.people.find((p) => p.id === id)!);
-        if (r.owner === 'external') expect(r.url).toBe(PARENT_RESET_URL);
+        if (r.owner === 'external') expect(r.url).toBe(`${PARENT}/account/reset/`);
         seen[mode].push(r.owner);
       }
     }

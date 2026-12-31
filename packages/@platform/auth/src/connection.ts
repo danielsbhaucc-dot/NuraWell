@@ -25,7 +25,10 @@ export type ConnectionTypes = {
 export type CredentialsOwner = 'product' | 'external';
 
 /** Where this account resets its password. `product`: the product mails its own link. */
-export type PasswordReset = { owner: 'product' } | { owner: 'external'; url: string };
+export type PasswordReset =
+  | { owner: 'product' }
+  /** The product mails `url` instead, after this sentence (once for the HTML part, once for the plain part). */
+  | { owner: 'external'; url: string; mail: { html: string; text: string } };
 
 export type AccountDeletion =
   | {
@@ -72,6 +75,8 @@ export type AuthConnectionText = {
   noMembership: { code: string; text: string; linkText: string; href: string } | null;
   /** A sign-in method the product has, but the connection does not accept. */
   methodUnavailable: string;
+  /** Reset screen, when this password belongs outside. Null when every password is the product's own. */
+  externalReset: { text: string; linkText: string } | null;
   /** The outside account page. Null when there is none. */
   account: { href: string; label: string; hint: string } | null;
 };

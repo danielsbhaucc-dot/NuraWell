@@ -18,7 +18,9 @@ vi.mock('@/lib/supabase/api-route-client', async () => {
 });
 vi.mock('next/headers', async () => (await import('./support/signin-world')).headersModule());
 vi.mock('next/navigation', async () => { const w = await import('./support/signin-world'); return { redirect: (to: string) => { throw new w.Redirected(to); } }; });
-vi.mock('next/server', async (original) => ({ ...(await original<typeof import('next/server')>()), after: (fn: () => unknown) => { void fn(); } }));
+/** Work a route leaves for after its answer. A case is over only when this is done too. */
+const background = vi.hoisted(() => ({ jobs: [] as Promise<unknown>[] }));
+vi.mock('next/server', async (original) => ({ ...(await original<typeof import('next/server')>()), after: (job: () => unknown) => { background.jobs.push(Promise.resolve(job())); } }));
 vi.mock('@/lib/central/license-gate', async (original) => {
   const w = await import('./support/signin-world');
   return { ...(await original<object>()), licenseReasonFor: async () => w.world.license };
@@ -235,7 +237,9 @@ describe('sign-in contract', () => {
       vi.stubEnv('PLATFORM_LICENSE_MODE', '');
       resetWorld({ mode });
       resetSigninModeCache();
-      perMode[mode] = await observe(CASES[name]!);
+      perMode[mode] = await observe(async () => {
+        try { return await CASES[name]!(); } finally { await Promise.all(background.jobs.splice(0)); }
+      });
     }
     const now = fold(perMode);
     if (UPDATE) written[name] = now;
