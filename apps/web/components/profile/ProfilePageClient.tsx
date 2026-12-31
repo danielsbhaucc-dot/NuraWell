@@ -7,7 +7,7 @@ import {
   User, Award, BookOpen, Flame, LogOut, ChevronDown, ChevronLeft, Shield, Settings, Save, X, Bell,
   MessageCircle, Pencil, Camera, ShoppingBag, ExternalLink,
 } from 'lucide-react';
-import { PARENT_PURCHASES_HREF, PARENT_PURCHASES_LABEL, PARENT_PURCHASES_HINT } from '../../lib/central/parent-links';
+import { connectionText } from '../../lib/auth/connection-text';
 import { ProfileRhythmCard, type ProfileRhythmInitial } from './ProfileRhythmCard';
 import { signOutClient } from '../../lib/auth/sign-out-client';
 import { useRouter } from 'next/navigation';
@@ -479,19 +479,19 @@ export function ProfilePageClient({
               <ChevronLeft className="w-4 h-4 text-ink-soft" />
             </Link>
           ))}
-          <a
-            href={PARENT_PURCHASES_HREF}
+          {connectionText.account && <a
+            href={connectionText.account.href}
             className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-primary-50/60 border-t border-primary-950/10"
           >
             <div className="crystal-pill w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0">
               <ShoppingBag className="w-4 h-4 text-primary-800" />
             </div>
             <span className="flex-1 min-w-0 text-start">
-              <span className="block text-sm font-semibold text-ink-700">{PARENT_PURCHASES_LABEL}</span>
-              <span className="block text-xs text-ink-soft">{PARENT_PURCHASES_HINT}</span>
+              <span className="block text-sm font-semibold text-ink-700">{connectionText.account.label}</span>
+              <span className="block text-xs text-ink-soft">{connectionText.account.hint}</span>
             </span>
             <ExternalLink aria-hidden="true" className="w-4 h-4 text-ink-soft" />
-          </a>
+          </a>}
           <Link
             href="/settings/almog"
             className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-primary-50/60 border-t border-primary-950/10"

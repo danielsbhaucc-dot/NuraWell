@@ -8,7 +8,7 @@ import { signOutClient } from '@/lib/module-api/auth-signup/lib-auth-sign-out-cl
 import { motion, AnimatePresence } from 'framer-motion';
 import { NotificationsBellButton } from '@/lib/module-api/notifications/components-notifications-NotificationsBellButton';
 import { APP_HOME_PATH } from '../../lib/navigation/app-home-path';
-import { PARENT_PURCHASES_HREF, PARENT_PURCHASES_LABEL } from '../../lib/central/parent-links';
+import { connectionText } from '@/lib/module-api/auth-signup/lib-auth-connection-text';
 
 interface MobileHeaderProps {
   user: User;
@@ -125,17 +125,17 @@ export function MobileHeader({ user, profileFullName }: MobileHeaderProps) {
                     <item.icon className="w-3.5 h-3.5 text-ink-500" />
                   </Link>
                 ))}
-                <a
-                  href={PARENT_PURCHASES_HREF}
+                {connectionText.account && <a
+                  href={connectionText.account.href}
                   onClick={() => setIsMenuOpen(false)}
                   className="flex items-center gap-3.5 border-t border-primary-950/10 px-5 py-4 transition-all hover:bg-ink-50 active:bg-ink-100 no-tap-highlight"
                 >
                   <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 bg-primary-50 border border-primary-100">
                     <ShoppingBag className="text-primary-800" />
                   </div>
-                  <span className="font-bold text-ink-800 flex-1">{PARENT_PURCHASES_LABEL}</span>
+                  <span className="font-bold text-ink-800 flex-1">{connectionText.account.label}</span>
                   <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 text-ink-500" />
-                </a>
+                </a>}
                 <button
                   type="button"
                   disabled={isSigningOut}
