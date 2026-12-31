@@ -7767,6 +7767,34 @@ html:has(.ops-canvas)::-webkit-scrollbar-thumb { background: #9ea2ac; }
 .ops-tabbar { background: rgba(232, 233, 238, 0.86); backdrop-filter: blur(20px) saturate(1.6); border-block-start: 1px solid var(--ops-line); }
 /* a dark panel inside the sheet: the one place on a screen that asks to be seen first */
 .ops-hero { color: var(--ops-on); background: var(--ops-petrol); box-shadow: inset 0 1px 0 rgba(234, 228, 221, 0.22), 0 26px 40px -24px rgba(6, 44, 56, 0.8); }
+/* Stage for a site picture: one dark place, the picture is the light in it. Its buttons are dark glass with a cream edge. */
+.ops-stage-frame { position: relative; isolation: isolate; overflow: hidden; border-radius: 1rem; background: rgba(3, 30, 36, 0.42); box-shadow: 0 0 0 1px rgba(234, 228, 221, 0.3), 0 22px 36px -20px rgba(2, 22, 28, 0.9); }
+.ops-stage-side { border-block-start: 1px solid rgba(234, 228, 221, 0.3); padding-block-start: 1.25rem; }
+.ops-stage-btn.ops-stage-btn { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem 0.875rem; border-radius: 0.75rem; font-size: 0.875rem; font-weight: 700; color: var(--ops-on); background: rgba(3, 30, 36, 0.42); box-shadow: inset 0 0 0 1px rgba(234, 228, 221, 0.5); transition: background-color 0.2s; }
+.ops-stage-btn.ops-stage-btn:hover { background: rgba(3, 30, 36, 0.68); }
+.ops-stage-btn:disabled { opacity: 0.7; }
+.ops-stage :focus-visible { outline: 2px solid var(--ops-gold); outline-offset: 2px; }
+.ops-stage-note { display: flex; align-items: center; gap: 0.5rem; padding: 0.625rem 0.875rem; border-radius: 0.75rem; font-size: 0.875rem; font-weight: 700; color: var(--ops-on); box-shadow: inset 0 0 0 1px rgba(234, 228, 221, 0.28); }
+@media (min-width: 1024px) { .ops-stage-side { border-block-start: 0; padding-block-start: 0; border-inline-start: 1px solid rgba(234, 228, 221, 0.3); padding-inline-start: 1.5rem; } }
+/* one choice out of a few screens: the chosen one is emerald, the strip under them is a groove in the sheet */
+.ops-segments { display: flex; gap: 0.25rem; overflow-x: auto; padding: 0.25rem; border-radius: 1rem; background: rgba(40, 43, 52, 0.12); box-shadow: inset 0 1px 3px rgba(24, 26, 32, 0.22); scrollbar-width: none; }
+.ops-segment { display: inline-flex; min-height: 2.75rem; flex: 1 0 auto; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 0.75rem; font-size: 0.875rem; font-weight: 700; white-space: nowrap; color: var(--color-ink); transition: background-color 0.2s; }
+.ops-segment.ops-here { color: var(--ops-on); }
+.ops-segment:not(.ops-here):hover { background: rgba(40, 43, 52, 0.1); }
+.ops-segment:focus-visible { outline: 2px solid var(--color-primary-700); outline-offset: -2px; }
+/* the login page in small, in its own colours; sizes follow the width of the frame */
+.login-mini { container-type: inline-size; background: linear-gradient(155deg, #0b4a5c 0%, #0a7177 32%, #0d9488 64%, #10a583 86%, #2fc492 100%); }
+/* the hero is what the form leaves free; the picture is cropped to it and shaded, as on the real page */
+.login-mini-hero { position: absolute; inset-block: 0; inset-inline-end: 0; width: 67%; }
+.login-mini-shade::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4, 50, 60, 0.62), rgba(4, 50, 60, 0.18)); }
+.login-mini-sprig { overflow: visible; position: absolute; inset-block-end: -4%; inset-inline-end: 2%; height: 104%; width: auto; }
+.login-mini-hello { position: absolute; inset-block-start: 44%; inset-inline-start: 44%; display: flex; align-items: flex-start; gap: 1.6cqi; }
+.login-mini-hello span { width: 6cqi; aspect-ratio: 1; border-radius: 50%; background: var(--ops-here); box-shadow: 0 0 0 0.3cqi #2ec4a5; }
+.login-mini-hello p { padding: 1.6cqi 2.6cqi; border-radius: 2cqi; background: rgba(3, 62, 72, 0.88); color: var(--ops-on); font-family: var(--font-display); font-size: 3.4cqi; font-weight: 800; line-height: 1.2; }
+.login-mini-sheet { position: absolute; inset-block: 0; inset-inline-start: 0; width: 36%; display: flex; flex-direction: column; justify-content: center; gap: 1.6cqi; padding-inline: 3cqi; border-start-end-radius: 2.6cqi; border-end-end-radius: 2.6cqi; background: #cfdcde; color: #10261c; }
+.login-mini-sheet p { font-family: var(--font-display); font-size: 2.6cqi; font-weight: 800; }
+.login-mini-sheet i { display: block; height: 3.8cqi; border-radius: 1.4cqi; background: rgba(9, 110, 84, 0.16); box-shadow: inset 0 0 0 1px #4a7770; }
+.login-mini-sheet b { display: grid; place-items: center; height: 4cqi; border-radius: 1.4cqi; background: #076447; color: var(--ops-on); font-size: 1.7cqi; }
 @media (min-width: 1024px) {
   .ops-canvas { --ops-pad: 1.25rem; --ops-rail-w: 15.5rem; padding: 1rem; }
   .ops-band { padding: 1.5rem 1.75rem; }

@@ -4,6 +4,9 @@ import { AlertTriangle } from 'lucide-react';
 import { AnimatedDialog } from '../shared/AnimatedDialog';
 import { glassCardStyle } from './glass-styles';
 
+/** Nearly solid: a question has to stay readable over a dark picture. */
+const confirmPanelStyle = { ...glassCardStyle, background: 'color-mix(in srgb, var(--color-surface) 94%, transparent)' };
+
 type GlassConfirmDialogProps = {
   open: boolean;
   title: string;
@@ -35,7 +38,7 @@ export function GlassConfirmDialog({
       aria-labelledby="glass-confirm-title"
       backdropClassName="absolute inset-0 bg-ink-900/35 backdrop-blur-sm"
       panelClassName="max-w-md overflow-hidden rounded-2xl p-5 text-start"
-      panelStyle={glassCardStyle}
+      panelStyle={confirmPanelStyle}
     >
       <div className="mb-3 flex items-start gap-3">
         <div
@@ -46,7 +49,7 @@ export function GlassConfirmDialog({
               : 'linear-gradient(135deg, rgba(16,185,129,0.35), rgba(5,150,105,0.2))',
           }}
         >
-          <AlertTriangle className={`h-5 w-5 ${danger ? 'text-coral-200' : 'text-primary-100'}`} />
+          <AlertTriangle className={`h-5 w-5 ${danger ? 'text-coral-800' : 'text-primary-900'}`} />
         </div>
         <div>
           <p id="glass-confirm-title" className="text-base font-black text-ink-900">

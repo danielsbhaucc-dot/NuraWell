@@ -1,143 +1,124 @@
 'use client';
 
-import { hebrewError } from '@/lib/client/hebrew-error';
 import { useCallback, useEffect, useState } from 'react';
-import { ImageIcon, Loader2, Trash2, CheckCircle2, AlertTriangle } from 'lucide-react';
-import { useMediaManager } from '@/lib/module-api/site-content/components-media-manager-MediaManagerProvider';
+import { History, Undo2 } from 'lucide-react';
+import { hebrewError } from '@/lib/client/hebrew-error';
+import { BACKGROUND_OFFLINE, BACKGROUND_SOON, BackgroundSpinner, BackgroundStage, StageButton } from '@/components/admin/BackgroundStage';
+import { LoginSprig } from '@/lib/module-api/auth-signup/components-onboarding-LoginScene';
 import { applyLoginBackgroundFromAsset } from '@/lib/module-api/site-content/lib-media-manager-apply-asset';
 import type { MediaAsset } from '@/lib/module-api/site-content/components-media-manager-types';
 import { GlassConfirmDialog } from '@/lib/module-api/site-content/components-media-manager-GlassConfirmDialog';
 
+const API = '/api/v1/admin/login-background';
+
+type View = { cover_url: string | null; previous_url: string | null };
+type Busy = 'apply' | 'original' | 'previous' | null;
+
+/** What fills the hero of the login page: the picture, or the drawing when there is none. */
+function Scene({ url }: { url: string | null }) {
+  return url ? <img src={url} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_30%]" /> : <LoginSprig className="login-mini-sprig" />;
+}
+
+/** The login page itself, small: the picture is judged behind the greeting and next to the form, as visitors see it. */
+function LoginMini({ url }: { url: string | null }) {
+  return (
+    <div role="img" aria-label={url ? 'כך נראה דף הכניסה עכשיו, עם התמונה שנבחרה' : 'כך נראה דף הכניסה עכשיו, עם הציור המקורי'} className="ops-stage-frame login-mini aspect-video">
+      <div className={url ? 'login-mini-hero login-mini-shade' : 'login-mini-hero'}><Scene url={url} /></div>
+      <div aria-hidden className="login-mini-hello"><span /><p>טוב שחזרת</p></div>
+      <div aria-hidden className="login-mini-sheet"><p>כניסה לחשבון</p><i /><i /><b>כניסה</b></div>
+    </div>
+  );
+}
+
 export function AdminLoginBackgroundPanel() {
-  const { open } = useMediaManager();
-  const [coverUrl, setCoverUrl] = useState<string | null>(null);
-  const [applyBusy, setApplyBusy] = useState(false);
-  const [removeBusy, setRemoveBusy] = useState(false);
+  const [view, setView] = useState<View | null>(null);
+  const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const [confirmRemove, setConfirmRemove] = useState(false);
+  const [confirmOriginal, setConfirmOriginal] = useState(false);
 
-  const loadCurrent = useCallback(async () => {
+  const load = useCallback(async () => {
     try {
-      const res = await fetch('/api/v1/admin/login-background', { credentials: 'include' });
-      const data = (await res.json()) as { cover_url?: string | null };
-      setCoverUrl(data.cover_url ?? null);
+      const res = await fetch(API, { credentials: 'include' });
+      const data = (await res.json()) as Partial<View> & { error?: string };
+      if (!res.ok) return setError(hebrewError(data.error, 'לא הצלחנו לבדוק מה הרקע עכשיו.'));
+      setView({ cover_url: data.cover_url ?? null, previous_url: data.previous_url ?? null });
     } catch {
-      setCoverUrl(null);
+      setError(BACKGROUND_OFFLINE);
     }
   }, []);
 
   useEffect(() => {
-    void loadCurrent();
-  }, [loadCurrent]);
+    void load();
+  }, [load]);
 
-  const applyAsset = async (asset: MediaAsset) => {
-    if (!asset.object_key || applyBusy) return;
-    setApplyBusy(true);
+  const change = async (kind: Exclude<Busy, null>, request: () => Promise<Response>, done: string) => {
+    if (busy) return;
+    setBusy(kind);
     setError(null);
     setSuccess(null);
     try {
-      const res = await applyLoginBackgroundFromAsset(asset);
-      const data = (await res.json()) as { ok?: boolean; cover_url?: string; error?: string };
-      if (!res.ok || !data.ok) {
-        setError(hebrewError(data.error, 'שמירה נכשלה'));
-        return;
-      }
-      setCoverUrl(data.cover_url ?? asset.url ?? null);
-      setSuccess('רקע ההתחברות עודכן.');
+      const res = await request();
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) return setError(hebrewError(data.error, 'השינוי לא נשמר. אפשר לנסות שוב.'));
+      setSuccess(`${done} ${BACKGROUND_SOON}`);
+      await load();
     } catch {
-      setError('אין תקשורת עם השרת. אפשר לנסות שוב.');
+      setError(BACKGROUND_OFFLINE);
     } finally {
-      setApplyBusy(false);
+      setBusy(null);
+      setConfirmOriginal(false);
     }
   };
 
-  const remove = async () => {
-    setRemoveBusy(true);
-    try {
-      const res = await fetch('/api/v1/admin/login-background', { method: 'DELETE', credentials: 'include' });
-      if (!res.ok) {
-        setError('הסרה נכשלה');
-        return;
-      }
-      setCoverUrl(null);
-      setSuccess('רקע ההתחברות הוסר.');
-    } catch {
-      setError('אין תקשורת עם השרת. אפשר לנסות שוב.');
-    } finally {
-      setRemoveBusy(false);
-      setConfirmRemove(false);
-    }
+  const applyAsset = (asset: MediaAsset) => {
+    if (asset.object_key) void change('apply', () => applyLoginBackgroundFromAsset(asset), 'הרקע הוחלף.');
   };
+  const toOriginal = () => change('original', () => fetch(API, { method: 'DELETE', credentials: 'include' }), 'חזרנו לציור המקורי.');
+  const toPrevious = () =>
+    change(
+      'previous',
+      () => fetch(API, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'restore_previous' }) }),
+      'התמונה הקודמת חזרה.',
+    );
+
+  const options = [
+    view?.cover_url ? { key: 'original' as const, url: null, name: 'הציור המקורי', action: 'חזרה למקור', icon: <Undo2 className="h-4 w-4" aria-hidden />, run: () => setConfirmOriginal(true) } : null,
+    view?.previous_url ? { key: 'previous' as const, url: view.previous_url, name: 'התמונה הקודמת', action: 'החזרת התמונה', icon: <History className="h-4 w-4" aria-hidden />, run: () => void toPrevious() } : null,
+  ].filter((o) => o !== null);
 
   return (
-    <section className="rounded-3xl bg-surface ring-1 ring-hairline/70 p-4 sm:p-5" dir="rtl">
-      <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary-700 text-on-dark shadow-md">
-          <ImageIcon className="h-5 w-5" aria-hidden />
-        </span>
-        <div>
-          <h2 className="font-display text-lg font-black text-ink">רקע דף התחברות</h2>
-          <p className="text-sm text-ink-soft">בוחרים תמונה מספריית המדיה, או מעלים חדשה.</p>
-        </div>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <div className="h-20 w-32 overflow-hidden rounded-xl bg-surface ring-1 ring-hairline/70">
-          {coverUrl ? (
-            <img src={coverUrl} alt="" aria-hidden className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full items-center justify-center">
-              <ImageIcon className="h-6 w-6 text-ink-faint" />
-            </div>
-          )}
-        </div>
-        <button
-          type="button"
-          disabled={applyBusy}
-          onClick={() =>
-            open({
-              kind: 'image',
-              mode: 'pick',
-              title: 'רקע התחברות',
-              onSelect: (a) => void applyAsset(a),
-            })
-          }
-          className="rounded-xl bg-primary-800/85 px-4 py-2 text-sm font-bold text-on-dark disabled:opacity-50"
-        >
-          {applyBusy ? <Loader2 className="inline h-4 w-4 animate-spin" /> : null} העלאת תמונה
-        </button>
-        {coverUrl ? (
-          <button
-            type="button"
-            onClick={() => setConfirmRemove(true)}
-            className="rounded-xl border border-coral-300/60 bg-coral-500/10 px-3 py-2 text-sm font-bold text-coral-900"
-          >
-            הסרה
-          </button>
+    <>
+      <BackgroundStage
+        title="רקע דף הכניסה" description="מה שמוחלף נשמר, ואפשר לחזור אליו." pickTitle="רקע דף הכניסה"
+        busy={busy !== null || !view} picking={busy === 'apply'} error={error} success={success} onPick={applyAsset}
+        preview={view ? <LoginMini url={view.cover_url} /> : error ? null : <p className="flex items-center gap-2 text-sm"><BackgroundSpinner /> טוען את הרקע הנוכחי</p>}
+        side={options.length ? (
+          <>
+            <h3 className="text-base font-bold">לחזור אחורה</h3>
+            <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
+              {options.map((o) => (
+                <li key={o.key} className="flex items-center gap-3 lg:block lg:space-y-2">
+                  <div aria-hidden className="ops-stage-frame login-mini h-20 w-32 shrink-0 lg:h-24 lg:w-full"><Scene url={o.url} /></div>
+                  <div className="space-y-2">
+                    <p className="text-sm font-bold">{o.name}</p>
+                    <StageButton busy={busy !== null} active={busy === o.key} icon={o.icon} onClick={o.run}>{o.action}</StageButton>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
         ) : null}
-      </div>
-
-      {error ? (
-        <p className="mt-3 flex items-center gap-2 text-sm text-coral-800">
-          <AlertTriangle className="h-4 w-4" /> {error}
-        </p>
-      ) : null}
-      {success ? (
-        <p className="mt-3 flex items-center gap-2 text-sm text-primary-800">
-          <CheckCircle2 className="h-4 w-4" /> {success}
-        </p>
-      ) : null}
-
-      <GlassConfirmDialog
-        open={confirmRemove}
-        title="הסרת רקע"
-        message="להסיר את רקע דף ההתחברות?"
-        danger
-        busy={removeBusy}
-        onCancel={() => setConfirmRemove(false)}
-        onConfirm={() => void remove()}
       />
-    </section>
+      <GlassConfirmDialog
+        open={confirmOriginal}
+        title="לחזור לציור המקורי?"
+        message="התמונה שמופיעה עכשיו תישמר כתמונה הקודמת, ואפשר יהיה להחזיר אותה."
+        confirmLabel="חזרה למקור"
+        busy={busy === 'original'}
+        onCancel={() => setConfirmOriginal(false)}
+        onConfirm={() => void toOriginal()}
+      />
+    </>
   );
 }
