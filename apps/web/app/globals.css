@@ -7795,6 +7795,19 @@ html:has(.ops-canvas)::-webkit-scrollbar-thumb { background: #9ea2ac; }
 .login-mini-sheet p { font-family: var(--font-display); font-size: 2.6cqi; font-weight: 800; }
 .login-mini-sheet i { display: block; height: 3.8cqi; border-radius: 1.4cqi; background: rgba(9, 110, 84, 0.16); box-shadow: inset 0 0 0 1px #4a7770; }
 .login-mini-sheet b { display: grid; place-items: center; height: 4cqi; border-radius: 1.4cqi; background: #076447; color: var(--ops-on); font-size: 1.7cqi; }
+/* the sign-up page and the top of the chat list, in small, with the layers those pages lay over a picture */
+.site-mini { container-type: inline-size; }
+.register-mini { background: linear-gradient(165deg, #022c22 0%, #0f172a 42%, #064e3b 100%); }
+.register-mini-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(2, 44, 34, 0.72) 0%, rgba(6, 78, 59, 0.78) 45%, rgba(15, 23, 42, 0.92) 100%); }
+.register-mini-card { position: absolute; inset: 14% 29%; display: flex; flex-direction: column; justify-content: center; gap: 1.8cqi; padding: 3cqi; border-radius: 2.4cqi; background: rgba(3, 32, 30, 0.72); box-shadow: inset 0 0 0 1px rgba(234, 228, 221, 0.2); color: var(--ops-on); text-align: center; }
+.register-mini-card p { font-family: var(--font-display); font-size: 2.8cqi; font-weight: 800; }
+.register-mini-card i { display: block; height: 1.2cqi; border-radius: 1cqi; background: rgba(234, 228, 221, 0.32); }
+.register-mini-card b { display: grid; place-items: center; margin-block-start: 1cqi; height: 5cqi; border-radius: 1.6cqi; background: #076447; font-size: 2cqi; }
+.chat-mini { background: linear-gradient(155deg, #034d3a 0%, #059669 35%, #0d9488 65%, #10b981 85%, #34d399 100%); }
+.chat-mini-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(2, 6, 23, 0.42) 0%, rgba(2, 6, 23, 0.78) 55%, rgba(2, 6, 23, 0.92) 100%); }
+.chat-mini-hello { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqi; color: var(--ops-on); }
+.chat-mini-hello span { display: grid; place-items: center; width: 13cqi; aspect-ratio: 1; border-radius: 50%; background: var(--ops-here); box-shadow: 0 0 0 0.6cqi rgba(234, 228, 221, 0.55); font-family: var(--font-display); font-size: 5cqi; font-weight: 800; }
+.chat-mini-hello p { font-size: 3.4cqi; font-weight: 700; }
 @media (min-width: 1024px) {
   .ops-canvas { --ops-pad: 1.25rem; --ops-rail-w: 15.5rem; padding: 1rem; }
   .ops-band { padding: 1.5rem 1.75rem; }
