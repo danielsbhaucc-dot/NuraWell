@@ -1,4 +1,5 @@
 import { decProfileResult } from '@/lib/crypto/pii-fields';
+import { internalApiError } from '@/lib/api/error-response';
 import { NextResponse } from 'next/server';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
@@ -34,7 +35,7 @@ export async function GET(request: Request) {
     .limit(200).then(decProfileResult());
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return internalApiError(error);
   }
 
   let rows = profiles ?? [];

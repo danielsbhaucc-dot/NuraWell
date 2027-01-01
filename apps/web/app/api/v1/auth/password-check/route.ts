@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { consumeRateLimit, rateLimitResponse } from '@/lib/api/rate-limit';
 import { checkPasswordPolicy } from '@/lib/auth/password-policy';
+import { readJsonBody } from '@/lib/api/json-request';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -20,7 +21,9 @@ export async function POST(req: Request): Promise<Response> {
   }
   let password: unknown;
   try {
-    password = ((await req.json()) as { password?: unknown })?.password;
+    const raw = await readJsonBody(req, { maxBytes: 4096 });
+    if (!raw.ok) throw new Error('bad_body');
+    password = (raw.value as { password?: unknown })?.password;
   } catch {
     return NextResponse.json({ ok: false, error: 'bad_request' }, { status: 400, headers: NO_STORE });
   }

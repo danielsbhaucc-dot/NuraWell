@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   } catch (e) {
     console.error('[cron/field-backfill] failed', e instanceof Error ? e.message : 'error');
     await recordBackfillRun(source, Date.now() - t0, { fatal: (e instanceof Error ? e.message : 'error').slice(0, 200) });
-    return NextResponse.json({ ok: false, error: e instanceof Error ? e.message : 'error' }, { status: 500 });
+    return NextResponse.json({ ok: false, error: 'internal_error' }, { status: 500 });
   }
 }
 
