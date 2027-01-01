@@ -46,6 +46,7 @@ const shell = (body: string) =>
   // design-lint-allow: transactional email HTML needs inline colours
   `<!doctype html><html dir="rtl" lang="he"><body dir="rtl" style="font-family:Arial,sans-serif;text-align:right;line-height:1.7;color:#1f2937">${body}<p style="color:#4b5563;font-size:13px">אם לא ביקשת את זה, אפשר להתעלם מההודעה. הסיסמה הנוכחית נשארת בתוקף.</p></body></html>`;
 
+// skipcq: JS-0067 -- ES module scope, not a global
 async function deliverResetMail(email: string): Promise<void> {
   const db = createAdminClient();
   const { data: uid } = await db.rpc('auth_user_id_by_email', { p_email: email });
@@ -102,6 +103,7 @@ export async function requestPasswordReset(req: Request): Promise<Response> {
 }
 
 /** POST /api/v1/auth/password-reset/confirm { token, password } */
+// skipcq: JS-0067 -- ES module export, not a global
 export async function confirmPasswordReset(req: Request): Promise<Response> {
   if (!sameOrigin(req)) return json({ error: 'forbidden' }, 403);
   const ip = await consumeRateLimit({ key: clientIp(req), namespace: 'pw-reset-confirm-ip', limit: 10, windowSeconds: 900 }).catch(() => failClosed);

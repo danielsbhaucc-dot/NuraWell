@@ -23,6 +23,7 @@ const ExternalReset = ({ url }: { url: string }) => externalReset && (
   </div>
 );
 
+// skipcq: JS-0067 -- ES module export, not a global
 export function ResetPasswordForm() {
   const token = useSyncExternalStore(noopSubscribe, readToken, () => '');
   const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
