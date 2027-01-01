@@ -5,7 +5,7 @@ import {
   mergeWriterDecisions,
   writerStancePrompt,
 } from '../lib/ai/chat-intent-router';
-import { ALMOG_VOICE_DNA, ALMOG_RATIONAL_AND_PSYCHOLOGY_RULES, CHAT_KNOWLEDGE_AND_REALTIME_RULES, buildAlmogWriterPersona } from '../lib/ai/prompts';
+import { ALMOG_VOICE_DNA, ALMOG_RATIONAL_AND_PSYCHOLOGY_RULES, CHAT_KNOWLEDGE_AND_REALTIME_RULES, buildAlmogVoiceSticky, buildAlmogWriterPersona } from '../lib/ai/prompts';
 import { sanitizeWriterOutput, looksLikeBracketOnlyReply } from '../lib/ai/sanitize-writer-output';
 import { formatConversationFilePromptBlock } from '../lib/ai/chat-conversation-file';
 import {
@@ -237,6 +237,20 @@ describe('Almog voice: enter world without people-pleasing', () => {
     expect(buildAlmogWriterPersona('terra')).toMatch(/לא לרצות/);
     expect(buildAlmogWriterPersona('llama4')).toMatch(/"תודה" או "עשיתי"/);
     expect(buildAlmogWriterPersona('grok')).not.toEqual(buildAlmogWriterPersona('terra'));
+  });
+
+  it('every full card carries the depth and seriousness rules, the "תודה" card stays one line', () => {
+    for (const voice of ['everyday', 'terra', 'claude5', 'grok', undefined]) {
+      expect(buildAlmogWriterPersona(voice)).toMatch(/רצינות לפי הרגע/);
+    }
+    expect(buildAlmogWriterPersona('llama4')).not.toMatch(/רצינות לפי הרגע/);
+  });
+
+  it('everyday conversation gets a full card, not the one-sentence "תודה" card', () => {
+    const card = buildAlmogWriterPersona('everyday');
+    expect(card).toMatch(/החבר שמלווה/);
+    expect(card).not.toMatch(/משפט אחד חם/);
+    expect(buildAlmogVoiceSticky('everyday')).not.toMatch(/משפט אחד/);
   });
 
   it('does not script chat journey replies as canned questions', () => {

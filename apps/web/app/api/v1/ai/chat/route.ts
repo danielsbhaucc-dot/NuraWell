@@ -87,6 +87,7 @@ import {
   laneClassifierInstructions,
   laneFromClassifierJson,
   laneStancePrompt,
+  voiceForLane,
   looksLikeSpam,
   routeForLane,
   salvageLane,
@@ -2362,6 +2363,8 @@ async function handleChatPost(request: Request) {
       (looksLikeSpam(lastUserText) ? 'spam' : fallbackLane(lastUserText, repeatCount));
   const laneSource = crisisFloor ? 'floor' : contextDecision.lane ? 'classifier' : 'fallback';
   const laneRoute = routeForLane(turnLane, laneSource, lastUserText);
+  /** character card of this turn: from the lane, so a cost override changes the model but not who Almog is */
+  const turnVoice = voiceForLane(laneRoute);
   let v3: { writer: ChatWriterKey; slug: string | null; lane: string; light?: boolean } | null = laneRoute;
   if (turnLane !== 'crisis' && turnLane !== 'truth' && turnLane !== 'reassure') {
     // abuse-only soft cap: heavy daily spend → cheap lane (never block, never for safety/boundary turns)
@@ -2379,7 +2382,7 @@ async function handleChatPost(request: Request) {
   const routedWriter = v3?.writer ?? 'llama4';
   const cheapTrivialWriter = trivialBypass && routedWriter === 'llama4';
   mcfg = resolveChatModelRuntime(routedWriter, v3?.slug);
-  console.info('[ai/chat]', { debug_id: debugId, stage: 'routing_lane', lane: v3?.lane, source: laneSource, repeats: repeatCount, slug: mcfg.slug });
+  console.info('[ai/chat]', { debug_id: debugId, stage: 'routing_lane', lane: v3?.lane, voice: turnVoice, source: laneSource, repeats: repeatCount, slug: mcfg.slug });
   effectiveModel = cheapTrivialWriter ? chatTrivialWriterSlug() : mcfg.slug;
   /** תקרת פלט קצרה רק לתודה/ברכה — לא לשיחות מהותיות. */
   const shortTurnOutput =
@@ -3142,7 +3145,7 @@ async function handleChatPost(request: Request) {
      *      לפני שהוא יוצר את התשובה. עם reasoningEffort=medium זה הסל-ביטחון
      *      הכי אפקטיבי לחוקים שעלולים להתפספס כשהפרומפט גדל.
      */
-    const writerPersona = buildAlmogWriterPersona(mcfg.writer);
+    const writerPersona = buildAlmogWriterPersona(turnVoice);
     const continuityAnchor =
       '[חובה · רצף] אותו אדם. הודעות *השיחה הזו* = מקור האמת להודעה. יעד/משימות/זיכרון = רקע שקט, לא מריבה להמשיך ואל תתוודה עליהם. אם אין תשובה קודמת שלך פה — זו פתיחה. כרטיס הכותב = האופי. ה-DNA לא כלוב.';
     const hasPriorAssistantTurn = recentMessages.some(
@@ -3154,7 +3157,9 @@ async function handleChatPost(request: Request) {
     const turnStance = [
       continuityAnchor,
       freshSessionLine,
-      laneStancePrompt(turnLane, repeatCount) ?? writerStancePrompt(heuristicAnalysis.tags),
+      // the "simple" stance ("short and warm") is for acknowledgements only, not for a greeting or an everyday message
+      laneStancePrompt(turnLane, repeatCount) ??
+        writerStancePrompt(turnVoice === 'everyday' ? heuristicAnalysis.tags.filter((tag) => tag !== 'simple') : heuristicAnalysis.tags),
       // [נתב] line removed: it named the models (Claude/Grok/Terra/Llama) to the writer — leak risk, no quality value (judge test 2026-10-14).
     ]
       .filter(Boolean)
@@ -3174,7 +3179,7 @@ async function handleChatPost(request: Request) {
       const kept = contextSections.filter((x) => !terraHeavy.has(x) && !terraHeavy.has(x.trim()));
       contextSections.splice(0, contextSections.length, ...kept);
     }
-    // Internal/test accounts only (same rule as the Luna test lane); real users stay OFF unless the global flag is set.
+    // Test accounts only (same rule as the Luna test lane); real users stay OFF unless the global flag is set.
     if ((contextCondenserEnabled() || internalTestAccount) && openrouterKey) {
       // Off by default. Rewrites only recall blocks (vector memories + cross-session summaries); dossier/core state, safety, commitments untouched. Fail-safe → full context.
       const condensable = new Set([ragMemoryFenced(), crossSessionFenced].filter(Boolean));
@@ -3222,7 +3227,7 @@ async function handleChatPost(request: Request) {
       userQuoted ? buildUserQuotedNote(stripReplyQuoteMarker(userQuoted.content)) : null,
       '',
       mcfg.finalGuardrails,
-      buildAlmogVoiceSticky(mcfg.writer),
+      buildAlmogVoiceSticky(turnVoice),
     ]
       .filter((s) => s !== null && s !== undefined)
       .join('\n');

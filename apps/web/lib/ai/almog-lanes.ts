@@ -46,6 +46,39 @@ const env = (name: string): string | null => process.env[name]?.trim() || null;
 const LIGHT_RE =
   /^(?:תודה|תודה רבה|תודה אלמוג|אוקי|אוקיי|סבבה|בסדר|יאללה|עשיתי|סיימתי|היי|הי|שלום|בוקר טוב|לילה טוב|ערב טוב|מה נשמע|מה קורה|מה המצב|👍|🙏|❤️|💪|ok)(?:[\s!.?,🙂😊🙏💪❤]|\uFE0F)*$/iu;
 
+/**
+ * Opening greetings. They take the fast path (no classifier) but are not "light": a greeting opens the conversation,
+ * so Almog needs to know who he is talking to. Only acknowledgements ("תודה", "עשיתי", 👍) are light.
+ */
+const GREETING_RE = /^(?:היי|הי|שלום|בוקר טוב|לילה טוב|ערב טוב|מה נשמע|מה קורה|מה המצב)(?![\u05D0-\u05EA])/u;
+
+/** Whose character card the writer gets (lib/ai/prompts.ts). Follows the lane, never the model that happens to write. */
+export type AlmogVoiceKey = 'claude5' | 'grok' | 'terra' | 'everyday' | 'llama4';
+
+/**
+ * The card used to be picked by the writer key. The everyday lane and the cost overrides (test accounts, soft cap) all
+ * use the key "llama4", whose card says "one warm sentence, no question" and was written for "תודה" only, so normal
+ * conversations came out as one generic line.
+ */
+// skipcq: JS-0067 -- ES module export, not a global
+export function voiceForLane(route: Pick<LaneRoute, 'lane' | 'light'>): AlmogVoiceKey {
+  switch (route.lane) {
+    case 'crisis':
+    case 'truth':
+    case 'reassure':
+      return 'claude5';
+    case 'spar':
+      return 'grok';
+    case 'empathy':
+      return 'terra';
+    case 'spam':
+      return 'llama4';
+    case 'routine':
+    default:
+      return route.light ? 'llama4' : 'everyday';
+  }
+}
+
 /** Lane → model. Every slug can be swapped by env without a deploy of code. */
 // skipcq: JS-0067 -- ES module export, not a global
 export function routeForLane(lane: AlmogLane, source: LaneRoute['source'], text = ''): LaneRoute {
@@ -68,7 +101,7 @@ export function routeForLane(lane: AlmogLane, source: LaneRoute['source'], text 
         lane: 'routine',
         writer: 'llama4',
         slug: env('AI_CHAT_WRITER_CHEAP_V3'),
-        light: trimmed.length <= 40 && LIGHT_RE.test(trimmed),
+        light: trimmed.length <= 40 && LIGHT_RE.test(trimmed) && !GREETING_RE.test(trimmed),
         source,
       };
     }
