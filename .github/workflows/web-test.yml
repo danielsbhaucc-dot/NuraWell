@@ -68,7 +68,6 @@ jobs:
         name: npm audit (catch vulnerable dependencies)
         run: npm audit --audit-level=high
         working-directory: ${{ github.workspace }}
-        continue-on-error: true
       - if: steps.gate.outputs.run == 'true'
         name: Design guard (no white / raw colors / raw buttons)
         run: npm run lint:design
