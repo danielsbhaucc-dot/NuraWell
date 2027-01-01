@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import { DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
@@ -43,7 +44,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     .select('*')
     .maybeSingle();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   if (!data) return NextResponse.json({ error: 'לא נמצא' }, { status: 404 });
 
   const url = resolvePublicUrlForAsset(data);
@@ -72,7 +73,7 @@ export async function DELETE(request: Request, context: RouteContext) {
     .eq('id', id)
     .maybeSingle();
 
-  if (fetchErr) return NextResponse.json({ error: fetchErr.message }, { status: 500 });
+  if (fetchErr) return internalApiError(fetchErr);
   if (!row) return NextResponse.json({ error: 'לא נמצא' }, { status: 404 });
 
   if (row.object_key && row.bucket) {
@@ -94,7 +95,7 @@ export async function DELETE(request: Request, context: RouteContext) {
   }
 
   const { error: delErr } = await admin.from('media_assets').delete().eq('id', id);
-  if (delErr) return NextResponse.json({ error: delErr.message }, { status: 500 });
+  if (delErr) return internalApiError(delErr);
 
   return NextResponse.json({ ok: true, id });
 }

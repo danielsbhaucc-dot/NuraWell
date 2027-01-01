@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
@@ -34,7 +35,7 @@ export async function GET(request: Request) {
     .select('id, title, description, thumbnail_url, background_image_key, is_published, is_premium, visibility, unlock_at, sort_order, created_at, lessons(id, title, sort_order, is_published)')
     .order('sort_order');
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
 
   const guideIds = (data ?? []).map((g: { id: string }) => g.id);
   const ragByCourse = new Map<string, { chunk_count: number; id: string }>();
@@ -88,7 +89,7 @@ export async function POST(request: Request) {
     .select('id, title, description, is_published, is_premium, visibility, unlock_at, sort_order')
     .single();
 
-  if (error || !data) return NextResponse.json({ error: error?.message ?? 'שגיאה' }, { status: 500 });
+  if (error || !data) return internalApiError(error);
   return NextResponse.json({ guide: data });
 }
 

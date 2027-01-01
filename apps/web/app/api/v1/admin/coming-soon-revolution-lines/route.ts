@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { readJsonBody } from '@/lib/api/json-request';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import {
@@ -28,7 +29,7 @@ export async function GET(request: Request) {
     .eq('id', 1)
     .maybeSingle();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
 
   const stored = parseRevolutionLines(data?.coming_soon_revolution_lines);
   return NextResponse.json({
@@ -69,7 +70,7 @@ export async function PATCH(request: Request) {
     })
     .eq('id', 1);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   return NextResponse.json({ ok: true, lines: parsed.data });
 }
 
@@ -93,7 +94,7 @@ export async function DELETE(request: Request) {
     })
     .eq('id', 1);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   return NextResponse.json({ ok: true, lines: DEFAULT_REVOLUTION_LINES });
 }
 

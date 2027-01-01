@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { ilikeOrFilter } from '@/lib/supabase/postgrest-filter';
+import { internalApiError } from '@/lib/api/error-response';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
@@ -57,15 +59,13 @@ export async function GET(request: Request) {
   if (kind) query = query.eq('kind', kind);
   if (file_subtype) query = query.eq('file_subtype', file_subtype);
   if (folder) query = query.eq('folder', folder);
-  if (folder_prefix) query = query.ilike('folder', `${folder_prefix}%`);
+  if (folder_prefix) query = query.ilike('folder', `${folder_prefix.replace(/[\\%_]/g, '\\$&')}%`);
   if (q) {
-    query = query.or(
-      `title.ilike.%${q}%,original_filename.ilike.%${q}%,alt_text.ilike.%${q}%,folder.ilike.%${q}%`
-    );
+    query = query.or(ilikeOrFilter(['title', 'original_filename', 'alt_text', 'folder'], q));
   }
 
   const { data, error, count } = await query;
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
 
   const items = (data ?? []).map((row: Record<string, unknown>) => enrichRow(row));
 

@@ -81,7 +81,7 @@ export async function GET(request: Request) {
   } catch (err) {
     console.error('[admin/costs] error:', err);
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'cost report failed' },
+      { error: 'cost report failed' },
       { status: 500 }
     );
   }

@@ -1,4 +1,5 @@
 import { NextResponse, after } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { scanStorage } from '@/lib/module-api/legal/lib-legal-media-ingest';
 import { HeadObjectCommand } from '@aws-sdk/client-s3';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
@@ -63,9 +64,23 @@ async function completeUpload(
     return NextResponse.json({ error: 'מפתח האובייקט לא תואם' }, { status: 400 });
   }
 
+  // Verify the stored object against the declaration: size and content type come
+  // from R2 (HeadObject), never from the client. The presigned PUT already binds
+  // both, so a mismatch means the upload did not go through the issued URL.
+  const MAX_BYTES: Record<string, number> = { image: 2 * 1024 * 1024, audio: 25 * 1024 * 1024, file: 50 * 1024 * 1024 };
   try {
     const s3 = getR2Client();
-    await s3.send(new HeadObjectCommand({ Bucket: bucket, Key: data.object_key }));
+    const head = await s3.send(new HeadObjectCommand({ Bucket: bucket, Key: data.object_key }));
+    const storedType = (head.ContentType ?? '').trim().toLowerCase().split(';')[0];
+    const declaredType = data.mime_type.trim().toLowerCase().split(';')[0];
+    if (
+      head.ContentLength == null ||
+      head.ContentLength !== data.size_bytes ||
+      head.ContentLength > (MAX_BYTES[data.kind] ?? 0) ||
+      (storedType && storedType !== declaredType)
+    ) {
+      return NextResponse.json({ error: 'הקובץ שהועלה לא תואם את ההצהרה (גודל/סוג).' }, { status: 400 });
+    }
   } catch (e) {
     console.error('[media complete] R2 head failed', e);
     return NextResponse.json({ error: 'הקובץ עדיין לא נמצא ב-R2. נסה שוב.' }, { status: 409 });
@@ -101,7 +116,7 @@ async function completeUpload(
     .select('*')
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   // legal provenance: hash + record the new file right after the response (never blocks the upload)
   after(() => scanStorage(createAdminClient(), { only: (row as { id: string }).id }).then(() => undefined, () => undefined));
 
@@ -139,7 +154,7 @@ async function completeVideo(
     .select('*')
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   // legal provenance: hash + record the new file right after the response (never blocks the upload)
   after(() => scanStorage(createAdminClient(), { only: (row as { id: string }).id }).then(() => undefined, () => undefined));
 
