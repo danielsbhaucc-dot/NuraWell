@@ -7,9 +7,9 @@ const sent = vi.hoisted(() => ({ mails: [] as unknown[], jobs: [] as Promise<unk
 
 vi.mock('next/server', async (original) => ({ ...(await original<object>()), after: (job: () => Promise<unknown>) => { sent.jobs.push(Promise.resolve(job())); } }));
 vi.mock('@/lib/supabase/admin', async () => (await import('./support/signin-world')).adminModule());
-vi.mock('@/lib/api/rate-limit', () => ({ consumeRateLimit: async () => ({ ok: true }) }));
-vi.mock('@/lib/email/resend', () => ({ sendResendEmail: async (mail: unknown) => { sent.mails.push(mail); return { ok: true }; } }));
-vi.mock('@/lib/public-app-url', () => ({ publicAppBaseNoSlashFromServer: async () => 'https://nurawell.ai' }));
+vi.mock('@/lib/api/rate-limit', () => ({ consumeRateLimit: () => Promise.resolve({ ok: true }) }));
+vi.mock('@/lib/email/resend', () => ({ sendResendEmail: (mail: unknown) => { sent.mails.push(mail); return Promise.resolve({ ok: true }); } }));
+vi.mock('@/lib/public-app-url', () => ({ publicAppBaseNoSlashFromServer: () => Promise.resolve('https://nurawell.ai') }));
 
 import { HOST, MODES, resetWorld } from './support/signin-world';
 import { resetSigninModeCache } from '@/lib/central/parent-signin';

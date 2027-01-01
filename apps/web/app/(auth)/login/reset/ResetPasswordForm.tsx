@@ -13,6 +13,16 @@ const readToken = () => new URLSearchParams(window.location.hash.slice(1)).get('
 
 type Done = { kind: 'ok' } | { kind: 'external'; url: string } | { kind: 'expired' };
 
+/** This password belongs to an outside account, so it is reset there. */
+const ExternalReset = ({ url }: { url: string }) => externalReset && (
+  <div role="status" className="mt-4 space-y-3 text-ink-soft">
+    <p>{externalReset.text}</p>
+    <a href={url} className="inline-flex min-h-[44px] items-center text-sm font-bold text-primary-800 underline-offset-4 hover:underline">
+      {externalReset.linkText}
+    </a>
+  </div>
+);
+
 export function ResetPasswordForm() {
   const token = useSyncExternalStore(noopSubscribe, readToken, () => '');
   const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
@@ -71,13 +81,8 @@ export function ResetPasswordForm() {
           <p>הסיסמה עודכנה. מטעמי אבטחה נותקו כל החיבורים הקודמים, אז צריך להתחבר שוב עם הסיסמה החדשה.</p>
           {back}
         </div>
-      ) : done?.kind === 'external' && externalReset ? (
-        <div role="status" className="mt-4 space-y-3 text-ink-soft">
-          <p>{externalReset.text}</p>
-          <a href={done.url} className="inline-flex min-h-[44px] items-center text-sm font-bold text-primary-800 underline-offset-4 hover:underline">
-            {externalReset.linkText}
-          </a>
-        </div>
+      ) : done?.kind === 'external' ? (
+        <ExternalReset url={done.url} />
       ) : done?.kind === 'expired' || (hydrated && !token) ? (
         <div role="alert" className="mt-4 space-y-3 text-ink-soft">
           <p>הקישור כבר לא בתוקף. קישור איפוס הוא חד־פעמי ותקף לשעה.</p>

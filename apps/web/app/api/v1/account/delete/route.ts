@@ -60,9 +60,9 @@ export async function POST(request: Request) {
   }
 
   // The outside account first, if there is one (fail closed), then NuraWell's own data.
-  const r = await connection.deleteAccount({ admin, userId: auth.user.id, email });
-  if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
-  return NextResponse.json({ ok: true, vectorsRemoved: r.removed.vectors, parent: r.external?.state, parentDeletionAt: r.external?.deletionAt });
+  const deletion = await connection.deleteAccount({ admin, userId: auth.user.id, email });
+  if (!deletion.ok) return NextResponse.json({ error: deletion.error }, { status: deletion.status });
+  return NextResponse.json({ ok: true, vectorsRemoved: deletion.removed.vectors, parent: deletion.external?.state, parentDeletionAt: deletion.external?.deletionAt });
 }
 
 // Cap function time so a hung upstream call cannot burn active CPU for the 300s default.

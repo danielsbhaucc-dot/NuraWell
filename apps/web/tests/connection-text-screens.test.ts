@@ -71,7 +71,7 @@ describe('outside account link', () => {
 const resetAnsweredOutside = async (): Promise<string> => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   window.location.hash = '#t=synthetic-token-0000';
-  vi.stubGlobal('fetch', async () => Response.json({ error: 'parent_owned', reset_url: 'https://outside.example/reset/' }, { status: 409 }));
+  vi.stubGlobal('fetch', () => Promise.resolve(Response.json({ error: 'parent_owned', reset_url: 'https://outside.example/reset/' }, { status: 409 })));
   const box = document.body.appendChild(document.createElement('div'));
   const root = createRoot(box);
   await act(() => root.render(createElement(ResetPasswordForm)));
@@ -92,7 +92,7 @@ const resetAnsweredOutside = async (): Promise<string> => {
 
 describe('new password for an account whose password belongs outside', () => {
   it('today\'s words and the link the server gave', async () => {
-    expect(await resetAnsweredOutside()).toMatchInlineSnapshot(`"<section aria-labelledby="reset-h"><h1 id="reset-h" class="font-display text-2xl font-extrabold text-ink lg:text-[2rem]">בחירת סיסמה חדשה</h1><div role="status" class="mt-4 space-y-3 text-ink-soft"><p>הכניסה לחשבון הזה נעשית עם החשבון המרכזי, ולכן את הסיסמה מאפסים שם.</p><a href="https://outside.example/reset/" class="inline-flex min-h-[44px] items-center text-sm font-bold text-primary-800 underline-offset-4 hover:underline">לאיפוס בחשבון המרכזי</a></div></section>"`);
+    expect(await resetAnsweredOutside()).toBe('<section aria-labelledby="reset-h"><h1 id="reset-h" class="font-display text-2xl font-extrabold text-ink lg:text-[2rem]">בחירת סיסמה חדשה</h1><div role="status" class="mt-4 space-y-3 text-ink-soft"><p>הכניסה לחשבון הזה נעשית עם החשבון המרכזי, ולכן את הסיסמה מאפסים שם.</p><a href="https://outside.example/reset/" class="inline-flex min-h-[44px] items-center text-sm font-bold text-primary-800 underline-offset-4 hover:underline">לאיפוס בחשבון המרכזי</a></div></section>');
   });
 });
 

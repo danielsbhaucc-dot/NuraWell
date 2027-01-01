@@ -230,7 +230,7 @@ describe('sign-in contract', () => {
   afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
   afterAll(() => { if (UPDATE) writeFileSync(FILE, `${JSON.stringify(written, null, 2)}\n`); });
 
-  it.each(Object.keys(CASES))('%s', async (name) => {
+  it.each(Object.entries(CASES))('%s', async (name, run) => {
     const perMode = {} as Record<Mode, Observed>;
     for (const mode of MODES) {
       vi.stubEnv('PLATFORM_ID_CLIENT_SECRET', SECRET);
@@ -238,7 +238,7 @@ describe('sign-in contract', () => {
       resetWorld({ mode });
       resetSigninModeCache();
       perMode[mode] = await observe(async () => {
-        try { return await CASES[name]!(); } finally { await Promise.all(background.jobs.splice(0)); }
+        try { return await run(); } finally { await Promise.all(background.jobs.splice(0)); }
       });
     }
     const now = fold(perMode);
