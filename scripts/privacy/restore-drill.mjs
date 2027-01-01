@@ -5,6 +5,7 @@
  * each month from Gideon's monthly digest cron. Env: SUPABASE_ACCESS_TOKEN (never printed), SUPABASE_PROJECT_REF.
  */
 const REF = process.env.SUPABASE_PROJECT_REF || 'csxsxvzowlswahmfcsjk';
+if (!/^[a-z0-9]{20}$/.test(REF)) { console.error('bad SUPABASE_PROJECT_REF'); process.exit(2); }
 const TOKEN = process.env.SUPABASE_ACCESS_TOKEN;
 if (!TOKEN) { console.error('SUPABASE_ACCESS_TOKEN missing'); process.exit(2); }
 const api = async (path, init = {}) => {

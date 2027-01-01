@@ -6,8 +6,9 @@
 // - prints the manifest line to add and the env NAMES the target must provide (never values)
 // Never overwrites an existing module of a higher/equal version; never deletes anything in the target.
 import { cpSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { join, basename } from 'node:path';
-import { ROOT, findModules, validateModule, dependencyOrder } from './lib.mjs';
+import { ROOT, findModules, validateModule, dependencyOrder, packFiles } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const id = args[0];
@@ -29,8 +30,17 @@ for (const m of plan) {
   const existing = join(dest, 'module.json');
   if (existsSync(existing) && gte(JSON.parse(readFileSync(existing, 'utf8')).version, m.json.version)) { console.log(`= ${m.json.id} already at same/newer version, skipped`); continue; }
   console.log(`${dry ? '[dry] ' : ''}+ ${m.json.id}@${m.json.version} -> ${dest}`);
-  if (!dry) { mkdirSync(dest, { recursive: true }); cpSync(join(ROOT, m.dir), dest, { recursive: true, filter: (s) => !s.includes('node_modules') }); }
+  // Copy only packFiles(): PACK_DENY keeps .env*, *.pem/key, secrets/ out of the target repo.
+  if (!dry) {
+    for (const rel of packFiles(m)) {
+      const to = join(dest, rel);
+      mkdirSync(dirname(to), { recursive: true });
+      cpSync(join(ROOT, m.dir, rel), to);
+    }
+  }
   for (const mig of m.json.migrations ?? []) {
+    // Migration entries are bare filenames; a path like ../../x must never copy arbitrary files.
+    if (mig !== basename(mig) || !/^[A-Za-z0-9._-]+\.sql$/.test(mig)) { console.error(`refusing: unsafe migration name ${mig}`); process.exit(1); }
     const src = existsSync(join(ROOT, m.dir, mig)) ? join(ROOT, m.dir, mig) : join(ROOT, 'supabase/migrations', mig);
     const to = join(target, 'supabase/migrations', `mod_${m.json.id.replace(/-/g, '_')}_${basename(mig)}`);
     console.log(`${dry ? '[dry] ' : ''}  migration -> ${to}`);

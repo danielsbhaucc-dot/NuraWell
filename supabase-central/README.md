@@ -49,3 +49,11 @@ Risks: two DBs to keep consistent during dual-run; extra env secret on Vercel; f
 - NuraWell עצמה קוראת את מצבי המודולים מהמרכז (מטמון של 2 דקות). אם המרכז לא עונה, היא ממשיכה עם המצב האחרון עד 6 שעות, ואחר כך רק מודולים שאינם ליבה נכבים. הליבה והמשתמשים אף פעם לא ננעלים.
 - רישיון של NuraWell (אופציונלי): להגדיר `NURAWELL_LICENSE_TOKEN`, `NURAWELL_LICENSE_PUBLIC_KEY`, `NURAWELL_LICENSE_STATUS_URL`, `NURAWELL_HOST`. אם הרישיון לא פעיל, רק מודולים שאינם ליבה נכבים.
 - בלי `CENTRAL_SUPABASE_URL` + `CENTRAL_SUPABASE_SECRET_KEY` הכול עובד כמו קודם מה-DB של NuraWell.
+
+## Authorization boundary (2027-01-01 security audit)
+The `public.central_*` RPCs are service_role-only, but they do **not** verify the
+`p_actor` argument or the caller's right to the target product inside the function.
+The hub server is therefore the single authorization boundary: it must check the
+staff member's grant (permission + product scope + expiry) before calling, and the
+central service-role key must never be given to a product server — whoever holds it
+can change module state and licenses for every product and forge the audit actor.
