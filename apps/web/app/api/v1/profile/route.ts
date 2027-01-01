@@ -1,3 +1,4 @@
+import { userWriteRateLimit } from '@/lib/api/rate-limit';
 import { z } from 'zod';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -18,6 +19,8 @@ export async function PATCH(request: NextRequest) {
   try {
     const auth = await requireApiSession(request);
     if (!auth.ok) return auth.response;
+    const limited = await userWriteRateLimit(auth.user.id, 'profile-write', [{ limit: 20, windowSeconds: 60 }, { limit: 200, windowSeconds: 3600 }]);
+    if (limited) return limited;
 
     const raw = await readJsonBody(request);
     if (!raw.ok) return raw.response;
