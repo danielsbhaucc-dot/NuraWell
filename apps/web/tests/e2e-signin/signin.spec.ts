@@ -59,3 +59,12 @@ test('each parent answer has its own message on the same screen', async ({ page 
   await ownLoginScreen(page);
   await expect(page.getByTestId('login-parent-error')).toHaveText(SIGNIN_ERRORS.parent_unavailable!);
 });
+
+test('new password: an account whose password belongs outside is sent there', async ({ page }) => {
+  await page.route('**/api/v1/auth/password-reset/confirm', (route) => route.fulfill({ status: 409, json: { error: 'parent_owned', reset_url: 'https://outside.example/reset/' } }));
+  await page.goto('/login/reset#t=synthetic-token-0000');
+  await page.locator('#reset-password').fill('Synthetic-pass-1');
+  await page.locator('#reset-confirm').fill('Synthetic-pass-1');
+  await page.locator('#reset-confirm').press('Enter'); // the cookie notice may cover the button
+  await expect(page.locator('a[href="https://outside.example/reset/"]')).toHaveText('לאיפוס בחשבון המרכזי');
+});

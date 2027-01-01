@@ -7,5 +7,6 @@ export const internalConnectionText: AuthConnectionText = {
   errors: SIGNIN_ERRORS,
   noMembership: { code: 'parent_no_license', text: NO_LICENSE_COPY, linkText: NO_LICENSE_LINK, href: NO_LICENSE_HREF },
   methodUnavailable: METHOD_UNAVAILABLE_COPY,
+  externalReset: { text: 'הכניסה לחשבון הזה נעשית עם החשבון המרכזי, ולכן את הסיסמה מאפסים שם.', linkText: 'לאיפוס בחשבון המרכזי' },
   account: { href: PARENT_PURCHASES_HREF, label: PARENT_PURCHASES_LABEL, hint: PARENT_PURCHASES_HINT },
 };
