@@ -27,6 +27,12 @@ async function main() {
   if (process.env.BIRTH_BACKFILL !== 'local-dummy') refuse('hosted databases are not a target');
   const url = process.env.DATABASE_URL ?? '';
   if (!LOOPBACK.test(url)) refuse('database host is not loopback');
+  // libpq gives query-string params (host=, hostaddr=, service=) priority over the URI
+  // authority, so ?host=<remote> would defeat the loopback check. No params at all.
+  try {
+    const parsed = new URL(url);
+    if (parsed.search || parsed.hash) refuse('database URL must not carry query parameters');
+  } catch { refuse('database URL is not parseable'); }
   const apply = process.argv.includes('--apply');
   const { BIRTH_BATCH, BIRTH_COLUMNS, runBirthBatch } = await import('../lib/privacy/birth-date-backfill');
   type BirthRow = { id: string; date_of_birth?: unknown; birth_date?: unknown };

@@ -3,6 +3,7 @@ import { createHash, randomBytes, randomInt } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { decryptString, encryptString } from '@/lib/crypto/pii';
 import { newTotpSecret, otpauthUri, verifyTotp } from './totp';
+import { isFreshSession } from './passkeys';
 
 /**
  * Step-up verification for sensitive Ops actions (reveal export password, key backup, ...).
@@ -217,4 +218,30 @@ export async function peekGrant(db: SupabaseClient, userId: string, purpose: str
 /** Supabase session id from an access token (claim `session_id`), for binding a request to the requesting session. */
 export function sessionIdOf(accessToken: string | null | undefined): string | null {
   try { const p = JSON.parse(Buffer.from((accessToken ?? '').split('.')[1] ?? '', 'base64url').toString('utf8')) as { session_id?: string }; return p.session_id ?? null; } catch { return null; }
+}
+
+/**
+ * Gate for irreversible / full-disclosure end-user actions (account delete, data export):
+ * a stolen session cookie alone must not be enough. Passes on a fresh sign-in (amr within
+ * 15 minutes, so users without a passkey can simply sign in again) or a single-use
+ * step-up grant for this exact purpose (passkey here, or QR approval on the user's phone).
+ */
+export async function requireFreshOrStepUp(
+  request: Request,
+  db: SupabaseClient,
+  userId: string,
+  purpose: string,
+  accessToken: string | null | undefined
+): Promise<{ ok: true } | { ok: false; response: Response }> {
+  if (isFreshSession(accessToken)) return { ok: true };
+  const g = await consumeGrant(db, userId, purpose, readCookieFrom(request, STEPUP_COOKIE));
+  if (g.ok) return { ok: true };
+  const { NextResponse } = await import('next/server');
+  return {
+    ok: false,
+    response: NextResponse.json(
+      { error: 'stepup_required', purpose, message: 'מטעמי אבטחה צריך לאמת זהות שוב לפני הפעולה הזו.' },
+      { status: 401, headers: { 'Cache-Control': 'no-store' } }
+    ),
+  };
 }

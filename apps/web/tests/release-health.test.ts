@@ -10,7 +10,7 @@ describe('/api/health', () => {
     const res = GET();
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
-    expect(await res.json()).toEqual({ ok: true, product: 'nurawell', version: '3HiizRkboS6L9PiPfHTFpzCFV5Fu', sha: '0123456789ab' });
+    expect(await res.json()).toEqual({ ok: true, product: 'nurawell', version: '3HiizRkboS6L9PiPfHTFpzCFV5Fu' });
   });
   it('falls back to the commit, then to local; version always fits the parent release format', async () => {
     vi.stubEnv('VERCEL_DEPLOYMENT_ID', '');
