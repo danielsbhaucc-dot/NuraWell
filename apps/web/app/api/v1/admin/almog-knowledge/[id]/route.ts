@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import {
   deleteKnowledgeRowVectors,
@@ -50,7 +51,7 @@ export async function GET(request: Request, context: RouteContext) {
     .eq('id', id)
     .maybeSingle();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   if (!data) return NextResponse.json({ error: 'לא נמצא' }, { status: 404 });
 
   return NextResponse.json({ item: data as AlmogKnowledgeRow });
@@ -93,7 +94,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     .eq('id', id)
     .maybeSingle();
 
-  if (loadErr) return NextResponse.json({ error: loadErr.message }, { status: 500 });
+  if (loadErr) return internalApiError(loadErr);
   if (!existing) return NextResponse.json({ error: 'לא נמצא' }, { status: 404 });
 
   const prev = existing as AlmogKnowledgeRow;
@@ -161,7 +162,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     .single();
 
   if (updErr || !updated) {
-    return NextResponse.json({ error: updErr?.message ?? 'שגיאת עדכון' }, { status: 500 });
+    return internalApiError(updErr);
   }
 
   const row = updated as AlmogKnowledgeRow;
@@ -186,13 +187,13 @@ export async function PATCH(request: Request, context: RouteContext) {
       .single();
 
     if (cntErr) {
-      return NextResponse.json({ error: cntErr.message }, { status: 500 });
+      return internalApiError(cntErr);
     }
 
     return NextResponse.json({ item: finalRow as AlmogKnowledgeRow });
   } catch (e) {
-    const msg = e instanceof Error ? e.message : 'שגיאת הטמעה';
-    return NextResponse.json({ error: msg }, { status: 500 });
+    console.error('[almog-knowledge]', e);
+    return NextResponse.json({ error: 'שגיאת הטמעה' }, { status: 500 });
   }
 }
 
@@ -215,18 +216,18 @@ export async function DELETE(request: Request, context: RouteContext) {
     .eq('id', id)
     .maybeSingle();
 
-  if (loadErr) return NextResponse.json({ error: loadErr.message }, { status: 500 });
+  if (loadErr) return internalApiError(loadErr);
   if (!existing) return NextResponse.json({ error: 'לא נמצא' }, { status: 404 });
 
   try {
     await deleteKnowledgeRowVectors(existing as Pick<AlmogKnowledgeRow, 'id' | 'chunk_count'>);
   } catch (e) {
-    const msg = e instanceof Error ? e.message : 'שגיאת מחיקת וקטורים';
-    return NextResponse.json({ error: msg }, { status: 500 });
+    console.error('[almog-knowledge]', e);
+    return NextResponse.json({ error: 'שגיאת מחיקת וקטורים' }, { status: 500 });
   }
 
   const { error: delErr } = await admin.from('almog_knowledge').delete().eq('id', id);
-  if (delErr) return NextResponse.json({ error: delErr.message }, { status: 500 });
+  if (delErr) return internalApiError(delErr);
 
   return NextResponse.json({ ok: true });
 }

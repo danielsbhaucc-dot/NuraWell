@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import type { AccessibilityAuditSummary } from '@/lib/module-api/a11y/lib-a11y-types';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
@@ -26,7 +27,7 @@ export async function GET(request: Request) {
     .order('updated_at', { ascending: false })
     .limit(500);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
 
   const rows = data ?? [];
   const missingAlt = rows.filter((row) => row.alt_text == null);

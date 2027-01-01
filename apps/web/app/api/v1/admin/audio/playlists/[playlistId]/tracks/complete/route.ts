@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import { HeadObjectCommand } from '@aws-sdk/client-s3';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
@@ -76,7 +77,7 @@ export async function POST(request: Request, context: RouteContext) {
     .select('id')
     .eq('id', playlistId)
     .maybeSingle();
-  if (pErr) return NextResponse.json({ error: pErr.message }, { status: 500 });
+  if (pErr) return internalApiError(pErr);
   if (!playlist) return NextResponse.json({ error: 'פלייליסט לא נמצא' }, { status: 404 });
 
   const { data: lastRows } = await admin
@@ -104,7 +105,7 @@ export async function POST(request: Request, context: RouteContext) {
     .single();
 
   if (insErr) {
-    return NextResponse.json({ error: insErr.message }, { status: 500 });
+    return internalApiError(insErr);
   }
 
   return NextResponse.json({ ...track, url: getPublicCdnAudioUrl(parsed.data.object_key) });

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { internalApiError } from '@/lib/api/error-response';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { HeadObjectCommand } from '@aws-sdk/client-s3';
@@ -73,7 +74,7 @@ export async function POST(request: Request, context: RouteContext) {
       .select('id')
       .eq('id', playlistId)
       .maybeSingle();
-    if (pErr) return NextResponse.json({ error: pErr.message }, { status: 500 });
+    if (pErr) return internalApiError(pErr);
     if (!playlist) return NextResponse.json({ error: 'פלייליסט לא נמצא' }, { status: 404 });
 
     const { data: lastRows } = await admin
@@ -100,7 +101,7 @@ export async function POST(request: Request, context: RouteContext) {
       .select('id, playlist_id, title, object_key, mime_type, duration_seconds, size_bytes, sort_order, credit, created_at')
       .single();
 
-    if (insErr) return NextResponse.json({ error: insErr.message }, { status: 500 });
+    if (insErr) return internalApiError(insErr);
 
     return NextResponse.json({ ...track, url: getPublicCdnAudioUrl(destKey) });
   } catch (e) {
