@@ -38,9 +38,9 @@ describe('budget v2 (2026-12-19 diet)', () => {
     expect(out.startsWith('[התוכנית של המשתמש')).toBe(true);
     expect(out.length).toBeLessThan(2600);
   });
-  it('sends a shorter raw tail when the session has a rolling summary', () => {
+  it('a rolling summary does not shorten the raw tail: six rounds stay word for word', () => {
     const msgs = Array.from({ length: 20 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `m${i}` }));
-    expect(budgetHistoryV2(msgs).length).toBeGreaterThan(budgetHistoryV2(msgs, true).length);
-    expect(budgetHistoryV2(msgs, true).length).toBeLessThanOrEqual(6);
+    expect(budgetHistoryV2(msgs, true)).toEqual(budgetHistoryV2(msgs));
+    expect(budgetHistoryV2(msgs, true).length).toBe(12);
   });
 });

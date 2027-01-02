@@ -8,13 +8,16 @@
  *    when the total is over budget.
  */
 export const V2_HISTORY_MESSAGES = 12;
-/** when the session has a rolling summary (live file), older turns are already in it: send a shorter raw tail */
-export const V2_HISTORY_MESSAGES_WITH_SUMMARY = 6;
+/**
+ * Same window when the session has a rolling summary (live file). 6 (2026-12-19) left three rounds: the summary keeps the
+ * facts but not what was actually said, and Almog lost the thread of the conversation.
+ */
+export const V2_HISTORY_MESSAGES_WITH_SUMMARY = 12;
 export const V2_HISTORY_BUDGET_CHARS = 9000;
 export const V2_MESSAGE_CAP_CHARS = 1500;
-/** 2026-12-19: 11000/2200 → 7000/1400. Staging writer turns averaged 13.7K-29K input tokens for ~40-250 out. */
-export const V2_CONTEXT_BUDGET_CHARS = 7000;
-export const V2_SECTION_CAP_CHARS = 1400;
+/** 7000/1400 (2026-12-19) cut the memory and progress sections mid-list and replies turned generic; back to 11000/2200 (2027-01-01). */
+export const V2_CONTEXT_BUDGET_CHARS = 11000;
+export const V2_SECTION_CAP_CHARS = 2200;
 /** protected sections are never dropped, but a runaway one (a long plan, a big notification list) is still capped */
 export const V2_PROTECTED_CAP_CHARS = 2500;
 
