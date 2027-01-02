@@ -18,8 +18,8 @@ export function isReservedTestEmail(email: string | null | undefined): boolean {
 
 type AuthUserLike = { id: string; email?: string | null; app_metadata?: Record<string, unknown> | null };
 
-export function isInternalAuthUser(u: AuthUserLike): boolean {
-  return u.app_metadata?.synthetic === true || isReservedTestEmail(u.email);
+export function isInternalAuthUser(user: AuthUserLike): boolean {
+  return user.app_metadata?.synthetic === true || isReservedTestEmail(user.email);
 }
 
 /**
@@ -35,7 +35,7 @@ export async function loadInternalUserIds(admin: SupabaseClient, maxPages = 50):
       const { data, error } = await api.listUsers({ page, perPage: 1000 });
       if (error || !data) break;
       const users = (data.users ?? []) as AuthUserLike[];
-      for (const u of users) if (isInternalAuthUser(u)) out.add(u.id);
+      for (const user of users) if (isInternalAuthUser(user)) out.add(user.id);
       if (users.length < 1000) break;
     }
   } catch {

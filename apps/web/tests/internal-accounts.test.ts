@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { isReservedTestEmail, isInternalAuthUser, loadInternalUserIds } from '@/lib/admin/internal-accounts';
 import { isInternalTestEmail } from '@/lib/ai/test-account-writer';
 
@@ -7,6 +7,8 @@ vi.mock('@/lib/admin/build-cost-report', () => ({
 }));
 
 type Row = Record<string, unknown>;
+/** The API never returns more rows than this, whatever `limit` asks for. */
+const API_MAX_ROWS = 1000;
 function fakeDb(tables: Record<string, Row[]>, authUsers: Array<{ id: string; email?: string; app_metadata?: Row }>) {
   const from = (t: string) => {
     let rows = [...(tables[t] ?? [])];
@@ -17,7 +19,7 @@ function fakeDb(tables: Record<string, Row[]>, authUsers: Array<{ id: string; em
       in: (c: string, vs: unknown[]) => { rows = rows.filter((r) => vs.includes(r[c])); return q; },
       limit: () => q,
       range: () => q,
-      then: (res: (v: { data: Row[]; error: null }) => unknown) => Promise.resolve({ data: rows, error: null }).then(res),
+      then: (res: (v: { data: Row[]; count: number; error: null }) => unknown) => Promise.resolve({ data: rows.slice(0, API_MAX_ROWS), count: rows.length, error: null }).then(res),
     };
     return q;
   };
@@ -44,6 +46,7 @@ const authUsers = [
 ];
 
 describe('internal (non-customer) accounts', () => {
+  afterEach(() => vi.useRealTimers());
   it('reserved test domains only — real domains never match', () => {
     for (const e of ['a@test.com', 'A@Example.COM', 'x@example.net', 'x@example.org', 'q@foo.test', 'q@sub.example', 'q@x.invalid', 'q@localhost'])
       expect(isReservedTestEmail(e)).toBe(true);
@@ -73,6 +76,7 @@ describe('internal (non-customer) accounts', () => {
     expect(m.aiCostUsdTotal).toBe(0.5);
   });
   it('central usage feed sends real-customer counts only', async () => {
+    vi.useFakeTimers({ now, toFake: ['Date'] }); // the fixture dates are fixed
     const db = fakeDb({ profiles, error_events: [], ai_usage_events: [] }, authUsers);
     vi.resetModules();
     vi.doMock('@/lib/supabase/admin', () => ({ createAdminClient: () => db }));
@@ -80,6 +84,16 @@ describe('internal (non-customer) accounts', () => {
     const t = await collectUsageTotals();
     expect(t.users).toBe(1);
     expect(t.active7d).toBe(1);
+    vi.doUnmock('@/lib/supabase/admin');
+  });
+  it('central usage feed keeps counting past the 1,000 rows one request returns', async () => {
+    const many: Row[] = Array.from({ length: 2500 }, (_, index) => ({ id: `u-${index}`, role: 'user', last_active_at: '2000-01-01T00:00:00Z' }));
+    const synthetic = Array.from({ length: 250 }, (_, index) => ({ id: `u-${index}`, email: `qa${index}@example.com` }));
+    const db = fakeDb({ profiles: many, error_events: [], ai_usage_events: [] }, synthetic);
+    vi.resetModules();
+    vi.doMock('@/lib/supabase/admin', () => ({ createAdminClient: () => db }));
+    const { collectUsageTotals } = await import('@/lib/central/usage-feed');
+    expect(await collectUsageTotals()).toMatchObject({ users: 2250, active7d: 0 });
     vi.doUnmock('@/lib/supabase/admin');
   });
 });

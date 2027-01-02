@@ -16,20 +16,40 @@ export const signUsage = kitSignUsage;
 
 const since = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 
+/** Ids per request: an `in` filter travels in the address, so a long list is split. */
+const ID_CHUNK = 100;
+
+/**
+ * Real customers: role 'user' minus synthetic / reserved-test-domain accounts. Exact counts from the database, never the
+ * length of a returned list (the API returns at most 1,000 rows, so a list would silently stop growing there).
+ */
+async function countCustomers(db: ReturnType<typeof createAdminClient>, internal: ReadonlySet<string>, activeSince?: string): Promise<number | null> {
+  const count = async (ids?: string[]): Promise<number | null> => {
+    let query = db.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'user');
+    if (activeSince) query = query.gte('last_active_at', activeSince);
+    if (ids) query = query.in('id', ids);
+    const { count: rows, error } = await query;
+    return error ? null : rows ?? null;
+  };
+  const ids = [...internal];
+  const chunks = Array.from({ length: Math.ceil(ids.length / ID_CHUNK) }, (_, index) => ids.slice(index * ID_CHUNK, (index + 1) * ID_CHUNK));
+  const [all, ...excluded] = await Promise.all([count(), ...chunks.map((chunk) => count(chunk))]);
+  if (all === null) return null;
+  return excluded.reduce<number | null>((left, rows) => (left === null || rows === null ? null : left - rows), all);
+}
+
 // skipcq: JS-0067, JS-R1005 -- ES module export
 export async function collectUsageTotals(): Promise<UsageTotals> {
   const db = createAdminClient();
-  // Real customers only: role 'user' minus synthetic / reserved-test-domain accounts (ids stay here; only counts leave).
-  const [users, active, errors, cost, internal] = await Promise.all([
-    db.from('profiles').select('id').eq('role', 'user').limit(50_000),
-    db.from('profiles').select('id').eq('role', 'user').gte('last_active_at', since(7)).limit(50_000),
+  const internal = await loadInternalUserIds(db); // ids stay here; only counts leave
+  const [users, active7d, errors, cost] = await Promise.all([
+    countCustomers(db, internal),
+    countCustomers(db, internal, since(7)),
     db.from('error_events').select('id', { count: 'exact', head: true }).gte('created_at', since(7)).in('severity', ['error', 'fatal']),
     db.from('ai_usage_events').select('cost_usd').gte('created_at', since(30)).limit(50_000),
-    loadInternalUserIds(db),
   ]);
-  const realCount = (r: { data: unknown; error: unknown }) => (r.error ? null : ((r.data ?? []) as Array<{ id: string }>).filter((p) => !internal.has(p.id)).length);
   const sum = cost.error ? null : Math.round((cost.data ?? []).reduce((a, r) => a + Number((r as { cost_usd: number | string }).cost_usd || 0), 0) * 10_000) / 10_000;
-  return { users: realCount(users), active7d: realCount(active), aiCost30dUsd: sum, errors7d: errors.error ? null : errors.count ?? null };
+  return { users, active7d, aiCost30dUsd: sum, errors7d: errors.error ? null : errors.count ?? null };
 }
 
 // skipcq: JS-0067, JS-R1005 -- ES module export
