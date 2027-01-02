@@ -269,7 +269,6 @@ export function OnboardingFormClient() {
     fd.set('legal_consent', 'true');
     fd.set('post_sub_retention', retentionChoice);
     if (typeof window !== 'undefined') {
-      fd.set('app_origin', window.location.origin);
     }
 
     startTransition(async () => {

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import { DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
@@ -51,7 +52,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     .select('id, playlist_id, title, object_key, mime_type, duration_seconds, size_bytes, sort_order, credit, created_at')
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   return NextResponse.json({ ...data, url: getPublicCdnAudioUrl(data.object_key) });
 }
 
@@ -76,7 +77,7 @@ export async function DELETE(request: Request, context: RouteContext) {
     .eq('id', trackId)
     .maybeSingle();
 
-  if (readErr) return NextResponse.json({ error: readErr.message }, { status: 500 });
+  if (readErr) return internalApiError(readErr);
   if (!track) return NextResponse.json({ error: 'רצועה לא נמצאה' }, { status: 404 });
 
   const bucket = r2AudioBucketName();
@@ -91,7 +92,7 @@ export async function DELETE(request: Request, context: RouteContext) {
   }
 
   const { error } = await admin.from('audio_tracks').delete().eq('id', trackId);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
 
   return NextResponse.json({ ok: true });
 }

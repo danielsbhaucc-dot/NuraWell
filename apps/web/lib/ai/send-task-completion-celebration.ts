@@ -101,7 +101,7 @@ function stationTitleFromJoin(raw: unknown): string | null {
 async function recentCelebrationExists(
   admin: SupabaseClient,
   userId: string,
-  taskId: string,
+  stepId: string,
   slot: string | null,
   windowMs: number
 ): Promise<boolean> {
@@ -119,7 +119,7 @@ async function recentCelebrationExists(
   return data.some((row: { metadata?: unknown }) => {
     const m = row.metadata as Record<string, unknown> | null | undefined;
     if (m?.source !== 'task_completion_celebration') return false;
-    if (m?.task_id !== taskId) return false;
+    if (m?.step_id !== stepId) return false;
     /** אם הוא חגג ספציפית את ה-slot הזה ב-90s אחרונים → דלג. */
     if (slot && m?.slot && m.slot !== slot) return false;
     return true;
@@ -166,7 +166,7 @@ export async function sendTaskCompletionCelebration(
 
   /** Cooldown של 60s פר-slot, 90s פר-task. */
   const cooldownMs = slot ? 60_000 : 90_000;
-  if (await recentCelebrationExists(admin, userId, taskId, slot, cooldownMs)) {
+  if (await recentCelebrationExists(admin, userId, stepId, slot, cooldownMs)) {
     return { body: '', skipped: true };
   }
 
@@ -186,6 +186,8 @@ export async function sendTaskCompletionCelebration(
 
   const tasks = parseTasks(step?.tasks);
   const task = tasks.find((t) => t.id === taskId);
+  // task_id is client-supplied: never spend an LLM call / push for a task that is not on this step.
+  if (!task) return { body: '', skipped: true };
   const taskTitle = task?.title ?? 'משימה';
   const taskDescription = (task?.description ?? '').trim() || 'אין תיאור נוסף';
 

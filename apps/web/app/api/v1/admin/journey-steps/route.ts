@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import { readJsonBody } from '@/lib/api/json-request';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
@@ -183,7 +184,7 @@ export async function GET(request: Request) {
     .select('*, journey_stations(id, title, sort_order), course:courses(id, title)')
     .order('step_number');
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   return NextResponse.json(data);
 }
 
@@ -212,7 +213,7 @@ export async function POST(request: Request) {
     .select()
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
 
   const withTts = await syncQuestionTtsBestEffort({
     supabase,
@@ -264,7 +265,7 @@ export async function PATCH(request: Request) {
     .select('*, journey_stations(id, title, sort_order)')
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
 
   const withTts = await syncQuestionTtsBestEffort({
     supabase,
@@ -338,6 +339,6 @@ export async function DELETE(request: Request) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { error } = await supabase.from('journey_steps').delete().eq('id', id);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   return NextResponse.json({ success: true });
 }

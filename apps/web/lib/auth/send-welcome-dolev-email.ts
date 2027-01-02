@@ -55,6 +55,16 @@ export async function sendWelcomeDolevEmail(userId: string): Promise<SendWelcome
   const html = buildWelcomeDolevEmailHtml(firstName, profile as unknown as OnboardingProfileForChat, appOrigin);
   const text = buildWelcomeDolevEmailText(firstName, gender, appOrigin);
 
+  // Atomic claim before sending: concurrent callers cannot both pass the null check and double-send.
+  const claimedAt = new Date().toISOString();
+  const { data: claimed } = await admin
+    .from('profiles')
+    .update({ welcome_email_sent_at: claimedAt })
+    .eq('id', userId)
+    .is('welcome_email_sent_at', null)
+    .select('id');
+  if (!claimed?.length) return { ok: true, sent: false };
+
   const emailResult = await sendResendEmail({
     to: email,
     subject: welcomeDolevEmailSubject(firstName, gender),
@@ -64,15 +74,11 @@ export async function sendWelcomeDolevEmail(userId: string): Promise<SendWelcome
   });
 
   if (!emailResult.ok) {
+    await admin.from('profiles').update({ welcome_email_sent_at: null }).eq('id', userId).eq('welcome_email_sent_at', claimedAt);
     console.warn('[welcome-dolev] Resend failed:', emailResult.error);
     return { ok: false, reason: emailResult.error };
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  await admin
-    .from('profiles')
-    .update({ welcome_email_sent_at: new Date().toISOString() })
-    .eq('id', userId);
 
   const notifyBody = `שמחתי לאשר את האימייל שלך! קיבלתי את כל מה שמילאת — מכאן אלמוג איתך בקצב שלך. נתראה באפליקציה 🌿`;
 

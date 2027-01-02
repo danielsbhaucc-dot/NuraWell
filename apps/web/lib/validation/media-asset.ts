@@ -48,6 +48,8 @@ export const mediaPresignSchema = z
   .object({
     kind: z.enum(['image', 'audio', 'file']),
     content_type: z.string().min(3).max(120),
+    /** Exact byte size; bound into the presigned URL signature. */
+    size_bytes: z.number().int().min(1).max(50 * 1024 * 1024),
     original_filename: z.string().max(300).optional(),
     file_subtype: z.enum(FILE_SUBTYPES).optional(),
   })
@@ -77,7 +79,7 @@ export const mediaCompleteUploadSchema = z
     mime_type: z.string().min(3).max(120),
     title: z.string().min(1).max(300).optional(),
     original_filename: z.string().max(300).optional(),
-    size_bytes: z.number().int().min(1),
+    size_bytes: z.number().int().min(1).max(50 * 1024 * 1024),
     original_bytes: z.number().int().min(1).optional(),
     width: z.number().int().min(1).optional(),
     height: z.number().int().min(1).optional(),
@@ -88,7 +90,11 @@ export const mediaCompleteUploadSchema = z
     source: z.enum(MEDIA_SOURCES).optional().default('upload'),
     credit: mediaCreditSchema.optional().default({}),
   })
-  .strict();
+  .strict()
+  .refine((v) => isSafeMediaContentType(v.kind, v.mime_type), {
+    path: ['mime_type'],
+    message: 'mime_type not allowed for this kind',
+  });
 
 export const mediaCompleteVideoSchema = z
   .object({

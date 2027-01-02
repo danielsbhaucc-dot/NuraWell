@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import { readJsonBody } from '@/lib/api/json-request';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
@@ -89,7 +90,7 @@ export async function PATCH(request: Request) {
     const { error } = await admin.from('challenge_campaigns').update(patch).eq('id', campaignForPatch.id);
     if (error) {
       console.error('[challenge/campaign] PATCH campaign', error.message);
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return internalApiError(error);
     }
   }
 

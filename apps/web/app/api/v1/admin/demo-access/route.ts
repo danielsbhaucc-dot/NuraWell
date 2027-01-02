@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
 import { readJsonBody } from '@/lib/api/json-request';
@@ -34,7 +35,7 @@ export async function GET(request: Request) {
     .limit(80);
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return internalApiError(error);
   }
 
   const rows = data ?? [];

@@ -19,10 +19,12 @@ const fp = (v: string) => createHash('sha256').update(v).digest('hex').slice(0, 
 
 function backup(out: string, keys: Record<string, string>, pass: string) {
   mkdirSync(out, { recursive: true, mode: 0o700 });
+  chmodSync(out, 0o700); // mkdir mode does not tighten a pre-existing directory
   const recovery = randomBytes(32);
-  writeFileSync(join(out, 'keys.sealed.json'), sealBackup(keys, pass), { mode: 0o600 });
-  writeFileSync(join(out, 'keys.recovery.json'), sealBackup(keys, recovery.toString('base64url')), { mode: 0o600 });
-  splitSecret(recovery, 3, 2).forEach((s, i) => writeFileSync(join(out, `share-${i + 1}.txt`), `${encodeShare(s)}\n`, { mode: 0o600 }));
+  // flag 'wx': never write through a pre-planted symlink or overwrite an existing backup.
+  writeFileSync(join(out, 'keys.sealed.json'), sealBackup(keys, pass), { mode: 0o600, flag: 'wx' });
+  writeFileSync(join(out, 'keys.recovery.json'), sealBackup(keys, recovery.toString('base64url')), { mode: 0o600, flag: 'wx' });
+  splitSecret(recovery, 3, 2).forEach((s, i) => writeFileSync(join(out, `share-${i + 1}.txt`), `${encodeShare(s)}\n`, { mode: 0o600, flag: 'wx' }));
   recovery.fill(0);
   for (const [k, v] of Object.entries(keys)) console.log(`backed up ${k} fp=${fp(v)}`);
 }
@@ -37,7 +39,7 @@ function restore(dir: string): Record<string, string> {
 
 function writeEnv(dir: string, keys: Record<string, string>) {
   const p = join(dir, 'restored.env');
-  writeFileSync(p, `${Object.entries(keys).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join('\n')}\n`, { mode: 0o600 });
+  writeFileSync(p, `${Object.entries(keys).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join('\n')}\n`, { mode: 0o600, flag: 'wx' });
   chmodSync(p, 0o600);
   for (const [k, v] of Object.entries(keys)) console.log(`restored ${k} fp=${fp(v)} -> ${p}`);
 }

@@ -51,6 +51,10 @@ export function createR2PutPresignedUrl(params: {
   expiresSeconds?: number;
   /** R2 jurisdiction subdomain, e.g. 'eu' for EU-jurisdiction buckets. */
   jurisdiction?: string | null;
+  /** When set (PUT uploads), the signature binds Content-Type and Content-Length:
+   *  the URL can then upload exactly one object of this type and size, nothing else. */
+  contentType?: string;
+  contentLength?: number;
 }): string {
   const { accountId, accessKeyId, secretAccessKey } = getR2Credentials();
   const expiresSeconds = Math.min(Math.max(params.expiresSeconds ?? 300, 60), 900);
@@ -62,12 +66,16 @@ export function createR2PutPresignedUrl(params: {
     .map(encodePathSegment)
     .join('/')}`;
 
+  const signed: Record<string, string> = { host };
+  if (params.contentType) signed['content-type'] = params.contentType;
+  if (params.contentLength != null) signed['content-length'] = String(params.contentLength);
+  const signedNames = Object.keys(signed).sort();
   const query: Record<string, string> = {
     'X-Amz-Algorithm': 'AWS4-HMAC-SHA256',
     'X-Amz-Credential': `${accessKeyId}/${credentialScope}`,
     'X-Amz-Date': longDate,
     'X-Amz-Expires': String(expiresSeconds),
-    'X-Amz-SignedHeaders': 'host',
+    'X-Amz-SignedHeaders': signedNames.join(';'),
   };
 
   const canonicalQuery = Object.entries(query)
@@ -79,8 +87,8 @@ export function createR2PutPresignedUrl(params: {
     params.method ?? 'PUT',
     canonicalUri,
     canonicalQuery,
-    `host:${host}\n`,
-    'host',
+    signedNames.map((n) => `${n}:${signed[n]}\n`).join(''),
+    signedNames.join(';'),
     'UNSIGNED-PAYLOAD',
   ].join('\n');
 

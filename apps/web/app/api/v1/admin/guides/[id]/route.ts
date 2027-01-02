@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
@@ -68,7 +69,7 @@ export async function PATCH(request: Request, ctx: RouteCtx) {
     .select('*, lessons(*)')
     .single();
 
-  if (error || !data) return NextResponse.json({ error: error?.message ?? 'שגיאה' }, { status: 500 });
+  if (error || !data) return internalApiError(error);
 
   if (data.is_published) {
     try {
@@ -121,7 +122,7 @@ export async function DELETE(request: Request, ctx: RouteCtx) {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { error } = await (auth.supabase as any).from('courses').delete().eq('id', id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   return NextResponse.json({ ok: true });
 }
 

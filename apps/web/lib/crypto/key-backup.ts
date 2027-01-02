@@ -91,6 +91,8 @@ export function sealBackup(payload: Record<string, string>, passphrase: string):
 export function openBackup(file: string, passphrase: string): Record<string, string> {
   const f = JSON.parse(file) as { v: number; N: number; r: number; p: number; salt: string; iv: string; tag: string; ct: string };
   if (f.v !== 1) throw new Error('unknown backup version');
+  // KDF parameters come from the file: bound them so a crafted backup cannot DoS the restore.
+  if (f.N !== SCRYPT.N || f.r !== SCRYPT.r || f.p !== SCRYPT.p) throw new Error('unsupported backup kdf parameters');
   const key = scryptSync(passphrase.normalize('NFC'), Buffer.from(f.salt, 'base64'), 32, { N: f.N, r: f.r, p: f.p, maxmem: SCRYPT.maxmem });
   const tag = Buffer.from(f.tag, 'base64');
   if (tag.length !== 16) throw new Error('backup auth tag malformed');

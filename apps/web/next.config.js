@@ -56,7 +56,6 @@ const nextConfig = {
       { protocol: 'https', hostname: 'img.youtube.com' },
       { protocol: 'https', hostname: 'i.vimeocdn.com' },
       { protocol: 'https', hostname: '*.r2.dev' },
-      { protocol: 'https', hostname: '*.r2.cloudflarestorage.com' },
       { protocol: 'https', hostname: 'cdn.nurawell.ai' },
       { protocol: 'https', hostname: 'images.unsplash.com' },
     ],
@@ -107,6 +106,14 @@ const nextConfig = {
           // ב-middlware או ב-route handlers עצמם (לא סטטי ב-next.config)
         ],
       },
+      // Personal/admin API responses must never be stored by shared caches,
+      // including error responses that forget to set the header themselves.
+      ...['/api/v1/account/:path*', '/api/v1/admin/:path*', '/api/v1/ops/:path*', '/api/v1/secure-vault/:path*'].map(
+        (source) => ({
+          source,
+          headers: [{ key: 'Cache-Control', value: 'no-store' }],
+        })
+      ),
     ];
   },
 };

@@ -48,7 +48,7 @@ describe('fetchResearchText', () => {
   it('sends a time limit and turns a failure into a Hebrew result instead of throwing', async () => {
     const f = vi.fn(async (_url: string, _init?: RequestInit) => { throw new DOMException('timed out', 'TimeoutError'); });
     vi.stubGlobal('fetch', f);
-    expect(await fetchResearchText('https://example.com')).toMatchObject({ ok: false, error: expect.stringContaining('לא הצלחתי') });
+    expect(await fetchResearchText('https://1.1.1.1/paper')) // public IP literal: no DNS in the test sandbox.toMatchObject({ ok: false, error: expect.stringContaining('לא הצלחתי') });
     expect(f.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
   });
 });

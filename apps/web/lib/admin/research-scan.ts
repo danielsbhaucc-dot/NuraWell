@@ -2,9 +2,11 @@ import { AI_MODELS, groq, openrouter } from '@/lib/module-api/agent/lib-ai-clien
 import { withDefaultAiFeature } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import { isGroqLaneAvailable } from '@/lib/module-api/agent/lib-ai-groq-compat';
 import { aiErrorHebrew, withHebrewRetry } from '@/lib/text/ai-hebrew';
+import { fetchPublicHttps, readBodyCapped } from '@/lib/security/ssrf-guard';
 
 export const MAX_SOURCE_CHARS = 45_000;
 const MAX_FETCH_CHARS = 80_000;
+const MAX_FETCH_BYTES = 1024 * 1024;
 /** A slow site must not hold the whole run: 12s covers headers and body. */
 const FETCH_TIMEOUT_MS = 12_000;
 const LLM_TIMEOUT_MS = 30_000;
@@ -40,32 +42,36 @@ export function stripHtml(html: string): string {
 export async function fetchResearchText(
   url: string
 ): Promise<{ ok: true; text: string } | { ok: false; error: string }> {
-  let res: Response;
-  try {
-    res = await fetch(url, {
-      redirect: 'follow',
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      headers: {
-        Accept: 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5',
-        'User-Agent': 'NuraWellResearchScanner/1.0',
-      },
-    });
-  } catch {
-    return { ok: false, error: UNREACHABLE };
+  // SSRF guard: https + public IP only, re-validated on every redirect hop.
+  const fetched = await fetchPublicHttps(url, {
+    timeoutMs: FETCH_TIMEOUT_MS,
+    headers: {
+      Accept: 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5',
+      'User-Agent': 'NuraWellResearchScanner/1.0',
+    },
+  });
+  if (!fetched.ok) {
+    return {
+      ok: false,
+      error: fetched.reason === 'blocked'
+        ? 'הקישור לא מאושר לקריאה מהשרת (נדרש https לאתר ציבורי). הדבק Abstract/טקסט ידנית.'
+        : UNREACHABLE,
+    };
   }
+  const res = fetched.response;
 
   if (!res.ok) {
     return { ok: false, error: `לא הצלחתי לקרוא את הקישור (HTTP ${res.status}). הדבק Abstract/טקסט ידנית.` };
   }
 
   const contentType = res.headers.get('content-type') ?? '';
-  if (/application\/pdf|octet-stream/i.test(contentType) || /\.pdf($|\?)/i.test(url)) {
+  if (/application\/pdf|octet-stream/i.test(contentType) || /\.pdf($|\?)/i.test(fetched.finalUrl)) {
     return { ok: false, error: 'הקישור נראה כמו PDF. בשלב הזה הדבק Abstract או טקסט מרכזי ידנית לסריקה מדויקת וזולה.' };
   }
 
   let raw: string;
   try {
-    raw = (await res.text()).slice(0, MAX_FETCH_CHARS);
+    raw = (await readBodyCapped(res, MAX_FETCH_BYTES)).slice(0, MAX_FETCH_CHARS);
   } catch {
     return { ok: false, error: UNREACHABLE };
   }

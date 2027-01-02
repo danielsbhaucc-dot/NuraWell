@@ -157,7 +157,7 @@ export async function POST(request: Request) {
     const msg = error instanceof Error ? error.message : String(error);
     const friendly =
       msg.includes('credentials') || msg.includes('חסרים')
-        ? msg
+        ? 'חסרות הגדרות אחסון בשרת.'
         : 'העלאה נכשלה. אם זה חוזר — בדוק הגדרות אחסון ומפתחות בשרת.';
     console.error('[almog-avatar POST]', msg);
     const payload: { error: string; detail?: string } = { error: friendly };

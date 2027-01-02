@@ -50,7 +50,7 @@ const pagePath = z
   .trim()
   .max(300)
   .transform((s) => (s === '' ? null : s))
-  .refine((s) => s === null || (s.startsWith('/') && !s.startsWith('//')), 'page_path must be an app path like /home');
+  .refine((s) => s === null || (s.startsWith('/') && !s.startsWith('//') && !s.startsWith('/\\')), 'page_path must be an app path like /home');
 
 export const agentReportSchema = z.object({
   kind: z.enum(TESTER_REPORT_KINDS).default('message'),

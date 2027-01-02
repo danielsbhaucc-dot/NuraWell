@@ -18,6 +18,8 @@ export const PURPOSE_HE: Record<string, string> = {
   'ops.factor': 'הוספת אפליקציית קודים',
   'account.security': 'שינוי בהגדרות האבטחה של החשבון',
   'consent.sign': 'חתימה על הסכמה',
+  'account.export': 'ייצוא כל הנתונים שלך מהחשבון',
+  'account.delete': 'מחיקת החשבון לצמיתות',
   'auth.login': 'כניסה לחשבון שלך במכשיר אחר',
 };
 const fmt = (iso: string) => new Intl.DateTimeFormat('he-IL', { timeStyle: 'short', dateStyle: 'short', timeZone: 'Asia/Jerusalem' }).format(new Date(iso));

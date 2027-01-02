@@ -23,6 +23,9 @@ while read -r at ae; do [ -n "${at:-}" ] && act[$at]="$ae"; done <<<"$active"
 q=""
 while read -r mode t c k mins tscol; do
   case "$mode" in enforce|pending|gap|append|sweep) ;; *) continue ;; esac
+  # t/c are interpolated into SQL below: identifiers only, like every other field.
+  case "$t" in ""|*[!a-z0-9_]*) echo "plaintext-guard: bad table name in list"; exit 2 ;; esac
+  case "$c" in ""|*[!a-z0-9_]*) echo "plaintext-guard: bad column name in list"; exit 2 ;; esac
   extra=""; tc=""
   if [ "$mode" = sweep ]; then
     case "$mins" in ""|*[!0-9]*) echo "plaintext-guard: bad sweep line for $t.$c"; exit 2 ;; esac

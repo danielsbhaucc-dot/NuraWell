@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { readJsonBody } from '@/lib/api/json-request';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
+import { clientIp } from '@/lib/auth/http';
 import { applyDemoSessionCookies, claimDemoAccessLink } from '@/lib/demo-access/claim';
 import { claimDemoAccessSchema } from '@/lib/demo-access/validation';
 import { APP_HOME_PATH } from '@/lib/navigation/app-home-path';
@@ -10,10 +11,7 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
 
 export async function POST(request: Request) {
-  const ip =
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip') ||
-    'anon';
+  const ip = clientIp(request);
   const rl = await consumeMultiRateLimits(ip, 'demo-access-claim', [
     { limit: 8, windowSeconds: 60 },
     { limit: 40, windowSeconds: 3600 },
@@ -34,7 +32,7 @@ export async function POST(request: Request) {
   }
 
   const landing = claim.link.landing_path;
-  const redirectTo = landing && landing.startsWith('/') && !landing.startsWith('//') ? landing : APP_HOME_PATH;
+  const redirectTo = landing && landing.startsWith('/') && !landing.startsWith('//') && !landing.startsWith('/\\') ? landing : APP_HOME_PATH;
   const response = NextResponse.json({
     ok: true,
     redirect: redirectTo,

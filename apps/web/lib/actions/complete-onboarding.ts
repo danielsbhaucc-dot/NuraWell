@@ -226,11 +226,9 @@ async function runOnboarding(
   if (!pw.ok) return { ok: false, error: pw.error, fieldErrors: { password: [pw.error] } };
 
   const supabase = await createClient();
-  const clientOrigin = formData.get('app_origin')?.toString().trim();
-  const appOrigin =
-    clientOrigin && /^https?:\/\//i.test(clientOrigin) ?
-      clientOrigin.replace(/\/$/, '')
-    : publicAppOriginSync();
+  // Never trust a client-supplied origin for the confirmation link: a forged
+  // app_origin would point the email link at an attacker's host. Server config only.
+  const appOrigin = publicAppOriginSync();
   const emailRedirectTo = `${appOrigin}/auth/callback?next=/register/verified`;
 
   // Users are created ONLY here, server-side with the service role (public

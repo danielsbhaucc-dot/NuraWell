@@ -59,6 +59,16 @@ export async function sendWelcomeAlmogEmail(userId: string): Promise<SendWelcome
   );
   const text = buildWelcomeAlmogEmailText(firstName);
 
+  // Atomic claim before sending: concurrent callers cannot both pass the null check and double-send.
+  const claimedAt = new Date().toISOString();
+  const { data: claimed } = await admin
+    .from('profiles')
+    .update({ almog_intro_email_sent_at: claimedAt })
+    .eq('id', userId)
+    .is('almog_intro_email_sent_at', null)
+    .select('id');
+  if (!claimed?.length) return { ok: true, sent: false };
+
   const emailResult = await sendResendEmail({
     to: email,
     subject: welcomeAlmogEmailSubject(firstName),
@@ -68,15 +78,11 @@ export async function sendWelcomeAlmogEmail(userId: string): Promise<SendWelcome
   });
 
   if (!emailResult.ok) {
+    await admin.from('profiles').update({ almog_intro_email_sent_at: null }).eq('id', userId).eq('almog_intro_email_sent_at', claimedAt);
     console.warn('[welcome-almog] Resend failed:', emailResult.error);
     return { ok: false, reason: emailResult.error };
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  await admin
-    .from('profiles')
-    .update({ almog_intro_email_sent_at: new Date().toISOString() })
-    .eq('id', userId);
 
   const notifyBody = `היי ${firstName} 👋 אני אלמוג — מכאן אני איתך בצ'אט ובהתראות, בקצב שלך. ספר לי במשפט מה הכי חשוב לך השבוע?`;
 

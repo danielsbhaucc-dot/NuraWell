@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import { readJsonBody } from '@/lib/api/json-request';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
@@ -53,7 +54,7 @@ export async function GET(request: Request) {
     .eq('id', 1)
     .maybeSingle();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   const row = data as { public_app_url?: string; updated_at?: string } | null;
   return NextResponse.json({
     public_app_url: row?.public_app_url ?? PUBLIC_APP_URL_DEFAULT,
@@ -111,7 +112,7 @@ export async function PATCH(request: Request) {
     .select('public_app_url, updated_at')
     .maybeSingle();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
 
   return NextResponse.json(data);
 }

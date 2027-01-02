@@ -1,3 +1,4 @@
+import { userWriteRateLimit } from '@/lib/api/rate-limit';
 import { NextResponse } from 'next/server';
 
 import { readJsonBody } from '../../../../lib/api/json-request';
@@ -90,6 +91,8 @@ export async function POST(request: Request) {
   try {
     const auth = await requireApiSession(request);
     if (!auth.ok) return auth.response;
+    const limited = await userWriteRateLimit(auth.user.id, 'task-executions-write', [{ limit: 120, windowSeconds: 60 }, { limit: 2000, windowSeconds: 3600 }]);
+    if (limited) return limited;
 
     const raw = await readJsonBody(request);
     if (!raw.ok) return raw.response;
@@ -162,6 +165,8 @@ export async function DELETE(request: Request) {
   try {
     const auth = await requireApiSession(request);
     if (!auth.ok) return auth.response;
+    const limited = await userWriteRateLimit(auth.user.id, 'task-executions-write', [{ limit: 120, windowSeconds: 60 }, { limit: 2000, windowSeconds: 3600 }]);
+    if (limited) return limited;
 
     const raw = await readJsonBody(request);
     if (!raw.ok) return raw.response;

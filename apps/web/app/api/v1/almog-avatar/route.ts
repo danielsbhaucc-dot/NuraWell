@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { HeadObjectCommand } from '@aws-sdk/client-s3';
 import {
-  almogCdnHostname,
   resolveAlmogPublicBaseUrl,
   resolveCdnImagesPrefix,
 } from '../../../../lib/ai/almog-avatar';
@@ -24,11 +23,10 @@ function cdnAvatarUrl(v: string): string | null {
  */
 export async function GET() {
   const base = resolveAlmogPublicBaseUrl();
-  const cdn_hostname = almogCdnHostname();
 
   if (!base) {
     return NextResponse.json(
-      { url: null, has_custom: false, cdn_hostname: null, cdn_configured: false },
+      { url: null, has_custom: false, cdn_configured: false },
       { headers: { 'Cache-Control': 'no-store' } }
     );
   }
@@ -40,7 +38,6 @@ export async function GET() {
       {
         url: `${base}${resolveCdnImagesPrefix()}/${ALMOG_AVATAR_OBJECT_KEY}`,
         has_custom: false,
-        cdn_hostname,
         cdn_configured: true,
       },
       { headers: { 'Cache-Control': 'no-store' } }
@@ -62,7 +59,6 @@ export async function GET() {
       {
         url,
         has_custom: true,
-        cdn_hostname,
         cdn_configured: true,
       },
       { headers: { 'Cache-Control': 'public, max-age=120, s-maxage=300, stale-while-revalidate=600' } }
@@ -75,7 +71,7 @@ export async function GET() {
       err.$metadata?.httpStatusCode === 404;
     if (notFound) {
       return NextResponse.json(
-        { url: null, has_custom: false, cdn_hostname, cdn_configured: true },
+        { url: null, has_custom: false, cdn_configured: true },
         { headers: { 'Cache-Control': 'no-store' } }
       );
     }
@@ -85,7 +81,6 @@ export async function GET() {
       {
         url,
         has_custom: false,
-        cdn_hostname,
         cdn_configured: true,
       },
       { headers: { 'Cache-Control': 'no-store' } }

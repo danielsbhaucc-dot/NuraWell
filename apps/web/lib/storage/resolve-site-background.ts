@@ -54,7 +54,6 @@ export async function resolveSiteBackgroundResponse(opts: {
       url,
       has_custom: hasCustom && Boolean(url),
       credit,
-      object_key: key,
     },
     {
       headers: {
