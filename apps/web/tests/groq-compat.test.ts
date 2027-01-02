@@ -75,7 +75,7 @@ describe('groq gpt-oss compat', () => {
     });
     const sent = JSON.parse((spy.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
     // meteredFetch adds the privacy filter (no providers that store/train on prompts)
-    expect(sent.provider).toEqual({ order: ['groq'], allow_fallbacks: true, data_collection: 'deny' });
+    expect(sent.provider).toEqual({ order: ['groq'], allow_fallbacks: true, ignore: ['gmicloud'], data_collection: 'deny' });
     expect(sent.include_reasoning).toBeUndefined();
   });
 

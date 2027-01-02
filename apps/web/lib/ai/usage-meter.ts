@@ -1,3 +1,4 @@
+import { privateProviderPrefs } from './openrouter-privacy';
 import { guardOutboundBody, restoreAiResponse } from '@/lib/ai/privacy/outbound-pii-guard';
 import { blockedProviderResponse, estimateCallUsd, parentAiAdmit, parentAiFinish } from '@/lib/central/ai-controls';
 /**
@@ -182,15 +183,7 @@ export function meteredFetch(baseFetch?: typeof fetch, fixedMeta?: { userId?: st
     const feature = ctx.feature ?? (url.endsWith('embeddings') ? 'embeddings' : untaggedFeature(url));
     const reqModel = typeof body.model === 'string' ? body.model : null;
     if (!url.endsWith('embeddings')) body.usage = { include: true };
-    /**
-     * Privacy: health/coaching text may only reach OpenRouter providers that do not store or train on
-     * prompts (privacy policy + Amendment 13). Applied centrally to every metered OpenRouter call.
-     * Emergency switch: OPENROUTER_DATA_COLLECTION=allow.
-     */
-    if (process.env.OPENROUTER_DATA_COLLECTION?.trim() !== 'allow') {
-      const prev = body.provider && typeof body.provider === 'object' ? (body.provider as Record<string, unknown>) : {};
-      body.provider = { ...prev, data_collection: 'deny' };
-    }
+    body.provider = privateProviderPrefs(body.provider); // every metered OpenRouter call
     const estimate = estimateCallUsd(body);
     const started = Date.now();
     const admitted = await parentAiAdmit({ feature, model: estimate.model, estUsd: estimate.estUsd, maxTokens: estimate.maxTokens });

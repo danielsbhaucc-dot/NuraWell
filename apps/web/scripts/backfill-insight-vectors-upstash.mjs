@@ -96,7 +96,8 @@ async function embedTexts(texts, apiKey) {
       'Content-Type': 'application/json',
       'User-Agent': SERVER_UA,
     },
-    body: JSON.stringify({ model: EMBEDDING_MODEL, input: texts }),
+    // same provider rule as lib/ai/openrouter-privacy.ts
+    body: JSON.stringify({ model: EMBEDDING_MODEL, input: texts, provider: { ignore: ['gmicloud'], data_collection: 'deny' } }),
   });
   const body = await res.text();
   if (!res.ok) throw new Error(`OpenRouter embeddings ${res.status}: ${body.slice(0, 400)}`);
