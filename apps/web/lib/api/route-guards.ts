@@ -169,11 +169,30 @@ async function requireApiAdminInner(request: Request, opts: { skipDeviceGate?: b
   }
   const locked = await lockdownRefusal(request, user.id, accessToken);
   if (locked) return { ok: false, response: locked };
+  const rotation = await rotationRefusal(request, user.id);
+  if (rotation) return { ok: false, response: rotation };
   const iamDenied = await iamRefusal(request, user.id);
   if (iamDenied) return { ok: false, response: iamDenied };
   await auditAdminApiAccess(request, user.id, accessToken);
   return { ok: true, supabase, user };
 }
+
+/**
+ * After a break-glass reset, only the device-approval and password routes work until a new password is set
+ * (docs/security/INCIDENT_RESPONSE.he.md). The Ops layout showed the password screen, but the API itself kept answering.
+ * Fails closed, like `passwordRotationRequired`.
+ */
+const rotationRefusal = async (request: Request, userId: string): Promise<NextResponse | null> => {
+  const { rotationExempt, passwordRotationRequired } = await import('@/lib/ops/password-rotation');
+  if (rotationExempt(pathOf(request) ?? '')) return null;
+  try {
+    const { createAdminClient } = await import('@/lib/supabase/admin');
+    if (!(await passwordRotationRequired(createAdminClient(), userId))) return null;
+  } catch {
+    /* unknown state: refuse below */
+  }
+  return NextResponse.json({ error: 'יש להגדיר סיסמה חדשה לפני כל פעולה בפאנל.', code: 'password_rotation_required' }, { status: 403 });
+};
 
 /**
  * Central access log (Privacy Protection (Data Security) Regulations 2017, reg. 10): every authorised
