@@ -7,6 +7,7 @@ import { currentAiUserId, recordBatchUsage } from '@/lib/ai/usage-meter';
 import { publicAppUrlForAiReferer } from '../../public-app-url';
 import type { ChatSummaryType } from './chat-period-keys';
 import { adaptGroqChatBody, groqCompatFetch } from '../groq-compat';
+import { privateProviderPrefs } from '../openrouter-privacy';
 import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 export const CHAT_SUMMARY_MODEL =
@@ -100,7 +101,7 @@ async function callOpenRouterBatch(params: {
   if (!key) return null;
 
   try {
-    // Batch API bypasses meteredFetch, so run the central PII guard on the inner request explicitly.
+    // Batch API bypasses meteredFetch, so the provider rule and the central PII guard are applied to the inner request here.
     const innerBody: Record<string, unknown> = {
       model: CHAT_SUMMARY_MODEL,
       temperature: 0.2,
@@ -111,6 +112,8 @@ async function callOpenRouterBatch(params: {
       ],
     };
     const shield = await guardOutboundBody(innerBody, currentAiUserId());
+    const adapted = adaptGroqChatBody(innerBody, { viaOpenRouter: true });
+    const batchBody = { ...adapted, provider: privateProviderPrefs(adapted.provider) };
     const createRes = await fetch('https://openrouter.ai/api/v1/batches', {
       method: 'POST',
       headers: {
@@ -123,8 +126,7 @@ async function callOpenRouterBatch(params: {
             custom_id: params.customId,
             method: 'POST',
             url: '/v1/chat/completions',
-            body: adaptGroqChatBody(innerBody as Parameters<typeof adaptGroqChatBody>[0], { viaOpenRouter: true }
-            ),
+            body: batchBody,
           },
         ],
       }),
