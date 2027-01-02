@@ -2,18 +2,18 @@
 # Module inventory
 
 Catalog modules: 21 (core: 8). Packaged modules (module.json): 12.
-App code already modular: 100% (2045/2045 files; the rest is on modules/legacy-app-files.txt and may only shrink).
+App code already modular: 100% (2048/2048 files; the rest is on modules/legacy-app-files.txt and may only shrink).
 
 | id | name | core (cannot disable) | tier | always-on | area manifest | owned app files | packaged |
 |---|---|---|---|---|---|---|---|
-| `security-core` | אבטחה | yes | internal | trusted-device, nightly-scan, step-up-2fa | yes | 101 | not yet |
+| `security-core` | אבטחה | yes | internal | trusted-device, nightly-scan, step-up-2fa | yes | 102 | not yet |
 | `iam` | הרשאות | yes | shareable | roles, owner-super-access | yes | 234 | yes |
 | `audit-log` | יומן ביקורת | yes | internal | append-only-audit | yes | 1 | not yet |
 | `incident-response` | תגובה לאירועים | yes | internal | incident-playbook | yes | 6 | not yet |
 | `alerts` | התראות אבטחה | yes | internal | security-alerts | yes | 2 | not yet |
 | `field-encryption` | הצפנת שדות | yes | internal | pii-encryption | yes | 8 | not yet |
 | `logs` | יומנים | yes | shareable | error-logs | yes | 18 | not yet |
-| `app-shell` | מעטפת האפליקציה | yes | internal | layout, error-pages | yes | 161 | not yet |
+| `app-shell` | מעטפת האפליקציה | yes | internal | layout, error-pages | yes | 162 | not yet |
 | `auth-signup` | הרשמה וקליטה | no | shareable | - | yes | 114 | not yet |
 | `privacy-retention` | פרטיות ושמירה | no | shareable | consents, data-export, deletion-with-approval | yes | 50 | not yet |
 | `billing` | תשלומים | no | shareable | - | yes | 53 | not yet |

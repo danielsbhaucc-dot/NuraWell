@@ -1,3 +1,4 @@
+import { userWriteRateLimit } from '@/lib/api/rate-limit';
 import { NextResponse } from 'next/server';
 import { createChatSession } from '@/lib/ai/chat-sessions/ensure-session';
 import { listChatSessionsForUser } from '@/lib/ai/chat-sessions/list-sessions';
@@ -23,6 +24,8 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const auth = await requireApiSession(request);
   if (!auth.ok) return auth.response;
+  const limited = await userWriteRateLimit(auth.user.id, 'chat-sessions-create', [{ limit: 10, windowSeconds: 60 }, { limit: 100, windowSeconds: 86_400 }]);
+  if (limited) return limited;
 
   const session = await createChatSession(auth.supabase, auth.user.id);
   return NextResponse.json({

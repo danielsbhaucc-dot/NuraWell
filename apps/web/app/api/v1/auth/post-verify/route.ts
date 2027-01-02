@@ -4,6 +4,7 @@ import { sealSessionTrailFor } from '@/lib/security/session-trail-seal';
 import { sendWelcomeDolevEmail } from '@/lib/auth/send-welcome-dolev-email';
 import { scheduleWelcomeAfterVerify } from '@/lib/auth/schedule-welcome-after-verify';
 import { scheduleAlmogKickoff } from '@/lib/auth/schedule-almog-kickoff';
+import { userWriteRateLimit } from '@/lib/api/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,6 +20,8 @@ export async function POST() {
     return NextResponse.json({ error: 'לא מחובר' }, { status: 401 });
   }
   await sealSessionTrailFor(user.id);
+  const limited = await userWriteRateLimit(user.id, 'auth-post-verify', [{ limit: 5, windowSeconds: 60 }, { limit: 20, windowSeconds: 86_400 }]);
+  if (limited) return limited;
   if (!user.email_confirmed_at) {
     return NextResponse.json({ error: 'אימייל לא מאומת' }, { status: 400 });
   }

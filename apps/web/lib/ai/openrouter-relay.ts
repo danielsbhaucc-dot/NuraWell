@@ -12,7 +12,7 @@ export const RELAY_HEADER = 'x-nw-relay';
 
 function relayBase(): string | null {
   if ((process.env.AI_OPENROUTER_RELAY ?? '').trim().toLowerCase() === 'off') return null;
-  if (!process.env.CRON_SECRET) return null;
+  if (!process.env.LLM_RELAY_SECRET?.trim()) return null; // dedicated secret only; no CRON_SECRET fallback
   /**
    * Production: the per-deployment URL (VERCEL_URL) sits behind Vercel Deployment Protection
    * (302 → SSO), so the relay never answered and every call fell back to the slow direct path.
@@ -55,7 +55,7 @@ async function rawOpenRouterChatFetch(
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          [RELAY_HEADER]: (process.env.LLM_RELAY_SECRET?.trim() || process.env.CRON_SECRET)!,
+          [RELAY_HEADER]: process.env.LLM_RELAY_SECRET!.trim(),
           'x-nw-forward': JSON.stringify(pickForward(headers)),
           ...(bypass ? { 'x-vercel-protection-bypass': bypass } : {}),
         },
@@ -89,7 +89,7 @@ export async function warmOpenRouterPath(): Promise<void> {
     base
       ? fetch(`${base}/api/v1/ai/llm-relay`, {
           method: 'POST',
-          headers: { [RELAY_HEADER]: (process.env.LLM_RELAY_SECRET?.trim() || process.env.CRON_SECRET)!, 'x-nw-warm': '1', ...(process.env.VERCEL_AUTOMATION_BYPASS_SECRET ? { 'x-vercel-protection-bypass': process.env.VERCEL_AUTOMATION_BYPASS_SECRET } : {}) },
+          headers: { [RELAY_HEADER]: process.env.LLM_RELAY_SECRET!.trim(), 'x-nw-warm': '1', ...(process.env.VERCEL_AUTOMATION_BYPASS_SECRET ? { 'x-vercel-protection-bypass': process.env.VERCEL_AUTOMATION_BYPASS_SECRET } : {}) },
           signal: t,
         }).then((r) => r.body?.cancel())
       : Promise.resolve(),

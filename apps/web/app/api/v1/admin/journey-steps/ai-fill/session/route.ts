@@ -282,7 +282,7 @@ export async function POST(request: Request) {
       });
     } catch (e) {
       return NextResponse.json(
-        { error: e instanceof Error ? e.message : 'שגיאה ב-session חידוד' },
+        { error: 'שגיאה ב-session חידוד' },
         { status: 500 }
       );
     }
@@ -332,7 +332,7 @@ export async function POST(request: Request) {
     });
   } catch (e) {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : 'שגיאה בעיבוד תשובות חידוד' },
+      { error: 'שגיאה בעיבוד תשובות חידוד' },
       { status: 500 }
     );
   }

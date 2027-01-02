@@ -6,6 +6,7 @@ import { requireApiSession } from '@/lib/api/route-guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { PRODUCT_ID, billingPlatformEnabled, getPaymentProvider } from '@/lib/billing/platform';
 import { loadCoupon, loadPlansLite, quoteFirstCycle } from '@/lib/billing/screens';
+import { consumeMultiRateLimits, rateLimitResponse, userWriteRateLimit } from '@/lib/api/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,6 +18,8 @@ export async function POST(request: Request) {
   if (!billingPlatformEnabled()) return NextResponse.json({ error: 'not_found' }, { status: 404 });
   const auth = await requireApiSession(request);
   if (!auth.ok) return auth.response;
+  const limited = await userWriteRateLimit(auth.user.id, 'billing-checkout', [{ limit: 10, windowSeconds: 60 }, { limit: 60, windowSeconds: 3600 }]);
+  if (limited) return limited;
   const raw = await readJsonBody(request);
   if (!raw.ok) return raw.response;
   const p = schema.safeParse(raw.value);
@@ -25,7 +28,11 @@ export async function POST(request: Request) {
   const plan = (await loadPlansLite(admin)).find((x) => x.code === p.data.plan_code);
   if (!plan) return NextResponse.json({ error: 'המסלול לא נמצא' }, { status: 404 });
   const coupon = p.data.coupon_code ? await loadCoupon(admin, p.data.coupon_code) : null;
-  if (p.data.coupon_code && !coupon) return NextResponse.json({ error: 'הקופון לא בתוקף' }, { status: 422 });
+  if (p.data.coupon_code && !coupon) {
+    const fails = await consumeMultiRateLimits(auth.user.id, 'billing-checkout-coupon-fail', [{ limit: 5, windowSeconds: 3600 }]);
+    if (!fails.ok) return rateLimitResponse(fails);
+    return NextResponse.json({ error: 'הקופון לא בתוקף' }, { status: 422 });
+  }
   const quote = quoteFirstCycle(plan, coupon);
   if (p.data.quote_only) return NextResponse.json({ quote });
   const provider = getPaymentProvider(process.env.BILLING_PROVIDER ?? 'mock');

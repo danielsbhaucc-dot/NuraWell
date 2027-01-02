@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { readJsonBody } from '@/lib/api/json-request';
@@ -44,7 +45,7 @@ export async function GET(request: Request) {
     if (isMissingRelationError(error)) {
       return NextResponse.json({ notifications: [], unread_count: 0, migration_pending: true });
     }
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return internalApiError(error);
   }
 
   const notifications = data ?? [];
@@ -92,7 +93,7 @@ export async function PATCH(request: Request) {
       .eq('is_read', false);
 
     if (error && !isMissingRelationError(error)) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return internalApiError(error);
     }
     return NextResponse.json({ ok: true });
   }
@@ -109,7 +110,7 @@ export async function PATCH(request: Request) {
     .in('id', ids);
 
   if (error && !isMissingRelationError(error)) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return internalApiError(error);
   }
 
   return NextResponse.json({ ok: true });

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import { DeleteObjectCommand, HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
@@ -67,7 +68,7 @@ export async function POST(request: Request) {
           .eq('id', stationId)
           .select('id, title, cover_image_key, cover_image_credit')
           .single();
-        if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+        if (error) return internalApiError(error);
         const cover_url = getPublicCdnImageUrl(objectKey, String(Date.now()));
         return NextResponse.json({
           ok: true,
@@ -150,7 +151,7 @@ export async function POST(request: Request) {
       .single();
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return internalApiError(error);
     }
 
     const version = Date.now().toString();
@@ -201,7 +202,7 @@ export async function DELETE(request: Request) {
     .maybeSingle();
 
   if (readError) {
-    return NextResponse.json({ error: readError.message }, { status: 500 });
+    return internalApiError(readError);
   }
   if (!station) {
     return NextResponse.json({ error: 'תחנה לא נמצאה' }, { status: 404 });
@@ -229,7 +230,7 @@ export async function DELETE(request: Request) {
     .eq('id', stationId);
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return internalApiError(error);
   }
 
   return NextResponse.json({ ok: true });

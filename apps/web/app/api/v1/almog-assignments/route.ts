@@ -1,3 +1,4 @@
+import { readJsonBody } from '@/lib/api/json-request';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireApiSession } from '../../../../lib/api/route-guards';
@@ -175,12 +176,9 @@ export async function POST(request: Request) {
   if (!auth.ok) return auth.response;
   const { user } = auth;
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
-  }
+  const raw = await readJsonBody(request);
+  if (!raw.ok) return raw.response;
+  const body: unknown = raw.value;
 
   const parsed = actionSchema.safeParse(body);
   if (!parsed.success) {

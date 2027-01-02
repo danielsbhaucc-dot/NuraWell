@@ -2,6 +2,7 @@ import { createAiProvider } from '@/lib/ai/provider-factory';
 import { z } from 'zod';
 import { streamText } from 'ai';
 import { consumeMultiRateLimits, rateLimitResponse } from '../../../../../lib/api/rate-limit';
+import { readJsonBody } from '../../../../../lib/api/json-request';
 import { groqCompatFetch } from '@/lib/ai/groq-compat';
 import { withDefaultAiFeature } from '@/lib/ai/usage-meter';
 
@@ -73,7 +74,9 @@ export async function POST(req: Request): Promise<Response> {
 
   let parsed: z.infer<typeof BodySchema>;
   try {
-    parsed = BodySchema.parse(await req.json());
+    const raw = await readJsonBody(req, { maxBytes: 32 * 1024 });
+    if (!raw.ok) throw new Error('bad_body');
+    parsed = BodySchema.parse(raw.value);
   } catch {
     return new Response(JSON.stringify({ error: 'בקשה לא תקינה.' }), {
       status: 400,

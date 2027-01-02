@@ -1,10 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 
 export const runtime = 'nodejs';
 // Edge runs next to the user by default (fra1) — every Supabase round-trip then crosses to Sydney. Pin next to the DB.
 export const preferredRegion = 'fra1';
 import { readJsonBody } from '../../../../lib/api/json-request';
 import { requireApiSession } from '../../../../lib/api/route-guards';
+import { userWriteRateLimit } from '../../../../lib/api/rate-limit';
+
+const progressBodySchema = z.object({
+  lesson_id: z.string().uuid(),
+  is_completed: z.boolean().optional(),
+  task_progress: z.record(z.string().max(200), z.boolean()).refine((r) => Object.keys(r).length <= 200).optional(),
+  habit_progress: z.record(z.string().max(200), z.array(z.boolean()).max(366)).refine((r) => Object.keys(r).length <= 200).optional(),
+  time_spent_seconds: z.number().int().min(0).max(7200).optional(),
+});
 
 export async function POST(request: NextRequest) {
   try {
@@ -14,20 +24,14 @@ export async function POST(request: NextRequest) {
     const raw = await readJsonBody(request);
     if (!raw.ok) return raw.response;
 
-    const body = raw.value as {
-      lesson_id: string;
-      is_completed?: boolean;
-      task_progress?: Record<string, boolean>;
-      habit_progress?: Record<string, boolean[]>;
-      time_spent_seconds?: number;
-    };
+    const limited = await userWriteRateLimit(auth.user.id, 'progress-write', [{ limit: 60, windowSeconds: 60 }, { limit: 1000, windowSeconds: 3600 }]);
+    if (limited) return limited;
+    const parsedBody = progressBodySchema.safeParse(raw.value);
+    if (!parsedBody.success) return NextResponse.json({ error: 'Invalid body' }, { status: 400 });
+    const body = parsedBody.data;
 
     const { supabase, user } = auth;
     const { lesson_id, is_completed, task_progress, habit_progress, time_spent_seconds } = body;
-
-    if (!lesson_id) {
-      return NextResponse.json({ error: 'lesson_id is required' }, { status: 400 });
-    }
 
     const { data: existing } = await supabase
       .from('lesson_progress')

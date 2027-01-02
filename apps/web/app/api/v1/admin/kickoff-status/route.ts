@@ -1,4 +1,5 @@
 import { auditAdminRequest, requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
+import { internalApiError } from '@/lib/api/error-response';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '../../../../../lib/supabase/admin';
 import { sendKickoffNudgeForUser } from '@/lib/module-api/reminders/lib-workflows-almog-onboarding-kickoff';
@@ -69,7 +70,7 @@ export async function GET(request: Request) {
 
   const { data, error } = await query;
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return internalApiError(error);
   }
 
   /** סטטיסטיקות גלובליות */

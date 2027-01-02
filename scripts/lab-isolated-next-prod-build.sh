@@ -29,5 +29,11 @@ fi
 echo "lab-isolated-next-prod-build: NODE_ENV=$NODE_ENV NURA_NEXT_DIST_DIR=$NURA_NEXT_DIST_DIR"
 echo "active_.next left untouched (default distDir remains .next when NURA_NEXT_DIST_DIR unset)"
 cd "$WEB"
+# DIST drives rm -rf: a bare .next* directory name inside apps/web, nothing else.
+case "$DIST" in
+  .next|.next-*) ;;
+  *) echo "refusing NURA_NEXT_DIST_DIR=$DIST (must be a bare .next* name)" >&2; exit 3 ;;
+esac
+case "$DIST" in */*|*..*) echo "refusing NURA_NEXT_DIST_DIR=$DIST" >&2; exit 3 ;; esac
 rm -rf "$DIST"
 exec npx next build

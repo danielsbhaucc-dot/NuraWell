@@ -4,6 +4,7 @@
 import { readFileSync, readdirSync } from 'fs';
 import { createHash } from 'crypto';
 const REF = process.env.SUPABASE_PROJECT_REF || 'csxsxvzowlswahmfcsjk';
+if (!/^[a-z0-9]{20}$/.test(REF)) { console.error('bad SUPABASE_PROJECT_REF'); process.exit(2); }
 const DIR = process.argv[2] || '/workspace/compliance';
 const TOKEN = process.env.SUPABASE_ACCESS_TOKEN;
 if (!TOKEN) { console.error('SUPABASE_ACCESS_TOKEN missing'); process.exit(2); }

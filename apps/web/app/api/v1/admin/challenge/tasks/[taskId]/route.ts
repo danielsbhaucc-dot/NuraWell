@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import { readJsonBody } from '@/lib/api/json-request';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
@@ -37,7 +38,7 @@ export async function PATCH(request: Request, ctx: RouteCtx) {
     .select('*')
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
 
   await logChallengeAdminAudit(auth.supabase, auth.user.id, {
     action: 'task.update',
@@ -57,7 +58,7 @@ export async function DELETE(_request: Request, ctx: RouteCtx) {
   const { taskId } = await ctx.params;
   const { error } = await auth.supabase.from('challenge_task_definitions').delete().eq('id', taskId);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
 
   await logChallengeAdminAudit(auth.supabase, auth.user.id, {
     action: 'task.delete',

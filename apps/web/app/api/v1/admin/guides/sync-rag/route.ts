@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
 import { syncGuideToAlmogKnowledge } from '@/lib/module-api/journey/lib-guides-sync-knowledge';
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
     .eq('is_published', true)
     .order('sort_order');
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
 
   let synced = 0;
   let chunks = 0;

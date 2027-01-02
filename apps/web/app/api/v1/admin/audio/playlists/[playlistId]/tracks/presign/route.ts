@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { internalApiError } from '@/lib/api/error-response';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
@@ -61,7 +62,7 @@ export async function POST(request: Request, context: RouteContext) {
     .eq('id', playlistId)
     .maybeSingle();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   if (!playlist) return NextResponse.json({ error: 'פלייליסט לא נמצא' }, { status: 404 });
 
   const trackId = randomUUID();
@@ -70,6 +71,8 @@ export async function POST(request: Request, context: RouteContext) {
     bucket,
     key: objectKey,
     expiresSeconds: 300,
+    contentType: 'audio/mpeg',
+    contentLength: parsed.data.size_bytes,
   });
 
   return NextResponse.json({

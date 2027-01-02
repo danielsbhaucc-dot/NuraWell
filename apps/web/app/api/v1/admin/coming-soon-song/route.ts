@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import { readJsonBody } from '@/lib/api/json-request';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
@@ -36,7 +37,7 @@ export async function GET(request: Request) {
     .eq('id', 1)
     .maybeSingle();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   const row = data as
     | { coming_soon_song_url?: string | null; coming_soon_song_title?: string | null; updated_at?: string }
     | null;
@@ -79,7 +80,7 @@ export async function PATCH(request: Request) {
     .select('coming_soon_song_url, coming_soon_song_title, updated_at')
     .maybeSingle();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
 
   const row = data as
     | { coming_soon_song_url?: string | null; coming_soon_song_title?: string | null; updated_at?: string }
@@ -114,7 +115,7 @@ export async function DELETE(request: Request) {
     })
     .eq('id', 1);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   return NextResponse.json({ ok: true });
 }
 

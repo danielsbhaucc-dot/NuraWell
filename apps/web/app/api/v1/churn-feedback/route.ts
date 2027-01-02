@@ -1,3 +1,4 @@
+import { userWriteRateLimit } from '@/lib/api/rate-limit';
 import { sealProfilePatch } from '@/lib/crypto/pii-seal';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { NextResponse } from 'next/server';
@@ -30,6 +31,8 @@ const bodySchema = z.object({
 export async function POST(request: Request) {
   const auth = await requireApiSession(request);
   if (!auth.ok) return auth.response;
+  const limited = await userWriteRateLimit(auth.user.id, 'churn-feedback-write', [{ limit: 10, windowSeconds: 60 }, { limit: 100, windowSeconds: 86_400 }]);
+  if (limited) return limited;
 
   const raw = await readJsonBody(request);
   if (!raw.ok) return raw.response;

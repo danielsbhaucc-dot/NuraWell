@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { readJsonBody } from '@/lib/api/json-request';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { comingSoonLyricsSchema, DEFAULT_LYRICS, parseLyricsConfig } from '@/lib/module-api/site-content/lib-coming-soon-lyrics';
@@ -24,7 +25,7 @@ export async function GET(request: Request) {
     .eq('id', 1)
     .maybeSingle();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
 
   const stored = parseLyricsConfig(data?.coming_soon_lyrics);
   return NextResponse.json({
@@ -59,7 +60,7 @@ export async function PATCH(request: Request) {
     .update({ coming_soon_lyrics: parsed.data, updated_at: new Date().toISOString() })
     .eq('id', 1);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   return NextResponse.json({ ok: true, lyrics: parsed.data });
 }
 
@@ -80,7 +81,7 @@ export async function DELETE(request: Request) {
     .update({ coming_soon_lyrics: null, updated_at: new Date().toISOString() })
     .eq('id', 1);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   return NextResponse.json({ ok: true, lyrics: DEFAULT_LYRICS });
 }
 

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { readJsonBody } from '@/lib/api/json-request';
@@ -60,7 +61,7 @@ export async function PATCH(request: Request, ctx: RouteCtx) {
     .select('*')
     .single();
 
-  if (error || !data) return NextResponse.json({ error: error?.message ?? 'שגיאה' }, { status: 500 });
+  if (error || !data) return internalApiError(error);
 
   const { id: courseId } = await ctx.params;
   try {
@@ -104,7 +105,7 @@ export async function DELETE(request: Request, ctx: RouteCtx) {
   const { lessonId } = await ctx.params;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { error } = await (auth.supabase as any).from('lessons').delete().eq('id', lessonId);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   return NextResponse.json({ ok: true });
 }
 
@@ -132,7 +133,7 @@ export async function POST(request: Request, ctx: RouteCtx) {
       .insert({ ...parsed.data, lesson_id: lessonId })
       .select('*')
       .single();
-    if (error || !data) return NextResponse.json({ error: error?.message ?? 'שגיאה' }, { status: 500 });
+    if (error || !data) return internalApiError(error);
     return NextResponse.json({ media: data });
   }
 

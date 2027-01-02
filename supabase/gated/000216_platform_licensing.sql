@@ -49,7 +49,7 @@ alter table public.platform_revocation_list_state enable row level security;
 revoke all on public.platform_licenses, public.platform_license_revocations, public.platform_revocation_list_state from anon, authenticated;
 
 create or replace function public.platform_bump_revocation_version() returns bigint
-language sql security definer set search_path = public as $$
+language sql security definer set search_path = '' as $$
   update public.platform_revocation_list_state set version = version + 1, published_at = now() where id = 1 returning version;
 $$;
 revoke all on function public.platform_bump_revocation_version() from public, anon, authenticated;
@@ -62,3 +62,4 @@ create table if not exists public.platform_license_installs (
   updated_at timestamptz not null default now()
 );
 alter table public.platform_license_installs enable row level security; -- no policies: service role only
+revoke all on public.platform_license_installs from anon, authenticated;

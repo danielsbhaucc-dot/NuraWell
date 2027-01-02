@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 const PATH = '/api/v1/account/stepup';
 const NO_STORE = { 'Cache-Control': 'no-store' };
 /** End-user purposes only (Ops purposes go through /api/v1/ops/stepup behind the device gate). */
-const USER_PURPOSES = ['account.security', 'consent.sign'] as const;
+const USER_PURPOSES = ['account.security', 'consent.sign', 'account.export', 'account.delete'] as const;
 const purpose = z.enum(USER_PURPOSES);
 const body = z.discriminatedUnion('op', [
   z.object({ op: z.literal('methods') }),

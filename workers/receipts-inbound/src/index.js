@@ -20,6 +20,8 @@ export default {
     const sig = await hmac(env.RECEIPTS_INBOUND_SECRET, signed);
     const res = await fetch(env.APP_INBOUND_URL, {
       method: 'POST',
+      redirect: 'manual', // never forward the signed raw mail to a redirect target
+      signal: AbortSignal.timeout(30_000),
       headers: { 'content-type': 'message/rfc822', 'x-nw-ts': ts, 'x-nw-envelope-from': from, 'x-nw-signature': sig },
       body: raw,
     });

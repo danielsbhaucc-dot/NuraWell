@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
+import { clientIp } from '@/lib/auth/http';
 import {
   buildDemoPublicPreview,
   isDemoLinkUsable,
@@ -27,10 +28,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'קישור לא תקין' }, { status: 400 });
   }
 
-  const ip =
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip') ||
-    'anon';
+  const ip = clientIp(request);
   const rl = await consumeMultiRateLimits(ip, 'demo-access-preview', [
     { limit: 30, windowSeconds: 60 },
     { limit: 200, windowSeconds: 3600 },

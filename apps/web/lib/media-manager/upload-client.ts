@@ -126,6 +126,7 @@ export async function uploadMediaAsset(params: {
     body: JSON.stringify({
       kind,
       content_type: contentType,
+      size_bytes: body.size,
       original_filename: file.name,
       file_subtype: params.fileSubtype ?? (kind === 'file' ? inferFileSubtype(file.name, file.type) : undefined),
     }),

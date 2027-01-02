@@ -1,7 +1,13 @@
 title = "NuraWell gitleaks config"
 
+# Only placeholder values are allowlisted, wherever they appear. A real value pasted into
+# .env.example (or anywhere else) must still be caught — no path-wide exemptions.
 [allowlist]
-description = "Template env placeholders are not real secrets."
-paths = [
-  '''apps/web/\.env\.example$''',
+description = "Template placeholders are not real secrets."
+regexes = [
+  '''^<[^>]+>$''',
+  '''your-project-ref''',
+  '''ci-placeholder''',
+  '''example\.(com|supabase\.co)''',
+  '''(?i)^(changeme|placeholder|replace[-_ ]?me|todo|xxx+)$''',
 ]

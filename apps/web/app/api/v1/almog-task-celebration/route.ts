@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { readJsonBody } from '../../../../lib/api/json-request';
 import { requireApiSession } from '../../../../lib/api/route-guards';
 import { sendTaskCompletionCelebration } from '../../../../lib/ai/send-task-completion-celebration';
+import { aiRouteGuard } from '../../../../lib/ai/ai-route-guard';
 import { createAdminClient } from '../../../../lib/supabase/admin';
 
 export const runtime = 'nodejs';
@@ -29,6 +30,8 @@ const bodySchema = z.object({
 export async function POST(request: Request) {
   const auth = await requireApiSession(request);
   if (!auth.ok) return auth.response;
+  const guarded = await aiRouteGuard(auth.user, 'task_celebration', { windows: [{ limit: 10, windowSeconds: 60 }, { limit: 60, windowSeconds: 86_400 }] });
+  if (guarded) return guarded;
 
   const raw = await readJsonBody(request);
   if (!raw.ok) return raw.response;

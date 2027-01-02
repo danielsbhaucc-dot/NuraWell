@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import {
   knowledgeSearchFilter,
@@ -95,7 +96,7 @@ export async function GET(request: Request) {
   if (q?.trim()) query = query.or(knowledgeSearchFilter(q));
 
   const { data, error, count } = await query;
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
 
   return NextResponse.json({
     items: (data ?? []) as AlmogKnowledgeRow[],
@@ -181,7 +182,7 @@ export async function POST(request: Request) {
     .single();
 
   if (insertErr || !inserted) {
-    return NextResponse.json({ error: insertErr?.message ?? 'שגיאת שמירה' }, { status: 500 });
+    return internalApiError(insertErr);
   }
 
   const row = inserted as AlmogKnowledgeRow;
@@ -197,14 +198,14 @@ export async function POST(request: Request) {
       .single();
 
     if (updErr) {
-      return NextResponse.json({ error: updErr.message }, { status: 500 });
+      return internalApiError(updErr);
     }
 
     return NextResponse.json({ item: updated as AlmogKnowledgeRow });
   } catch (e) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await admin.from('almog_knowledge').delete().eq('id', row.id);
-    const msg = e instanceof Error ? e.message : 'שגיאת הטמעה';
-    return NextResponse.json({ error: msg }, { status: 500 });
+    console.error('[almog-knowledge]', e);
+    return NextResponse.json({ error: 'שגיאת הטמעה' }, { status: 500 });
   }
 }
