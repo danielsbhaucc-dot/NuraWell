@@ -9,6 +9,8 @@ import {
   userAvatarObjectKey,
 } from '@/lib/module-api/site-content/lib-storage-user-avatar';
 import { isWebpBuffer, MAX_UPLOAD_BYTES } from '../../../../../lib/validation/webp';
+import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
+import { assertNotDemoAccessSession } from '@/lib/demo-access/server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -53,6 +55,14 @@ export async function POST(request: Request) {
   const auth = await requireApiSession(request);
   if (!auth.ok) return auth.response;
 
+  const demoGate = await assertNotDemoAccessSession(auth.user.id);
+  if (!demoGate.ok) return NextResponse.json({ error: demoGate.message }, { status: 403 });
+  const rl = await consumeMultiRateLimits(auth.user.id, 'profile-avatar', [
+    { limit: 10, windowSeconds: 600 },
+    { limit: 40, windowSeconds: 86400 },
+  ]);
+  if (!rl.ok) return rateLimitResponse(rl);
+
   try {
     const bucket = r2ImageBucketName();
     if (!bucket) {
@@ -69,6 +79,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'לא נבחר קובץ' }, { status: 400 });
     }
 
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return NextResponse.json({ error: 'הקובץ גדול מדי — נסה שוב' }, { status: 400 });
+    }
     const buf = Buffer.from(await file.arrayBuffer());
     if (buf.length <= 0) {
       return NextResponse.json({ error: 'קובץ ריק' }, { status: 400 });
@@ -139,6 +152,12 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   const auth = await requireApiSession(request);
   if (!auth.ok) return auth.response;
+
+  const rl = await consumeMultiRateLimits(auth.user.id, 'profile-avatar', [
+    { limit: 10, windowSeconds: 600 },
+    { limit: 40, windowSeconds: 86400 },
+  ]);
+  if (!rl.ok) return rateLimitResponse(rl);
 
   try {
     const bucket = r2ImageBucketName();

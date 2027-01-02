@@ -1,3 +1,4 @@
+import { userWriteRateLimit } from '@/lib/api/rate-limit';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { readJsonBody } from '@/lib/api/json-request';
@@ -13,6 +14,8 @@ const Body = z.object({ plan: z.enum(['basic', 'whatsapp', 'premium', 'extra_min
 export async function POST(request: Request) {
   const auth = await requireApiSession(request);
   if (!auth.ok) return auth.response;
+  const limited = await userWriteRateLimit(auth.user.id, 'billing-waitlist-write', [{ limit: 10, windowSeconds: 60 }, { limit: 100, windowSeconds: 86_400 }]);
+  if (limited) return limited;
   const raw = await readJsonBody(request);
   if (!raw.ok) return raw.response;
   const p = Body.safeParse(raw.value);

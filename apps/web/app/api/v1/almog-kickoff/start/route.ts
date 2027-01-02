@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { readJsonBody } from '../../../../../lib/api/json-request';
 import { requireApiSession } from '../../../../../lib/api/route-guards';
 import { scheduleAlmogKickoff } from '@/lib/module-api/auth-signup/lib-auth-schedule-almog-kickoff';
+import { timingSafeEqualStr } from '@/lib/api/timing-safe-equal';
 import { createAdminClient } from '../../../../../lib/supabase/admin';
 import {
   checkKickoffEligibility,
@@ -50,7 +51,7 @@ export async function POST(request: Request) {
 
   const secret = process.env.CRON_SECRET?.trim();
   const authHeader = request.headers.get('authorization');
-  const isBearer = Boolean(secret && authHeader === `Bearer ${secret}`);
+  const isBearer = Boolean(secret && authHeader && timingSafeEqualStr(authHeader, `Bearer ${secret}`));
 
   let userId: string;
   if (isBearer) {

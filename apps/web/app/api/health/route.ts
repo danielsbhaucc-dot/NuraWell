@@ -11,5 +11,7 @@ export function GET() {
   const sha = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) || null;
   const deployment = (process.env.VERCEL_DEPLOYMENT_ID || '').replace(/^dpl_/, '');
   const version = (deployment || sha || 'local').replace(/[^0-9A-Za-z.+-]/g, '').slice(0, 40) || 'local';
-  return Response.json({ ok: true, product: 'nurawell', version, sha }, { headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+  // `version` stays public (the parent monitor confirms rollbacks by it); the raw commit
+  // sha is not exposed — it only helps fingerprint the exact build.
+  return Response.json({ ok: true, product: 'nurawell', version }, { headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 }

@@ -71,7 +71,6 @@ const CSP_DIRECTIVES: Record<string, string[]> = {
     'https://img.youtube.com',
     'https://i.vimeocdn.com',
     'https://*.r2.dev',
-    'https://*.r2.cloudflarestorage.com',
     'https://cdn.nurawell.ai',
     'https://images.unsplash.com',
   ],
@@ -204,6 +203,19 @@ export async function proxy(request: NextRequest) {
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   const pathname = request.nextUrl.pathname;
+  // Percent-encoded API paths (%61dmin, admin%2fusers) reached the router as 500s and
+  // can confuse path-based gates. Static segments must be literal; encoded slashes,
+  // backslashes, NUL and dot-segments are rejected anywhere in an API path.
+  if (pathname.startsWith('/api/')) {
+    const rawPath = (() => { try { return new URL(request.url).pathname; } catch { return pathname; } })();
+    const staticPart = rawPath.split('/').slice(0, 4).join('/');
+    if (/%(2f|5c|00|2e)/i.test(rawPath) || staticPart.includes('%')) {
+      return new NextResponse(JSON.stringify({ error: 'bad_path' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      });
+    }
+  }
   const hostHeader = request.headers.get('x-forwarded-host') || request.headers.get('host');
   const incomingHost = requestHostname(hostHeader);
 

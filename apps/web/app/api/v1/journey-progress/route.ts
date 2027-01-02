@@ -1,3 +1,4 @@
+import { userWriteRateLimit } from '@/lib/api/rate-limit';
 import { NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
@@ -46,6 +47,8 @@ export async function POST(request: Request) {
   try {
     const auth = await requireApiSession(request);
     if (!auth.ok) return auth.response;
+    const limited = await userWriteRateLimit(auth.user.id, 'journey-progress-write', [{ limit: 120, windowSeconds: 60 }, { limit: 2000, windowSeconds: 3600 }]);
+    if (limited) return limited;
 
     const raw = await readJsonBody(request);
     if (!raw.ok) return raw.response;

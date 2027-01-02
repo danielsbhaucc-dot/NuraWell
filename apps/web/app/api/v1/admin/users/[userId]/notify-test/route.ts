@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
@@ -47,7 +48,7 @@ export async function POST(request: Request, context: RouteContext) {
     .select('id, notify_test_opt_in')
     .maybeSingle();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   if (!data) return NextResponse.json({ error: 'משתמש לא נמצא' }, { status: 404 });
   return NextResponse.json({ ok: true, notify_test_opt_in: data.notify_test_opt_in === true });
 }

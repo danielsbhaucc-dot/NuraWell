@@ -3,6 +3,7 @@ import { consumeRateLimit } from '@/lib/api/rate-limit';
 import { createClient } from '@/lib/supabase/server';
 import { isPwnedPassword } from '@/lib/auth/password-policy';
 import { reportEvent } from '@/lib/monitoring/report-error';
+import { readJsonBody } from '@/lib/api/json-request';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -20,7 +21,8 @@ const reply = (body: Record<string, unknown>, status = 200): Response => NextRes
 /** Reads `password` from the JSON body only; returns null when missing, not a string, or outside 1..128 chars. */
 const readPassword = async (req: Request): Promise<string | null> => {
   if (new URL(req.url).searchParams.has('password')) return null;
-  const body = (await req.json().catch(() => null)) as { password?: unknown } | null;
+  const raw = await readJsonBody(req, { maxBytes: 4096 });
+  const body = (raw.ok ? raw.value : null) as { password?: unknown } | null;
   const password = body?.password;
   return typeof password === 'string' && password.length >= 1 && password.length <= 128 ? password : null;
 };

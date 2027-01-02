@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import { DeleteObjectsCommand } from '@aws-sdk/client-s3';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
@@ -41,7 +42,7 @@ export async function GET(request: Request, context: RouteContext) {
     .eq('id', playlistId)
     .maybeSingle();
 
-  if (pErr) return NextResponse.json({ error: pErr.message }, { status: 500 });
+  if (pErr) return internalApiError(pErr);
   if (!playlist) return NextResponse.json({ error: 'פלייליסט לא נמצא' }, { status: 404 });
 
   const { data: tracks, error: tErr } = await admin
@@ -51,7 +52,7 @@ export async function GET(request: Request, context: RouteContext) {
     .order('sort_order', { ascending: true })
     .order('created_at', { ascending: true });
 
-  if (tErr) return NextResponse.json({ error: tErr.message }, { status: 500 });
+  if (tErr) return internalApiError(tErr);
 
   const withUrls = (tracks ?? []).map((t: { object_key?: string; [k: string]: unknown }) => ({
     ...t,
@@ -92,7 +93,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     .select('id, title, description, is_published, created_at, updated_at')
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   return NextResponse.json(data);
 }
 
@@ -116,7 +117,7 @@ export async function DELETE(request: Request, context: RouteContext) {
     .select('object_key')
     .eq('playlist_id', playlistId);
 
-  if (tErr) return NextResponse.json({ error: tErr.message }, { status: 500 });
+  if (tErr) return internalApiError(tErr);
 
   // מחיקת כל קבצי האודיו מ-R2 לפני מחיקת הפלייליסט (cascade ימחק את הרצועות ב-DB)
   const bucket = r2AudioBucketName();
@@ -138,7 +139,7 @@ export async function DELETE(request: Request, context: RouteContext) {
   }
 
   const { error } = await admin.from('audio_playlists').delete().eq('id', playlistId);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
 
   return NextResponse.json({ ok: true });
 }

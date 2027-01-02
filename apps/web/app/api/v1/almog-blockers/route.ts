@@ -1,3 +1,4 @@
+import { readJsonBody } from '@/lib/api/json-request';
 import { enterAiUsage } from '@/lib/ai/usage-meter';
 import { aiRouteGuard } from '@/lib/ai/ai-route-guard';
 import { NextResponse } from 'next/server';
@@ -293,12 +294,9 @@ export async function POST(request: Request) {
   const guarded = await aiRouteGuard(user, 'almog_blockers', { ...{ windows: [{ limit: 20, windowSeconds: 60 }, { limit: 200, windowSeconds: 86_400 }] }, spendCap: false });
   if (guarded) return guarded;
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
-  }
+  const raw = await readJsonBody(request);
+  if (!raw.ok) return raw.response;
+  const body: unknown = raw.value;
 
   const parsed = actionSchema.safeParse(body);
   if (!parsed.success) {

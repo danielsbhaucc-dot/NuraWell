@@ -1,3 +1,4 @@
+import { userWriteRateLimit } from '@/lib/api/rate-limit';
 import { NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
@@ -19,6 +20,8 @@ export async function POST(request: Request) {
   try {
     const auth = await requireApiSession(request);
     if (!auth.ok) return auth.response;
+    const limited = await userWriteRateLimit(auth.user.id, 'video-views-write');
+    if (limited) return limited;
 
     const raw = await readJsonBody(request);
     const body = (raw.ok ? raw.value : {}) as Record<string, unknown>;

@@ -50,7 +50,8 @@ export function resetWorld(patch: Partial<ReturnType<typeof fresh>> = {}): void 
 const note = (line: string) => { world.effects.push(line); };
 const byId = (id: string | null) => world.people.find((p) => p.id === id) ?? null;
 const b64 = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
-const accessToken = (sessionId: string) => `${b64({ alg: 'none' })}.${b64({ session_id: sessionId })}.sig`;
+// amr = fresh sign-in, so step-up-gated actions (account delete/export) pass as they do right after login.
+const accessToken = (sessionId: string) => `${b64({ alg: 'none' })}.${b64({ session_id: sessionId, amr: [{ method: 'password', timestamp: Math.floor(Date.now() / 1000) }] })}.sig`;
 
 /* ───────────── Supabase: service role ───────────── */
 function table(name: string) {

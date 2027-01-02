@@ -131,3 +131,11 @@ export function scrubSqlError(error: unknown): { code?: string; message?: string
 function sanitizeInternalForDev(internal: unknown): unknown {
   return scrubSqlError(internal);
 }
+
+/**
+ * Drop-in replacement for `NextResponse.json({ error: error.message }, { status: 500 })`:
+ * logs the internal error with a request id, returns a generic Hebrew message.
+ */
+export function internalApiError(error: unknown, logTag = 'api'): NextResponse {
+  return apiErrorResponse({ status: 500, publicMessage: 'שגיאת שרת פנימית', internal: error, logTag });
+}

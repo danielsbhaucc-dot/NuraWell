@@ -20,6 +20,10 @@ if (args[0] === '--check') {
 }
 const local = args[0] === '--from' ? args.splice(0, 2)[1] : null; // --from <platform-core checkout> (CI / pivot test)
 const [sha, ...pkgs] = args; if (!/^[0-9a-f]{40}$/.test(sha ?? '') || !pkgs.length) { console.error('usage: core-sync <40-hex sha> <pkg...> | --check'); process.exit(2); }
+// pkg names drive a recursive rm: bare names only, resolved path must stay under ROOT.
+for (const pkg of pkgs) {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(pkg)) { console.error(`refusing unsafe package name: ${pkg}`); process.exit(2); }
+}
 const gh = local ? null : (path) => execFileSync('gh', ['api', path], { encoding: 'utf8', maxBuffer: 64 << 20 });
 const show = (p) => execFileSync('git', ['-C', local, 'show', `${sha}:${p}`], { maxBuffer: 64 << 20 });
 const tree = local

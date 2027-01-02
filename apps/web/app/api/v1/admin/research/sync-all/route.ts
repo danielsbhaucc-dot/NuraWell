@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { syncStepResearchesToAlmogKnowledge } from '@/lib/admin/sync-research-knowledge';
 import { isSystemKnowledgeVectorConfigured } from '@/lib/module-api/agent/lib-ai-system-knowledge-vector';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
@@ -51,7 +52,7 @@ export async function POST(request: Request) {
     .select('id, title, course_id, researches')
     .order('step_number');
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
 
   const steps = ((data ?? []) as StepRow[]).filter((s) => stepHasReadyResearch(s.researches));
 

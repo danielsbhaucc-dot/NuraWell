@@ -48,7 +48,11 @@ elif [ -n "${R2_BUCKET:-}" ]; then
   [ "$(sha256sum < "$out/verify.age" | cut -d' ' -f1)" = "$(cut -d' ' -f1 "$out/$name.sha256")" ] || { echo "upload hash mismatch"; exit 1; }
   rm -f "$out/verify.age"
   # retention
-  days="${RETENTION_DAYS:-30}"; cutoff="$(date -u -d "-$days days" +%Y%m%dT%H%M%SZ)"
+  days="${RETENTION_DAYS:-30}"
+  # A 0/negative/garbage retention would prune every backup including the new one.
+  case "$days" in ""|*[!0-9]*) echo "bad RETENTION_DAYS=$days"; exit 2 ;; esac
+  [ "$days" -ge 7 ] || { echo "RETENTION_DAYS=$days below minimum 7"; exit 2; }
+  cutoff="$(date -u -d "-$days days" +%Y%m%dT%H%M%SZ)"
   aws s3 ls --endpoint-url "$ep" "s3://$R2_BUCKET/$pfx/" | awk '{print $4}' | while read -r k; do
     ts="$(sed -n 's/^nurawell-db-\([0-9TZ]*\)\.dump\.age.*/\1/p' <<<"$k")"
     [ -n "$ts" ] && [[ "$ts" < "$cutoff" ]] && aws s3 rm --only-show-errors --endpoint-url "$ep" "s3://$R2_BUCKET/$pfx/$k" && echo "pruned $k"

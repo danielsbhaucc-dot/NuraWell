@@ -73,3 +73,47 @@ updates:
     labels:
       - "dependencies"
       - "github-actions"
+
+  # Cloudflare worker (own package.json, outside the npm workspaces)
+  - package-ecosystem: "npm"
+    directory: "/workers/r2-cdn"
+    schedule:
+      interval: "weekly"
+      day: "sunday"
+      time: "06:00"
+      timezone: "Asia/Jerusalem"
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+      - "security"
+
+  # GCP KMS functions (pip)
+  - package-ecosystem: "pip"
+    directory: "/infra/gcp-kms/rotator"
+    schedule:
+      interval: "weekly"
+      day: "sunday"
+      time: "06:00"
+      timezone: "Asia/Jerusalem"
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+      - "security"
+
+  - package-ecosystem: "pip"
+    directory: "/infra/gcp-kms/killswitch"
+    schedule:
+      interval: "weekly"
+      day: "sunday"
+      time: "06:00"
+      timezone: "Asia/Jerusalem"
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+      - "security"

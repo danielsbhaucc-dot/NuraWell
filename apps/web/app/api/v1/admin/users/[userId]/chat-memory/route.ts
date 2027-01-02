@@ -1,4 +1,5 @@
 import { requirePiiGrant } from '@/lib/platform/access/pii-access';
+import { internalApiError } from '@/lib/api/error-response';
 import { sealTableRow } from '@/lib/crypto/pii-seal';
 import { decProfileResult, decTableResult } from '@/lib/crypto/pii-fields';
 import { NextResponse } from 'next/server';
@@ -190,7 +191,7 @@ export async function GET(request: Request, context: RouteContext) {
 
     const { data: session, error } = await selectUserChatSession(admin, userId, sessionId);
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return internalApiError(error);
     }
     if (!session) {
       return NextResponse.json({ error: 'not_found' }, { status: 404 });
@@ -270,7 +271,7 @@ export async function GET(request: Request, context: RouteContext) {
   ]);
 
   if (sessionsRes.error) {
-    return NextResponse.json({ error: sessionsRes.error.message }, { status: 500 });
+    return internalApiError(sessionsRes.error);
   }
 
   const periodicSummaries =
@@ -279,7 +280,7 @@ export async function GET(request: Request, context: RouteContext) {
       : (periodicRes.data ?? []);
 
   if (periodicSummaries === null) {
-    return NextResponse.json({ error: periodicRes.error?.message ?? 'periodic_fetch_failed' }, { status: 500 });
+    return internalApiError(periodicRes.error);
   }
 
   const aiContext = (profileRes.data?.ai_context as { chat_summary?: string } | null) ?? {};

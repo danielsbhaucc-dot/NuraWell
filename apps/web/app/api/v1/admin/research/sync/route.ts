@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import { syncStepResearchesToAlmogKnowledge } from '@/lib/admin/sync-research-knowledge';
 import { isSystemKnowledgeVectorConfigured } from '@/lib/module-api/agent/lib-ai-system-knowledge-vector';
@@ -51,7 +52,7 @@ export async function POST(request: Request) {
     .eq('id', stepId)
     .maybeSingle();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   if (!step) return NextResponse.json({ error: 'הצעד לא נמצא' }, { status: 404 });
 
   const result = await syncStepResearchesToAlmogKnowledge({

@@ -1,4 +1,5 @@
 import { sealProfilePatch } from '@/lib/crypto/pii-seal';
+import { internalApiError } from '@/lib/api/error-response';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { NextResponse } from 'next/server';
 import { authorizeCronRequest } from '../../../../../../lib/api/authorize-cron';
@@ -99,7 +100,7 @@ async function runHabitTargetTune(request: Request) {
     .limit(limit);
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return internalApiError(error);
   }
 
   /** טוען executions של 21 הימים האחרונים — לכל המשתמשים בבת אחת. */

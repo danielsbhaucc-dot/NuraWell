@@ -63,7 +63,18 @@ const bodySchema = z.object({
     .optional(),
   path: z.enum(['quick', 'fun']).optional(),
   is_opening: z.boolean().optional(),
-  extracted_public: z.record(z.string(), z.unknown()).optional(),
+  extracted_public: z.object({
+    full_name: z.string().trim().max(80).optional(),
+    gender: z.enum(['male', 'female']).optional(),
+    main_goal: z.enum(['weight_loss', 'healthy_lifestyle', 'both']).optional(),
+    current_weight_kg: z.number().min(20).max(500).optional(),
+    goal_weight_kg: z.number().min(20).max(500).optional(),
+    weakest_time_of_day: z.enum(['morning', 'noon', 'afternoon', 'evening_night']).optional(),
+    main_obstacle: z.enum(['no_time', 'emotional_eating', 'lack_of_consistency', 'no_support', 'other']).optional(),
+    main_obstacle_detail: z.string().trim().max(1000).optional(),
+    wake_up_time: z.string().regex(/^([01]?\d|2[0-3]):[0-5]\d$/).optional(),
+    sleep_time: z.string().regex(/^([01]?\d|2[0-3]):[0-5]\d$/).optional(),
+  }).optional(),
   field_flags: fieldFlagsSchema.optional(),
   persist: z.boolean().optional(),
   update_mode: z.boolean().optional(),
@@ -109,10 +120,8 @@ export async function POST(request: Request) {
     if (parsed.data.user_id && parsed.data.user_id !== user.id) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
-    if (!parsed.data.persist) {
-      const guarded = await aiRouteGuard(user, 'onboarding_chat', { windows: [{ limit: 20, windowSeconds: 60 }, { limit: 200, windowSeconds: 86_400 }] });
-      if (guarded) return guarded;
-    }
+    const guarded = await aiRouteGuard(user, parsed.data.persist ? 'onboarding_persist' : 'onboarding_chat', { windows: [{ limit: 20, windowSeconds: 60 }, { limit: 200, windowSeconds: 86_400 }], spendCap: !parsed.data.persist });
+    if (guarded) return guarded;
 
     const publicExtracted = (parsed.data.extracted_public ?? {}) as OnboardingExtracted;
     const fieldFlags = (parsed.data.field_flags ?? {}) as ProfileFieldFlags;

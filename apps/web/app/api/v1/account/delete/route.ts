@@ -6,6 +6,7 @@ import { readJsonBody } from '@/lib/api/json-request';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertNotDemoAccessSession } from '@/lib/demo-access/server';
 import { connection } from '@/lib/module-api/auth-signup/lib-auth-connection';
+import { requireFreshOrStepUp } from '@/lib/auth/stepup';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -58,6 +59,11 @@ export async function POST(request: Request) {
       { status: 403 }
     );
   }
+
+  // Irreversible: a stolen session alone must not delete the account.
+  const { data: sess } = await auth.supabase.auth.getSession();
+  const gate = await requireFreshOrStepUp(request, admin, auth.user.id, 'account.delete', sess.session?.access_token);
+  if (!gate.ok) return gate.response;
 
   // The outside account first, if there is one (fail closed), then NuraWell's own data.
   const deletion = await connection.deleteAccount({ admin, userId: auth.user.id, email });

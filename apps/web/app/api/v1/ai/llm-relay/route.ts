@@ -7,10 +7,23 @@ export const preferredRegion = 'iad1';
 export const dynamic = 'force-dynamic';
 
 const ALLOWED_FORWARD = new Set(['x-grok-conv-id', 'http-referer', 'x-title', 'x-openrouter-cache']);
+const MAX_BODY_BYTES = 4 * 1024 * 1024;
+// Per-isolate fixed window: a leaked relay secret still cannot burn unbounded spend.
+const WINDOW_MS = 60_000;
+const MAX_PER_WINDOW = 600;
+let windowStart = 0;
+let windowCount = 0;
+function relayRateOk(now = Date.now()): boolean {
+  if (now - windowStart >= WINDOW_MS) { windowStart = now; windowCount = 0; }
+  windowCount += 1;
+  return windowCount <= MAX_PER_WINDOW;
+}
 
 export async function POST(req: Request) {
-  /** LLM_RELAY_SECRET (dedicated) when set; CRON_SECRET kept as fallback so existing deploys keep working. */
-  const secret = process.env.LLM_RELAY_SECRET?.trim() || process.env.CRON_SECRET;
+  // Dedicated secret only. No CRON_SECRET fallback: the cron secret is shared with
+  // schedulers and must not also unlock a free OpenRouter relay on the server key.
+  // If LLM_RELAY_SECRET is unset the relay is off and callers use the direct path.
+  const secret = process.env.LLM_RELAY_SECRET?.trim();
   if (!secret || !timingSafeEqualStr(req.headers.get(RELAY_HEADER) ?? '', secret)) {
     return new Response('not found', { status: 404 });
   }
@@ -28,6 +41,15 @@ export async function POST(req: Request) {
   } catch {
     /* no extra headers */
   }
+  if (!relayRateOk()) return new Response('rate limited', { status: 429, headers: { 'Cache-Control': 'no-store' } });
+  const declared = Number(req.headers.get('content-length') ?? '');
+  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
+    return new Response('body too large', { status: 413, headers: { 'Cache-Control': 'no-store' } });
+  }
+  const body = await req.text();
+  if (new TextEncoder().encode(body).length > MAX_BODY_BYTES) {
+    return new Response('body too large', { status: 413, headers: { 'Cache-Control': 'no-store' } });
+  }
   const upstream = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -35,7 +57,7 @@ export async function POST(req: Request) {
       Authorization: `Bearer ${process.env.OPENROUTER_API_KEY?.trim() ?? ''}`,
       ...forward,
     },
-    body: await req.text(),
+    body,
     signal: req.signal,
   });
   const headers = new Headers({ 'x-nw-relayed': '1', 'Cache-Control': 'no-store' });

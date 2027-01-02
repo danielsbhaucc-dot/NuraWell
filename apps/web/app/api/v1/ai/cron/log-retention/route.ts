@@ -28,7 +28,7 @@ export async function POST(request: Request) {
       try {
         dunning = await runDunning(admin);
       } catch (e) {
-        dunning = { error: e instanceof Error ? e.message.slice(0, 120) : 'error' };
+        dunning = { error: 'internal_error' };
       }
     }
     // Personal data after the subscription ended (user's own choice). Counts only.
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     try {
       subscription_retention = await runSubscriptionRetention(admin, { dryRun });
     } catch (e) {
-      subscription_retention = { error: e instanceof Error ? e.message.slice(0, 120) : 'error' };
+      subscription_retention = { error: 'internal_error' };
     }
     // Nightly admin-access audit (rule prefilter → cheap model only when something is flagged). Pseudonymous payload.
     let access_audit: unknown = { skipped: 'dry_run' };
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
         const { alertOwnerSecurity } = await import('@/lib/ops/device-notify');
         access_audit = await runAccessAudit(admin, { alert: async (t) => { await alertOwnerSecurity(admin, null, t, 'ביקורת גישה לילית'); } });
       } catch (e) {
-        access_audit = { error: e instanceof Error ? e.message.slice(0, 120) : 'error' };
+        access_audit = { error: 'internal_error' };
       }
     }
     console.log('[cron/log-retention]', JSON.stringify({ deleted: out.deleted, db_bytes: out.db_bytes, alert: out.alert, dunning, subscription_retention, access_audit }));

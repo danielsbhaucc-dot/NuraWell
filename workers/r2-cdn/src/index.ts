@@ -214,7 +214,7 @@ function baseHeaders(
   }
 
   if (routeLabel === 'files') {
-    headers.set('Cache-Control', 'private, no-cache');
+    headers.set('Cache-Control', 'private, no-store');
   } else {
     headers.set('Cache-Control', browserCacheControl(pathname, routeLabel));
   }
@@ -265,6 +265,41 @@ async function serveRangedAudio(params: {
   }
 
   if (!buf) {
+    // Large objects must not be buffered whole in Worker memory: stream the
+    // requested range straight from R2 instead of filling the edge cache.
+    const MAX_BUFFERED_BYTES = 32 * 1024 * 1024;
+    let head: R2Object | null;
+    try {
+      head = await bucket.head(key);
+    } catch {
+      return response503();
+    }
+    if (!head) {
+      logLine(request, 'R2', `${routeLabel} 404`);
+      return new Response('Object Not Found', { status: 404 });
+    }
+    if (head.size > MAX_BUFFERED_BYTES) {
+      const total = head.size;
+      const start = 'suffix' in parsedRange ? Math.max(0, total - parsedRange.suffix) : parsedRange.offset;
+      const length = 'suffix' in parsedRange
+        ? total - start
+        : Math.min(parsedRange.length ?? total - start, total - start);
+      if (start >= total) {
+        return new Response('Range Not Satisfiable', { status: 416, headers: { 'Content-Range': `bytes */${total}` } });
+      }
+      let ranged: R2ObjectBody | R2Object | null;
+      try {
+        ranged = await r2GetSafe(bucket, key, { range: { offset: start, length } });
+      } catch {
+        return response503();
+      }
+      if (!ranged || !('body' in ranged)) return new Response('Object Not Found', { status: 404 });
+      const headers = baseHeaders(head, pathname, routeLabel);
+      headers.set('Content-Range', `bytes ${start}-${start + length - 1}/${total}`);
+      headers.set('Content-Length', String(length));
+      headers.set('Accept-Ranges', 'bytes');
+      return new Response(request.method === 'HEAD' ? null : ranged.body, { status: 206, headers });
+    }
     let object: R2ObjectBody | R2Object | null;
     try {
       object = await r2GetSafe(bucket, key);
@@ -384,7 +419,7 @@ async function serveFromBucket(params: {
 
   let object: R2ObjectBody | R2Object | null;
   try {
-    object = await r2GetSafe(bucket, key);
+    object = isHead ? await bucket.head(key) : await r2GetSafe(bucket, key);
   } catch {
     return response503();
   }
