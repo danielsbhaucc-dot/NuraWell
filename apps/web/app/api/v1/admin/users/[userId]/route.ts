@@ -1,3 +1,4 @@
+import { hasSensitiveStepUp } from '@/lib/ops/sensitive-stepup';
 import { requirePiiGrant } from '@/lib/platform/access/pii-access';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { NextResponse } from 'next/server';
@@ -108,6 +109,8 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
 
   const admin = createAdminClient();
+  const piiDenied = await requirePiiGrant(admin, request, { productId: 'nurawell', actorId: auth.user.id, subjectId: userId, resource: 'admin.user.update' });
+  if (piiDenied) return piiDenied;
   const result = await applyAdminProfilePatch(admin, userId, patch);
 
   if (!result.ok) {
@@ -128,8 +131,8 @@ export async function DELETE(request: Request, context: RouteContext) {
   if (!rl.ok) return rateLimitResponse(rl);
 
   const { userId } = await context.params;
-  if (!userId) {
-    return NextResponse.json({ error: 'חסר מזהה משתמש' }, { status: 400 });
+  if (!z.string().uuid().safeParse(userId).success) {
+    return NextResponse.json({ error: 'מזהה משתמש לא תקין' }, { status: 400 });
   }
 
   if (auth.user.id === userId) {
@@ -137,13 +140,32 @@ export async function DELETE(request: Request, context: RouteContext) {
   }
 
   const admin = createAdminClient();
+  // Defense in depth: the route is mapped to owner.actions, and a protected account is never deleted here.
+  const { data: target, error: targetError } = await admin.from('profiles').select('id, role').eq('id', userId).maybeSingle();
+  if (targetError) return NextResponse.json({ error: 'read_failed' }, { status: 503 });
+  if (!target) return NextResponse.json({ error: 'משתמש לא נמצא' }, { status: 404 });
+  const { data: grants, error: grantsError } = await admin.from('iam_grants').select('id').eq('user_id', userId).is('revoked_at', null).limit(1);
+  if (grantsError) return NextResponse.json({ error: 'read_failed' }, { status: 503 });
+  if (target.role !== 'user' || (grants?.length ?? 0) > 0) {
+    return NextResponse.json({ error: 'לא ניתן למחוק חשבון צוות דרך רשימת המשתמשים' }, { status: 403 });
+  }
+
+  const { data: sess } = await auth.supabase.auth.getSession();
+  if (!(await hasSensitiveStepUp({ accessToken: sess.session?.access_token, userId: auth.user.id, req: request }))) {
+    return NextResponse.json({ error: 'נדרש אימות נוסף למחיקה', stepUp: true, code: 'stepup_required' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
+  }
+  // Do not destroy data when the audit record cannot be written.
+  const { error: auditError } = await admin.from('admin_audit_log').insert({ actor_id: auth.user.id, method: 'DELETE', path: 'admin/user-delete:intent', detail: { target_user_id: userId } });
+  if (auditError) return NextResponse.json({ error: 'רישום הפעולה נכשל, החשבון לא נמחק' }, { status: 503 });
   const result = await deleteUserAccountCompletely(admin, userId);
 
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: 500 });
   }
 
-  return NextResponse.json({ ok: true });
+  await admin.from('admin_audit_log').insert({ actor_id: auth.user.id, method: 'DELETE', path: 'admin/user-delete:completed', detail: { target_user_id: userId } })
+    .then(({ error }) => { if (error) console.error('[admin-user-delete] audit', error.message); });
+  return NextResponse.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
 // Cap function time so a hung upstream call cannot burn active CPU for the 300s default.
