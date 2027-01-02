@@ -144,9 +144,9 @@ describe.skipIf(!!ENV_MISSING)(labTitle('billing_invoices.doc_url seal (no billi
         rollback;
       `);
       expect(out).toContain('rolled');
-      expect(psql(`select active::text from public.field_enc_enforcement where table_name='billing_invoices'`)).toBe('false');
-      expect(psql(`select count(*)::text from public.field_enc_enforcement where active=true`)).toBe('0');
-      expect(psql(`select count(*)::text from public.billing_invoices where doc_number like 'ENC-REJECT-VITEST-%'`)).toBe('0');
+      expect(psql("select active::text from public.field_enc_enforcement where table_name='billing_invoices'")).toBe('false');
+      expect(psql("select count(*)::text from public.field_enc_enforcement where active=true")).toBe('0');
+      expect(psql("select count(*)::text from public.billing_invoices where doc_number like 'ENC-REJECT-VITEST-%'")).toBe('0');
     } finally {
       dropFixture();
     }
