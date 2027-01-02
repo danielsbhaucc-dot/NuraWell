@@ -6,7 +6,7 @@ import {
   type Actor, type Grant,
 } from '@platform/iam';
 import { CATALOG, MODULES, MODULES_ADDED_1027 } from '@/lib/platform/catalog';
-import { permissionFor } from '@/lib/platform/route-permissions';
+import { permissionFor, adminResourceProduct, opsPageResourceProduct } from '@/lib/platform/route-permissions';
 
 // A dummy second product registered with ZERO product-specific code: it must inherit everything.
 const TWO = defineCatalog([
@@ -153,5 +153,29 @@ describe('migration seed mirrors the TS catalog', () => {
       if (m.id === 'qc') { expect(later).toContain("values ('qc', 'בקרת איכות', false, array['logs'])"); continue; }
       expect(mseed).toMatch(new RegExp(`\\('${m.id}', '[^']+', ${m.core}, '\\{${m.dependsOn.join(',')}\\}'\\)`));
     }
+  });
+});
+
+describe('resource ownership at the route boundary', () => {
+  it('product picker cannot alter the authorization of local data', () => {
+    for (const path of ['/api/v1/admin/users', '/api/v1/admin/logs', '/api/v1/ops/legal/user', '/api/v1/ops/iam/unmapped']) {
+      const product = adminResourceProduct(path, 'invest', 'nurawell');
+      expect(product).toBe('nurawell');
+      expect(decide(TWO, investOwner, product, permissionFor(path, 'GET'), { steppedUp: true }).allow).toBe(false);
+    }
+    expect(adminResourceProduct('/api/v1/ops/iam/modules', 'invest', 'nurawell')).toBe('invest');
+    expect(adminResourceProduct('/api/v1/ops/iam/modules/unknown', 'invest', 'nurawell')).toBe('nurawell');
+    expect(adminResourceProduct('/api/v1/admin/users', '', 'nurawell')).toBe('');
+  });
+  it('product picker does not affect pages with local data', () => {
+    expect(opsPageResourceProduct('/ops/users', 'invest', 'nurawell')).toBe('nurawell');
+    expect(opsPageResourceProduct('/ops/modules/example', 'invest', 'nurawell')).toBe('invest');
+  });
+  it('account deletion is owner-only, not ordinary profile editing', () => {
+    const path = '/api/v1/admin/users/11111111-1111-4111-8111-111111111111';
+    expect(permissionFor(path, 'PATCH')).toBe('users.write');
+    expect(permissionFor(path, 'DELETE')).toBe('owner.actions');
+    expect(decide(TWO, nwAdmin, 'nurawell', permissionFor(path, 'DELETE'), { steppedUp: true }).allow).toBe(false);
+    expect(decide(TWO, founder, 'nurawell', permissionFor(path, 'DELETE'), { steppedUp: true }).allow).toBe(true);
   });
 });
