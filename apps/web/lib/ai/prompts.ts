@@ -687,27 +687,26 @@ const ALMOG_DEPTH = `— הרמה שלך, בכל תשובה —
 - הכללים האלה גוברים על הדוגמאות. הבטיחות גוברת על הכל.`;
 
 const ALMOG_VOICE_STICKY_BY_WRITER = {
-  grok: `— תזכורת: עכשיו אתה החצוף עם החיוך. חד, חם, לא קונה תירוצים. לא להתרכך. —`,
-  claude5: `— תזכורת: עכשיו אתה החבר הבוגר. חם, ושם גבול. לא מתקפל. —`,
-  terra: `— תזכורת: עכשיו אתה החבר שמרגיש. רציני ורך, מילים פשוטות, ספציפי אליו, בלי בדיחות על מה שכואב. —`,
-  everyday: `— תזכורת: עכשיו אתה החבר שמלווה. קודם להבין, אחר כך לענות: ממוקד, ספציפי אליו, עם מחשבה אחת אמיתית. —`,
-  llama4: `— תזכורת: משפט אחד חם. —`,
+  grok: '— תזכורת: עכשיו אתה החצוף עם החיוך. חד, חם, לא קונה תירוצים. לא להתרכך. —',
+  claude5: '— תזכורת: עכשיו אתה החבר הבוגר. חם, ושם גבול. לא מתקפל. —',
+  terra: '— תזכורת: עכשיו אתה החבר שמרגיש. רציני ורך, מילים פשוטות, ספציפי אליו, בלי בדיחות על מה שכואב. —',
+  everyday: '— תזכורת: עכשיו אתה החבר שמלווה. קודם להבין, אחר כך לענות: ממוקד, ספציפי אליו, עם מחשבה אחת אמיתית. —',
+  llama4: '— תזכורת: משפט אחד חם. —',
 } as const;
 
 export type AlmogWriterVoice = keyof typeof ALMOG_WRITER_PERSONA;
 
+/** An unknown or missing card falls back to Terra. */
+const almogVoiceKey = (voice: string | undefined): AlmogWriterVoice =>
+  voice && Object.hasOwn(ALMOG_WRITER_PERSONA, voice) ? (voice as AlmogWriterVoice) : 'terra';
+
 export function buildAlmogWriterPersona(writer: string | undefined): string {
-  if (writer === 'grok' || writer === 'claude5' || writer === 'llama4' || writer === 'terra' || writer === 'everyday') {
-    return writer === 'llama4' ? ALMOG_WRITER_PERSONA.llama4 : `${ALMOG_WRITER_PERSONA[writer]}\n\n${ALMOG_DEPTH}`;
-  }
-  return `${ALMOG_WRITER_PERSONA.terra}\n\n${ALMOG_DEPTH}`;
+  const voice = almogVoiceKey(writer);
+  return voice === 'llama4' ? ALMOG_WRITER_PERSONA.llama4 : `${ALMOG_WRITER_PERSONA[voice]}\n\n${ALMOG_DEPTH}`;
 }
 
 export function buildAlmogVoiceSticky(writer: string | undefined): string {
-  if (writer === 'grok' || writer === 'claude5' || writer === 'llama4' || writer === 'terra' || writer === 'everyday') {
-    return ALMOG_VOICE_STICKY_BY_WRITER[writer];
-  }
-  return ALMOG_VOICE_STICKY_BY_WRITER.terra;
+  return ALMOG_VOICE_STICKY_BY_WRITER[almogVoiceKey(writer)];
 }
 
 /** תאימות לאחור — ברירת מחדל Terra. העדיפו buildAlmogWriterPersona(writer). */

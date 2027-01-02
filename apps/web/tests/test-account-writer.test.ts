@@ -3,9 +3,9 @@ import { testAccountWriterOverride, TEST_ACCOUNT_WRITER_SLUG } from '../lib/ai/t
 
 describe('test account writer override', () => {
   it('forces the cheap lane for role=test', () => {
-    const o = testAccountWriterOverride('test');
-    expect(o?.slug).toBe(TEST_ACCOUNT_WRITER_SLUG);
-    expect(o?.writer).toBe('llama4');
+    const override = testAccountWriterOverride('test');
+    expect(override?.slug).toBe(TEST_ACCOUNT_WRITER_SLUG);
+    expect(override?.writer).toBe('llama4');
   });
   it('admins keep the real router, so the owner sees what users see', () => {
     expect(testAccountWriterOverride('admin')).toBeNull();

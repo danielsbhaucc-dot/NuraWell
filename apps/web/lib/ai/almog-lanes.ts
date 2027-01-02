@@ -55,6 +55,16 @@ const GREETING_RE = /^(?:היי|הי|שלום|בוקר טוב|לילה טוב|ע
 /** Whose character card the writer gets (lib/ai/prompts.ts). Follows the lane, never the model that happens to write. */
 export type AlmogVoiceKey = 'claude5' | 'grok' | 'terra' | 'everyday' | 'llama4';
 
+/** Lanes with one fixed card. The routine lane is not here: it depends on whether the turn is only an acknowledgement. */
+const VOICE_BY_LANE: Partial<Record<AlmogLane, AlmogVoiceKey>> = {
+  crisis: 'claude5',
+  truth: 'claude5',
+  reassure: 'claude5',
+  spar: 'grok',
+  empathy: 'terra',
+  spam: 'llama4',
+};
+
 /**
  * The card used to be picked by the writer key. The everyday lane and the cost overrides (test accounts, soft cap) all
  * use the key "llama4", whose card says "one warm sentence, no question" and was written for "תודה" only, so normal
@@ -62,21 +72,7 @@ export type AlmogVoiceKey = 'claude5' | 'grok' | 'terra' | 'everyday' | 'llama4'
  */
 // skipcq: JS-0067 -- ES module export, not a global
 export function voiceForLane(route: Pick<LaneRoute, 'lane' | 'light'>): AlmogVoiceKey {
-  switch (route.lane) {
-    case 'crisis':
-    case 'truth':
-    case 'reassure':
-      return 'claude5';
-    case 'spar':
-      return 'grok';
-    case 'empathy':
-      return 'terra';
-    case 'spam':
-      return 'llama4';
-    case 'routine':
-    default:
-      return route.light ? 'llama4' : 'everyday';
-  }
+  return VOICE_BY_LANE[route.lane] ?? (route.light ? 'llama4' : 'everyday');
 }
 
 /** Lane → model. Every slug can be swapped by env without a deploy of code. */
