@@ -2,12 +2,12 @@
 # Module inventory
 
 Catalog modules: 21 (core: 8). Packaged modules (module.json): 12.
-App code already modular: 100% (2044/2044 files; the rest is on modules/legacy-app-files.txt and may only shrink).
+App code already modular: 100% (2047/2047 files; the rest is on modules/legacy-app-files.txt and may only shrink).
 
 | id | name | core (cannot disable) | tier | always-on | area manifest | owned app files | packaged |
 |---|---|---|---|---|---|---|---|
 | `security-core` | אבטחה | yes | internal | trusted-device, nightly-scan, step-up-2fa | yes | 101 | not yet |
-| `iam` | הרשאות | yes | shareable | roles, owner-super-access | yes | 233 | yes |
+| `iam` | הרשאות | yes | shareable | roles, owner-super-access | yes | 234 | yes |
 | `audit-log` | יומן ביקורת | yes | internal | append-only-audit | yes | 1 | not yet |
 | `incident-response` | תגובה לאירועים | yes | internal | incident-playbook | yes | 6 | not yet |
 | `alerts` | התראות אבטחה | yes | internal | security-alerts | yes | 2 | not yet |
@@ -22,7 +22,7 @@ App code already modular: 100% (2044/2044 files; the rest is on modules/legacy-a
 | `legal` | משפטי | no | shareable | terms-acceptance, legal-evidence | yes | 133 | not yet |
 | `a11y` | נגישות | no | sellable | - | yes | 15 | not yet |
 | `qc` | בקרת איכות | no | shareable | - | yes | 21 | yes |
-| `agent` | מנוע סוכן | no | internal | - | yes | 430 | not yet |
+| `agent` | מנוע סוכן | no | internal | - | yes | 432 | not yet |
 | `reminders` | תזכורות | no | internal | - | yes | 98 | not yet |
 | `journey` | מסע, מדריכים ואתגר | no | internal | - | yes | 237 | not yet |
 | `gideon` | גדעון (בוט מנכ"ל) | no | internal | - | yes | 51 | not yet |
