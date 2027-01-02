@@ -337,7 +337,7 @@ const LoginFormContent = () => { // skipcq: JS-R1005
               <Button
                 variant="secondary"
                 onClick={() => handlePasskey()}
-                aria-label="כניסה עם Face ID או טביעת אצבע"
+                aria-label="זיהוי ביומטרי: כניסה עם Face ID או טביעת אצבע"
                 loading={passkeyBusy}
                 type="button"
                 className="login-alt"
@@ -351,7 +351,7 @@ const LoginFormContent = () => { // skipcq: JS-R1005
               type="button"
               onClick={() => setQrOpen(true)}
               data-testid="login-qr"
-              aria-label="כניסה בסריקת קוד מהטלפון"
+              aria-label="קוד מהטלפון: כניסה בסריקת קוד"
               className="login-alt"
             >
               <QrCode className="size-5 shrink-0" aria-hidden />

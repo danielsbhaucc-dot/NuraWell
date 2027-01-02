@@ -2373,7 +2373,7 @@ async function handleChatPost(request: Request) {
   }
   let internalTestAccount = false;
   {
-    // cost guard: internal accounts (role test/admin, @test.com) never hit premium writers
+    // cost guard: test accounts (role test, reserved test domains) never hit premium writers
     const roleRow = await roleRowPromise;
     const testLane = testAccountWriterOverride(roleRow?.role, user.email ?? null);
     internalTestAccount = testLane !== null;
