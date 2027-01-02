@@ -231,7 +231,7 @@ export async function auditAdminApiAccess(request: Request, actorId: string, acc
 }
 
 /**
- * Platform IAM (lib/platform): every admin API call needs a grant for the selected product and the route's
+ * Platform IAM (lib/platform): every admin API call needs a grant for the actual resource product and the route's
  * permission. Fails CLOSED. Step-up for sensitive permissions is enforced by the routes that own those flows
  * and by the IAM routes themselves; here we check the grant only, so existing step-up UX is unchanged.
  */
@@ -239,10 +239,12 @@ async function iamRefusal(request: Request, userId: string): Promise<NextRespons
   try {
     const { createAdminClient } = await import('@/lib/supabase/admin');
     const { authorize, loadActor, selectedProduct } = await import('@/lib/platform/authorize');
-    const { permissionFor } = await import('@/lib/platform/route-permissions');
+    const { permissionFor, adminResourceProduct } = await import('@/lib/platform/route-permissions');
+    const { DEFAULT_PRODUCT } = await import('@/lib/platform/catalog');
     const db = createAdminClient();
     const path = new URL(request.url).pathname;
-    const r = await authorize(db, await loadActor(db, userId), selectedProduct(request), permissionFor(path, request.method), { steppedUp: true, path });
+    const product = adminResourceProduct(path, selectedProduct(request), DEFAULT_PRODUCT);
+    const r = await authorize(db, await loadActor(db, userId), product, permissionFor(path, request.method), { steppedUp: true, path });
     if (r.allow) return null;
     return NextResponse.json({ error: 'אין לך הרשאה לפעולה הזו במוצר הזה', code: 'iam_denied' }, { status: 403 });
   } catch {

@@ -77,13 +77,16 @@ export const ensureOpsAdminServer = cache(async (): Promise<void> => {
     const req = new Request('https://ops.local/', { headers: { cookie: h.get('cookie') ?? '' } });
     if (!(await hasSensitiveStepUp({ accessToken: sess.session?.access_token, userId: user.id, req }))) notFound();
   }
-  // Platform IAM: the console opens only for a grant of admin.access on the selected product.
+  // Platform IAM: only product-scoped control-plane pages may use the selected product.
+  // Other pages render NuraWell data and require access to NuraWell itself.
   const { decide } = await import('@platform/iam');
   const { CATALOG, DEFAULT_PRODUCT, PRODUCT_COOKIE } = await import('../platform/catalog');
   const { loadActor } = await import('../platform/authorize');
-  const product = (await cookies()).get(PRODUCT_COOKIE)?.value || DEFAULT_PRODUCT;
+  const { opsPageResourceProduct } = await import('../platform/route-permissions');
+  const selected = (await cookies()).get(PRODUCT_COOKIE)?.value || DEFAULT_PRODUCT;
+  const product = opsPageResourceProduct(path, selected === '*' ? DEFAULT_PRODUCT : selected, DEFAULT_PRODUCT);
   const actor = await loadActor(createAdminClient(), user.id);
-  if (!decide(CATALOG, actor, product, 'admin.access', { steppedUp: true }).allow && !decide(CATALOG, actor, DEFAULT_PRODUCT, 'admin.access', { steppedUp: true }).allow) notFound();
+  if (!decide(CATALOG, actor, product, 'admin.access', { steppedUp: true }).allow) notFound();
 });
 
 /** Current Ops admin id (for audit rows written from server actions). */

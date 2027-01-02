@@ -1,11 +1,11 @@
 import type { NextRequest } from 'next/server';
-import { changePassword } from '@/lib/central/parent-password-change';
+import { connection } from '@/lib/module-api/auth-signup/lib-auth-connection';
 
-/** Change password (parent identity is the source of truth). Logic: lib/central/parent-password-change.ts. */
+/** Change password. The sign-in connection checks the current one and sets the new one. */
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 // skipcq: JS-0067 -- Next.js route handler export
 export async function POST(request: NextRequest) {
-  return changePassword(request);
+  return connection.changePassword(request);
 }

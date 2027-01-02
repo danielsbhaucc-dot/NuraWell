@@ -11,7 +11,6 @@ import {
   AlertCircle,
   Bell,
   Brain,
-  CheckCircle2,
   Clock,
   DollarSign,
   Loader2,
@@ -35,15 +34,13 @@ import { AlmogCommitmentsPanel } from '@/components/admin/AlmogCommitmentsPanel'
 import { genderDisplayLabel } from '@/lib/module-api/auth-signup/lib-profile-profile-field-ssot';
 import { AlmogMemoryPanel } from '@/components/admin/AlmogMemoryPanel';
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog';
+import { useStepUpRetry } from '@/components/admin/useStepUpRetry';
 import { OpsPageHeader } from '@/components/admin/OpsPageHeader';
 import { cn } from '@/lib/cn';
 import type { AdminUserJourneyReport } from '@/lib/admin/build-user-journey-report';
 
 type UserRow = {
   id: string;
-  full_name: string | null;
-  email: string | null;
-  email_confirmed: boolean;
   onboarding_completed: boolean | null;
   role: string | null;
   created_at: string | null;
@@ -192,6 +189,8 @@ export function AdminUsersClient() {
   const searchParams = useSearchParams();
   const [q, setQ] = useState('');
   const [list, setList] = useState<UserRow[]>([]);
+  const [canDelete, setCanDelete] = useState(false);
+  const { needsStepUp, dialog: deleteStepUpDialog } = useStepUpRetry('מחיקת חשבון לצמיתות');
   const [listLoading, setListLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<UserDetail | null>(null);
@@ -227,12 +226,14 @@ export function AdminUsersClient() {
       const params = new URLSearchParams();
       if (search.trim()) params.set('q', search.trim());
       const res = await fetch(`/api/v1/admin/users?${params}`, { cache: 'no-store' });
-      const data = (await res.json()) as { users?: UserRow[]; error?: string };
+      const data = (await res.json()) as { users?: UserRow[]; canDelete?: boolean; error?: string };
       if (!res.ok) throw new Error(data.error ?? 'הפעולה נכשלה. אפשר לנסות שוב.');
       setList(data.users ?? []);
+      setCanDelete(data.canDelete === true);
     } catch (e) {
       setMessage({ kind: 'err', text: hebrewError(e, 'הרשימה לא נטענה. אפשר לנסות שוב.') });
       setList([]);
+      setCanDelete(false);
     } finally {
       setListLoading(false);
     }
@@ -343,14 +344,14 @@ export function AdminUsersClient() {
     setDeleteDialogOpen(true);
   };
 
-  const deleteUser = async () => {
-    if (!pendingDelete) return;
-    const targetId = pendingDelete.id;
+  const deleteUser = async (targetId = pendingDelete?.id) => {
+    if (!targetId || !canDelete) return;
     setDeleting(true);
     setDeleteDialogOpen(false);
     setMessage(null);
     try {
       const res = await fetch(`/api/v1/admin/users/${targetId}`, { method: 'DELETE' });
+      if (await needsStepUp(res, () => void deleteUser(targetId))) return;
       const data = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(data.error ?? 'מחיקה נכשלה');
       if (selectedId === targetId) closeUser();
@@ -369,7 +370,7 @@ export function AdminUsersClient() {
     setSaving(true);
     setMessage(null);
     try {
-      const res = await fetch(`/api/v1/admin/users/${selectedId}`, {
+      const res = await piiFetch(`/api/v1/admin/users/${selectedId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -418,6 +419,7 @@ export function AdminUsersClient() {
 
   return (
     <div className="space-y-5">
+      {deleteStepUpDialog}
       <ConfirmDialog
         open={deleteDialogOpen}
         title="מחיקת משתמש לצמיתות"
@@ -449,7 +451,7 @@ export function AdminUsersClient() {
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="חיפוש לפי שם, אימייל או מזהה..."
+          placeholder="חיפוש לפי מזהה משתמש..."
           aria-label="חיפוש משתמשים"
           dir="rtl"
           className="min-h-12 w-full rounded-2xl bg-surface/85 py-3 ps-12 pe-4 text-[15px] font-medium text-ink ring-1 ring-hairline shadow-float outline-hidden transition-[box-shadow,background-color] duration-200 placeholder:text-ink-faint focus:bg-surface focus:ring-2 focus:ring-primary-600/45"
@@ -485,7 +487,7 @@ export function AdminUsersClient() {
         <section aria-label="רשימת משתמשים">
           <ul className="overflow-hidden rounded-2xl bg-surface/85 ring-1 ring-hairline/70 shadow-float divide-y divide-hairline/70 md:grid md:grid-cols-2 md:divide-y-0 md:[&>li]:border-b md:[&>li]:border-hairline/70 md:[&>li:nth-child(odd)]:border-e md:[&>li:last-child]:border-b-0 md:[&>li:nth-last-child(2):nth-child(odd)]:border-b-0">
             {list.map((u) => {
-              const label = u.full_name || u.email || u.id;
+              const label = u.id;
               return (
                 <li key={u.id} className="group/user relative flex items-center">
                   <button
@@ -493,26 +495,17 @@ export function AdminUsersClient() {
                     onClick={() => openUser(u.id)}
                     className="flex min-h-18 min-w-0 flex-1 items-center gap-3 py-3 pe-2 ps-4 text-start transition-colors duration-200 hover:bg-forest-950/3 active:bg-forest-950/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-600"
                   >
-                    <Avatar id={u.id} name={u.full_name} />
+                    <Avatar id={u.id} name={null} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[15px] font-bold text-ink">{u.full_name || 'ללא שם'}</p>
+                      <p className="truncate text-[15px] font-bold text-ink">{'מידע אישי מוגן'}</p>
                       <p className="truncate text-right text-[13px] text-ink-faint" dir="ltr">
-                        {u.email ?? u.id}
+                        {u.id}
                       </p>
                       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] font-medium text-ink-soft">
                         <span className="inline-flex items-center gap-1.5">
                           <span aria-hidden className={cn('size-1.5 rounded-full', u.onboarding_completed ? 'bg-ok' : 'bg-accent-600')} />
                           {u.onboarding_completed ? 'השלים הרשמה' : 'הרשמה חלקית'}
                         </span>
-                        {u.email_confirmed ? (
-                          <span className="inline-flex items-center gap-1">
-                            <CheckCircle2 className="h-3.5 w-3.5 text-secondary-700" aria-hidden /> מאומת
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 text-ink-faint">
-                            <span aria-hidden className="size-1.5 rounded-full ring-1 ring-ink-500" /> לא אומת
-                          </span>
-                        )}
                         {u.role && u.role !== 'user' ? (
                           <span className="inline-flex items-center gap-1.5 font-semibold text-iris-800">
                             <span aria-hidden className="size-1.5 rounded-full bg-iris-600" />
@@ -522,7 +515,7 @@ export function AdminUsersClient() {
                       </div>
                     </div>
                   </button>
-                  <button
+                  {canDelete && u.role === 'user' ? <button
                     type="button"
                     onClick={() => requestDelete(u.id, label)}
                     disabled={deleting}
@@ -535,7 +528,7 @@ export function AdminUsersClient() {
                     ) : (
                       <Trash2 className="h-4 w-4" aria-hidden />
                     )}
-                  </button>
+                  </button> : null}
                 </li>
               );
             })}
@@ -891,7 +884,7 @@ export function AdminUsersClient() {
                       {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                       שמירה ועדכון אלמוג
                     </button>
-                    <button
+                    {canDelete && detail.profile.role === 'user' ? <button
                       type="button"
                       onClick={() =>
                         requestDelete(
@@ -905,7 +898,7 @@ export function AdminUsersClient() {
                     >
                       {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                       מחיקה
-                    </button>
+                    </button> : null}
                   </div>
                   {message ? (
                     <p

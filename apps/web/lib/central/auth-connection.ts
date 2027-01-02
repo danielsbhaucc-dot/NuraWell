@@ -6,7 +6,7 @@ import type { AuthConnection } from '@platform/auth';
 /**
  * The internal connection: the shared AuthConnection face over the sign-in code that already runs. It decides nothing
  * itself; every answer comes from the functions the routes call today (tests/auth-connection.test.ts compares the two).
- * No route uses it yet; the screens and routes move to it one at a time.
+ * Routes reach it through lib/auth/connection.ts and move to it one at a time.
  * Loaded on demand, so the proxy bundle does not pull in the password and deletion code.
  */
 type DataPlane = typeof import('./parent-data-plane');
@@ -36,7 +36,14 @@ export const internalConnection: AuthConnection<InternalConnectionTypes> = {
     const { sessionProofRequired, signinMode } = await import('./parent-signin');
     if (!sessionProofRequired(await signinMode(), user.app_metadata)) return { owner: 'product' };
     const { PARENT } = await import('./parent-connect');
-    return { owner: 'external', url: `${PARENT}/account/reset/` };
+    return {
+      owner: 'external',
+      url: `${PARENT}/account/reset/`,
+      mail: {
+        html: 'הכניסה ל-NuraWell נעשית עם החשבון המרכזי, ולכן את הסיסמה מאפסים שם:',
+        text: 'הכניסה ל-NuraWell נעשית עם החשבון המרכזי. לאיפוס הסיסמה:',
+      },
+    };
   },
   async deleteAccount({ admin, userId, email }) {
     const r = await (await import('./parent-leave')).deleteWithParent(admin, userId, email);

@@ -8,15 +8,13 @@ import { clientIp, json, readBody, sleepUntil } from '@/lib/auth/http';
 import { checkPasswordPolicy, PASSWORD_ERRORS } from '@/lib/auth/password-policy';
 import { sendResendEmail } from '@/lib/module-api/notifications/lib-email-resend';
 import { publicAppBaseNoSlashFromServer } from '@/lib/public-app-url';
-import { PARENT } from '@/lib/central/parent-connect';
-import { sessionProofRequired, signinMode } from '@/lib/central/parent-signin';
+import { connection } from '@/lib/auth/connection';
 
 /**
  * "Forgot password" for NuraWell's own (Supabase) passwords.
  *
- * Who owns the password: while the parent identity enforces sign-in for an account (signin = all, or test with
- * app_metadata.pl_enforce_test), the parent is the source of truth and has its own reset flow
- * (`${PARENT}/account/reset/`). Those accounts get a mail pointing there and the local confirm step refuses them.
+ * Who owns the password: the sign-in connection says (lib/auth/connection.ts). An account whose password belongs
+ * outside gets a mail pointing to the reset page there, and the local confirm step refuses it.
  * Everyone else resets here:
  *   request → recovery token from auth.admin.generateLink (Supabase sends nothing itself) → our own Hebrew mail via
  *   Resend with `/login/reset#t=<token>` (fragment: the token never reaches server logs or Referer)
@@ -29,7 +27,6 @@ const GENERIC_OK = { ok: true };
 const REQUEST_MIN_MS = 600;
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,253}\.[^\s@]{2,63}$/;
 const TOKEN_RE = /^[A-Za-z0-9_-]{16,200}$/;
-export const PARENT_RESET_URL = `${PARENT}/account/reset/`;
 
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const failClosed = { ok: false as const, limit: 0, remaining: 0, resetAt: Date.now() + 60_000 };
@@ -49,6 +46,7 @@ const shell = (body: string) =>
   // design-lint-allow: transactional email HTML needs inline colours
   `<!doctype html><html dir="rtl" lang="he"><body dir="rtl" style="font-family:Arial,sans-serif;text-align:right;line-height:1.7;color:#1f2937">${body}<p style="color:#4b5563;font-size:13px">אם לא ביקשת את זה, אפשר להתעלם מההודעה. הסיסמה הנוכחית נשארת בתוקף.</p></body></html>`;
 
+// skipcq: JS-0067 -- ES module scope, not a global
 async function deliverResetMail(email: string): Promise<void> {
   const db = createAdminClient();
   const { data: uid } = await db.rpc('auth_user_id_by_email', { p_email: email });
@@ -57,12 +55,13 @@ async function deliverResetMail(email: string): Promise<void> {
   const user = data?.user;
   if (!user?.email || !user.email_confirmed_at || user.app_metadata?.synthetic === true) return;
 
-  if (sessionProofRequired(await signinMode(), user.app_metadata)) {
+  const reset = await connection.passwordReset(user);
+  if (reset.owner === 'external') {
     await sendResendEmail({
       to: user.email,
       subject: 'איפוס סיסמה ל-NuraWell',
-      html: shell(`<p>שלום,</p><p>הכניסה ל-NuraWell נעשית עם החשבון המרכזי, ולכן את הסיסמה מאפסים שם:</p><p><a href="${PARENT_RESET_URL}">${PARENT_RESET_URL}</a></p>`),
-      text: `הכניסה ל-NuraWell נעשית עם החשבון המרכזי. לאיפוס הסיסמה:\n${PARENT_RESET_URL}`,
+      html: shell(`<p>שלום,</p><p>${reset.mail.html}</p><p><a href="${reset.url}">${reset.url}</a></p>`),
+      text: `${reset.mail.text}\n${reset.url}`,
       purpose: 'password_reset_parent',
     });
     return;
@@ -104,6 +103,7 @@ export async function requestPasswordReset(req: Request): Promise<Response> {
 }
 
 /** POST /api/v1/auth/password-reset/confirm { token, password } */
+// skipcq: JS-0067 -- ES module export, not a global
 export async function confirmPasswordReset(req: Request): Promise<Response> {
   if (!sameOrigin(req)) return json({ error: 'forbidden' }, 403);
   const ip = await consumeRateLimit({ key: clientIp(req), namespace: 'pw-reset-confirm-ip', limit: 10, windowSeconds: 900 }).catch(() => failClosed);
@@ -132,9 +132,10 @@ export async function confirmPasswordReset(req: Request): Promise<Response> {
       (e: unknown) => console.error('[password-reset] sign out', e instanceof Error ? e.message : e),
     );
 
-  if (sessionProofRequired(await signinMode(), user.app_metadata)) {
+  const reset = await connection.passwordReset(user);
+  if (reset.owner === 'external') {
     await endRecoverySession();
-    return json({ error: 'parent_owned', reset_url: PARENT_RESET_URL }, 409);
+    return json({ error: 'parent_owned', reset_url: reset.url }, 409);
   }
   const email = (user.email ?? '').trim().toLowerCase();
   if (email && [email, email.split('@')[0]].includes(password.trim().toLowerCase())) {

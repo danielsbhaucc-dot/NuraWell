@@ -15,7 +15,7 @@ const tok = jwt({ session_id: SID });
 
 describe('PII gate: every per-user personal-data admin route is gated server-side', () => {
   const routes: [string, string[]][] = [
-    ['app/api/v1/admin/users/[userId]/route.ts', ['GET']],
+    ['app/api/v1/admin/users/[userId]/route.ts', ['GET', 'PATCH']],
     ['app/api/v1/admin/users/[userId]/almog/route.ts', ['GET']],
     ['app/api/v1/admin/users/[userId]/memory/route.ts', ['GET', 'DELETE']],
     ['app/api/v1/admin/users/[userId]/chat-memory/route.ts', ['GET']],
