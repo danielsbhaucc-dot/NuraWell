@@ -1,63 +1,63 @@
 import { revalidatePath } from 'next/cache';
+import { ListChecks } from 'lucide-react';
 import { ensureOpsAdminServer, opsActorId } from '@/lib/auth/ensure-ops-admin-server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { TOOL_BY_NAME } from '@/lib/ceo/tools';
-import { setOwnerTask } from '@/lib/ceo/owner-tasks';
+import { setOwnerTask, type OwnerTask } from '@/lib/ceo/owner-tasks';
+import { OpsPageHeader } from '@/components/admin/OpsPageHeader';
+import { OpsGroup } from '@/components/admin/ios/OpsGroup';
+import { OwnerTasks, type TaskMove } from '@/components/gideon/OwnerTasks';
+import { ListEmpty as Empty, ListFailed as Failed, QualitySample, type Sample } from '@/components/gideon/QualitySample';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'גדעון · משימות ובקרת איכות' };
+export const metadata = { title: 'גדעון · משימות ואיכות' };
 
-type Task = { id: string; title: string; detail?: string; priority?: string; due_date?: string | null };
-type Sample = { chat: { userGender: string | null; text: string; at: string }[]; notifications: { userGender: string | null; title: string; body: string; at: string }[] };
+const day = new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'short' });
+const isoDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' });
 
-async function taskAction(formData: FormData) {
+async function taskAction(rawId: string, rawMove: TaskMove): Promise<{ ok: boolean; text: string }> {
   'use server';
   await ensureOpsAdminServer();
   const db = createAdminClient();
-  const id = String(formData.get('id'));
-  const kind = String(formData.get('kind'));
-  await setOwnerTask(db, id, kind === 'done' ? { status: 'done' } : { snoozeDays: kind === 'week' ? 7 : 1 });
-  await db.from('admin_audit_log').insert({ actor_id: await opsActorId(), method: 'ACTION', path: `/ops/ceo/insights task:${kind}`, detail: { id } });
+  const id = String(rawId);
+  const move: TaskMove = rawMove === 'done' ? 'done' : rawMove === 'week' ? 'week' : 'day';
+  let task: { title: string } | null;
+  try {
+    task = await setOwnerTask(db, id, move === 'done' ? { status: 'done' } : { snoozeDays: move === 'week' ? 7 : 1 });
+  } catch {
+    return { ok: false, text: 'המשימה לא עודכנה. אפשר לנסות שוב.' };
+  }
+  await db.from('admin_audit_log').insert({ actor_id: await opsActorId(), method: 'ACTION', path: `/ops/ceo/insights task:${move}`, detail: { id } });
   revalidatePath('/ops/ceo/insights');
+  if (!task) return { ok: false, text: 'המשימה כבר לא קיימת.' };
+  return { ok: true, text: move === 'done' ? 'המשימה סומנה כבוצעה' : move === 'week' ? 'נדחתה בשבוע' : 'נדחתה למחר' };
 }
 
-/** Ops parity with Gideon's read tools: Daniel's open tasks + Almog quality sample. */
+/** Ops parity with Gideon's read tools: the owner's open tasks + a sample of what Almog wrote. */
 export default async function Page() {
   await ensureOpsAdminServer();
   const db = createAdminClient();
-  const tasksTool = TOOL_BY_NAME.get('owner_tasks_list');
-  const sampleTool = TOOL_BY_NAME.get('almog_quality_sample');
-  const tasks = ((await tasksTool?.run(db, {})) ?? []) as Task[];
-  const sample = ((await sampleTool?.run(db, { days: 1, limit: 12 })) ?? { chat: [], notifications: [] }) as Sample;
+  // each part loads on its own, so one failure does not hide the other or read as "nothing here"
+  const [tasks, sample] = await Promise.all([
+    Promise.resolve(TOOL_BY_NAME.get('owner_tasks_list')?.run(db, {})).then((r) => (r ?? null) as OwnerTask[] | null, () => null),
+    Promise.resolve(TOOL_BY_NAME.get('almog_quality_sample')?.run(db, { days: 1, limit: 12 })).then((r) => (r ?? null) as Sample | null, () => null),
+  ]);
+  const today = isoDay.format(new Date());
   return (
-    <div dir="rtl" className="mx-auto max-w-3xl space-y-6 p-4">
-      <h1 className="text-2xl font-bold">גדעון · משימות ובקרת איכות</h1>
-      <section className="rounded-3xl border bg-gc p-5">
-        <h2 className="text-lg font-bold">משימות פתוחות שלי</h2>
-        {tasks.length ? (
-          <ul className="mt-3 space-y-2">
-            {tasks.map((t) => (
-              <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-sunken px-3 py-2">
-                <span>{t.priority === 'high' ? '🔴 ' : ''}{t.title}{t.due_date ? ` · עד ${t.due_date}` : ''}</span>
-                <form action={taskAction} className="flex gap-1">
-                  <input type="hidden" name="id" value={t.id} />
-                  <button name="kind" value="done" className="rounded-lg bg-primary-700 px-2 py-1 text-xs text-gc">✅ בוצע</button>
-                  <button name="kind" value="day" className="rounded-lg border px-2 py-1 text-xs">מחר</button>
-                  <button name="kind" value="week" className="rounded-lg border px-2 py-1 text-xs">שבוע</button>
-                </form>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="mt-2 text-sm text-ink-faint">אין משימות פתוחות.</p>}
-      </section>
-      <section className="rounded-3xl border bg-gc p-5">
-        <h2 className="text-lg font-bold">דגימת הודעות של אלמוג (24 שעות)</h2>
-        <ul className="mt-3 space-y-2 text-sm">
-          {sample.chat.map((c) => <li key={`c${c.at}${c.text.slice(0, 24)}`} className="rounded-xl bg-surface-sunken px-3 py-2">💬 {c.text}</li>)}
-          {sample.notifications.map((n) => <li key={`n${n.at}${n.title}`} className="rounded-xl bg-surface-sunken px-3 py-2">🔔 <b>{n.title}</b> {n.body}</li>)}
-          {!sample.chat.length && !sample.notifications.length ? <li className="text-ink-faint">אין הודעות ב-24 השעות האחרונות.</li> : null}
-        </ul>
-      </section>
+    <div className="flex flex-col gap-6">
+      <OpsPageHeader icon={ListChecks} title="משימות ואיכות" description="מה שמחכה לך, ומה שאלמוג כתב למשתמשים ביממה האחרונה." />
+
+      <OpsGroup title={tasks ? `המשימות שלי (${tasks.length})` : 'המשימות שלי'}>
+        {!tasks ? <Failed /> : null}
+        {tasks && !tasks.length ? <Empty>אין משימות פתוחות</Empty> : null}
+        {/* always here, so the result of the last task stays on screen after the list empties */}
+        <OwnerTasks
+          act={taskAction}
+          tasks={(tasks ?? []).map((t) => ({ id: t.id, title: t.title, detail: t.detail, priority: t.priority, due: t.due_date ? day.format(new Date(t.due_date)) : null, late: Boolean(t.due_date && t.due_date < today) }))}
+        />
+      </OpsGroup>
+
+      <QualitySample sample={sample} />
     </div>
   );
 }

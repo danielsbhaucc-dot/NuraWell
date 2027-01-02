@@ -95,7 +95,7 @@ export async function captureSheet(node: HTMLElement, identity?: IdentityStrip |
     const raw = await toCanvas(node, {
       pixelRatio: ratio,
       cacheBust: true,
-      backgroundColor: '#e8e8ed',
+      backgroundColor: '#ece8e0',
       width: w0,
       height: fullH,
       canvasWidth: w0,
@@ -215,7 +215,7 @@ export function ConsentEvidenceSheet({ open, action, gender, onClose, mode = 'su
       aria-labelledby="consent-ev-title"
       dismissOnBackdrop={!busy}
       backdropClassName="absolute inset-0 bg-primary-950/45 backdrop-blur-[6px]"
-      panelClassName="w-full max-w-xl mx-auto rounded-t-[28px] sm:rounded-[28px] sm:mb-6 overflow-hidden ring-1 ring-primary-900/10 shadow-[0_-1px_0_rgba(255,255,255,0.35)_inset,0_2px_6px_rgba(6,40,30,0.08),0_18px_40px_-12px_rgba(6,40,30,0.30),0_40px_90px_-30px_rgba(6,40,30,0.45)]"
+      panelClassName="w-full max-w-xl mx-auto rounded-t-[28px] sm:rounded-[28px] sm:mb-6 overflow-hidden ring-1 ring-primary-900/10 shadow-[0_-1px_0_rgba(246,242,233,0.35)_inset,0_2px_6px_rgba(6,40,30,0.08),0_18px_40px_-12px_rgba(6,40,30,0.30),0_40px_90px_-30px_rgba(6,40,30,0.45)]"
     >
       <div
         ref={panel}
@@ -225,7 +225,7 @@ export function ConsentEvidenceSheet({ open, action, gender, onClose, mode = 'su
       >
         <div className="mx-auto mb-4 h-[5px] w-9 rounded-full bg-primary-950/20 contrast-more:bg-ink-700 sm:hidden" aria-hidden />
         <div className="flex flex-col items-center px-2 text-center">
-          <span className={`grid h-14 w-14 place-items-center rounded-[18px] bg-gradient-to-br ${accent} text-on-dark shadow-[0_8px_20px_-6px_rgba(4,120,87,0.45),inset_0_1px_0_rgba(255,255,255,0.35)] ring-1 ring-accent-300/50`}>
+          <span className={`grid h-14 w-14 place-items-center rounded-[18px] bg-gradient-to-br ${accent} text-on-dark shadow-[0_8px_20px_-6px_rgba(4,120,87,0.45),inset_0_1px_0_rgba(246,242,233,0.35)] ring-1 ring-accent-300/50`}>
             {withdraw ? <Trash2 className="h-6 w-6" aria-hidden /> : <HeartPulse className="h-6 w-6" aria-hidden />}
           </span>
           <h2 id="consent-ev-title" className="mt-3 font-[family-name:var(--font-rubik,inherit)] text-[22px] font-bold leading-tight tracking-[-0.01em] text-brand contrast-more:text-forest-950">
@@ -290,7 +290,7 @@ export function ConsentEvidenceSheet({ open, action, gender, onClose, mode = 'su
               inputMode="text"
               data-testid="consent-typed"
               aria-invalid={typed.length > 2 && !wordOk}
-              className={`mt-2 w-full rounded-[14px] border bg-glass px-4 py-3 text-[17px] font-semibold text-primary-950 outline-none transition placeholder:font-normal placeholder:text-ink-400 focus:ring-4 motion-reduce:transition-none contrast-more:border-ink-800 ${typed && wordOk ? 'border-primary-500 focus:ring-brand-accent/30' : 'border-primary-900/15 focus:border-accent-400 focus:ring-accent-300/40'}`}
+              className={`mt-2 w-full rounded-[14px] border bg-glass px-4 py-3 text-[17px] font-semibold text-primary-950 outline-none transition placeholder:font-normal placeholder:text-ink-500 focus:ring-4 motion-reduce:transition-none contrast-more:border-ink-800 ${typed && wordOk ? 'border-primary-500 focus:ring-brand-accent/30' : 'border-primary-900/15 focus:border-accent-400 focus:ring-accent-300/40'}`}
               placeholder={t.expectedWord}
             />
           </label>
@@ -304,7 +304,7 @@ export function ConsentEvidenceSheet({ open, action, gender, onClose, mode = 'su
             onClick={submit}
             disabled={!ready}
             data-testid="consent-submit"
-            className={`flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-l ${accent} px-6 font-[family-name:var(--font-rubik,inherit)] text-[17px] font-semibold text-on-dark shadow-[0_10px_24px_-10px_rgba(4,120,87,0.65),inset_0_1px_0_rgba(255,255,255,0.3)] ring-1 ring-accent-300/40 transition active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none`}
+            className={`flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-l ${accent} px-6 font-[family-name:var(--font-rubik,inherit)] text-[17px] font-semibold text-on-dark shadow-[0_10px_24px_-10px_rgba(4,120,87,0.65),inset_0_1px_0_rgba(246,242,233,0.3)] ring-1 ring-accent-300/40 transition active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none`}
           >
             {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-label="שומר" /> : t.submitLabel}
           </button>

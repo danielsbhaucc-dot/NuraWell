@@ -17,7 +17,7 @@ describe('admin API guard coverage', () => {
   const files = ROOTS.flatMap((r) => routes(join(__dirname, '..', r)));
   it('finds routes', () => expect(files.length).toBeGreaterThan(50));
   // Pre-auth device enrollment: gated by single-use hashed link + password + strong factor + number match (lib/ops/enrollment.ts).
-  const PRE_AUTH = /app\/api\/v1\/ops\/enroll\/route\.ts$/;
+  const PRE_AUTH = /app[\\/]api[\\/]v1[\\/]ops[\\/]enroll[\\/]route\.ts$/; // either path separator (Windows)
   it('pre-auth enroll route enforces its own gates', () => {
     const src = readFileSync(join(__dirname, '..', 'app/api/v1/ops/enroll/route.ts'), 'utf8');
     expect(src).toMatch(/loadByCookie|openEnrollment/);

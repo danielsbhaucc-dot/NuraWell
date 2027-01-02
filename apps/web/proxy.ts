@@ -23,11 +23,12 @@ import { adminHostOnly, enrollOnly, exemptFromDeviceGate } from './lib/ops/enrol
 import { DEMO_ACCESS_COOKIE, clearDemoAccessCookieOptions, parseDemoAccessCookie } from './lib/demo-access/cookie';
 import { killDeadDemoAuthSessions } from './lib/demo-access/active-session';
 import { hasActiveDemoAccessSession } from './lib/demo-access/active-session';
+import { countFunnelStepLater, funnelStepForRequest } from './lib/monitoring/funnel';
 
 // ── CSP nonce ──────────────────────────────────────────────────────────────
 // Each request gets a unique cryptographic nonce, replacing 'unsafe-inline'
-// for script-src.  Next.js reads the 'x-nonce' response header automatically
-// and applies it to its bootstrap inline scripts.
+// for script-src.  Next.js and our pages read it from the forwarded *request*
+// headers (headers().get('x-nonce')); it is never echoed in the response.
 // See: https://nextjs.org/docs/app/building-your-application/configuring/content-security-policy
 
 const IS_DEV = process.env.NODE_ENV === 'development';
@@ -80,9 +81,6 @@ const CSP_DIRECTIVES: Record<string, string[]> = {
     'https://*.supabase.co',
     'wss://*.supabase.co',
     ...(LOCAL_AUTH_ORIGIN ? [LOCAL_AUTH_ORIGIN] : []),
-    'https://openrouter.ai',
-    'https://api.openrouter.ai',
-    'https://*.upstash.io',
     // Bunny Pull Zone + CDN — hls.js fetches .m3u8 manifests and .ts segments via
     // XHR/fetch (not <video src>), so these must appear in connect-src, not only media-src.
     'https://video.nurawell.ai',
@@ -108,6 +106,9 @@ const CSP_DIRECTIVES: Record<string, string[]> = {
   'worker-src': ["'self'", 'blob:'],
   'form-action': ["'self'"],
   'base-uri': ["'self'"],
+  // No plugins, and framing only by our own origin (matches X-Frame-Options: SAMEORIGIN).
+  'object-src': ["'none'"],
+  'frame-ancestors': ["'self'"],
 };
 
 function buildCspWithNonce(nonce: string): string {
@@ -215,6 +216,12 @@ export async function proxy(request: NextRequest) {
   const effectiveOpsHost = isOpsHost || isPreviewOpsHost;
   const isLocal = incomingHost === 'localhost' || incomingHost === '127.0.0.1';
 
+  // Anonymous first-party funnel counter (no cookie, IP, user agent or user id stored): real page loads of / and /register.
+  if (!effectiveOpsHost) {
+    const funnelStep = funnelStepForRequest(request, pathname);
+    if (funnelStep) countFunnelStepLater(funnelStep);
+  }
+
   // ── CSP nonce ──────────────────────────────────────────────────────
   // Generate once per request; attach to every response AND to the
   // forwarded request headers. Next.js reads the nonce from the request's
@@ -227,7 +234,6 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set('Content-Security-Policy', cspHeader);
   function applySecurityHeaders(res: NextResponse): NextResponse {
     res.headers.set('Content-Security-Policy', cspHeader);
-    res.headers.set('x-nonce', nonce);
     res.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
     res.headers.set('Cross-Origin-Resource-Policy', 'same-site');
     res.headers.set('X-Permitted-Cross-Domain-Policies', 'none');

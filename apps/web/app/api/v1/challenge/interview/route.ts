@@ -1,5 +1,7 @@
 import { enterAiUsage } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import { NextResponse } from 'next/server';
+import { aiRouteGuard } from '@/lib/module-api/agent/lib-ai-ai-route-guard';
+import { historyFromServer } from '@/lib/module-api/agent/lib-ai-server-history';
 import { z } from 'zod';
 import { readJsonBody } from '@/lib/api/json-request';
 import { requireApiSession } from '@/lib/api/route-guards';
@@ -54,6 +56,8 @@ async function ingestInterviewInsights(userId: string, insights: Record<string, 
 export async function POST(request: Request) {
   const auth = await requireApiSession(request);
   if (!auth.ok) return auth.response;
+  const guarded = await aiRouteGuard(auth.user, 'challenge_interview', { windows: [{ limit: 10, windowSeconds: 60 }, { limit: 60, windowSeconds: 86_400 }] });
+  if (guarded) return guarded;
 
   const enrollment = await getUserEnrollment(auth.supabase, auth.user.id);
   if (!enrollment) {
@@ -68,7 +72,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid body' }, { status: 400 });
   }
 
-  const messages: ChallengeInterviewTurn[] = parsed.data.messages ?? [];
+  const clientMessages: ChallengeInterviewTurn[] = parsed.data.messages ?? [];
+  const { data: storedSession } = clientMessages.length
+    ? await auth.supabase
+        .from('challenge_interview_sessions')
+        .select('transcript')
+        .eq('enrollment_id', enrollment.id)
+        .eq('user_id', auth.user.id)
+        .maybeSingle()
+    : { data: null };
+  const messages: ChallengeInterviewTurn[] = historyFromServer(
+    (storedSession as { transcript?: unknown } | null)?.transcript,
+    clientMessages
+  );
 
   const { data: profile } = await auth.supabase
     .from('profiles')

@@ -23,7 +23,6 @@
     "apps/web/components/ai/",
     "apps/web/components/audio/",
     "apps/web/components/insights/",
-    "apps/web/components/mentorship/",
     "apps/web/components/safety/",
     "apps/web/components/summaries/",
     "apps/web/lib/ai/",
@@ -35,7 +34,8 @@
     "apps/web/lib/tts/",
     "apps/web/scripts/backfill-insight-vectors-upstash.mjs",
     "apps/web/scripts/measure-reply-qc.ts",
-    "apps/web/scripts/test-ai-chat.mjs"
+    "apps/web/scripts/test-ai-chat.mjs",
+    "apps/web/scripts/check-model-slugs.mjs"
   ],
   "description": "The Almog agent engine: chat, routing, prompts, memory, safety, voice. Locked by the Almog golden test.",
   "api": [

@@ -26,8 +26,7 @@ import { LEGAL_POLICY_VERSION } from '@/lib/module-api/privacy-retention/lib-pri
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  // no maximumScale / userScalable:false — blocking pinch-zoom fails WCAG 1.4.4 / IS 5568
   interactiveWidget: 'resizes-content',
 };
 

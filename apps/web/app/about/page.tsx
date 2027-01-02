@@ -71,23 +71,23 @@ export default function AboutPage() {
         <LegalSection num="4" title="רוצים להתחיל או לדבר איתנו">
           <p>
             אפשר{' '}
-            <Link href="/register" className="font-semibold text-primary-700 underline">
+            <Link href="/register" className="font-semibold text-primary-800 underline">
               להירשם בחינם
             </Link>
             , או{' '}
-            <Link href="/contact" className="font-semibold text-primary-700 underline">
+            <Link href="/contact" className="font-semibold text-primary-800 underline">
               ליצור קשר
             </Link>
             . לשאלות משפטיות ובטיחות ראו גם את{' '}
-            <Link href="/terms" className="font-semibold text-primary-700 underline">
+            <Link href="/terms" className="font-semibold text-primary-800 underline">
               תנאי השימוש
             </Link>
             ,{' '}
-            <Link href="/privacy" className="font-semibold text-primary-700 underline">
+            <Link href="/privacy" className="font-semibold text-primary-800 underline">
               מדיניות הפרטיות
             </Link>{' '}
             ו־
-            <Link href="/safety" className="font-semibold text-primary-700 underline">
+            <Link href="/safety" className="font-semibold text-primary-800 underline">
               מרכז הבטיחות
             </Link>
             .

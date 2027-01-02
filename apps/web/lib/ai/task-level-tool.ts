@@ -3,6 +3,7 @@ import { tool } from 'ai';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { changeTaskLevel, getPlan } from '@/lib/module-api/journey/lib-tasks';
+import { recordAgentAction } from './agent/action-log';
 
 /**
  * Almog chat tool: when the user says a task is too hard / too easy, Almog steps the MAIN task
@@ -37,7 +38,17 @@ export function buildTaskLevelTools(params: { admin: SupabaseClient; userId: str
           reason,
           source: 'chat',
         });
-        return r.ok ? { ok: true as const, new_task: r.level.title, level: r.to } : r;
+        if (!r.ok) return r;
+        // logged like every agent action → visible + undoable in settings ("מה אלמוג עשה בשבילך")
+        await recordAgentAction(params.admin, {
+          userId: params.userId,
+          kind: 'change_task_level',
+          origin: 'chat',
+          summary: `${direction === 'easier' ? 'הקלתי' : 'העליתי רמה'}: ${r.level.title}`,
+          reason,
+          undo: { kind: 'change_task_level', assignment_id: target.id, direction },
+        });
+        return { ok: true as const, new_task: r.level.title, level: r.to };
       },
     }),
   };

@@ -28,7 +28,7 @@ function HowItWorksBody() {
       <h2
         id="how-it-works-title"
         className="text-xl font-black text-on-dark mt-2 mb-4 text-start"
-        style={{ fontFamily: 'Rubik, Heebo, sans-serif' }}
+        style={{ fontFamily: 'var(--font-rubik), var(--font-heebo), sans-serif' }}
       >
         איך זה עובד?
       </h2>

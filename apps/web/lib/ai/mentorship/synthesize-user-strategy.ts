@@ -61,8 +61,8 @@ export async function synthesizeUserStrategy(
     const message = err instanceof Error ? err.message : String(err);
     console.warn('[mentorship] synthesis failed', { userId, code, message });
 
-    await upsertUserMentorshipStrategy(admin, userId, DEFAULT_MENTORSHIP_STRATEGY, options?.now);
-
+    // keep whatever is stored: a provider hiccup must not replace a real strategy with the generic one.
+    // updated_at stays old, so the next nightly batch retries this user.
     return {
       ok: false,
       strategy: DEFAULT_MENTORSHIP_STRATEGY,

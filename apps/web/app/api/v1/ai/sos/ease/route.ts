@@ -4,6 +4,7 @@ import { normalizeFrictionCategory, normalizeStrategyType } from '@/lib/module-a
 import { createSosEaseAssignment } from '../../../../../../lib/ai/guardian/sos-ease-assignment';
 import type { SosIntervention } from '../../../../../../lib/ai/guardian/sos';
 import type { SosFocusTask } from '../../../../../../lib/ai/guardian/sos-memory';
+import { aiRouteGuard } from '../../../../../../lib/ai/ai-route-guard';
 import { readJsonBody } from '../../../../../../lib/api/json-request';
 import { requireApiSession } from '../../../../../../lib/api/route-guards';
 import { createAdminClient } from '../../../../../../lib/supabase/admin';
@@ -39,6 +40,8 @@ export async function POST(request: Request) {
   try {
     const auth = await requireApiSession(request);
     if (!auth.ok) return auth.response;
+    const limited = await aiRouteGuard(auth.user, 'sos_ease', { windows: [{ limit: 5, windowSeconds: 60 }, { limit: 30, windowSeconds: 86_400 }], spendCap: false });
+    if (limited) return limited;
 
     const raw = await readJsonBody(request);
     if (!raw.ok) return raw.response;

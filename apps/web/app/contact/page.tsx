@@ -58,11 +58,11 @@ export default function ContactPage() {
         <LegalSection num="2" title="לפני שפונים">
           <p>
             אם כבר יש לכם חשבון — אפשר גם לפנות לאלמוג בתוך האפליקציה, או לבדוק את{' '}
-            <Link href="/safety" className="font-semibold text-primary-700 underline">
+            <Link href="/safety" className="font-semibold text-primary-800 underline">
               מרכז הבטיחות
             </Link>{' '}
             ואת{' '}
-            <Link href="/accessibility" className="font-semibold text-primary-700 underline">
+            <Link href="/accessibility" className="font-semibold text-primary-800 underline">
               הצהרת הנגישות
             </Link>
             . למשתמשי קצה בלי חשבון — המיילים למעלה הם הנתיב הנכון.

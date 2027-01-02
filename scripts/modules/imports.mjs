@@ -15,6 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { join, posix } from 'node:path';
 import { ROOT } from './lib.mjs';
 import { findAreas, ownerOf } from './areas.mjs';
+import { pathToFileURL } from 'node:url';
 
 const BASELINE = 'modules/import-baseline.txt';
 const EXT = /\.(ts|tsx|js|jsx|mjs|cjs)$/;
@@ -71,7 +72,7 @@ export function readBaseline(root = ROOT) {
   return existsSync(p) ? readFileSync(p, 'utf8').split('\n').filter((l) => l && !l.startsWith('#')) : [];
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const now = violations();
   if (process.argv.includes('--report')) {
     const c = {}; for (const l of now) { const k = l.split(' | ')[0]; c[k] = (c[k] ?? 0) + 1; }

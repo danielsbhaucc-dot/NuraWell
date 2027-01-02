@@ -19,6 +19,23 @@ const KICKOFF_DELAY = process.env.ALMOG_KICKOFF_DELAY?.trim() || '90m';
  *
  * זה מבטיח שאף משתמש חדש לא ייפול בין הכיסאות גם אם QStash זמנית לא זמין.
  */
+/**
+ * Deterministic run id: the signup kickoff is scheduled from auth/callback AND post-verify (and journey-progress
+ * per completed step); one run per user for the signup kickoff, one per user × source × Israel day otherwise.
+ */
+export function kickoffWorkflowRunId(userId: string, source = 'post_verify', attempt = 0, now: Date = new Date()): string {
+  const safe = (v: string) => v.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+  const base = `kickoff-${safe(userId)}`;
+  const tail = attempt > 0 ? `-a${attempt}` : '';
+  if (source === 'post_verify') return base + tail;
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  return `${base}-${safe(source)}-${day}${tail}`;
+}
+
+export function isDuplicateRunError(e: unknown): boolean {
+  return /already exists|duplicate|409/i.test(e instanceof Error ? e.message : String(e));
+}
+
 export async function scheduleAlmogKickoff(
   userId: string,
   options?: { delayString?: string; attempt?: number; source?: string }
@@ -65,14 +82,27 @@ export async function scheduleAlmogKickoff(
   });
 
   const workflowUrl = `${workflowPublicBaseUrl()}/api/workflows/almog-onboarding-kickoff`;
+  const runId = kickoffWorkflowRunId(userId, source, attempt);
 
   try {
-    const { workflowRunId } = await client.trigger({
-      url: workflowUrl,
-      body: JSON.stringify(parsed.data),
-      retries: 2,
-      label: 'almog-onboarding-kickoff',
-    });
+    let workflowRunId = runId;
+    try {
+      ({ workflowRunId } = await client.trigger({
+        url: workflowUrl,
+        body: JSON.stringify(parsed.data),
+        retries: 2,
+        label: 'almog-onboarding-kickoff',
+        workflowRunId: runId,
+      }));
+    } catch (e) {
+      // auth/callback + post-verify (+ retries) all schedule the same signup kickoff: the second one is a no-op.
+      // Status is not rewritten (the first run may already have sent and marked it).
+      if (isDuplicateRunError(e)) {
+        console.info('[almog-kickoff] already scheduled', { userId, workflowRunId: runId, source });
+        return { ok: true, workflowRunId: runId };
+      }
+      throw e;
+    }
     await markKickoffScheduled(admin, userId, {
       ok: true,
       workflowRunId,

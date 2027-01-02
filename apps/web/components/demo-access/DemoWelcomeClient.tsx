@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, useTransition } from 'react';
 import { motion } from 'framer-motion';
+import { PasswordInput } from '@/components/ui';
 import { ArrowLeft, Loader2, LockKeyhole, Sparkles } from 'lucide-react';
 
 type Preview = {
@@ -164,9 +165,9 @@ export function DemoWelcomeClient({ token }: Props) {
                     <LockKeyhole className="h-4 w-4" />
                     סיסמה זמנית
                   </span>
-                  <input
-                    type="password"
+                  <PasswordInput
                     autoComplete="one-time-code"
+                    toggleClassName="text-on-dark/70 hover:text-on-dark"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={
@@ -193,7 +194,7 @@ export function DemoWelcomeClient({ token }: Props) {
               >
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.16)_0%,transparent_42%,rgba(0,0,0,0.12)_100%)]"
+                  className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(246,242,233,0.16)_0%,transparent_42%,rgba(0,0,0,0.12)_100%)]"
                 />
                 <span
                   aria-hidden

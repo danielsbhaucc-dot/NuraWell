@@ -1,5 +1,6 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
 import { useEffect, useState } from 'react';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { opsGlassCardClass } from '@/components/admin/OpsPanel';
@@ -30,7 +31,7 @@ export function AdminBillingPanel() {
     const j = await r.json().catch(() => ({}));
     if (r.status === 403 && j.stepUp) { setPending(p); setStepUp(true); return; }
     setPending(null);
-    if (!r.ok) { setMsg(j.error ?? 'העדכון נכשל'); return; }
+    if (!r.ok) { setMsg(hebrewError(j.error, 'העדכון נכשל')); return; }
     setMsg('עודכן'); await load();
   };
 
@@ -45,19 +46,19 @@ export function AdminBillingPanel() {
       <section className={cn(opsGlassCardClass, 'p-4 space-y-2')}>
         <h2 className="font-semibold">חיובים שנכשלו</h2>
         {!data.failed_payments.length ? <p className="text-sm opacity-70">אין</p> : (
-          <ul className="text-sm divide-y divide-white/10">{data.failed_payments.map((f) => <li key={f.id} className="flex justify-between py-1.5"><span>{d(f.created_at)}</span><span>{ils(f.amount_agorot)} · {f.failure_code ?? 'שגיאה'}</span></li>)}</ul>
+          <ul className="text-sm divide-y divide-on-dark/10">{data.failed_payments.map((f) => <li key={f.id} className="flex justify-between py-1.5"><span>{d(f.created_at)}</span><span>{ils(f.amount_agorot)} · {f.failure_code ?? 'הפעולה נכשלה. אפשר לנסות שוב.'}</span></li>)}</ul>
         )}
       </section>
       <section className={cn(opsGlassCardClass, 'p-4 space-y-2')}>
         <h2 className="font-semibold">מנויים</h2>
-        <ul className="text-sm divide-y divide-white/10">
+        <ul className="text-sm divide-y divide-on-dark/10">
           {data.subscriptions.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span className="font-mono text-xs opacity-70" dir="ltr">{s.user_id.slice(0, 8)}</span>
               <span>{s.plan_code ?? '-'} · {STATUS_HE[s.status === 'expired' ? 'ended' : s.status] ?? s.status}{s.status === 'past_due' && s.next_retry_at ? ` · ניסיון הבא ${d(s.next_retry_at)}` : ''}</span>
               {s.status === 'ended' || s.status === 'expired'
                 ? <button onClick={() => override({ userId: s.user_id, action: 'reactivate' })} className="rounded-lg border px-2 py-1 text-xs">הפעלה מחדש</button>
-                : <button onClick={() => override({ userId: s.user_id, action: 'end' })} className="rounded-lg border border-rose-400/40 px-2 py-1 text-xs">סיום ידני</button>}
+                : <button onClick={() => override({ userId: s.user_id, action: 'end' })} className="rounded-lg border border-coral-400/40 px-2 py-1 text-xs">סיום ידני</button>}
             </li>
           ))}
         </ul>

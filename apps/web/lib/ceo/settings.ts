@@ -144,8 +144,9 @@ export function maskSecret(plain: string | null): string | null {
 
 type Row = Record<string, unknown> & { telegram_bot_token_enc?: string | null; telegram_webhook_secret_enc?: string | null };
 
-async function readRow(db: SupabaseClient): Promise<Row | null> {
+async function readRow(db: SupabaseClient, strict = false): Promise<Row | null> {
   const { data, error } = await db.from('gideon_settings').select('*').eq('id', 1).maybeSingle();
+  if (error && strict) throw new Error(`gideon_settings read failed: ${error.message}`);
   if (error) return null; // table missing before migration → defaults
   return (data as Row | null) ?? null;
 }
@@ -159,8 +160,12 @@ function safeDecrypt(blob: unknown): string | null {
   }
 }
 
-export async function readGideonSettings(db: SupabaseClient): Promise<GideonSettings> {
-  const r = await readRow(db);
+/**
+ * Background jobs fall back to the defaults when the DB read fails. The settings screen must pass `strict`:
+ * defaults shown there after a failed read would be saved over the real settings.
+ */
+export async function readGideonSettings(db: SupabaseClient, opts: { strict?: boolean } = {}): Promise<GideonSettings> {
+  const r = await readRow(db, opts.strict);
   if (!r) return DEFAULT_GIDEON_SETTINGS;
   const num = (v: unknown, d: number) => (v == null || Number.isNaN(Number(v)) ? d : Number(v));
   return {

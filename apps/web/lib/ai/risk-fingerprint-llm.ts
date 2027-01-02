@@ -1,5 +1,5 @@
 import { decInteractionResult } from '@/lib/crypto/pii-fields';
-import { decryptJson, encryptJson } from '@/lib/crypto/pii';
+import { decryptJson } from '@/lib/crypto/pii';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { normalizeFrictionCategory, normalizeStrategyType } from '@/lib/module-api/reminders/lib-ai-almog-commitments-friction';
@@ -50,7 +50,7 @@ function eventLocalParts(iso: string): {
     weekday: 'short',
     hour: '2-digit',
     minute: '2-digit',
-    hour12: false,
+    hourCycle: 'h23', // hour12:false prints midnight as 24:00, which no later step can parse
   }).formatToParts(date);
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
   const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));

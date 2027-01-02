@@ -65,6 +65,18 @@ export const COLUMN_CLASSIFICATION: Readonly<Record<string, Readonly<Record<stri
     model_name: ["non_sensitive", "enum/status/routing code, no personal content"],
     role: ["non_sensitive", "enum/status/routing code, no personal content"],
   },
+  ai_tester_messages: {
+    body: ["non_sensitive", "synthetic AI tester content (staff-authored or written by an AI agent playing a made-up customer), no real person"],
+    direction: ["non_sensitive", "enum/status/routing code, no personal content"],
+    kind: ["non_sensitive", "enum/status/routing code, no personal content"],
+    page_path: ["non_sensitive", "app route path the agent was on, no personal content"],
+  },
+  ai_testers: {
+    memory: ["non_sensitive", "synthetic AI tester content (staff-authored or written by an AI agent playing a made-up customer), no real person"],
+    name: ["non_sensitive", "staff-chosen agent label (e.g. Grok), not a person"],
+    persona: ["non_sensitive", "synthetic AI tester content (staff-authored or written by an AI agent playing a made-up customer), no real person"],
+    status: ["non_sensitive", "enum/status/routing code, no personal content"],
+  },
   ai_usage_events: {
     feature: ["non_sensitive", "enum/status/routing code, no personal content"],
     model: ["non_sensitive", "enum/status/routing code, no personal content"],
@@ -285,6 +297,7 @@ export const COLUMN_CLASSIFICATION: Readonly<Record<string, Readonly<Record<stri
     title_he: ["non_sensitive", "staff-authored catalog/config content, not user data"],
   },
   chat_perf_timings: {
+    lane: ["non_sensitive", "enum/status/routing code, no personal content"],
     llm_path: ["non_sensitive", "enum/status/routing code, no personal content"],
     model: ["non_sensitive", "enum/status/routing code, no personal content"],
     writer: ["non_sensitive", "enum/status/routing code, no personal content"],
@@ -323,6 +336,22 @@ export const COLUMN_CLASSIFICATION: Readonly<Record<string, Readonly<Record<stri
     payload: ["sensitive", "registered (system key: audit)"],
     reason: ["sensitive", "registered (system key: audit)"],
     summary: ["sensitive", "registered (system key: audit)"],
+  },
+  almog_agent_actions: {
+    kind: ["non_sensitive", "enum action code (CHECK in 000282), no personal content"],
+    origin: ["non_sensitive", "enum code chat|agent_cycle|auto_proposal|orchestrator (CHECK in 000282)"],
+    status: ["non_sensitive", "enum code done|undone|failed (CHECK in 000282)"],
+    summary: ["sensitive", "registered"],
+    reason: ["sensitive", "registered"],
+    undo: ["sensitive", "registered"],
+  },
+  churn_touch_log: {
+    touch: ["non_sensitive", "code move:<move>|passive:<kind> (CHECK in 000279), no message text"],
+  },
+  engagement_status_log: {
+    from_status: ["non_sensitive", "enum code active|slipping|at_risk|dormant|churned (CHECK in 000279)"],
+    to_status: ["non_sensitive", "enum code active|slipping|at_risk|dormant|churned (CHECK in 000279)"],
+    last_move: ["non_sensitive", "re-engagement move code from a fixed list, no personal content"],
   },
   churn_feedback: {
     detail: ["sensitive", "registered"],
@@ -410,6 +439,7 @@ export const COLUMN_CLASSIFICATION: Readonly<Record<string, Readonly<Record<stri
   },
   demo_access_links: {
     guest_name: ["sensitive", "registered (system key: ops)"],
+    landing_path: ["non_sensitive", "app route path a demo link lands on, no personal content"],
     password_hash: ["non_sensitive", "hash/digest/signature, not reversible to content"],
     reason: ["sensitive", "registered (system key: ops)"],
     token_hash: ["non_sensitive", "hash/digest/signature, not reversible to content"],
@@ -759,6 +789,20 @@ export const COLUMN_CLASSIFICATION: Readonly<Record<string, Readonly<Record<stri
     task_name: ["sensitive", "registered"],
     time_of_day: ["non_sensitive", "enum/status/routing code, no personal content"],
   },
+  funnel_daily: {
+    step: ["non_sensitive", "fixed funnel step code (CHECK in 000274), aggregate counter, no identifiers"],
+  },
+  notification_send_claims: {
+    claim_key: ["non_sensitive", "HMAC/sha256 dedupe key, not reversible, no personal content"],
+  },
+  push_subscriptions: {
+    endpoint_hash: ["non_sensitive", "sha256 of the push endpoint URL (unique key), not reversible"],
+    subscription: ["sensitive", "registered"],
+  },
+  cron_runs: {
+    job: ["non_sensitive", "cron job name, no personal content"],
+    counts: ["non_sensitive", "aggregate run counters, no identifiers"],
+  },
   notifications: {
     action_url: ["non_sensitive", "storage/route pointer, no personal content"],
     body: ["sensitive", "registered"],
@@ -926,6 +970,7 @@ export const COLUMN_CLASSIFICATION: Readonly<Record<string, Readonly<Record<stri
     activity_level: ["sensitive", "registered"],
     ai_context: ["sensitive", "registered"],
     ai_system_prompt: ["sensitive", "registered"],
+    pii_name_keys: ["non_sensitive", "keyed HMAC digests (16 hex) of learned names; no name is stored, not reversible without the server key"],
     almog_register: ["non_sensitive", "speech-register enum"],
     avatar_url: ["sensitive", "registered"],
     current_weight_kg: ["sensitive", "registered"],

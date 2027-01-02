@@ -22,7 +22,8 @@ export async function optimizeImage(
 ): Promise<{ buffer: Buffer; contentType: string }> {
   const opts = { ...DEFAULT_OPTIONS, ...options };
 
-  let pipeline = sharp(input);
+  // keepXmp: the proof of commercial rights lives inside the file and must survive resizing
+  let pipeline = sharp(input).keepXmp();
 
   // Resize if needed
   if (opts.width || opts.height) {

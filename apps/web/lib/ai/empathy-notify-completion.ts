@@ -16,14 +16,17 @@ import { ALMOG_NOTIFY_MAX_OUTPUT_TOKENS } from './prompts';
 import { stripReasoningArtifacts, validateNotifyText } from '@/lib/module-api/notifications/lib-notifications-validate-notify-text';
 import type { NotifyGender } from '@/lib/module-api/notifications/lib-notifications-notify-hebrew-lint';
 import { qcNotifyText } from '@/lib/module-api/notifications/lib-notifications-notify-qc';
+import { loadNotifySafety, notifySafetyPromptBlock, notifySafetyViolation } from '@/lib/module-api/notifications/lib-notifications-notify-safety';
+import { currentAiUserId } from '@/lib/ai/usage-meter';
 import {
-  applyAutoFixRules,
+  applyAutoFixRulesSafely,
   categoryFromReason,
   loadActiveStyleRules,
   logNotifyQualityEvents,
   styleRulesPromptBlock,
   type NotifyQualityEvent,
 } from '@/lib/module-api/notifications/lib-notifications-quality-learning';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 /**
  * 📣 מנוע יצירת טקסט להתראות אלמוג.
@@ -110,7 +113,7 @@ const openrouterPrimaryAi = createAiProvider({ apiKey: process.env.OPENROUTER_AP
 
 /** זיהוי מודלי reasoning — דורשים budget גדול יותר ל-text הסופי. */
 function looksLikeReasoningModel(model: string): boolean {
-  return /gpt-5|deepseek-v4|deepseek-r|deepseek-reasoner|nemotron|glm-4\.\d|minimax-m\d|kimi-k2|mimo|reasoning|thinking|o1|o3|o4/i.test(
+  return /gpt-[5-9]|deepseek-v4|deepseek-r|deepseek-reasoner|nemotron|glm-4\.\d|minimax-m\d|kimi-k2|mimo|reasoning|thinking|o1|o3|o4/i.test(
     model
   );
 }
@@ -131,7 +134,7 @@ type NotifyProvider = {
 };
 
 const NOTIFICATION_PRIMARY_MODEL =
-  process.env.NOTIFICATION_EMPATHY_MODEL?.trim() || 'openai/gpt-oss-120b';
+  process.env.NOTIFICATION_EMPATHY_MODEL?.trim() || MODEL_DEFAULTS.backgroundStrong.slug;
 
 function notifyProviders(): NotifyProvider[] {
   const providers: NotifyProvider[] = [];
@@ -193,10 +196,6 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function hasUnresolvedPlaceholder(value: string): boolean {
-  return /\[(?:PERSON_NAME|USER_FIRST_NAME|FIRST_NAME|שם|Task|TASK|task|משימה)\]/i.test(value);
-}
-
 function stripLeadingRecipientName(value: string, firstName?: string): string {
   const name = firstName?.trim();
   if (!name) return value;
@@ -241,6 +240,10 @@ export async function completeEmpathyNotifyBody(
     admin = null;
   }
   const styleRules = await loadActiveStyleRules(admin);
+  // safety screening (fluid restriction / no weight talk) applies to every proactive notification
+  const safetyUserId = options.userId ?? currentAiUserId();
+  const safety = await loadNotifySafety(admin, safetyUserId);
+  const safetyBlock = notifySafetyPromptBlock(safety);
   const styleBlock = styleRulesPromptBlock(styleRules);
   const qualityEvents: NotifyQualityEvent[] = [];
   const flushEvents = () =>
@@ -294,23 +297,29 @@ export async function completeEmpathyNotifyBody(
             ...options.messages,
             { role: 'system', content: NOTIFY_DIRECT_ADDRESS_RULE },
             ...(styleBlock ? [{ role: 'system' as const, content: styleBlock }] : []),
+            ...(safetyBlock ? [{ role: 'system' as const, content: safetyBlock }] : []),
           ]),
         });
 
         lastFinishReason = out.finishReason;
         const body = postProcessBody(out.text ?? '', options.recipientFirstName);
-        const checked = validateNotifyText(body, {
+        const validated = validateNotifyText(body, {
           finishReason: out.finishReason,
           maxChars: MAX_BODY_CHARS,
           minChars: MIN_NOTIFY_BODY_CHARS,
           firstName: options.recipientFirstName,
           gender: options.recipientGender,
         });
+        const unsafe = validated.ok ? notifySafetyViolation(validated.text, safety) : null;
+        const checked: typeof validated = unsafe ? { ok: false, reason: `safety: ${unsafe}` } : validated;
         if (checked.ok) {
           if (checked.fixes?.length) {
             qualityEvents.push({ stage: 'lint_fix', category: checked.fixes[0]!, source: options.label, before: body, after: checked.text });
           }
-          const learned = applyAutoFixRules(checked.text, styleRules);
+          const learned = applyAutoFixRulesSafely(checked.text, styleRules, {
+            firstName: options.recipientFirstName,
+            gender: options.recipientGender,
+          });
           if (learned.applied.length) {
             qualityEvents.push({ stage: 'lint_fix', category: 'learned_rule', source: options.label, before: checked.text, after: learned.text });
           }
@@ -327,9 +336,11 @@ export async function completeEmpathyNotifyBody(
             qualityEvents.push({ stage: 'qc_reject', category: 'llm_fix_rejected', source: options.label, before: learned.text });
           }
           flushEvents();
-          return qc.text;
+          // the editor must not reintroduce what the safety screening forbids
+          return notifySafetyViolation(qc.text, safety) ? learned.text : qc.text;
         }
-        if (body) {
+        // safety rejections are per-user facts, not phrasing mistakes: never fed to the style-rule learner
+        if (body && !unsafe) {
           qualityEvents.push({ stage: 'lint_reject', category: categoryFromReason(checked.reason), source: options.label, before: body });
         }
 

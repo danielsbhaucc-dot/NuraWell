@@ -1,3 +1,4 @@
+import { aiRouteGuard } from '@/lib/ai/ai-route-guard';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
@@ -11,6 +12,7 @@ import {
   mentionsReminderKeyword,
 } from '@/lib/module-api/reminders/lib-ai-almog-commitments-extract-commitments';
 import { persistCommitmentExtraction } from '@/lib/module-api/reminders/lib-ai-almog-commitments-persist';
+import { withAiUser } from '@/lib/ai/usage-meter';
 import { workflowPublicBaseUrl } from '@/lib/module-api/reminders/lib-workflows-resolve-workflow-public-url';
 
 /**
@@ -42,6 +44,8 @@ export async function POST(request: Request) {
   const auth = await requireApiSession(request);
   if (!auth.ok) return auth.response;
   const { user } = auth;
+  const guarded = await aiRouteGuard(user, 'diagnose_commitment');
+  if (guarded) return guarded;
 
   let raw: unknown;
   try {
@@ -79,7 +83,7 @@ export async function POST(request: Request) {
 
   let extraction;
   try {
-    extraction = await extractAlmogCommitments({ userMessage, assistantMessage });
+    extraction = await withAiUser(user.id, 'commitment_extraction', () => extractAlmogCommitments({ userMessage, assistantMessage }));
   } catch (e) {
     return NextResponse.json({
       stage: 'extract_failed',

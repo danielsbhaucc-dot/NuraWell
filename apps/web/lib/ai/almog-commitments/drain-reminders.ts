@@ -10,11 +10,15 @@
  * ב-cron של habit-checkpoints.
  */
 
+import { withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-touch-budget-scope';
 import { insertNotification } from '@/lib/module-api/notifications/lib-notifications-deliver';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { skipSosFollowUpIfResolved } from '@/lib/module-api/agent/lib-ai-guardian-sos-care-loop';
-import { gateAlmogUserFacingTouch } from '@/lib/module-api/notifications/lib-notifications-almog-touch-send-gate';
+import {
+  gateAlmogUserFacingTouch,
+  releaseAlmogTouchBudget,
+} from '@/lib/module-api/notifications/lib-notifications-almog-touch-send-gate';
 
 type Admin = SupabaseClient;
 
@@ -41,7 +45,41 @@ export function isExpiredReminder(fireAt: string, now: Date, staleMs = reminderS
   return Number.isFinite(t) && now.getTime() - t > staleMs;
 }
 
+/** after this many claims a reminder that keeps failing is marked 'failed' instead of retried */
+export const REMINDER_MAX_ATTEMPTS = 5;
+
+/** RPC result (setof { id }) → id list. */
+export function claimedIdList(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((x) => (typeof x === 'string' ? x : x && typeof x === 'object' ? (x as { id?: unknown }).id : null))
+    .filter((x): x is string => typeof x === 'string' && x.length > 0);
+}
+
+/** UPDATE … RETURNING has no order: send oldest fire_at first (ties by id for determinism). */
+export function orderClaimedReminders<T extends { id: string; fire_at: string }>(rows: T[]): T[] {
+  return [...rows].sort((a, b) => {
+    const d = Date.parse(a.fire_at) - Date.parse(b.fire_at);
+    return d !== 0 && Number.isFinite(d) ? d : a.id.localeCompare(b.id);
+  });
+}
+
+export function failedReminderPatch(attempts: number): { status: 'pending' | 'failed'; claimed_at: null } {
+  return { status: attempts >= REMINDER_MAX_ATTEMPTS ? 'failed' : 'pending', claimed_at: null };
+}
+
+/** deferred (touch cap / per-run cap) or unreadable → back to pending for the next run */
+async function releaseClaims(admin: Admin, ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  await admin
+    .from('scheduled_reminders')
+    .update({ status: 'pending', claimed_at: null })
+    .in('id', ids)
+    .eq('status', 'sending');
+}
+
 type ReminderRow = {
+  attempts?: number;
   id: string;
   user_id: string;
   fire_at: string;
@@ -51,7 +89,19 @@ type ReminderRow = {
   assignment_id: string | null;
   blocker_id: string | null;
   metadata: Record<string, unknown> | null;
+  source?: string | null;
 };
+
+/**
+ * Pure: the user asked for this reminder (chat "תזכיר לי…" — extracted, or set by Almog's chat tool on their
+ * request). A reminder the background agent decided on by itself is Almog's initiative, like a follow-up.
+ */
+export function isUserRequestedReminder(r: Pick<ReminderRow, 'kind' | 'source' | 'metadata'>): boolean {
+  if (r.kind !== 'reminder') return false;
+  const origin = r.metadata && typeof r.metadata === 'object' ? (r.metadata as Record<string, unknown>).agent_origin : null;
+  if (r.source === 'almog_agent_reminder' && typeof origin === 'string' && origin !== 'chat') return false;
+  return true;
+}
 
 const ICON_BY_KIND: Record<ReminderRow['kind'], string> = {
   reminder: '⏰',
@@ -73,7 +123,10 @@ export interface DrainRemindersResult {
   mode?: 'dry_run';
 }
 
-export async function drainAlmogReminders(
+/** a touch-budget unit taken by the gate is given back if this send ends without an insert */
+export const drainAlmogReminders: typeof drainAlmogRemindersUnscoped = (...args) => withTouchBudgetScope(() => drainAlmogRemindersUnscoped(...args));
+
+async function drainAlmogRemindersUnscoped(
   admin: Admin,
   opts?: { dryRun?: boolean; maxBatch?: number; now?: Date; userId?: string }
 ): Promise<DrainRemindersResult> {
@@ -100,36 +153,56 @@ export async function drainAlmogReminders(
     Math.max(1, opts?.maxBatch || Number(process.env.CRON_MAX_ALMOG_REMINDERS) || 300)
   );
 
-  let dueQuery = admin
-    .from('scheduled_reminders')
-    .select(
-      'id, user_id, fire_at, kind, title, body, assignment_id, blocker_id, metadata'
-    )
-    .eq('status', 'pending')
-    .lte('fire_at', nowIso)
-    .order('fire_at', { ascending: true })
-    .limit(maxBatch);
-  if (scopeUserId) dueQuery = dueQuery.eq('user_id', scopeUserId);
-
-  const { data: dueRows, error } = await dueQuery;
-
-  if (error) {
-    return { now: nowIso, due_count: 0, sent: 0, skipped: 0, focus_ended: focusEnded, errors_count: 1, errors: [error.message] };
-  }
-
-  const due = (dueRows ?? []) as ReminderRow[];
-
   if (isDryRun) {
+    let dueQuery = admin
+      .from('scheduled_reminders')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'pending')
+      .lte('fire_at', nowIso);
+    if (scopeUserId) dueQuery = dueQuery.eq('user_id', scopeUserId);
+    const { count, error } = await dueQuery;
+    if (error) {
+      return { now: nowIso, due_count: 0, sent: 0, skipped: 0, focus_ended: focusEnded, errors_count: 1, errors: [error.message] };
+    }
+    const n = Math.min(count ?? 0, maxBatch);
     return {
       mode: 'dry_run',
       now: nowIso,
-      due_count: due.length,
-      would_send: due.length,
+      due_count: n,
+      would_send: n,
       sent: 0,
       skipped: 0,
       focus_ended: focusEnded,
       errors_count: 0,
     };
+  }
+
+  /**
+   * Atomic claim (migration 000266): due rows move pending → 'sending' under FOR UPDATE SKIP LOCKED, so the
+   * three concurrent callers (cron, /almog-reminders/deliver, /api/v1/ai/sync-reminders) never get the same row.
+   * The RPC returns ids only (its rows would come back sealed); the content is read through the table API.
+   */
+  const { data: claimedIds, error: claimErr } = await admin.rpc('claim_due_reminders', {
+    p_limit: maxBatch,
+    p_now: nowIso,
+    p_user_id: scopeUserId,
+  });
+  if (claimErr) {
+    return { now: nowIso, due_count: 0, sent: 0, skipped: 0, focus_ended: focusEnded, errors_count: 1, errors: [claimErr.message] };
+  }
+  const ids = claimedIdList(claimedIds);
+  let due: ReminderRow[] = [];
+  if (ids.length > 0) {
+    const { data: dueRows, error } = await admin
+      .from('scheduled_reminders')
+      .select('id, user_id, fire_at, kind, title, body, assignment_id, blocker_id, metadata, attempts, source')
+      .in('id', ids)
+      .eq('status', 'sending');
+    if (error) {
+      await releaseClaims(admin, ids);
+      return { now: nowIso, due_count: 0, sent: 0, skipped: 0, focus_ended: focusEnded, errors_count: 1, errors: [error.message] };
+    }
+    due = orderClaimedReminders((dueRows ?? []) as ReminderRow[]);
   }
 
   let sent = 0;
@@ -181,17 +254,29 @@ export async function drainAlmogReminders(
         const habitIds = Array.isArray(habitIdsRaw)
           ? habitIdsRaw.filter((x): x is string => typeof x === 'string')
           : [];
-        const touchGate = await gateAlmogUserFacingTouch(admin, r.user_id, { habitIds });
-        if (!touchGate.ok) {
+        // הגענו לתקרה לריצה למשתמש הזה — משחררים ל-pending לריצה הבאה (לפני השער, כדי לא לצרוך תקציב מגעים).
+        if ((sentByUser.get(r.user_id) ?? 0) >= maxPerUserPerRun) {
+          await releaseClaims(admin, [r.id]);
           deferred += 1;
           continue;
         }
-      }
-
-      // הגענו לתקרה היומית-לריצה למשתמש הזה — משאירים pending לריצה הבאה.
-      if ((sentByUser.get(r.user_id) ?? 0) >= maxPerUserPerRun) {
-        deferred += 1;
-        continue;
+        /**
+         * A reminder the user asked for goes out on time and outside the 3-a-day cap. Almog's own follow-ups /
+         * check-ins are his initiative: they respect night + Shabbat / Yom Tov and the cap. (Before: every row
+         * was gated without quiet hours, so a capped reminder was released and fired by the 00:00 drain.)
+         */
+        const userRequested = isUserRequestedReminder(r);
+        const touchGate = await gateAlmogUserFacingTouch(admin, r.user_id, {
+          habitIds,
+          userRequested,
+          respectQuietHours: userRequested ? undefined : true,
+          now,
+        });
+        if (!touchGate.ok) {
+          await releaseClaims(admin, [r.id]);
+          deferred += 1;
+          continue;
+        }
       }
 
       const { data: inserted, error: insertErr, deduped } = await insertNotification(admin, {
@@ -214,10 +299,11 @@ export async function drainAlmogReminders(
             scheduled_reminder_id: r.id,
             ...(r.metadata && typeof r.metadata === 'object' ? r.metadata : {}),
           },
-        }, { select: 'id', single: 'single' });
+        }, { select: 'id', single: 'single', idempotencyKey: `scheduled_reminder:${r.id}` });
 
       if (deduped) {
-        // uq_notifications_dedupe_day: אותה התראה כבר נשלחה היום — "כבר נשלח", לא שגיאה/ניסיון חוזר.
+        // uq_notifications_user_dedupe_key (key = scheduled_reminder:<id>): כבר נשלח — לא שגיאה/ניסיון חוזר.
+        if (r.metadata?.source !== 'sos_followup') await releaseAlmogTouchBudget(admin, r.user_id, now);
         await admin
           .from('scheduled_reminders')
           .update({ status: 'skipped', metadata: { ...(r.metadata ?? {}), skip_reason: 'deduped' } })
@@ -246,12 +332,22 @@ export async function drainAlmogReminders(
       }
 
       const { afterAlmogInAppNotification } = await import('@/lib/module-api/notifications/lib-notifications-after-almog-insert');
-      afterAlmogInAppNotification(r.user_id, r.title, r.body);
+      afterAlmogInAppNotification(r.user_id, r.title, r.body, { notificationId });
 
       sentByUser.set(r.user_id, (sentByUser.get(r.user_id) ?? 0) + 1);
       sent += 1;
     } catch (e) {
       errors.push(`${r.id}: ${e instanceof Error ? e.message : String(e)}`);
+      // release for a later run, or give up after REMINDER_MAX_ATTEMPTS claims
+      try {
+        await admin
+          .from('scheduled_reminders')
+          .update(failedReminderPatch(r.attempts ?? 1))
+          .eq('id', r.id)
+          .eq('status', 'sending');
+      } catch {
+        /* the 15-minute stale-claim rule picks it up again */
+      }
     }
   }
 

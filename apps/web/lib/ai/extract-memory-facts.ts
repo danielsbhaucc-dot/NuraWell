@@ -1,4 +1,5 @@
 import { openrouter } from './client';
+import { addsForeignScript } from './foreign-script-source';
 import { dedupeExtractedFacts } from './memory-fact-dedupe';
 import { MEMORY_EXTRACTION_MODEL_OPENROUTER } from './rag-config';
 import { MEMORY_FACT_CATEGORIES, type MemoryFactCategory } from './memory-dossier/types';
@@ -18,6 +19,8 @@ export type ExtractedMemoryFact = {
 export type MemoryExtractionResult = {
   facts: ExtractedMemoryFact[];
   raw_model_text: string;
+  /** The model call itself failed, so an empty `facts` does not mean there was nothing to remember. */
+  model_error?: string;
 };
 
 /** תוכן בין גדרות markdown ```json ... ``` */
@@ -132,8 +135,10 @@ export async function extractMemoryFactsFromUserMessage(userMessage: string): Pr
 
   try {
     return await extractMemoryFactsFromUserMessageInner(msg);
-  } catch {
-    return { facts: [], raw_model_text: '' };
+  } catch (e) {
+    const model_error = (e instanceof Error ? e.message : String(e)).slice(0, 200);
+    console.warn('[memory-extract] model call failed', { error: model_error });
+    return { facts: [], raw_model_text: '', model_error };
   }
 }
 
@@ -193,6 +198,6 @@ async function extractMemoryFactsFromUserMessageInner(msg: string): Promise<Memo
     return { facts: [], raw_model_text: raw };
   }
 
-  const facts = normalizeFactsFromParsed(parsed);
+  const facts = normalizeFactsFromParsed(parsed).filter((f) => !addsForeignScript(f.text, msg));
   return { facts, raw_model_text: raw };
 }

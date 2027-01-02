@@ -5,7 +5,7 @@ import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit'
 import { readJsonBody } from '@/lib/api/json-request';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertNotDemoAccessSession } from '@/lib/demo-access/server';
-import { deleteWithParent } from '@/lib/central/parent-leave';
+import { connection } from '@/lib/module-api/auth-signup/lib-auth-connection';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -59,10 +59,10 @@ export async function POST(request: Request) {
     );
   }
 
-  // Parent first (fail closed), then NuraWell's own data. See lib/central/parent-leave.ts.
-  const r = await deleteWithParent(admin, auth.user.id, email);
-  if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
-  return NextResponse.json({ ok: true, vectorsRemoved: r.vectorsRemoved, parent: r.parent, parentDeletionAt: r.scheduledFor });
+  // The outside account first, if there is one (fail closed), then NuraWell's own data.
+  const deletion = await connection.deleteAccount({ admin, userId: auth.user.id, email });
+  if (!deletion.ok) return NextResponse.json({ error: deletion.error }, { status: deletion.status });
+  return NextResponse.json({ ok: true, vectorsRemoved: deletion.removed.vectors, parent: deletion.external?.state, parentDeletionAt: deletion.external?.deletionAt });
 }
 
 // Cap function time so a hung upstream call cannot burn active CPU for the 300s default.

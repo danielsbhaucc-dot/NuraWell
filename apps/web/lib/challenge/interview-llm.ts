@@ -1,4 +1,5 @@
 import { createAiProvider } from '@/lib/module-api/agent/lib-ai-provider-factory';
+import { modelSlug } from '@/lib/module-api/agent/lib-ai-models';
 import { generateText } from 'ai';
 import type {
   ChallengeInterviewInsights,
@@ -6,7 +7,28 @@ import type {
 } from './content';
 import { INTERVIEW_MIN_TURNS, INTERVIEW_OPENING } from './content';
 
-const openrouter = createAiProvider();
+/** the route is killed at 45s, so the call ends before it */
+const openrouter = createAiProvider({ timeoutMs: 35_000 });
+
+const INSIGHT_KEYS = ['motivation', 'core_struggles', 'success_definition', 'language_baseline', 'emotional_triggers', 'registration_why'] as const;
+
+/** Only the known text fields. A reply that was cut in the middle gives null, never raw text saved as an insight. */
+export function parseInterviewInsights(raw: string): ChallengeInterviewInsights | null {
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start < 0 || end <= start) return null;
+  try {
+    const parsed = JSON.parse(raw.slice(start, end + 1)) as Record<string, unknown>;
+    const out: Record<string, string> = {};
+    for (const k of INSIGHT_KEYS) {
+      const v = parsed[k];
+      if (typeof v === 'string' && v.trim()) out[k] = v.trim().slice(0, 600);
+    }
+    return Object.keys(out).length ? (out as ChallengeInterviewInsights) : null;
+  } catch {
+    return null;
+  }
+}
 
 export type ChallengeInterviewResult = {
   reply: string;
@@ -50,13 +72,12 @@ ${genderHint}. שם המשתמש: ${params.firstName}.
     .map((m) => `${m.role === 'user' ? 'משתמש' : 'אלמוג'}: ${m.content}`)
     .join('\n');
 
-  const modelId = process.env.OPENROUTER_MODEL_FAST?.trim() || 'meta-llama/llama-4-maverick';
-
   const { text } = await generateText({
-    model: openrouter(modelId),
+    // .chat(): the default form goes to /responses, which skips the privacy filter and the cost log
+    model: openrouter.chat(modelSlug('challengeInterview')),
     system,
     prompt: history,
-    maxOutputTokens: 500,
+    maxOutputTokens: 1100,
     temperature: 0.7,
   });
 
@@ -70,11 +91,7 @@ ${genderHint}. שם המשתמש: ${params.firstName}.
     done = true;
     const jsonPart = reply.slice(idx + marker.length).trim();
     reply = reply.slice(0, idx).trim();
-    try {
-      insights = JSON.parse(jsonPart) as ChallengeInterviewInsights;
-    } catch {
-      insights = { motivation: jsonPart.slice(0, 500) };
-    }
+    insights = parseInterviewInsights(jsonPart);
   } else if (userTurns >= INTERVIEW_MIN_TURNS + 1) {
     done = true;
   }

@@ -137,20 +137,20 @@ export function ProgramOrchestratorGate({ onAccepted }: { onAccepted?: () => voi
               className="flex flex-col items-center px-6 pb-5 pt-7 text-center"
               style={{
                 background:
-                  'linear-gradient(160deg, #047857 0%, #059669 55%, #10b981 100%)',
+                  'var(--brand-band)',
               }}
             >
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-background-card/20">
                 <Icon className="h-7 w-7 text-on-dark" strokeWidth={2.2} />
               </div>
               <p
-                className="mt-3 text-[11px] font-bold uppercase tracking-widest text-on-dark/80"
+                className="mt-3 text-xs font-bold uppercase tracking-widest text-on-dark/80"
               >
                 Level Up
               </p>
               <h2
                 className="mt-1 text-xl font-black text-on-dark"
-                style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+                style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
               >
                 {proposal.headline}
               </h2>
@@ -181,7 +181,7 @@ export function ProgramOrchestratorGate({ onAccepted }: { onAccepted?: () => voi
                   disabled={submitting}
                   onClick={() => respond('accept')}
                   className="w-full rounded-2xl py-3.5 text-[15px] font-extrabold text-on-dark transition active:scale-[0.98] disabled:opacity-60"
-                  style={{ background: 'linear-gradient(145deg, #047857, #10b981)' }}
+                  style={{ background: 'var(--brand-fill)' }}
                 >
                   {proposal.cta_accept_label}
                 </button>
@@ -228,7 +228,7 @@ export function ProgramOrchestratorGate({ onAccepted }: { onAccepted?: () => voi
         <div className="min-w-0 flex-1 pe-8 text-start">
           <p
             className="text-[15px] font-extrabold text-primary-950"
-            style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+            style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
           >
             {proposal.headline}
           </p>

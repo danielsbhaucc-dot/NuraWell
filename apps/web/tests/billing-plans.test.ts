@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   PLANS,
+  SOLD_PLANS,
   planPrice,
   getPlan,
   isPlanId,
@@ -9,9 +10,11 @@ import {
 } from '@/lib/billing/plans';
 
 describe('plans config', () => {
-  it('highlighted whatsapp plan is in the middle', () => {
+  it('all paid plans stay in the data model; whatsapp is not sold; basic is highlighted', () => {
     expect(PLANS.map((p) => p.id)).toEqual(['basic', 'whatsapp', 'premium']);
-    expect(PLANS[1].highlighted).toBe(true);
+    expect(SOLD_PLANS.map((p) => p.id)).toEqual(['basic', 'premium']);
+    expect(getPlan('whatsapp').comingSoon).toBe(true);
+    expect(SOLD_PLANS.filter((p) => p.highlighted).map((p) => p.id)).toEqual(['basic']);
   });
 
   it('has no valueIls anchor on any plan', () => {

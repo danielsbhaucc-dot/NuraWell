@@ -16,7 +16,7 @@ const KIND_HE: Record<PassiveKind, string> = {
 
 const TRIGGER_HE: Record<PassiveTrigger, string> = {
   month_start: 'תחילת חודש',
-  monday: 'תחילת שבוע (יום ראשון)',
+  monday: 'תחילת שבוע (יום שני)',
   post_holiday: 'אחרי חג',
 };
 

@@ -22,6 +22,11 @@ export function withAiUsage<T>(meta: AiUsageMeta, fn: () => T): T {
   return als ? als.run({ ...(als.getStore() ?? {}), ...meta }, fn) : fn();
 }
 
+/** Names a shared helper's own AI call. A name already set by the caller (route, cron, job) wins. */
+export function withDefaultAiFeature<T>(feature: string, fn: () => T): T {
+  return als?.getStore()?.feature ? fn() : withAiUsage({ feature }, fn);
+}
+
 /**
  * Per-user AI scope: every AI call inside redacts only this user's identifiers (stable tokens)
  * and is attributed to them. Use around any per-user cron / batch / workflow AI call.
@@ -94,6 +99,7 @@ async function record(row: Record<string, unknown>) {
 /**
  * For calls that bypass meteredFetch (OpenRouter Batch API): record the usage a batch result carries,
  * so batch jobs (periodic chat summaries) show up in ai_usage_events instead of looking like they never ran.
+ * Voice calls use it too: `model` starts with `elevenlabs/` and prompt_tokens holds characters.
  */
 export async function recordBatchUsage(params: {
   feature: string;
@@ -160,8 +166,15 @@ export function meteredFetch(baseFetch?: typeof fetch, fixedMeta?: { userId?: st
     try {
       shield.assertNoRawPii(JSON.stringify(body));
     } catch {
-      // never prints the value; visible in Vercel logs for auditing
-      console.error('[pii-guard] residual identifier in outbound AI payload', { feature: ctx.feature ?? null, url });
+      // mask it in place instead of sending it raw; never prints the value
+      try {
+        body = JSON.parse(shield.maskResidual(JSON.stringify(body))) as Record<string, unknown>;
+        shield.assertNoRawPii(JSON.stringify(body));
+        console.warn('[pii-guard] residual identifier re-masked', { feature: ctx.feature ?? null, url });
+      } catch {
+        console.error('[pii-guard] blocked: identifier could not be masked', { feature: ctx.feature ?? null, url });
+        return new Response(JSON.stringify({ error: { message: 'pii_guard_blocked' } }), { status: 422, headers: { 'content-type': 'application/json' } });
+      }
     }
     if (!/openrouter\.ai/.test(url)) {
       return restoreAiResponse(await base(input, { ...init, body: JSON.stringify(body) }), shield);
@@ -169,6 +182,15 @@ export function meteredFetch(baseFetch?: typeof fetch, fixedMeta?: { userId?: st
     const feature = ctx.feature ?? (url.endsWith('embeddings') ? 'embeddings' : untaggedFeature(url));
     const reqModel = typeof body.model === 'string' ? body.model : null;
     if (!url.endsWith('embeddings')) body.usage = { include: true };
+    /**
+     * Privacy: health/coaching text may only reach OpenRouter providers that do not store or train on
+     * prompts (privacy policy + Amendment 13). Applied centrally to every metered OpenRouter call.
+     * Emergency switch: OPENROUTER_DATA_COLLECTION=allow.
+     */
+    if (process.env.OPENROUTER_DATA_COLLECTION?.trim() !== 'allow') {
+      const prev = body.provider && typeof body.provider === 'object' ? (body.provider as Record<string, unknown>) : {};
+      body.provider = { ...prev, data_collection: 'deny' };
+    }
     const estimate = estimateCallUsd(body);
     const started = Date.now();
     const admitted = await parentAiAdmit({ feature, model: estimate.model, estUsd: estimate.estUsd, maxTokens: estimate.maxTokens });

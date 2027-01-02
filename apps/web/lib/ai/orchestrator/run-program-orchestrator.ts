@@ -20,7 +20,8 @@ import { withAiUser } from '@/lib/ai/usage-meter';
 import { insertNotification } from '@/lib/module-api/notifications/lib-notifications-deliver';
 import { getTodayTasks } from '@/lib/module-api/journey/lib-tasks';
 import { isProposalExpired } from './pivot-lifecycle';
-import { evaluateNotifyGate, filterNotifyEligibleUserIds } from '@/lib/module-api/notifications/lib-notifications-notify-recipients';
+import { filterNotifyEligibleUserIds } from '@/lib/module-api/notifications/lib-notifications-notify-recipients';
+import { gateAlmogUserFacingTouch, withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-almog-touch-send-gate';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { isAvoidPushActive } from '../avoid-push';
@@ -264,45 +265,48 @@ export async function orchestrateProgramForUser(
 
   await writePendingProposal(admin, profile.id, proposal);
 
-  // unified gate (prefs + inactivity fade): the proposal stays pending in-app; only the push/notification is skipped
-  const notifyGate = await evaluateNotifyGate(admin, profile.id);
-  if (!notifyGate.ok) {
-    return { ...base, skippedReason: notifyGate.reason ?? 'notify_gate' } as typeof base & { skippedReason: string };
-  }
+  // shared Almog send gate (prefs, inactivity fade, crisis pause, quiet hours / Shabbat, 3 touches a day):
+  // the proposal stays pending in-app; only the push/notification is skipped
+  return withTouchBudgetScope(async () => {
+    const notifyGate = await gateAlmogUserFacingTouch(admin, profile.id, { respectQuietHours: true, now });
+    if (!notifyGate.ok) {
+      return { ...base, skippedReason: notifyGate.reason ?? 'notify_gate' } as typeof base & { skippedReason: string };
+    }
 
-  // ── נוטיפיקציה — מקור אמת לתדירות + מנוע ה-push ──────────────────
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { error: notifyError, deduped: notifyDeduped } = await insertNotification(admin, {
-    user_id: profile.id,
-    type: 'ai_message',
-    title: proposal.headline,
-    body: proposal.body,
-    icon_emoji: PROPOSAL_ICON[proposal.kind],
-    action_url: '/home',
-    is_read: false,
-    is_sent: false,
-    send_at: now.toISOString(),
-    metadata: {
-      source: PROGRAM_ORCHESTRATOR_SOURCE,
-      expects_reply: false,
-      program_state: decision.state,
-      proposal_kind: proposal.kind,
-      proposal_id: proposal.id,
-      requires_buyin: proposal.requires_buyin,
-      model: proposal.model,
-    },
-  }, { idempotencyKey: `program-orchestrator|${proposal.id}` });
+    // ── נוטיפיקציה — מקור אמת לתדירות + מנוע ה-push ──────────────────
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error: notifyError, deduped: notifyDeduped } = await insertNotification(admin, {
+      user_id: profile.id,
+      type: 'ai_message',
+      title: proposal.headline,
+      body: proposal.body,
+      icon_emoji: PROPOSAL_ICON[proposal.kind],
+      action_url: '/home',
+      is_read: false,
+      is_sent: false,
+      send_at: now.toISOString(),
+      metadata: {
+        source: PROGRAM_ORCHESTRATOR_SOURCE,
+        expects_reply: false,
+        program_state: decision.state,
+        proposal_kind: proposal.kind,
+        proposal_id: proposal.id,
+        requires_buyin: proposal.requires_buyin,
+        model: proposal.model,
+      },
+    }, { idempotencyKey: `program-orchestrator|${proposal.id}` });
 
-  if (notifyDeduped) {
-    // already sent today (uq_notifications_dedupe_day) — no second push
-  } else if (notifyError) {
-    // eslint-disable-next-line no-console
-    console.warn('[program-orchestrator] notification insert failed', profile.id, notifyError.message);
-  } else {
-    afterAlmogInAppNotification(profile.id, proposal.headline, proposal.body);
-  }
+    if (notifyDeduped) {
+      // already sent today (uq_notifications_dedupe_day) — no second push
+    } else if (notifyError) {
+      // eslint-disable-next-line no-console
+      console.warn('[program-orchestrator] notification insert failed', profile.id, notifyError.message);
+    } else {
+      afterAlmogInAppNotification(profile.id, proposal.headline, proposal.body);
+    }
 
-  return { ...base, emitted: true };
+    return { ...base, emitted: true };
+  });
 }
 
 export type RunOrchestratorResult = {

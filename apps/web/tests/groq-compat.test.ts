@@ -74,7 +74,8 @@ describe('groq gpt-oss compat', () => {
       body: JSON.stringify({ model: 'openai/gpt-oss-20b', max_tokens: 80 }),
     });
     const sent = JSON.parse((spy.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
-    expect(sent.provider).toEqual({ order: ['groq'], allow_fallbacks: true });
+    // meteredFetch adds the privacy filter (no providers that store/train on prompts)
+    expect(sent.provider).toEqual({ order: ['groq'], allow_fallbacks: true, data_collection: 'deny' });
     expect(sent.include_reasoning).toBeUndefined();
   });
 

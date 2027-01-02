@@ -187,7 +187,7 @@ export default function NotFoundClient({ isAuthenticated, absoluteOrigin = null 
           className="mt-10 p-4 rounded-2xl"
           style={{ background: 'var(--color-panel-dark)', border: '1px solid var(--color-panel-dark-line)', boxShadow: '0 18px 48px rgba(0,0,0,0.38)' }}
         >
-          <div className="flex items-center justify-center gap-2 text-primary-700 text-sm font-bold mb-2">
+          <div className="flex items-center justify-center gap-2 text-primary-800 text-sm font-bold mb-2">
             <Leaf className="w-4 h-4" />
             <span>הידעת?</span>
           </div>

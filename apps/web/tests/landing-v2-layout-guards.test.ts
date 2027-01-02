@@ -4,7 +4,11 @@ import { join } from 'node:path';
 
 // Static guards for /landing-v2. The geometric twin (bounding boxes at 8 widths x 2 motion modes)
 // lives in scripts/landing-v2-layout-check.mjs and needs a real browser.
-const src = readFileSync(join(__dirname, '../app/landing-v2/landing-html.ts'), 'utf8');
+// The page is packed from app/landing-v2/src; its styles ship as a cached file, so the guards read both.
+const src =
+  readFileSync(join(__dirname, '../app/landing-v2/landing-html.ts'), 'utf8') +
+  '\n' +
+  readFileSync(join(__dirname, '../app/landing-v2/src/landing.css'), 'utf8');
 const lines = JSON.parse(readFileSync(join(__dirname, '../public/landing-v2/real/almog-lines.json'), 'utf8')) as { buckets: Record<string, string[]> };
 const pool = Object.values(lines.buckets).flat();
 
@@ -27,8 +31,8 @@ expect(src).toMatch(/k\*\(s\.querySelector\([^)]+\)\|\|s\)\.clientWidth/);
   it('the four-word sticky stage sits below the header (not under a clipped wordmark)', () => {
     expect(src).toMatch(/\.hz \.st\{position:sticky;top:var\(--hdr,64px\);height:calc\(100svh - var\(--hdr,64px\)\)/);
   });
-  it('gallery dots have a tap target of at least 24px after the device-mock scale (26px CSS); the visible dot stays 8px', () => {
-    expect(src).toMatch(/\.pgd button\{width:26px;height:26px;/);
+  it('gallery dots have a tap target of 44px; the visible dot stays 8px', () => {
+    expect(src).toMatch(/\.pgd button\{width:44px;height:44px;/);
     expect(src).toMatch(/\.pgd button::before\{content:\\?"\\?";width:8px;height:8px;/);
     expect(src).toMatch(/\.pgd\{[^}]*gap:0;/);
   });
@@ -99,7 +103,7 @@ describe('landing-v2 round 7', () => {
     expect(src).toMatch(/secular-lat\.woff2\\" as=\\"font/);
   });
   it('auto-play growth is one continuous eased progression (no per-step jumps)', () => {
-    expect(src).toContain('const toP=t=>ez(Math.min(1,t/G))');
+    expect(src).toContain('const toProgress=ms=>easeEnds(Math.min(1,ms/playMs))');
     expect(src).not.toContain('(t-cum[k])/durs[k]*.2');
   });
   it('fixed background layers cover the large viewport (no band under a collapsing URL bar)', () => {

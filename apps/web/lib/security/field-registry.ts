@@ -82,6 +82,11 @@ export const ENCRYPTED_TABLES = {
     history: 'json',
     metadata: 'json',
   } },
+  almog_agent_actions: { userCol: 'user_id', rowCol: 'id', guardCols: [], columns: {
+    summary: 'text',
+    reason: 'text',
+    undo: 'json',
+  } },
   almog_blockers: { userCol: 'user_id', rowCol: 'id', columns: {
     description: 'text',
     current_options: 'json',
@@ -191,6 +196,10 @@ export const ENCRYPTED_TABLES = {
   } },
   pending_chat_logs: { userCol: 'user_id', rowCol: 'id', guardCols: [], columns: {
     raw_chat_text: 'text',
+  } },
+  // 000268: Web Push capability URL + keys. Upsert by endpoint_hash: the sealing client looks up the existing row id.
+  push_subscriptions: { userCol: 'user_id', rowCol: 'id', columns: {
+    subscription: 'json',
   } },
   periodic_summaries: { userCol: 'user_id', rowCol: 'id', columns: {
     ai_insight: 'text',
@@ -363,11 +372,15 @@ export const FIELD_V2_TABLES: readonly string[] = [
   'pii_access_grants',
   'access_audit_findings',
   'access_audit_runs',
+  // 000282: Almog agent action log (summary / reason / undo data)
+  'almog_agent_actions',
   'ops_device_enrollments',
   'pii_access_log',
   'parent_signup_claims',
   'admin_passkeys',
   'gideon_device_requests',
+  // 000268 / 000273: per-device Web Push subscriptions
+  'push_subscriptions',
 ];
 
 /**

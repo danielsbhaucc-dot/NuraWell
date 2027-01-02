@@ -2,9 +2,10 @@
 const { securityHeaders, toNextHeaders } = require('../../packages/@core/security-privacy/src/headers.ts');
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   // lab-only override via env; default remains .next
   distDir: process.env.NURA_NEXT_DIST_DIR || '.next',
-  transpilePackages: ['@core/security-privacy', '@core/a11y-kit', '@saas/billing', '@platform/iam', '@platform/qc', '@platform/access', '@platform/ui', '@platform/ai-engine', '@platform/auth', '@platform/security-crypto', '@platform/module-library-ui', '@platform/licensing'],
+  transpilePackages: ['@platform/content-engine', '@platform/media-rights', '@core/security-privacy', '@core/a11y-kit', '@saas/billing', '@platform/iam', '@platform/qc', '@platform/access', '@platform/ui', '@platform/ai-engine', '@platform/auth', '@platform/security-crypto', '@platform/module-library-ui', '@platform/licensing'],
   /** Native / heavy deps must not be bundled into Route Handlers (avoids 503 on Vercel). */
   serverExternalPackages: ['@aws-sdk/client-s3', 'web-push', 'sharp', 'isomorphic-dompurify', 'jsdom'],
   outputFileTracingIncludes: { '/api/v1/ops/legal/**': ['./lib/legal/fonts/**', './lib/legal/templates/**'] },
@@ -22,6 +23,8 @@ const nextConfig = {
     /** עד חיבור דומיין קבוע — Vercel; אפשר לעקוף ב־Dashboard או בפאנל (site_settings) */
     NEXT_PUBLIC_APP_URL:
       process.env.NEXT_PUBLIC_APP_URL || 'https://nurawell.vercel.app',
+    /** Same value as the server's PLATFORM_PARENT_ORIGIN (validated in lib/central/parent-origin.ts). */
+    NEXT_PUBLIC_PLATFORM_PARENT_ORIGIN: process.env.PLATFORM_PARENT_ORIGIN || '',
     NEXT_PUBLIC_OPS_HOSTNAME: process.env.NEXT_PUBLIC_OPS_HOSTNAME || '',
     NEXT_PUBLIC_OPS_URL: process.env.NEXT_PUBLIC_OPS_URL || '',
     NEXT_PUBLIC_AUTH_COOKIE_DOMAIN: process.env.NEXT_PUBLIC_AUTH_COOKIE_DOMAIN || '',

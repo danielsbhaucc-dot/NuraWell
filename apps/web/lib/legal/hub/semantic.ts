@@ -42,7 +42,9 @@ export async function syncAssetVectors(db: SupabaseClient, max = 40): Promise<nu
   let n = 0;
   for (const r of todo) {
     const v = await embedText(assetDoc(r)); if (!v) continue;
-    await up(`/upsert/${NS}`, { id: r.asset_key, vector: v, metadata: { k: r.kind } }).catch(() => null);
+    // a failed upsert stays unsynced, so the next run retries it instead of losing the asset from search
+    const saved = await up(`/upsert/${NS}`, { id: r.asset_key, vector: v, metadata: { k: r.kind } }).then(() => true, () => false);
+    if (!saved) continue;
     await db.from('media_provenance_assets').update({ vector_synced_at: new Date().toISOString() }).eq('asset_key', r.asset_key);
     n++;
   }

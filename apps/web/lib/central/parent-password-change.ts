@@ -21,7 +21,7 @@ export async function changePassword(request: NextRequest): Promise<NextResponse
   if (!origin || origin !== request.nextUrl.origin) return reply(403, { error: 'origin' });
   const { data: { user } } = await (await createClient()).auth.getUser();
   if (!user?.email) return reply(401, { error: 'unauthenticated' });
-  const rl = await consumeRateLimit({ key: user.id, namespace: 'account-password', limit: 6, windowSeconds: 600 }).catch(() => ({ ok: true as const }));
+  const rl = await consumeRateLimit({ key: user.id, namespace: 'account-password', limit: 6, windowSeconds: 600 }).catch(() => ({ ok: false as const })); // fail closed: no limiter, no password attempts
   if (!rl.ok) return reply(429, { error: 'rate_limited' });
   const b = await request.json().catch(() => null) as { current?: unknown; password?: unknown } | null;
   const current = typeof b?.current === 'string' ? b.current : '';

@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './lib.mjs';
 import { findAreas, ownerOf } from './areas.mjs';
+import { pathToFileURL } from 'node:url';
 
 export const GLUE_MAX_LINES = 80;
 // Routing/layout glue + non-code assets. Everything else under apps/* is feature code.
@@ -46,7 +47,7 @@ export function readBaseline(file = BASELINE) {
   return new Set(existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter((l) => l && !l.startsWith('#')) : []);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'apps'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean).filter((f) => existsSync(join(ROOT, f)));
   if (process.argv.includes('--update-baseline')) {
     const old = readBaseline();

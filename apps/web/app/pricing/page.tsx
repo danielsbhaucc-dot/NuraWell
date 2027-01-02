@@ -24,7 +24,7 @@ export default async function PricingPage() {
           </h1>
           <p className="max-w-xl text-on-dark-soft">אלמוג, מנטור אישי לשינוי הרגלים: תוכנית אישית שמתעדכנת, שיעורי וידאו ומעקב יזום.</p>
         </header>
-        <PlansGrid purchaseBase={purchaseUrl()} hasActiveSubscription={hasActiveSubscription} />
+        <PlansGrid purchaseBase={purchaseUrl()} hasActiveSubscription={hasActiveSubscription} signedIn={!!user} />
       </div>
     </main>
   );

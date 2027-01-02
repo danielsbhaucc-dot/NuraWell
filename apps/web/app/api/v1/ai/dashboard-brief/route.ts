@@ -1,3 +1,4 @@
+import { aiRouteGuard } from '@/lib/ai/ai-route-guard';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { enterAiUsage } from '@/lib/ai/usage-meter';
 import { NextResponse } from 'next/server';
@@ -13,6 +14,7 @@ import {
   updateAiContext,
   type AiUserContext,
 } from '../../../../../lib/ai/memory';
+import { findForeignScript } from '@/lib/text/hebrew-guard';
 import { firstNameFromFull } from '@/lib/module-api/auth-signup/lib-onboarding-profile-summary-rows';
 
 /** Node — משתמש ב-admin client (service role) + OpenRouter SDK singleton. */
@@ -51,7 +53,8 @@ export async function GET(request: Request) {
     } | null;
 
     const cache = profile?.ai_context?.dashboard_brief ?? null;
-    if (!forceRefresh && cache && cache.date === today && cache.brief) {
+    // A brief saved before the language check existed may still hold a foreign word: write a new one instead.
+    if (!forceRefresh && cache && cache.date === today && cache.brief && findForeignScript(cache.brief) === null) {
       return NextResponse.json({
         brief: cache.brief as DashboardBrief,
         cached: true,
@@ -59,6 +62,10 @@ export async function GET(request: Request) {
         model: cache.model ?? null,
       } satisfies DashboardBriefResponse);
     }
+
+    // cache miss or forced refresh → an LLM call: rate limit (refresh ≤ 5/day) + spend cap
+    const guarded = await aiRouteGuard(user, 'dashboard_brief', { windows: forceRefresh ? [{ limit: 3, windowSeconds: 60 }, { limit: 5, windowSeconds: 86_400 }] : [{ limit: 10, windowSeconds: 60 }, { limit: 30, windowSeconds: 86_400 }] });
+    if (guarded) return guarded;
 
     const fullName =
       profile?.full_name?.trim() ||

@@ -56,7 +56,7 @@ export function StepProgress({ sections, currentSection, progress, onSectionClic
           key={`seg-${sections[index - 1]}-to-${section}`}
           className="h-[3px] flex-1 min-w-[6px] rounded-full self-center transition-all duration-300"
           style={{
-            background: prevDone ? 'rgba(52,211,153,0.95)' : 'rgba(255,255,255,0.22)',
+            background: prevDone ? 'rgba(52,211,153,0.95)' : 'rgba(246,242,233,0.22)',
           }}
           aria-hidden
         />
@@ -77,13 +77,13 @@ export function StepProgress({ sections, currentSection, progress, onSectionClic
             background: isDone
               ? 'linear-gradient(145deg, #34d399, #059669)'
               : isCurrent
-                ? 'linear-gradient(145deg, #cfd0d6, #6ee7b7)'
-                : 'rgba(255,255,255,0.22)',
+                ? 'linear-gradient(145deg, #d3cec6, #6ee7b7)'
+                : 'rgba(246,242,233,0.22)',
             boxShadow: isCurrent
               ? '0 0 0 3px rgba(207,208,214,0.55), 0 4px 14px rgba(0,0,0,0.18)'
               : isDone
                 ? '0 2px 10px rgba(16,185,129,0.35)'
-                : 'inset 0 1px 0 rgba(255,255,255,0.2)',
+                : 'inset 0 1px 0 rgba(246,242,233,0.2)',
           }}
         >
           {isDone ? (
@@ -93,7 +93,7 @@ export function StepProgress({ sections, currentSection, progress, onSectionClic
           )}
         </motion.div>
         <span
-          className={`text-[9px] sm:text-[10px] font-bold leading-tight text-center px-0.5 ${
+          className={`text-xs sm:text-xs font-bold leading-tight text-center px-0.5 ${
             isCurrent ? 'text-on-dark' : isDone ? 'text-primary-100' : 'text-on-dark/55'
           }`}
         >
@@ -109,7 +109,7 @@ export function StepProgress({ sections, currentSection, progress, onSectionClic
   return (
     <div className="w-full" dir="rtl">
       <div className="flex w-full items-center justify-between gap-0">{nodes}</div>
-      <p className="mt-2.5 text-center text-[10px] sm:text-xs text-on-dark/85 font-medium leading-snug">
+      <p className="mt-2.5 text-center text-xs sm:text-xs text-on-dark/85 font-medium leading-snug">
         {isSectionDone(currentSection, progress, sections) ? (
           <>
             <span className="text-primary-100">שלב זה הושלם</span>

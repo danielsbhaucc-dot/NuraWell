@@ -9,6 +9,7 @@ import { getR2Client, r2ImageBucketName } from '@/lib/storage/r2-almog';
  *
  * Both routes fetch a site_settings row, resolve the R2 object key,
  * check R2 for the actual object, and return { url, has_custom, credit }.
+ * Cached for a minute only: a background changed in Ops has to show up soon. The picture itself is cached by version.
  */
 export async function resolveSiteBackgroundResponse(opts: {
   keyColumn: string;
@@ -58,7 +59,7 @@ export async function resolveSiteBackgroundResponse(opts: {
     {
       headers: {
         'Cache-Control': hasCustom
-          ? 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400'
+          ? 'public, max-age=60, s-maxage=60, stale-while-revalidate=300'
           : 'public, max-age=60, s-maxage=60',
       },
     }

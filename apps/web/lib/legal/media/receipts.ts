@@ -13,24 +13,38 @@ import { loadMediaBlob, storeMediaBlob } from './store';
 import { normalizeReceiptCost } from '@/lib/admin/cost-normalize';
 import {
   FUZZY_THRESHOLD, matchesAnyWord, receiptSearchText, RECEIPT_SEARCH_SOURCES, TOKEN_HEX, queryGrams, pgTrigrams, charGrams,
-  VENDORS, detectVendor, parseInvoiceRef, parseVat, forwarderAllowed, extractGmailConfirmation, isGmailForwardingConfirmation, parseAmount, parsePeriod, parsePlan,
+  VENDORS, detectVendor, parseInvoiceRef, parseVat, forwarderAuthenticated, trustedArcSealers, type ForwarderAuth, extractGmailConfirmation, isGmailForwardingConfirmation, parseAmount, parsePeriod, parsePlan,
 } from './receipts-core';
 
 export function allowedForwarders(): string[] {
   return (process.env.RECEIPTS_ALLOWED_FORWARDERS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 }
 
-type Auth = { dkim: Array<{ domain: string; result: string; aligned: boolean }>; spf: string | null; dmarc: string | null };
+type Auth = { dkim: Array<{ domain: string; result: string; aligned: boolean }>; spf: string | null; dmarc: string | null; arc: ForwarderAuth['arc'] };
 async function authenticateRaw(raw: Buffer, envelopeFrom: string | null, ip: string | null): Promise<Auth> {
   try {
     const { authenticate } = await import('mailauth');
     const r = await authenticate(raw, { sender: envelopeFrom ?? undefined, ip: ip ?? undefined, trustReceived: false, disableArc: false });
     const dkim = (r.dkim?.results ?? []).map((x: { signingDomain?: string; status?: { result?: string; aligned?: string | boolean } }) => ({ domain: String(x.signingDomain ?? ''), result: String(x.status?.result ?? 'none'), aligned: !!x.status?.aligned }));
     const st = (v: unknown) => (v && typeof v === 'object' ? ((v as { status?: { result?: string } }).status?.result ?? null) : null);
-    return { dkim, spf: st(r.spf), dmarc: st(r.dmarc) };
+    // SPF needs the connecting IP; without it the local verdict is meaningless (ARC carries the MX's verdict instead).
+    return { dkim, spf: ip ? st(r.spf) : null, dmarc: st(r.dmarc), arc: arcSummary(raw, r.arc) };
   } catch {
-    return { dkim: [], spf: null, dmarc: null };
+    return { dkim: [], spf: null, dmarc: null, arc: null };
   }
+}
+
+/** Newest verified ARC hop: sealing domain + the SPF verdict and smtp.mailfrom it recorded (read from its own AAR header). */
+function arcSummary(raw: Buffer, arc: unknown): ForwarderAuth['arc'] {
+  const a = arc as { status?: { result?: string }; i?: number | false; signature?: { signingDomain?: string } } | false | undefined;
+  if (!a || a.status?.result !== 'pass' || !a.i) return null;
+  const head = raw.subarray(0, Math.min(raw.length, 256 * 1024)).toString('latin1').split(/\r?\n\r?\n/)[0] ?? '';
+  const unfolded = head.replace(/\r?\n[ \t]+/g, ' ');
+  const re = new RegExp('^arc-authentication-results:\\s*i=' + String(Number(a.i)) + '\\s*;(.*)$', 'im');
+  const aar = re.exec(unfolded)?.[1] ?? '';
+  const spf = /\bspf=([a-z]+)/i.exec(aar)?.[1]?.toLowerCase() ?? null;
+  const mailfrom = /\bsmtp\.mailfrom="?([^\s;"]+)/i.exec(aar)?.[1] ?? null;
+  return { pass: true, sealer: String(a.signature?.signingDomain ?? ''), spf, mailfrom };
 }
 
 export type IngestReceiptInput = { raw: Buffer; source: 'email' | 'upload'; envelopeFrom?: string | null; ip?: string | null; actorId?: string | null; extraFiles?: Array<{ name: string; mime: string; bytes: Buffer }> };
@@ -49,11 +63,13 @@ export async function ingestReceipt(admin: SupabaseClient, input: IngestReceiptI
   const { data: dup } = await admin.from('media_receipts').select('id').eq('eml_sha', emlSha).maybeSingle();
   if (dup) return { ok: true as const, id: (dup as { id: string }).id, duplicate: true };
 
-  const fwdOk = input.source === 'upload' ? true : forwarderAllowed(input.envelopeFrom ?? '', headers, allowedForwarders());
-  const isConfirm = isGmailForwardingConfirmation(from, subject);
-  if (input.source === 'email' && !fwdOk && !isConfirm) return { ok: false as const, error: 'forwarder_not_allowed' };
-
+  // Authenticate first: the SMTP envelope and every header are sender-controlled until SPF/DKIM/ARC say otherwise.
   const auth = await authenticateRaw(input.raw, input.envelopeFrom ?? null, input.ip ?? null);
+  const fwdOk = input.source === 'upload' ? true : forwarderAuthenticated(input.envelopeFrom ?? '', allowedForwarders(), auth, trustedArcSealers());
+  // A Gmail forwarding confirmation only counts when Google really signed it.
+  const isConfirm = isGmailForwardingConfirmation(from, subject)
+    && auth.dkim.some((d) => d.result === 'pass' && /^(?:.+\.)?google\.com$/i.test(d.domain));
+  if (input.source === 'email' && !fwdOk && !isConfirm) return { ok: false as const, error: 'forwarder_not_allowed' };
   const fromDomain = from.split('@')[1]?.toLowerCase() ?? '';
   const vendorDkim = auth.dkim.some((d) => d.result === 'pass' && (fromDomain === d.domain || fromDomain.endsWith(`.${d.domain}`)));
 

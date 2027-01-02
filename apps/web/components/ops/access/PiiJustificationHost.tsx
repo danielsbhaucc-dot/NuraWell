@@ -1,4 +1,5 @@
 'use client';
+import { hebrewError } from '@/lib/client/hebrew-error';
 import { useEffect, useRef, useState } from 'react';
 import { Banner, Button, Dialog, Input } from '@/components/ui';
 import { PII_EVENT, type PiiAsk } from '@/lib/platform/access/pii-fetch';
@@ -43,7 +44,7 @@ export function PiiJustificationHost() {
         body: JSON.stringify({ action: 'grant', subjectId: ask.subjectId, reason, ticketRef: ticket.trim() || undefined }),
       });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { setErr(j.error ?? 'לא הצלחנו לפתוח גישה. נסו שוב.'); return; }
+      if (!r.ok) { setErr(hebrewError(j.error, 'לא הצלחנו לפתוח גישה. נסו שוב.')); return; }
       finish(true);
     } catch { setErr('אין חיבור כרגע. נסו שוב.'); } finally { setBusy(false); }
   };
@@ -56,7 +57,7 @@ export function PiiJustificationHost() {
           הגישה נפתחת ל-30 דקות ולמשתמש הזה בלבד. הסיבה וכל צפייה נרשמות ביומן שאי אפשר למחוק, ונבדקות בבדיקת האבטחה הלילית.
         </p>
         <label className="block space-y-1.5">
-          <span className="text-[11px] font-bold text-primary-700">סיבה</span>
+          <span className="text-xs font-bold text-primary-800">סיבה</span>
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
@@ -65,10 +66,10 @@ export function PiiJustificationHost() {
             placeholder="למשל: פנייה בנושא ייצוא נתונים, בודקים שהקובץ הושלם"
             className="w-full rounded-2xl bg-surface-sunken/80 px-4 py-3 text-base text-ink ring-1 ring-hairline placeholder:text-ink-faint focus:outline-hidden focus:ring-2 focus:ring-primary-500/60"
           />
-          <span className="text-[11px] text-ink-faint">{left > 0 ? `עוד ${left} תווים לפחות` : 'מצוין'}</span>
+          <span className="text-xs text-ink-faint">{left > 0 ? `עוד ${left} תווים לפחות` : 'מצוין'}</span>
         </label>
         <label className="block space-y-1.5">
-          <span className="text-[11px] font-bold text-primary-700">מספר פנייה (לא חובה)</span>
+          <span className="text-xs font-bold text-primary-800">מספר פנייה (לא חובה)</span>
           <Input value={ticket} onChange={(e) => setTicket(e.target.value)} maxLength={40} dir="ltr" placeholder="#1234" />
         </label>
         {err ? <Banner tone="danger" title={err} /> : null}

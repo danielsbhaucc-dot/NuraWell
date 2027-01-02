@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { streamText } from 'ai';
 import { consumeMultiRateLimits, rateLimitResponse } from '../../../../../lib/api/rate-limit';
 import { groqCompatFetch } from '@/lib/ai/groq-compat';
+import { withDefaultAiFeature } from '@/lib/ai/usage-meter';
 
 /** Edge — סטרימינג מהיר וקרוב ל-POP, בלי תלות ב-Node APIs. */
 export const runtime = 'nodejs';
@@ -83,13 +84,13 @@ export async function POST(req: Request): Promise<Response> {
   const openrouter = createAiProvider({ apiKey, fetch: groqCompatFetch, title: 'NuraWell Landing Demo', timeoutMs: null });
 
   try {
-    const result = streamText({
+    const result = withDefaultAiFeature('landing_chat', () => streamText({
       model: openrouter.chat(LANDING_MODEL),
       system: SYSTEM_PROMPT,
       messages: parsed.messages,
       temperature: 0.85,
       maxOutputTokens: 320,
-    });
+    }));
 
     return result.toTextStreamResponse({
       headers: { 'Cache-Control': 'no-store' },

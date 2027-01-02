@@ -6,7 +6,7 @@ import {
   readJourneyFollowUp,
 } from '@/lib/module-api/agent/lib-ai-journey-follow-up-promise';
 import type { AiUserContext } from '@/lib/module-api/agent/lib-ai-memory';
-import { isQuietWindow } from '../time/hebrew-calendar';
+import { isQuietWindow, nextIsraelHour } from '../time/hebrew-calendar';
 import { fetchJourneyCompanionContext } from './journey-companion';
 import { sendJourneyCompanionNudge } from './send-journey-companion-nudge';
 
@@ -60,31 +60,12 @@ function computeDeferUntilIso(now: Date = new Date()): string | null {
     return null;
   }
 
-  /** מחר 09:00 שעון ישראל. אם השעה < 09 — היום, אחרת מחר. */
-  const dateParts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: IL_TZ,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(now);
-
-  const baseDate = hour < NUDGE_HOUR_START ? dateParts : addOneIsraelDay(dateParts);
-  const target = new Date(`${baseDate}T09:00:00+03:00`);
+  /** 09:00 שעון ישראל הבא (היום אם עוד לא הגיע, אחרת מחר) — DST-correct (לא +03:00 קבוע). */
+  const target = nextIsraelHour(now, NUDGE_HOUR_START);
   if (!Number.isFinite(target.getTime())) {
     return new Date(now.getTime() + 6 * 60 * 60 * 1000).toISOString();
   }
   return target.toISOString();
-}
-
-function addOneIsraelDay(dateKey: string): string {
-  const anchor = new Date(`${dateKey}T12:00:00+03:00`);
-  anchor.setUTCDate(anchor.getUTCDate() + 1);
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: IL_TZ,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(anchor);
 }
 
 /**
@@ -188,11 +169,11 @@ export async function sendKickoffNudgeForUser(
   }
 
   /** שם פרטי לצורך push — נחלץ דרך כותרת הnotification עצמו (כבר מחזיק שם). */
-  const inserted = result.inserted as { title?: string } | null;
+  const inserted = result.inserted as { title?: string; id?: string } | null;
   const title = inserted?.title ?? 'אלמוג';
 
   const { afterAlmogInAppNotification } = await import('@/lib/module-api/notifications/lib-notifications-after-almog-insert');
-  afterAlmogInAppNotification(userId, title, result.body);
+  afterAlmogInAppNotification(userId, title, result.body, { notificationId: inserted?.id ?? null });
 
   return { inserted: true };
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { buildStationCoverCredit, type StationCoverCredit } from './stock-image-attribution';
+import { embedStockRights } from './image-rights';
 
 import crypto from 'crypto';
 
@@ -160,6 +161,8 @@ export async function downloadStockImage(
   } else {
     result = await fetchPexelsImage(query);
   }
+  // refuses an image whose licence is not on the approved list
+  result = { ...result, ...(await embedStockRights(result.buffer, result.credit)) };
 
   imageCache.set(cacheKey, { buffer: result.buffer, contentType: result.contentType, credit: result.credit });
 

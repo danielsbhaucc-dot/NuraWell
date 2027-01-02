@@ -17,7 +17,7 @@ export function buildMapStations(stations: StationIn[], steps: StepIn[], complet
       const done = own.filter((st) => completed.has(st.id)).length;
       let state: MapStation['state'] = 'locked';
       if (own.length > 0 && done === own.length) state = 'done';
-      else if (!currentFound) {
+      else if (!currentFound && own.length > 0) { // a station with nothing in it yet cannot be the current one
         state = 'current';
         currentFound = true;
       }

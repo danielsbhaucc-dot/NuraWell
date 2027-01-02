@@ -12,16 +12,16 @@ const toneStyles: Record<
   { okBar: string; okAccent: string; badBar: string; badAccent: string }
 > = {
   quiz: {
-    okBar: 'linear-gradient(135deg, #047857 0%, #10b981 100%)',
-    okAccent: '#f2f2f6',
+    okBar: 'var(--brand-fill)',
+    okAccent: 'var(--color-glass)',
     badBar: 'linear-gradient(135deg, #b45309 0%, #f59e0b 100%)',
-    badAccent: '#f2f2f6',
+    badAccent: 'var(--color-glass)',
   },
   game: {
-    okBar: 'linear-gradient(135deg, #047857 0%, #10b981 100%)',
-    okAccent: '#f2f2f6',
+    okBar: 'var(--brand-fill)',
+    okAccent: 'var(--color-glass)',
     badBar: 'linear-gradient(135deg, #c2410c 0%, #ea580c 100%)',
-    badAccent: '#f2f2f6',
+    badAccent: 'var(--color-glass)',
   },
 };
 
@@ -62,7 +62,7 @@ export function AlmogInstantFeedback({
         />
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-end gap-2">
-            <p className="text-[15px] font-black text-on-dark" style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}>
+            <p className="text-[15px] font-black text-on-dark" style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}>
               אלמוג
             </p>
             {isCorrect ? (

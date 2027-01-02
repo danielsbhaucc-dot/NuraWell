@@ -1,5 +1,20 @@
 import type { MediaAsset } from '@/components/media-manager/types';
-import type { StationCoverCredit } from '@/lib/media/stock-image-attribution';
+import { normalizeStationCoverCredit, type StationCoverCredit } from '@/lib/media/stock-image-attribution';
+
+/** The library keeps a looser credit ({} for an upload, extra fields for a stock picture) than the server accepts. */
+function backgroundBody(asset: MediaAsset): string {
+  const stock = asset.source === 'pixabay' || asset.source === 'pexels' ? asset.source : null;
+  const credit = stock
+    ? normalizeStationCoverCredit({
+        source: stock,
+        photographer: asset.credit?.photographer || asset.credit?.author,
+        page_url: asset.credit?.page_url || undefined,
+        photographer_url: asset.credit?.photographer_url || undefined,
+        provider_url: asset.credit?.provider_url || undefined,
+      })
+    : null;
+  return JSON.stringify({ source_object_key: asset.object_key, credit: credit ?? undefined });
+}
 
 /** העתקת תמונה מספריית מדיה לאווטאר אלמוג */
 export async function applyAlmogAvatarFromAsset(asset: MediaAsset): Promise<Response> {
@@ -61,7 +76,7 @@ export async function applyLoginBackgroundFromAsset(asset: MediaAsset): Promise<
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ source_object_key: asset.object_key, credit: asset.credit }),
+    body: backgroundBody(asset),
   });
 }
 
@@ -70,7 +85,7 @@ export async function applyRegisterBackgroundFromAsset(asset: MediaAsset): Promi
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ source_object_key: asset.object_key, credit: asset.credit }),
+    body: backgroundBody(asset),
   });
 }
 
@@ -79,6 +94,6 @@ export async function applyChatBackgroundFromAsset(asset: MediaAsset): Promise<R
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ source_object_key: asset.object_key, credit: asset.credit }),
+    body: backgroundBody(asset),
   });
 }

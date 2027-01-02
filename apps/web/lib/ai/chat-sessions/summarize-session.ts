@@ -3,6 +3,15 @@ import { MEMORY_EXTRACTION_MODEL_OPENROUTER } from '../rag-config';
 import { formatTranscriptForLlm } from './fetch-transcript';
 import type { ChatTranscriptTurn } from './types';
 
+/** No model answer: the user's own last lines, as said. A "not available" text would be saved as if it were a memory. */
+export function digestFromUserLines(turns: ChatTranscriptTurn[], day: string): string {
+  const lines = turns
+    .filter((t) => t.role === 'user' && t.content.trim().length > 3)
+    .slice(-3)
+    .map((t) => `• [${day}] המשתמש כתב: ${t.content.replace(/\s+/g, ' ').trim().slice(0, 160)}`);
+  return lines.length ? lines.join('\n') : 'שיחה קצרה ללא תוכן משמעותי לסיכום.';
+}
+
 /**
  * סגירת סשן → נקודות מפתח מתוארכות (רזות, לזיכרון). רץ פעם אחת לשיחה, על מודל זול.
  * פורמט: "• [YYYY-MM-DD] נקודה" — 2–6 שורות, עובדות/שינויים/הסכמות בלבד.
@@ -36,5 +45,5 @@ export async function summarizeChatSession(turns: ChatTranscriptTurn[]): Promise
   });
 
   const raw = completion.choices[0]?.message?.content?.trim() ?? '';
-  return raw || 'סיכום השיחה לא זמין כרגע.';
+  return raw || digestFromUserLines(turns, day);
 }

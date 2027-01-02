@@ -1,3 +1,5 @@
+import { fenceUserData } from '@/lib/ai/fence-user-data';
+import { genderFromInstruction } from '@/lib/module-api/notifications/lib-notifications-notify-hebrew-lint';
 import { withAiUser } from '@/lib/ai/usage-meter';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -61,13 +63,17 @@ export async function generateCronOpsNotificationBody(
       : null,
     params.streakDays != null ? `רצף ימים: ${params.streakDays}` : null,
     mood !== 'unknown' ? `אות רגשי אחרון: ${mood}` : null,
-    notes ? `תובנה מהניתוח: ${notes}` : null,
+    notes ? `תובנה מהניתוח:\n${fenceUserData('תובנה מהשיחות', notes)}` : null,
     styleBlock,
   ]
     .filter(Boolean)
     .join('\n');
 
   return withAiUser(params.userId, 'notify:cron-ops', () => completeEmpathyNotifyBody({
+    // name + gender: wrong-name / gender lint, name masking and the QC editor need them
+    recipientFirstName: firstName && firstName !== 'שם' ? firstName : undefined,
+    recipientGender: genderFromInstruction(genderInstruction),
+    userId: params.userId,
     label: `cron_ops_${params.action}`,
     temperature: 0.8,
     presencePenalty: 0.45,

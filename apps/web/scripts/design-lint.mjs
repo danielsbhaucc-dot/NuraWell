@@ -12,11 +12,12 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { findNearWhite, nearWhiteAliases } from './near-white.mjs';
 import { findMintSurfaces } from '../../../scripts/design/mint-surface.mjs';
 import { MINT_ALLOW } from '../../../scripts/design/mint-allow.mjs';
 const MINT_CLASS = /\b(?:bg|from|via|to)-(?:emerald|green|teal|lime|mint|sage)-(?:50|100|200)\b/g;
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASELINE = path.join(ROOT, 'scripts/design-lint-baseline.json');
 const DIRS = ['app', 'components', 'lib'];
 // Token / generated / legal-export files where literal colors are the point.
@@ -26,7 +27,7 @@ const ALLOW = [
   /^lib\/legal\/media\//, // rendered evidence images (print)
   /^lib\/legal\/security-docs\.generated\.ts$/, // generated from docs/security markdown (PR/issue numbers are not UI colors)
   /^lib\/email\//, /email-templates?/i, // email HTML must inline colors
-  /^app\/landing-v2\/landing-html\.ts$/, // frozen canonical landing
+  /^app\/landing-v2\/(landing-html\.ts$|src\/)/, // canonical landing and the sources it is packed from
   /opengraph-image|icon\.tsx|apple-icon|manifest/, // OG/icon renderers need literals
 ];
 const RULES = {

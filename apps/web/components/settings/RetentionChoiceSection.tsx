@@ -58,11 +58,11 @@ export function RetentionChoiceSection({ onToast }: { onToast: (msg: string, kin
   const dirty = state ? draft !== null && (state.is_default || draft !== state.choice) : false;
 
   return (
-    <section className="crystal-surface rounded-2xl p-5 space-y-3" data-testid="retention-choice-section">
-      <h2 className="font-bold text-ink flex items-center gap-2">
+    <section className="crystal-surface rounded-[22px] p-4 space-y-3" data-testid="retention-choice-section">
+      <h3 className="font-display text-base font-black text-ink flex items-center gap-2">
         <Archive className="w-4 h-4 text-secondary-600" />
         המידע שלכם אחרי סיום המנוי
-      </h2>
+      </h3>
       {!state && !loadError ? (
         <div className="flex justify-center py-6" aria-busy="true">
           <Loader2 className="w-5 h-5 animate-spin text-ink-faint" />
@@ -77,7 +77,7 @@ export function RetentionChoiceSection({ onToast }: { onToast: (msg: string, kin
       ) : state ? (
         <>
           {state.is_default ? (
-            <p className="rounded-xl bg-secondary-50 border border-secondary-200 p-3 text-xs text-secondary-900 leading-relaxed" data-testid="retention-default-note">
+            <p className="rounded-xl bg-secondary-500/15 border border-secondary-200 p-3 text-xs text-secondary-900 leading-relaxed" data-testid="retention-default-note">
               החשבון נפתח לפני שהבחירה הזו הייתה קיימת, ולכן חלה כרגע ברירת המחדל: שמירה של 24 חודשים מסיום המנוי ואז מחיקה. אפשר לבחור כאן אחרת.
             </p>
           ) : (
@@ -92,13 +92,13 @@ export function RetentionChoiceSection({ onToast }: { onToast: (msg: string, kin
             onClick={() => void save()}
             disabled={!dirty || saving}
             data-testid="retention-save"
-            className="w-full min-h-[48px] rounded-xl font-bold text-on-dark bg-linear-to-l from-secondary-600 to-secondary-600 disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full min-h-[48px] rounded-xl font-bold text-on-dark bg-(image:--brand-fill) disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
             שמירת הבחירה
           </button>
           {saveError ? <p className="text-sm font-semibold text-coral-600">{saveError}</p> : null}
-          <p className="text-[11px] text-ink-faint">כל שינוי נשמר כתיעוד הסכמה עם תאריך וגרסה.</p>
+          <p className="text-xs text-ink-faint">כל שינוי נשמר כתיעוד הסכמה עם תאריך וגרסה.</p>
         </>
       ) : null}
     </section>

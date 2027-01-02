@@ -67,6 +67,7 @@ export function AlmogFirstLoginDrawer({ profile }: AlmogFirstLoginDrawerProps) {
           style={{ maxHeight: '92vh' }}
         >
           <div className={REGISTER_DRAWER_BODY_CLASS}>
+            <Drawer.Title className="sr-only">אלמוג, המנטור האישי שלך</Drawer.Title>
             <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-primary-200" />
 
             <motion.div
@@ -85,7 +86,7 @@ export function AlmogFirstLoginDrawer({ profile }: AlmogFirstLoginDrawerProps) {
               />
               <div>
                 <p className="text-lg font-black text-primary-900">אלמוג</p>
-                <p className="text-sm text-primary-700">המנטור האישי שלך</p>
+                <p className="text-sm text-primary-800">המנטור האישי שלך</p>
               </div>
             </motion.div>
 

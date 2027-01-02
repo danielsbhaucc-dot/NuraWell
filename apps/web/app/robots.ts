@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { PUBLIC_APP_URL_DEFAULT } from '@/lib/public-app-url';
 import { headers } from 'next/headers';
 import { opsCanonicalHostname, requestHostname } from '@/lib/ops-host';
 
@@ -11,7 +12,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   const baseUrl =
     process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
     process.env.NEXT_PUBLIC_APP_URL?.trim() ||
-    'https://nurawell.co.il';
+    PUBLIC_APP_URL_DEFAULT;
 
   return {
     rules: [

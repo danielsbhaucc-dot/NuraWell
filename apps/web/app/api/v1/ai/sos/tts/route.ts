@@ -1,3 +1,4 @@
+import { aiRouteGuard } from '@/lib/ai/ai-route-guard';
 import { NextResponse } from 'next/server';
 
 import { readJsonBody } from '@/lib/api/json-request';
@@ -18,6 +19,9 @@ export async function POST(request: Request) {
   try {
     const auth = await requireApiSession(request);
     if (!auth.ok) return auth.response;
+    // SOS is never spend-capped; only an abuse rate limit (TTS is cached per text)
+    const guarded = await aiRouteGuard(auth.user, 'sos_tts', { ...{ windows: [{ limit: 20, windowSeconds: 60 }, { limit: 200, windowSeconds: 86_400 }] }, spendCap: false });
+    if (guarded) return guarded;
 
     const raw = await readJsonBody(request);
     if (!raw.ok) return raw.response;

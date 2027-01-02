@@ -45,10 +45,6 @@ export function MiniGame({ items, existingAnswers, onComplete, onResetGame, onTt
       setCurrentIdx(currentIdx + 1);
       setShowResult(false);
     } else {
-      const finalScore = items.reduce(
-        (acc, it) => acc + (answers[it.id] === it.is_true ? 1 : 0),
-        0
-      );
       setIsComplete(true);
     }
   };
@@ -89,7 +85,7 @@ export function MiniGame({ items, existingAnswers, onComplete, onResetGame, onTt
             type="button"
             onClick={() => onComplete(answers, score)}
             className="w-full py-4 rounded-2xl font-bold text-lg text-on-dark flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95"
-            style={{ background: 'linear-gradient(135deg, #047857, #10b981)', boxShadow: '0 6px 20px rgba(16,185,129,0.3)' }}
+            style={{ background: 'var(--brand-fill)', boxShadow: '0 6px 20px rgba(16,185,129,0.3)' }}
           >
             <span>המשך לשלב הבא</span>
             <ArrowLeft className="w-5 h-5" />
@@ -133,7 +129,7 @@ export function MiniGame({ items, existingAnswers, onComplete, onResetGame, onTt
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-3"
           style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)' }}>
           <Gamepad2 className="w-4 h-4 text-accent-600" />
-          <span className="text-sm font-bold text-accent-700">{copy.gameLetsCheck}</span>
+          <span className="text-sm font-bold text-accent-800">{copy.gameLetsCheck}</span>
         </div>
         <p className="text-sm text-accent-900/70 font-medium">{currentIdx + 1} מתוך {items.length} · אני איתך</p>
         <QuestionTtsPlayer
@@ -148,7 +144,7 @@ export function MiniGame({ items, existingAnswers, onComplete, onResetGame, onTt
         {items.map((_, i) => (
           <div key={i} className="w-2.5 h-2.5 rounded-full transition-all"
             style={{
-              background: i < currentIdx ? '#10b981' : i === currentIdx ? '#f59e0b' : '#d1d5db',
+              background: i < currentIdx ? '#10b981' : i === currentIdx ? '#f59e0b' : 'rgba(11,74,92,0.28)',
               transform: i === currentIdx ? 'scale(1.3)' : 'scale(1)',
             }} />
         ))}
@@ -163,7 +159,7 @@ export function MiniGame({ items, existingAnswers, onComplete, onResetGame, onTt
           className="rounded-2xl overflow-hidden"
           style={{ border: '1px solid rgba(0,0,0,0.06)', boxShadow: '0 4px 20px rgba(0,0,0,0.06)' }}
         >
-          <div className="px-6 py-5 text-center" style={{ background: 'linear-gradient(145deg, #047857, #059669, #10b981)' }}>
+          <div className="px-6 py-5 text-center" style={{ background: 'var(--brand-band)' }}>
             <p className="text-lg font-bold leading-relaxed text-on-dark">
               &ldquo;{item.statement}&rdquo;
             </p>
@@ -208,7 +204,7 @@ export function MiniGame({ items, existingAnswers, onComplete, onResetGame, onTt
           animate={{ opacity: 1, y: 0 }}
           onClick={handleNext}
           className="w-full py-4 rounded-2xl font-bold text-lg text-on-dark flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95"
-          style={{ background: 'linear-gradient(135deg, #047857, #10b981)', boxShadow: '0 6px 20px rgba(16,185,129,0.3)' }}>
+          style={{ background: 'var(--brand-fill)', boxShadow: '0 6px 20px rgba(16,185,129,0.3)' }}>
           <span>{currentIdx < items.length - 1 ? 'הבא' : 'סיום המשחק'}</span>
           <ArrowLeft className="w-5 h-5" />
         </motion.button>

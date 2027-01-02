@@ -1,4 +1,5 @@
 # @platform/auth (auth)
 Product-agnostic auth helpers: session lookup through an injected adapter, product membership, admin gating. Fails closed. No env reads.
 Install: node scripts/modules/install.mjs auth --target <repo>
+src/connection.ts holds types only: AuthConnection (who checks passwords and keeps sessions) and AuthConnectionText (client-safe words and links).
 Read README.he.md for the full page. Do not add env reads or app imports.

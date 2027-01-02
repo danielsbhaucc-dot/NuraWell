@@ -40,7 +40,7 @@ export function readCookieFrom(request: Request, name: string): string | null {
 }
 
 async function log(db: SupabaseClient, userId: string, event: string, detail: Record<string, unknown>) {
-  await db.from('admin_audit_log').insert({ actor_id: userId, method: 'SECURITY', path: event, detail }).then(() => undefined, () => undefined);
+  await db.from('admin_audit_log').insert({ actor_id: userId, method: 'SECURITY', path: event, detail }).then(({ error }) => { if (error) console.error('[security-audit]', error.message); }, (e: unknown) => console.error('[security-audit]', e instanceof Error ? e.message : e));
 }
 
 /* ── cross-device request (QR → phone) ──
@@ -66,7 +66,7 @@ export function matchChoices(code: string): string[] {
   return out;
 }
 async function securityEvent(db: SupabaseClient, kind: string, detail: Record<string, unknown>) {
-  await db.from('ops_security_events').insert({ kind, detail }).then(() => undefined, () => undefined);
+  await db.from('ops_security_events').insert({ kind, detail }).then(({ error }) => { if (error) console.error('[security-audit]', error.message); }, (e: unknown) => console.error('[security-audit]', e instanceof Error ? e.message : e));
 }
 
 export async function createRequest(db: SupabaseClient, p: { kind?: RequestKind; userId: string | null; purpose: string; deviceId: string | null; label: string; city?: string | null; ipHash?: string | null; sessionHash?: string | null }) {

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { timingSafeEqualStr } from '@/lib/api/timing-safe-equal';
-import { CLIENT_ID, ISSUER, PARENT, REDIRECT_URI, SIGNIN_COOKIE, TX_COOKIE, tokenRequest, unpackSigninTx, unpackTx, verifyAccessToken, type Claims } from '@/lib/central/parent-connect';
+import { appOriginForRequest, ISSUER, PARENT, redirectUriFor, SIGNIN_COOKIE, TX_COOKIE, tokenRequest, unpackSigninTx, unpackTx, verifyAccessToken, type Claims } from '@/lib/central/parent-connect';
 import { boundNonceOk, packParentSession, PARENT_SESSION_COOKIE, PARENT_SESSION_COOKIE_MAX_AGE, PARENT_SESSION_TTL_SECONDS } from '@/lib/central/parent-session';
 import { missingRelation, recordParentSessionGrant } from '@/lib/central/parent-data-plane';
 import { licenseReasonFor } from '@/lib/central/license-gate';
@@ -38,15 +38,22 @@ const readRedirect = (request: NextRequest): { tx: Tx; code: string } | { why: s
   return codeOk(code) ? { tx, code } : { why: 'code' };
 };
 
-/** Server config for the exchange, or null when incomplete. */
-const readConfig = (): { central: string; secret: string } | null => {
+type Config = { central: string; secret: string; redirectUri: string };
+
+/**
+ * Server config for the exchange, or null when incomplete. redirect_uri is this host's registered callback: the
+ * request host is only matched against the allowlist, and an unlisted host never reaches the token endpoint.
+ */
+const readConfig = (request: NextRequest): Config | null => {
   const secret = process.env.PLATFORM_ID_CLIENT_SECRET ?? '';
+  const appOrigin = appOriginForRequest(request.url);
   // Contract host is the parent origin. The hub service-role key is not an identity credential.
-  return secret.length >= 32 ? { central: PARENT, secret } : null;
+  return secret.length >= 32 && appOrigin ? { central: PARENT, secret, redirectUri: redirectUriFor(appOrigin) } : null;
 };
 
-const fetchAccessToken = async (central: string, secret: string, tx: Tx, code: string): Promise<string | null> => {
-  const token = tokenRequest(central, { code, verifier: tx.verifier, secret });
+const fetchAccessToken = async (config: Config, tx: Tx, code: string): Promise<string | null> => {
+  const { central, secret, redirectUri } = config;
+  const token = tokenRequest(central, { code, verifier: tx.verifier, secret, redirectUri });
   const res = await fetch(token.url, {
     method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(8000),
     body: JSON.stringify(token.body),
@@ -62,10 +69,10 @@ const fetchJwks = async (central: string): Promise<{ keys: JsonWebKey[] } | null
 };
 
 /** Exchange the code and verify the access token. Returns the claims or a failure reason. */
-const exchange = async (central: string, secret: string, tx: Tx, code: string): Promise<Claims | string> => {
-  const token = await fetchAccessToken(central, secret, tx, code);
+const exchange = async (config: Config, tx: Tx, code: string): Promise<Claims | string> => {
+  const token = await fetchAccessToken(config, tx, code);
   if (!token) return 'token';
-  const jwks = await fetchJwks(central);
+  const jwks = await fetchJwks(config.central);
   if (!jwks) return 'jwks';
   const claims = await verifyAccessToken(token, jwks);
   return claims?.iss === ISSUER ? claims : 'token_invalid';
@@ -81,12 +88,12 @@ const saveLicense = async (userId: string, claims: Claims): Promise<boolean> => 
 };
 
 /** Exchange, verify and save for the signed-in user. Returns null on success, else a failure reason. */
-const connect = async (config: { central: string; secret: string }, tx: Tx, code: string): Promise<string | null> => {
+const connect = async (config: Config, tx: Tx, code: string): Promise<string | null> => {
   try {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return 'signed_out';
-    const result = await exchange(config.central, config.secret, tx, code);
+    const result = await exchange(config, tx, code);
     if (typeof result === 'string') return result;
     return (await saveLicense(user.id, result)) ? null : 'save';
   } catch { return 'error'; }
@@ -119,10 +126,10 @@ const readSigninRedirect = (request: NextRequest): { tx: SigninTx; code: string 
 };
 
 /** Exchange + verify, then require the nonce we bound to this browser. */
-const signinClaims = async (tx: SigninTx, code: string): Promise<Claims | string> => {
-  const config = readConfig();
+const signinClaims = async (request: NextRequest, tx: SigninTx, code: string): Promise<Claims | string> => {
+  const config = readConfig(request);
   if (!config) return 'config';
-  const claims = await exchange(config.central, config.secret, tx, code);
+  const claims = await exchange(config, tx, code);
   if (typeof claims === 'string') return claims;
   return boundNonceOk(claims.nonce, tx.nonce) ? claims : 'nonce';
 };
@@ -143,7 +150,7 @@ const signIn = async (request: NextRequest): Promise<SigninOutcome> => {
   if ('why' in redirect) return redirect.why;
   const mode = await signinMode();
   if (mode === 'off') return 'off';
-  const claims = await signinClaims(redirect.tx, redirect.code);
+  const claims = await signinClaims(request, redirect.tx, redirect.code);
   if (typeof claims === 'string') return claims;
   const match = matchUser(await listUsers(), claims, mode);
   if ('refuse' in match) return match.refuse === 'no_account' && redirect.tx.intent === 'signup' ? provisionOutcome(claims, redirect.tx.nonce) : match.refuse;
@@ -197,7 +204,7 @@ export async function GET(request: NextRequest) {
   const fail = (why: string) => { console.warn('[platform-connect]', { why }); return finish(request, '/license-required'); };
   const redirect = readRedirect(request);
   if ('why' in redirect) return fail(redirect.why);
-  const config = readConfig();
+  const config = readConfig(request);
   if (!config) return fail('config');
   const why = await connect(config, redirect.tx, redirect.code);
   if (why) return fail(why);

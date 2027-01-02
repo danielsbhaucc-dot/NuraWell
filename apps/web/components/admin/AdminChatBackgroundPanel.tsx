@@ -1,142 +1,27 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { ImageIcon, Loader2, Trash2, CheckCircle2, AlertTriangle } from 'lucide-react';
-import { useMediaManager } from '@/lib/module-api/site-content/components-media-manager-MediaManagerProvider';
+import { BackgroundPanel } from '@/components/admin/BackgroundStage';
 import { applyChatBackgroundFromAsset } from '@/lib/module-api/site-content/lib-media-manager-apply-asset';
-import type { MediaAsset } from '@/lib/module-api/site-content/components-media-manager-types';
-import { GlassConfirmDialog } from '@/lib/module-api/site-content/components-media-manager-GlassConfirmDialog';
+
+const PICTURE = 'absolute inset-0 h-full w-full object-cover';
+
+/** The top of the chat list in small, under the same dark layer it lays over the picture. */
+function ChatMini({ url }: { url: string | null }) {
+  return (
+    <div role="img" aria-label="כך נראה ראש רשימת השיחות עכשיו" className="ops-stage-frame site-mini chat-mini aspect-video">
+      {url ? <><img src={url} alt="" className={PICTURE} /><div aria-hidden className="chat-mini-shade" /></> : null}
+      <div aria-hidden className="chat-mini-hello"><span>א</span><p>שלום</p></div>
+    </div>
+  );
+}
 
 export function AdminChatBackgroundPanel() {
-  const { open } = useMediaManager();
-  const [coverUrl, setCoverUrl] = useState<string | null>(null);
-  const [applyBusy, setApplyBusy] = useState(false);
-  const [removeBusy, setRemoveBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const [confirmRemove, setConfirmRemove] = useState(false);
-
-  const loadCurrent = useCallback(async () => {
-    try {
-      const res = await fetch('/api/v1/admin/chat-background', { credentials: 'include' });
-      const data = (await res.json()) as { cover_url?: string | null };
-      setCoverUrl(data.cover_url ?? null);
-    } catch {
-      setCoverUrl(null);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadCurrent();
-  }, [loadCurrent]);
-
-  const applyAsset = async (asset: MediaAsset) => {
-    if (!asset.object_key || applyBusy) return;
-    setApplyBusy(true);
-    setError(null);
-    setSuccess(null);
-    try {
-      const res = await applyChatBackgroundFromAsset(asset);
-      const data = (await res.json()) as { ok?: boolean; cover_url?: string; error?: string };
-      if (!res.ok || !data.ok) {
-        setError(data.error || 'שמירה נכשלה');
-        return;
-      }
-      setCoverUrl(data.cover_url ?? asset.url ?? null);
-      setSuccess('רקע הצ׳אט עודכן.');
-    } catch {
-      setError('שגיאת רשת');
-    } finally {
-      setApplyBusy(false);
-    }
-  };
-
-  const remove = async () => {
-    setRemoveBusy(true);
-    try {
-      const res = await fetch('/api/v1/admin/chat-background', { method: 'DELETE', credentials: 'include' });
-      if (!res.ok) {
-        setError('הסרה נכשלה');
-        return;
-      }
-      setCoverUrl(null);
-      setSuccess('רקע הצ׳אט הוסר.');
-    } catch {
-      setError('שגיאת רשת');
-    } finally {
-      setRemoveBusy(false);
-      setConfirmRemove(false);
-    }
-  };
-
   return (
-    <section className="rounded-3xl border border-gc/50 bg-background-card/45 p-4 backdrop-blur-xl sm:p-5" dir="rtl">
-      <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-primary-500 to-secondary-600 text-gc shadow-md shadow-primary-600/25">
-          <ImageIcon className="h-5 w-5" aria-hidden />
-        </span>
-        <div>
-          <h2 className="font-display text-lg font-black text-ink">רקע ה-HERO בצ׳אט אלמוג</h2>
-          <p className="text-sm text-ink-soft">תמונת הרקע בראש רשימת השיחות (inbox).</p>
-        </div>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <div className="h-20 w-32 overflow-hidden rounded-xl border border-gc/60 bg-background-card/25">
-          {coverUrl ? (
-            <img src={coverUrl} alt="" aria-hidden className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full items-center justify-center">
-              <ImageIcon className="h-6 w-6 text-ink-faint" />
-            </div>
-          )}
-        </div>
-        <button
-          type="button"
-          disabled={applyBusy}
-          onClick={() =>
-            open({
-              kind: 'image',
-              mode: 'pick',
-              title: 'רקע צ׳אט אלמוג',
-              onSelect: (a) => void applyAsset(a),
-            })
-          }
-          className="rounded-xl bg-primary-800/85 px-4 py-2 text-sm font-bold text-gc disabled:opacity-50"
-        >
-          {applyBusy ? <Loader2 className="inline h-4 w-4 animate-spin" /> : null} העלאת תמונה
-        </button>
-        {coverUrl ? (
-          <button
-            type="button"
-            onClick={() => setConfirmRemove(true)}
-            className="rounded-xl border border-coral-300/60 bg-coral-500/10 px-3 py-2 text-sm font-bold text-coral-900"
-          >
-            הסר
-          </button>
-        ) : null}
-      </div>
-
-      {error ? (
-        <p className="mt-3 flex items-center gap-2 text-sm text-coral-800">
-          <AlertTriangle className="h-4 w-4" /> {error}
-        </p>
-      ) : null}
-      {success ? (
-        <p className="mt-3 flex items-center gap-2 text-sm text-primary-800">
-          <CheckCircle2 className="h-4 w-4" /> {success}
-        </p>
-      ) : null}
-
-      <GlassConfirmDialog
-        open={confirmRemove}
-        title="הסרת רקע"
-        message="להסיר את רקע ה-HERO בצ׳אט?"
-        danger
-        busy={removeBusy}
-        onCancel={() => setConfirmRemove(false)}
-        onConfirm={() => void remove()}
-      />
-    </section>
+    <BackgroundPanel
+      api="/api/v1/admin/chat-background" apply={applyChatBackgroundFromAsset} title="רקע הצ׳אט עם אלמוג"
+      original="הרקע הירוק הרגיל" originalDone="חזרנו לרקע הירוק."
+      preview={(url) => <ChatMini url={url} />}
+      thumb={(url) => <div className="chat-mini absolute inset-0">{url ? <img src={url} alt="" className={PICTURE} /> : null}</div>}
+    />
   );
 }

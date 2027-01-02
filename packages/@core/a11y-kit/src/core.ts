@@ -17,6 +17,13 @@ export const FEATURES = [
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 
+/**
+ * Feature ids with no implementation in the web widget yet. A theme may still list them (older configs keep
+ * validating), but they are never shown, so the menu offers nothing that does nothing.
+ */
+export const RESERVED_FEATURES: readonly Feature[] = ['zoomLevel', 'readingMode', 'screenReaderHints'];
+const isReserved = (f: Feature) => RESERVED_FEATURES.includes(f);
+
 /** רצפת חובה (ת"י 5568 / WCAG AA): תמיד פעילה, הקונסולה לא יכולה לכבות. תואם fail-open של gating. */
 export const LEGAL_FLOOR: readonly Feature[] = ['keyboardNav', 'highlightFocus', 'fontSize', 'contrast', 'stopAnimations', 'statement'];
 
@@ -69,7 +76,7 @@ export const DEFAULT_THEME: Omit<A11yTheme, 'id'> = {
   panel: { side: 'end', maxWidth: 380, maxZoom: 1.25 },
   fab: { size: 56, gap: 16 },
   glass: false,
-  features: [...FEATURES],
+  features: FEATURES.filter((f) => !isReserved(f)),
 };
 
 /* ---------- contrast (WCAG 2.x) ---------- */
@@ -290,5 +297,5 @@ export const panelZoom = (t: Readonly<A11yTheme>, fontScale: number) => Math.min
 /** רשימת הכלים שבפועל מוצגים: features של הערכה ∩ מה שה-gating מאפשר, ורצפת החובה תמיד. */
 export function effectiveFeatures(t: Readonly<A11yTheme>, gate?: (f: Feature) => boolean): Feature[] {
   const allowed = (f: Feature) => { try { return gate ? gate(f) !== false : true; } catch { return true; } }; // fail-open
-  return withFloor(t.features.filter(allowed));
+  return withFloor(t.features.filter((f) => !isReserved(f) && allowed(f)));
 }

@@ -1,6 +1,6 @@
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { decryptJson } from '@/lib/crypto/pii';
-import { evaluateNotifyGate } from '@/lib/notifications/notify-recipients';
+import { gateAlmogUserFacingTouch, withTouchBudgetScope } from '@/lib/notifications/almog-touch-send-gate';
 import { insertNotification } from '@/lib/notifications/deliver';
 import { NextResponse } from 'next/server';
 
@@ -168,6 +168,10 @@ async function userRecentlyActive(
 }
 
 export async function handlePost(request: Request) {
+  return withTouchBudgetScope(() => handlePostUnscoped(request));
+}
+
+async function handlePostUnscoped(request: Request) {
   const denied = await authorizeCronRequest(request);
   if (denied) return denied;
 
@@ -222,7 +226,10 @@ export async function handlePost(request: Request) {
     });
   }
 
-  const notifyGate = await evaluateNotifyGate(admin, payload.userId);
+  // the shared user-facing gate: recipient + prefs + fade, and one unit of the "3 touches a day" budget
+  // (given back by the scope below when nothing is inserted). Quiet hours stay off: the pre-lapse touch is
+  // timed to the user's own risk window (owner decision, notify-recipients.ts).
+  const notifyGate = await gateAlmogUserFacingTouch(admin, payload.userId, { now });
   if (!notifyGate.ok) {
     return NextResponse.json({ ok: true, sent: false, blocked: notifyGate.reason, user_id: payload.userId });
   }
@@ -231,9 +238,10 @@ export async function handlePost(request: Request) {
     fullName: profile.full_name,
     window: payload.window,
     leadMin: payload.leadMin,
+    fluidRestriction: isRecord(profile.ai_context) && profile.ai_context.safety_fluid_restriction === true,
   });
 
-  const { data: inserted, error: insertError } = await insertNotification(admin, {
+  const { data: inserted, error: insertError, deduped } = await insertNotification(admin, {
       user_id: payload.userId,
       type: 'ai_message',
       title: touch.title,
@@ -258,13 +266,23 @@ export async function handlePost(request: Request) {
           lead_min: payload.leadMin,
         },
       },
-    }, { select: 'id', single: 'maybeSingle' });
+    }, {
+      select: 'id',
+      single: 'maybeSingle',
+      /** one pre-lapse touch per risk window: QStash retries / a second scan of the same window collapse */
+      idempotencyKey: `guardian:${payload.windowStartIso}`,
+    });
 
+  if (deduped) {
+    return NextResponse.json({ ok: true, sent: false, blocked: 'already_sent', user_id: payload.userId });
+  }
   if (insertError) {
     return NextResponse.json({ ok: false, error: insertError.message }, { status: 500 });
   }
 
-  afterAlmogInAppNotification(payload.userId, touch.title, touch.body);
+  afterAlmogInAppNotification(payload.userId, touch.title, touch.body, {
+    notificationId: (inserted as { id?: string } | null)?.id ?? null,
+  });
 
   return NextResponse.json({
     ok: true,
@@ -274,9 +292,9 @@ export async function handlePost(request: Request) {
   });
 }
 
-export async function handleGet() {
-  return NextResponse.json(
-    { error: 'Method Not Allowed — POST only' },
-    { status: 405, headers: { Allow: 'POST' } }
-  );
+export async function handleGet(request: Request) {
+  /** GET runs the same job behind the same cron auth (handlePost → authorizeCronRequest): some
+   *  Upstash schedules are plain URL calls (GET), and a 405 here meant the job silently never ran.
+   *  An unauthenticated prefetch/monitor GET is still rejected by the auth check. */
+  return handlePost(request);
 }

@@ -15,6 +15,6 @@ export async function POST(request: Request) {
   if (!rl.ok) return rateLimitResponse(rl, 'אפשר לשלוח התראת בדיקה אחת כל 10 דקות.');
   const d = await alertOwnerSecurity(g.db, null, '🧪 התראת בדיקה ממסך היומנים.\nאם קיבלת את זה גם בטלגרם וגם במייל, ההתראות עובדות. אין צורך לעשות כלום.', 'התראת בדיקה: אבטחה', { emailLink: { href: investigateLink({}), label: 'פתח את מסך היומנים' }, purpose: 'security_test_alert' }).catch(() => null);
   if (!d) return fail(500, 'השליחה נכשלה');
-  await g.db.from('admin_audit_log').insert({ actor_id: g.actor.userId, method: 'SECURITY', path: 'ir.test_alert', detail: { telegram: d.telegram, email: d.email, session: g.actor.sessionId, ip_hash: g.actor.ipHash } }).then(() => undefined, () => undefined);
+  await g.db.from('admin_audit_log').insert({ actor_id: g.actor.userId, method: 'SECURITY', path: 'ir.test_alert', detail: { telegram: d.telegram, email: d.email, session: g.actor.sessionId, ip_hash: g.actor.ipHash } }).then(({ error }) => { if (error) console.error('[security-audit]', error.message); }, (e: unknown) => console.error('[security-audit]', e instanceof Error ? e.message : e));
   return NextResponse.json({ ok: d.telegram > 0 && d.email > 0, telegram: d.telegram, email: d.email }, { headers: NO_STORE });
 }

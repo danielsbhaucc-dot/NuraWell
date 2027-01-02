@@ -45,7 +45,7 @@ export function VideoPlayer({ provider, externalId, externalUrl, title }: VideoP
   if (!embedUrl) {
     return (
       <div className="video-container flex items-center justify-center"
-        style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
+        style={{ background: 'rgba(246,242,233,0.04)', border: '1px solid rgba(246,242,233,0.08)' }}>
         <div className="text-center">
           <AlertCircle className="w-10 h-10 text-ink-faint mx-auto mb-2" />
           <p className="text-ink-faint text-sm">הווידאו אינו זמין</p>
@@ -57,7 +57,7 @@ export function VideoPlayer({ provider, externalId, externalUrl, title }: VideoP
   if (hasError) {
     return (
       <div className="video-container flex items-center justify-center"
-        style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(239,68,68,0.2)' }}>
+        style={{ background: 'rgba(246,242,233,0.04)', border: '1px solid rgba(239,68,68,0.2)' }}>
         <div className="text-center">
           <AlertCircle className="w-10 h-10 text-coral-400 mx-auto mb-2" />
           <p className="text-ink-faint text-sm">שגיאה בטעינת הווידאו</p>

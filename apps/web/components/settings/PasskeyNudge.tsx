@@ -25,7 +25,7 @@ export function FaceKeyArt() {
             <stop offset="1" stopColor="#10B981" />
           </linearGradient>
           <linearGradient id="pkGold" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#cfd0d6" />
+            <stop offset="0" stopColor="#d3cec6" />
             <stop offset="1" stopColor="#C8973A" />
           </linearGradient>
           <clipPath id="pkClip"><rect x="30" y="26" width="88" height="88" rx="26" /></clipPath>
@@ -40,9 +40,9 @@ export function FaceKeyArt() {
         {/* face = key bow */}
         <g className="pk-face">
           <circle cx="74" cy="70" r="27" fill="rgba(16,185,129,0.12)" stroke="url(#pkFace)" strokeWidth="3.5" />
-          <circle cx="64.5" cy="65" r="3.2" fill="#cfd0d6" />
-          <circle cx="83.5" cy="65" r="3.2" fill="#cfd0d6" />
-          <path d="M63 77 q11 10 22 0" fill="none" stroke="#cfd0d6" strokeWidth="3.2" strokeLinecap="round" />
+          <circle cx="64.5" cy="65" r="3.2" fill="#d3cec6" />
+          <circle cx="83.5" cy="65" r="3.2" fill="#d3cec6" />
+          <path d="M63 77 q11 10 22 0" fill="none" stroke="#d3cec6" strokeWidth="3.2" strokeLinecap="round" />
         </g>
         {/* key shaft + teeth (gold), hanging from the face */}
         <g className="pk-key" stroke="#D9AE57" strokeWidth="4" strokeLinecap="round" fill="none">
@@ -53,8 +53,8 @@ export function FaceKeyArt() {
         <g clipPath="url(#pkClip)">
           <rect className="pk-scan" x="30" y="26" width="88" height="3" rx="1.5" fill="#5EEAD4" opacity="0.85" />
         </g>
-        <circle className="pk-spark" cx="120" cy="22" r="3" fill="#cfd0d6" />
-        <circle className="pk-spark pk-spark2" cx="24" cy="120" r="2.2" fill="#cfd0d6" />
+        <circle className="pk-spark" cx="120" cy="22" r="3" fill="#d3cec6" />
+        <circle className="pk-spark pk-spark2" cx="24" cy="120" r="2.2" fill="#d3cec6" />
       </svg>
       <style>{`
         .pk-halo{background:radial-gradient(circle at 50% 45%,rgba(45,212,191,.35),rgba(16,185,129,.08) 55%,transparent 70%);animation:pkPulse 3.2s ease-in-out infinite}
@@ -93,7 +93,7 @@ export function PasskeyNudgeSheet({ open, apple, busy, onEnable, onLater }: { op
         <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 h-48 w-72 -translate-x-1/2 rounded-full bg-secondary-400/20 blur-3xl" />
         <div aria-hidden className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-on-dark/25 sm:hidden" />
         <FaceKeyArt />
-        <h2 id="pk-nudge-h" className="mt-3 text-[22px] font-black leading-tight text-on-dark" style={{ fontFamily: 'Rubik, Heebo, sans-serif' }}>
+        <h2 id="pk-nudge-h" className="mt-3 text-[22px] font-black leading-tight text-on-dark" style={{ fontFamily: 'var(--font-rubik), var(--font-heebo), sans-serif' }}>
           {g({ m: 'רוצה', f: 'רוצה', n: 'רוצים' })} להיכנס בפעם הבאה עם <span className="whitespace-nowrap"><span className="text-[#F3CF7A]">{apple ? <bdi>Face ID</bdi> : method}</span>?</span>
         </h2>
         <p className="mx-auto mt-2 max-w-[300px] text-[15px] leading-relaxed text-primary-50/80">מהיר ובטוח יותר מסיסמה. מבט אחד או נגיעה אחת, ואת הסיסמה אין צורך להקליד.</p>
@@ -102,14 +102,14 @@ export function PasskeyNudgeSheet({ open, apple, busy, onEnable, onLater }: { op
           <span className="inline-flex items-center gap-1 rounded-full bg-glass/[.07] px-3 py-1.5 ring-1 ring-on-dark/10"><ShieldCheck className="h-3.5 w-3.5 text-[#F3CF7A]" aria-hidden />נשאר רק במכשיר</span>
         </div>
         <div aria-hidden className="mx-auto my-5 h-px w-2/3 bg-[linear-gradient(90deg,transparent,rgba(243,207,122,.55),transparent)]" />
-        <button type="button" onClick={onEnable} disabled={busy} className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(180deg,#14B8A6,#0F8F7E)] text-[17px] font-black text-on-dark shadow-[0_10px_28px_rgba(20,184,166,.35),inset_0_1px_0_rgba(255,255,255,.25)] ring-1 ring-[#F3CF7A]/40 transition active:scale-[.98] disabled:opacity-60">
+        <button type="button" onClick={onEnable} disabled={busy} className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(180deg,#14B8A6,#0F8F7E)] text-[17px] font-black text-on-dark shadow-[0_10px_28px_rgba(20,184,166,.35),inset_0_1px_0_rgba(246,242,233,.25)] ring-1 ring-[#F3CF7A]/40 transition active:scale-[.98] disabled:opacity-60">
           {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : null}
           להפעיל
         </button>
         <button type="button" onClick={onLater} disabled={busy} className="mt-2 min-h-[46px] w-full rounded-2xl text-[15px] font-bold text-primary-100/75 transition hover:text-on-dark">
           אולי אחר כך
         </button>
-        <p className="mt-1 text-[11.5px] text-primary-100/45">אפשר לשנות בכל רגע בהגדרות, תחת כניסה ואבטחה</p>
+        <p className="mt-1 text-xs text-primary-100/45">אפשר לשנות בכל רגע בהגדרות, תחת כניסה ואבטחה</p>
       </div>
     </AnimatedDialog>
   );

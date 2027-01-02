@@ -70,7 +70,7 @@ export function ProfileSettingsDrawer({ open, onOpenChange }: Props) {
           data-nura-overlay="1"
           className="fixed inset-x-0 bottom-0 z-61 mx-auto flex w-full max-w-md max-h-[85vh] flex-col rounded-t-3xl outline-hidden"
           style={{
-            background: 'linear-gradient(180deg, rgba(242,242,246,0.97) 0%, rgba(242,242,246,0.95) 100%)',
+            background: 'linear-gradient(180deg, rgba(246,242,233,0.97) 0%, rgba(246,242,233,0.95) 100%)',
             boxShadow: '0 -20px 60px rgba(4,120,87,0.15)',
           }}
         >
@@ -105,18 +105,18 @@ export function ProfileSettingsDrawer({ open, onOpenChange }: Props) {
                   <span className="block text-sm font-bold text-ink-800">{item.label}</span>
                   <span className="block text-xs text-ink-500 mt-0.5">{item.description}</span>
                 </span>
-                <ChevronLeft className="h-4 w-4 text-ink-400 shrink-0" />
+                <ChevronLeft className="h-4 w-4 text-ink-500 shrink-0" />
               </Link>
             ))}
 
             <div className="mt-4 rounded-2xl border border-accent-100 bg-accent-50/80 px-4 py-3 flex gap-2">
-              <Shield className="h-5 w-5 text-accent-700 shrink-0 mt-0.5" />
+              <Shield className="h-5 w-5 text-accent-800 shrink-0 mt-0.5" />
               <p className="text-xs text-accent-900 leading-relaxed">
                 כל ההגדרות נשמרות לחשבון שלך. אלמוג משתמש בהן כדי להתאים את הליווי — בלי לשתף אותן עם אחרים.
               </p>
             </div>
 
-            <div className="flex items-center justify-center gap-1.5 pt-2 text-xs text-primary-700/80">
+            <div className="flex items-center justify-center gap-1.5 pt-2 text-xs text-primary-800/80">
               <Heart className="h-3.5 w-3.5" />
               <Bell className="h-3.5 w-3.5" />
               <span>ניהול מלא של החוויה האישית שלך</span>

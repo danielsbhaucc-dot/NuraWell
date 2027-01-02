@@ -200,6 +200,21 @@ export function formatUserMemoryDossierPromptBlock(
   const resistance = asString(dossier.psychology.resistance);
   if (resistance) candidates.push({ section: 'התנגדות', text: resistance, priority: 0.65 });
 
+  const worries = (dossier.psychology as { recurring_worries?: unknown }).recurring_worries;
+  if (Array.isArray(worries)) {
+    for (const w of worries.slice(0, 3) as Array<{ topic?: unknown; days?: unknown }>) {
+      const days = Array.isArray(w.days) ? (w.days as string[]) : [];
+      if (typeof w.topic !== 'string' || days.length < 2) continue;
+      const last = [...days].sort().at(-1);
+      candidates.push({
+        section: 'דאגה שחוזרת',
+        text: `${w.topic.slice(0, 120)} (עלתה ב-${days.length} ימים שונים, לאחרונה ${last}). אם עולה שוב: להחזיק את הפחד, לא לענות שוב את אותן עובדות`,
+        priority: 0.82,
+        createdAt: last ? `${last}T12:00:00.000Z` : undefined,
+      });
+    }
+  }
+
   const toneWorks = asString(dossier.coaching_profile.tone_works);
   if (toneWorks) candidates.push({ section: 'טון שעובד', text: toneWorks, priority: 0.5 });
   const toneFails = asString((dossier.coaching_profile as Record<string, unknown>).tone_fails);

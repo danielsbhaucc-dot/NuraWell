@@ -14,7 +14,7 @@ const createGuideSchema = z.object({
   is_published: z.boolean().optional(),
   is_premium: z.boolean().optional(),
   visibility: z.enum(['hidden', 'discoverable']).optional(),
-  unlock_at: z.string().datetime().nullable().optional(),
+  unlock_at: z.string().datetime({ offset: true }).nullable().optional(),
   sort_order: z.number().int().optional(),
 });
 

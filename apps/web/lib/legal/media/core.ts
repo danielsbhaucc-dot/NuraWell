@@ -236,6 +236,8 @@ export function searchText(a: { title?: string | null; path?: string | null; ai_
 /** Maps a storage object key to the page(s) where it is used. */
 export function usageForObjectKey(key: string | null | undefined): string[] {
   const k = key ?? '';
+  const kept = /^site\/(login|register|chat)-background-previous/.exec(k);
+  if (kept) return [`/${kept[1]} — הרקע הקודם, שמור לחזרה`];
   if (k.startsWith('site/login-background')) return ['/login — רקע התחברות'];
   if (k.startsWith('site/register-background')) return ['/register — רקע הרשמה'];
   if (k.startsWith('site/chat-background')) return ['/chat — רקע שיחה'];

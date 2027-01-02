@@ -23,7 +23,7 @@ export function MemorySearchIndicator({ visible }: MemorySearchIndicatorProps) {
         >
           <div
             className="inline-flex max-w-[92%] items-center gap-2.5 rounded-2xl border border-on-dark/20 bg-background-card/10 px-4 py-2.5 text-sm text-primary-50 shadow-[0_8px_28px_rgba(16,185,129,0.18)] backdrop-blur-md"
-            style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+            style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
           >
             <span className="relative flex h-2.5 w-2.5 shrink-0">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-400 opacity-70" />

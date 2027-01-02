@@ -32,6 +32,9 @@ enforce almog_assignments reason text
 enforce almog_assignments source_excerpt text
 enforce almog_assignments history json
 enforce almog_assignments metadata json
+enforce almog_agent_actions summary text
+enforce almog_agent_actions reason text
+enforce almog_agent_actions undo json
 enforce almog_blockers description text
 enforce almog_blockers current_options json
 enforce almog_blockers strategy text
@@ -94,6 +97,7 @@ enforce pending_almog_commitment_jobs habit_titles json
 enforce pending_almog_commitment_jobs habit_title_to_id json
 enforce pending_almog_commitment_jobs last_error text
 enforce pending_chat_logs raw_chat_text text
+enforce push_subscriptions subscription json
 enforce periodic_summaries ai_insight text
 enforce periodic_summaries metrics json
 enforce scheduled_reminders title text
@@ -272,6 +276,14 @@ class ai_interactions context_type -
 class ai_interactions metadata -
 class ai_interactions model_name -
 class ai_interactions role -
+class ai_tester_messages body -
+class ai_tester_messages direction -
+class ai_tester_messages kind -
+class ai_tester_messages page_path -
+class ai_testers memory -
+class ai_testers name -
+class ai_testers persona -
+class ai_testers status -
 class ai_usage_events feature -
 class ai_usage_events model -
 class ai_usage_events product_id -
@@ -429,6 +441,7 @@ class challenge_task_definitions icon -
 class challenge_task_definitions schedule_type -
 class challenge_task_definitions task_key -
 class challenge_task_definitions title_he -
+class chat_perf_timings lane -
 class chat_perf_timings llm_path -
 class chat_perf_timings model -
 class chat_perf_timings writer -
@@ -457,6 +470,16 @@ class chat_transcript_admin_audit_log action -
 class chat_transcript_admin_audit_log payload -
 class chat_transcript_admin_audit_log reason -
 class chat_transcript_admin_audit_log summary -
+class almog_agent_actions kind -
+class almog_agent_actions origin -
+class almog_agent_actions status -
+class almog_agent_actions summary -
+class almog_agent_actions reason -
+class almog_agent_actions undo -
+class churn_touch_log touch -
+class engagement_status_log from_status -
+class engagement_status_log to_status -
+class engagement_status_log last_move -
 class churn_feedback detail -
 class churn_feedback engagement_status -
 class churn_feedback reason -
@@ -522,6 +545,7 @@ class delivery_log purpose -
 class delivery_log recipient_hash -
 class delivery_log recipient_mask -
 class demo_access_links guest_name -
+class demo_access_links landing_path -
 class demo_access_links password_hash -
 class demo_access_links reason -
 class demo_access_links token_hash -
@@ -780,6 +804,12 @@ class notification_logs metadata -
 class notification_logs notification_state -
 class notification_logs task_name -
 class notification_logs time_of_day -
+class funnel_daily step -
+class notification_send_claims claim_key -
+class push_subscriptions endpoint_hash -
+class push_subscriptions subscription -
+class cron_runs job -
+class cron_runs counts -
 class notifications action_url -
 class notifications body -
 class notifications dedupe_key -
@@ -896,6 +926,7 @@ class profiles accepted_policy_version -
 class profiles activity_level -
 class profiles ai_context -
 class profiles ai_system_prompt -
+class profiles pii_name_keys -
 class profiles almog_register -
 class profiles avatar_url -
 class profiles current_weight_kg -

@@ -260,7 +260,8 @@ export async function openRequestsFor(db: SupabaseClient, userId: string) {
 }
 
 export async function audit(db: SupabaseClient, userId: string, event: string, detail: Record<string, unknown> = {}) {
-  await db.from('admin_audit_log').insert({ actor_id: userId, method: 'SECURITY', path: event, detail }).then(() => undefined, () => undefined);
+  await db.from('admin_audit_log').insert({ actor_id: userId, method: 'SECURITY', path: event, detail })
+    .then(({ error }) => { if (error) console.error('[security-audit]', event, error.message); }, (e: unknown) => console.error('[security-audit]', event, e instanceof Error ? e.message : e));
 }
 
 /* ───────────── email approval (6-digit code + one-time link) ───────────── */

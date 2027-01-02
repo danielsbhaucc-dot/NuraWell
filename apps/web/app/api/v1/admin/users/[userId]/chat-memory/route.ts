@@ -613,7 +613,7 @@ export async function DELETE(request: Request, context: RouteContext) {
       adminUserId: auth.user.id,
       targetUserId: userId,
       sessionId: parsed.data.sessionId,
-      action: 'view_transcript',
+      action: 'delete_session',
       summary: 'שיחה ותמליל נמחקו על ידי אדמין',
     });
 

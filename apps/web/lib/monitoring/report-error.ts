@@ -3,12 +3,14 @@
  *
  * Wire a provider by setting ONE of these server-side env vars:
  *   - MONITORING_WEBHOOK_URL  → POSTs a JSON payload (Slack/Discord/generic webhook)
- *   - SENTRY_DSN              → reserved hook; integrate `@sentry/nextjs` here later
+ *   - SENTRY_DSN              → also POSTs a scrubbed event to Sentry's envelope endpoint (no SDK; the free tier
+ *                               is enough). warning/error/fatal only; user ids hashed, tag keys allowlisted.
  *
  * When neither is set this is a no-op (safe to call from anywhere). It never
  * throws and never blocks the caller — reporting failures are swallowed.
  */
 
+import { after } from 'next/server';
 import { scrubTelemetry } from '@/lib/security/scrub-sensitive';
 import { withFieldDecryption } from '@/lib/security/field-fetch';
 
@@ -26,7 +28,7 @@ export interface ReportContext {
   tags?: Record<string, string>;
 }
 
-interface MonitoringPayload {
+export interface MonitoringPayload {
   service: 'nurawell-web';
   environment: string;
   severity: Severity;
@@ -83,6 +85,102 @@ async function storeInSupabase(payload: MonitoringPayload): Promise<void> {
   }
 }
 
+/** Sentry DSN → envelope endpoint + public key. https://<key>@<host>/<project> (an optional path prefix is kept). */
+export function parseSentryDsn(dsn: string | undefined): { url: string; key: string } | null {
+  if (!dsn) return null;
+  try {
+    const u = new URL(dsn.trim());
+    const parts = u.pathname.split('/').filter(Boolean);
+    const project = parts.pop();
+    if (u.protocol !== 'https:' || !u.username || !project || !/^\d+$/.test(project)) return null;
+    const prefix = parts.length ? `/${parts.join('/')}` : '';
+    return { url: `https://${u.host}${prefix}/api/${project}/envelope/`, key: u.username };
+  } catch {
+    return null;
+  }
+}
+
+/** Only these tag keys leave for Sentry (values already scrubbed); anything else could carry user content. */
+const SENTRY_TAG_KEYS = new Set(['route', 'method', 'kind', 'job', 'provider', 'code', 'status']);
+
+async function hashUserId(id: string): Promise<string> {
+  const salt = process.env.SENTRY_USER_SALT ?? 'nurawell-sentry-v1';
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}:${id}`));
+  return Array.from(new Uint8Array(buf).slice(0, 12), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** V8 stack text → Sentry frames (oldest first). File/line only, no locals. */
+function stackFrames(stack: string | undefined): Array<Record<string, unknown>> | undefined {
+  if (!stack) return undefined;
+  const frames = stack
+    .split('\n')
+    .map((l) => /^\s*at (?:(.+?) \()?(.+?):(\d+):(\d+)\)?$/.exec(l))
+    .filter((m): m is RegExpExecArray => Boolean(m))
+    .slice(0, 40)
+    .map((m) => ({ function: m[1] ?? '?', filename: m[2], lineno: Number(m[3]), colno: Number(m[4]), in_app: !(m[2] ?? '').includes('node_modules') }))
+    .reverse();
+  return frames.length ? frames : undefined;
+}
+
+/** One Sentry envelope (header, item header, event). Input is already scrubbed by deliver(). */
+export async function buildSentryEnvelope(payload: MonitoringPayload, dsn: string): Promise<string> {
+  const eventId = crypto.randomUUID().replace(/-/g, '');
+  const tags: Record<string, string> = { service: payload.service };
+  for (const [k, v] of Object.entries(payload.tags ?? {})) if (SENTRY_TAG_KEYS.has(k)) tags[k] = String(v).slice(0, 200);
+  if (payload.source) tags.source = payload.source.slice(0, 200);
+  const message = payload.message.slice(0, 500);
+  const frames = stackFrames(payload.stack);
+  const event = {
+    event_id: eventId,
+    timestamp: payload.timestamp,
+    platform: 'javascript',
+    level: payload.severity,
+    environment: payload.environment,
+    release: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) || undefined,
+    tags,
+    // no email, name, IP or raw id: a salted hash only groups the events of one account
+    user: payload.userId ? { id: await hashUserId(payload.userId) } : undefined,
+    exception: { values: [{ type: 'Error', value: message, stacktrace: frames ? { frames } : undefined }] },
+  };
+  const body = JSON.stringify(event);
+  const header = JSON.stringify({ event_id: eventId, sent_at: new Date().toISOString(), dsn });
+  const item = JSON.stringify({ type: 'event', length: new TextEncoder().encode(body).length });
+  return `${header}\n${item}\n${body}\n`;
+}
+
+async function sendToSentry(payload: MonitoringPayload): Promise<void> {
+  const dsn = process.env.SENTRY_DSN?.trim();
+  const target = parseSentryDsn(dsn);
+  if (!target || !dsn || payload.severity === 'info' || process.env.NODE_ENV === 'test') return;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3000);
+  try {
+    await fetch(target.url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-sentry-envelope',
+        'X-Sentry-Auth': `Sentry sentry_version=7, sentry_key=${target.key}, sentry_client=nurawell-lite/1.0`,
+      },
+      body: await buildSentryEnvelope(payload, dsn),
+      signal: controller.signal,
+    });
+  } catch {
+    /* best-effort */
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/** Fire-and-forget: after the response when inside a request scope, otherwise started immediately. */
+function inBackground(task: () => Promise<void>): void {
+  const run = () => task().catch(() => undefined);
+  try {
+    after(run);
+  } catch {
+    void run();
+  }
+}
+
 async function deliver(raw: MonitoringPayload): Promise<void> {
   // Every sink below sees only scrubbed text (no emails/phones/keys/JWTs/ciphertext/DB row echoes).
   const payload: MonitoringPayload = {
@@ -92,6 +190,7 @@ async function deliver(raw: MonitoringPayload): Promise<void> {
     tags: raw.tags ? Object.fromEntries(Object.entries(raw.tags).map(([k, v]) => [k, scrubTelemetry(v)])) : undefined,
   };
   await storeInSupabase(payload);
+  if (process.env.SENTRY_DSN) inBackground(() => sendToSentry(payload));
   const webhook = process.env.MONITORING_WEBHOOK_URL?.trim();
   if (webhook) {
     const controller = new AbortController();
