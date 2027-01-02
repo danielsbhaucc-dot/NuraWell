@@ -1,3 +1,4 @@
+import { userWriteRateLimit } from '@/lib/api/rate-limit';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -42,6 +43,8 @@ export async function PATCH(request: NextRequest) {
   try {
     const auth = await requireApiSession(request);
     if (!auth.ok) return auth.response;
+    const limited = await userWriteRateLimit(auth.user.id, 'profile-guardian-write', [{ limit: 20, windowSeconds: 60 }, { limit: 200, windowSeconds: 3600 }]);
+    if (limited) return limited;
 
     const raw = await readJsonBody(request);
     if (!raw.ok) return raw.response;

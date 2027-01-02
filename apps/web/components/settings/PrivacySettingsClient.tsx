@@ -20,6 +20,7 @@ import { RetentionChoiceSection } from '@/components/settings/RetentionChoiceSec
 import { MemberPage, MemberPageHeader } from '@/components/shared/MemberPage';
 import { CardSeam } from '@/components/shared/SectionTitle';
 import { SectionTabs } from '@/components/shared/SectionTabs';
+import { StepUpDialog } from '@/components/admin/StepUpDialog';
 
 type PrivacySettingsClientProps = {
   email: string;
@@ -52,6 +53,7 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
   const [revokeConfirmOpen, setRevokeConfirmOpen] = useState(false);
   const [gender, setGender] = useState<ProfileGender>(null);
   const [activeGrants, setActiveGrants] = useState<TranscriptAccessGrant[]>([]);
+  const [stepUpPurpose, setStepUpPurpose] = useState<'account.export' | 'account.delete' | null>(null);
   const [requestDialogOpen, setRequestDialogOpen] = useState(false);
   const [requestDialogTarget, setRequestDialogTarget] = useState<PendingRequest | null>(null);
   const toast = useToast();
@@ -191,8 +193,9 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
     try {
       const res = await fetch('/api/v1/account/export');
       if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(data.error ?? 'ייצוא נכשל');
+        const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
+        if (data.error === 'stepup_required') { setExportError('צריך לאמת זהות שוב: עם מפתח גישה, או להתחבר מחדש ולנסות שוב.'); setStepUpPurpose('account.export'); return; }
+        throw new Error(data.message ?? data.error ?? 'ייצוא נכשל');
       }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -219,8 +222,9 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ confirm_email: confirmEmail.trim() }),
       });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) throw new Error(data.error ?? 'מחיקה נכשלה');
+      const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
+      if (!res.ok && data.error === 'stepup_required') { setDeleteError('צריך לאמת זהות שוב: עם מפתח גישה, או להתחבר מחדש ולנסות שוב.'); setStepUpPurpose('account.delete'); return; }
+      if (!res.ok) throw new Error(data.message ?? data.error ?? 'מחיקה נכשלה');
 
       await signOutClient('/');
       router.push('/');
@@ -235,6 +239,19 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
   return (
     <MemberPage>
       <ToastContainer toasts={toast.toasts} onDismiss={toast.dismiss} />
+      <StepUpDialog
+        open={stepUpPurpose !== null}
+        variant="user"
+        purpose={stepUpPurpose ?? 'account.export'}
+        reason={stepUpPurpose === 'account.delete' ? 'אימות לפני מחיקת החשבון' : 'אימות לפני ייצוא הנתונים'}
+        onClose={() => setStepUpPurpose(null)}
+        onVerified={() => {
+          const purpose = stepUpPurpose;
+          setStepUpPurpose(null);
+          if (purpose === 'account.delete') void handleDelete();
+          else void handleExport();
+        }}
+      />
       <MemberPageHeader
         title="פרטיות ונתונים"
         subtitle={

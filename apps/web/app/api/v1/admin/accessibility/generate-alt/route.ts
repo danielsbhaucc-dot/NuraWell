@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import { generateAltTextForImage } from '@/lib/module-api/a11y/lib-a11y-generate-alt-text';
 import { aiErrorHebrew } from '@/lib/text/ai-hebrew';
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
     .eq('id', parsed.data.assetId)
     .maybeSingle();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   if (!asset) return NextResponse.json({ error: 'לא נמצא' }, { status: 404 });
   if (asset.kind !== 'image') {
     return NextResponse.json({ error: 'ניתן ליצור alt רק לתמונות' }, { status: 400 });
@@ -66,7 +67,7 @@ export async function POST(request: Request) {
         .eq('id', asset.id)
         .select('*')
         .maybeSingle();
-      if (updateError) return NextResponse.json({ error: updateError.message }, { status: 500 });
+      if (updateError) return internalApiError(updateError);
       return NextResponse.json({
         alt_text: altText,
         asset: updated ? { ...updated, url: resolvePublicUrlForAsset(updated) } : null,

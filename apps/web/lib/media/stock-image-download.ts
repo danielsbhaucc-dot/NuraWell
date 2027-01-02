@@ -68,6 +68,43 @@ export interface StockImageResult {
   credit: StationCoverCredit;
 }
 
+
+const MAX_STOCK_IMAGE_BYTES = 20 * 1024 * 1024;
+
+async function readCapped(response: Response, maxBytes: number): Promise<Buffer> {
+  const declared = Number(response.headers.get('content-length') ?? '');
+  if (Number.isFinite(declared) && declared > maxBytes) throw new Error('Stock image too large');
+  if (!response.body) {
+    const buf = Buffer.from(await response.arrayBuffer());
+    if (buf.length > maxBytes) throw new Error('Stock image too large');
+    return buf;
+  }
+  const reader = response.body.getReader();
+  const chunks: Buffer[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) { await reader.cancel().catch(() => {}); throw new Error('Stock image too large'); }
+    chunks.push(Buffer.from(value));
+  }
+  return Buffer.concat(chunks);
+}
+
+/** Provider-returned URLs are untrusted input: exact CDN host, https, no redirects, timeout, byte cap. */
+async function downloadStockCdnImage(imageUrl: string, allowedHosts: string[]): Promise<{ buffer: Buffer; contentType: string }> {
+  const url = new URL(imageUrl);
+  if (url.protocol !== 'https:' || url.username || url.password || !allowedHosts.includes(url.hostname)) {
+    throw new Error('Stock image URL host not allowed');
+  }
+  const res = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(15_000) });
+  if (!res.ok) throw new Error(`Failed to download image: ${res.status}`);
+  const contentType = res.headers.get('content-type') || 'image/jpeg';
+  if (!contentType.startsWith('image/')) throw new Error('Stock image content-type not allowed');
+  return { buffer: await readCapped(res, MAX_STOCK_IMAGE_BYTES), contentType };
+}
+
 async function fetchPixabayImage(query: string): Promise<StockImageResult> {
   const apiKey = process.env.PIXABAY_API_KEY?.trim();
   if (!apiKey) throw new Error('PIXABAY_API_KEY not configured');
@@ -80,7 +117,7 @@ async function fetchPixabayImage(query: string): Promise<StockImageResult> {
   url.searchParams.set('per_page', '3');
   url.searchParams.set('safesearch', 'true');
 
-  const response = await fetch(url.toString());
+  const response = await fetch(url.toString(), { redirect: 'manual', signal: AbortSignal.timeout(15_000) });
   if (!response.ok) throw new Error(`Pixabay API error: ${response.status}`);
 
   const raw = await response.json();
@@ -90,11 +127,7 @@ async function fetchPixabayImage(query: string): Promise<StockImageResult> {
   const hit = parsed.hits[0];
   const imageUrl = hit.largeImageURL || hit.webformatURL;
 
-  const imgResponse = await fetch(imageUrl);
-  if (!imgResponse.ok) throw new Error(`Failed to download image: ${imgResponse.status}`);
-
-  const buffer = Buffer.from(await imgResponse.arrayBuffer());
-  const contentType = imgResponse.headers.get('content-type') || 'image/jpeg';
+  const { buffer, contentType } = await downloadStockCdnImage(imageUrl, ['cdn.pixabay.com']);
 
   const credit = buildStationCoverCredit({
     source: 'pixabay',
@@ -117,6 +150,8 @@ async function fetchPexelsImage(query: string): Promise<StockImageResult> {
 
   const response = await fetch(url.toString(), {
     headers: { Authorization: apiKey },
+    redirect: 'manual',
+    signal: AbortSignal.timeout(15_000),
   });
   if (!response.ok) throw new Error(`Pexels API error: ${response.status}`);
 
@@ -127,11 +162,7 @@ async function fetchPexelsImage(query: string): Promise<StockImageResult> {
   const photo = parsed.photos[0];
   const imageUrl = photo.src.large2x || photo.src.original;
 
-  const imgResponse = await fetch(imageUrl);
-  if (!imgResponse.ok) throw new Error(`Failed to download image: ${imgResponse.status}`);
-
-  const buffer = Buffer.from(await imgResponse.arrayBuffer());
-  const contentType = imgResponse.headers.get('content-type') || 'image/jpeg';
+  const { buffer, contentType } = await downloadStockCdnImage(imageUrl, ['images.pexels.com']);
 
   const credit = buildStationCoverCredit({
     source: 'pexels',

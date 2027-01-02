@@ -257,3 +257,16 @@ export async function consumeMultiRateLimitsParallel(
 export function rateLimitResponse(result: RateLimitResult, message?: string): Response {
   return sharedRateLimitResponse(result, message ?? 'יותר מדי בקשות. נסה שוב בעוד מספר שניות.');
 }
+
+/** Generic per-user cap for ordinary mutating routes (own-data writes still cost rows/DB load). */
+export async function userWriteRateLimit(
+  userId: string,
+  namespace: string,
+  windows: Array<{ limit: number; windowSeconds: number }> = [
+    { limit: 60, windowSeconds: 60 },
+    { limit: 1000, windowSeconds: 3600 },
+  ]
+): Promise<Response | null> {
+  const rl = await consumeMultiRateLimits(userId, namespace, windows);
+  return rl.ok ? null : rateLimitResponse(rl);
+}

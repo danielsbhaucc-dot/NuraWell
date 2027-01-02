@@ -23,6 +23,11 @@ const args = new Set(process.argv.slice(2));
 const APPLY = args.has('--apply');
 const DELETE_UNMANAGED = args.has('--delete-unmanaged');
 const QSTASH_BASE = (process.env.QSTASH_URL?.trim() || 'https://qstash.upstash.io').replace(/\/+$/, '');
+// The bearer token must only ever go to Upstash over https.
+if (!/^https:\/\/[a-z0-9-]+\.upstash\.io$/i.test(QSTASH_BASE)) {
+  console.error(`refusing QSTASH_URL (must be https://*.upstash.io): ${QSTASH_BASE}`);
+  process.exit(2);
+}
 const TOKEN = process.env.QSTASH_TOKEN?.trim() || '';
 
 export function normalizeAppUrl(raw) {

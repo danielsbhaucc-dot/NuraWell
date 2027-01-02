@@ -3,9 +3,15 @@ import type { MediaKind } from '@/lib/validation/media-asset';
 
 const SAFE_EXT = /^[a-z0-9]{1,8}$/i;
 
+// Active content must never keep its extension on the public CDN (stored XSS / drive-by).
+const BLOCKED_EXT = new Set([
+  'html', 'htm', 'shtml', 'xhtml', 'svg', 'xml', 'xsl', 'js', 'mjs', 'cjs',
+  'php', 'asp', 'aspx', 'jsp', 'exe', 'dll', 'sh', 'bat', 'cmd', 'com', 'scr', 'jar', 'war', 'hta',
+]);
+
 function extensionFromFilename(name: string, fallback: string): string {
   const raw = name.split('.').pop()?.toLowerCase() ?? '';
-  if (SAFE_EXT.test(raw)) return raw;
+  if (SAFE_EXT.test(raw) && !BLOCKED_EXT.has(raw)) return raw;
   return fallback;
 }
 

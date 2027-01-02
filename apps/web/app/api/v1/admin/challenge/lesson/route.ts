@@ -1,4 +1,5 @@
 import { sanitizeLessonHtml } from '@/lib/sanitize-lesson-html';
+import { internalApiError } from '@/lib/api/error-response';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { readJsonBody } from '@/lib/api/json-request';
@@ -53,7 +54,7 @@ export async function PATCH(request: Request) {
     .eq('id', 1);
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return internalApiError(error);
   }
 
   await logChallengeAdminAudit(auth.supabase, auth.user.id, {

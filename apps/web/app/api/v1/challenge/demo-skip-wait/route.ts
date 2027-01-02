@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { requireApiSession } from '@/lib/api/route-guards';
 import { getUserEnrollment } from '@/lib/challenge/enrollment';
 import { jerusalemDateKeyFromDate } from '@/lib/challenge/start-date';
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
     .eq('user_id', auth.user.id);
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return internalApiError(error);
   }
 
   return NextResponse.json({ ok: true, challenge_start_date: today });

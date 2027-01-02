@@ -4,6 +4,7 @@ import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit'
 import { createAdminClient } from '@/lib/supabase/admin';
 import { buildUserDataExport } from '@/lib/privacy/export-user-data';
 import { assertNotDemoAccessSession } from '@/lib/demo-access/server';
+import { requireFreshOrStepUp } from '@/lib/auth/stepup';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -25,6 +26,11 @@ export async function GET(request: Request) {
   if (!rl.ok) return rateLimitResponse(rl);
 
   const admin = createAdminClient();
+  // Full decrypted health record: a stolen session alone must not export it.
+  const { data: sess } = await auth.supabase.auth.getSession();
+  const gate = await requireFreshOrStepUp(request, admin, auth.user.id, 'account.export', sess.session?.access_token);
+  if (!gate.ok) return gate.response;
+
   const payload = await buildUserDataExport(admin, auth.user.id);
   const filename = `nurawell-data-${auth.user.id.slice(0, 8)}.json`;
 

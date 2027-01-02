@@ -117,7 +117,7 @@ export async function POST(request: Request) {
         });
         controller.close();
       } catch (e) {
-        send({ phase: 'error', error: e instanceof Error ? e.message : 'שגיאה במילוי אוטומטי' });
+        console.error('[ai-fill]', e); send({ phase: 'error', error: 'שגיאה במילוי אוטומטי' });
         controller.close();
       }
     },

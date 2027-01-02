@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { readJsonBody } from '@/lib/api/json-request';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -25,7 +26,7 @@ export async function GET(request: Request) {
     .select('id, title, description, is_published, created_at, updated_at, audio_tracks(count)')
     .order('created_at', { ascending: false });
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const playlists = (data ?? []).map((row: any) => {
@@ -65,7 +66,7 @@ export async function POST(request: Request) {
     .select('id, title, description, is_published, created_at, updated_at')
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return internalApiError(error);
   return NextResponse.json({ ...data, track_count: 0 });
 }
 

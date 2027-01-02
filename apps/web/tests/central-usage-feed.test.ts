@@ -21,7 +21,8 @@ describe('central usage feed', () => {
   });
   it('reports active7d from profiles.last_active_at, not a hard-coded null', () => {
     const src = readFileSync(join(__dirname, '../lib/central/usage-feed.ts'), 'utf8');
-    expect(src).toMatch(/gte\('last_active_at', since\(7\)\)/);
+    expect(src).toMatch(/countCustomers\(db, internal, since\(7\)\)/);
+    expect(src).toMatch(/gte\('last_active_at', activeSince\)/);
     expect(src).not.toMatch(/active7d: null/);
   });
   it('skips when not configured', async () => {

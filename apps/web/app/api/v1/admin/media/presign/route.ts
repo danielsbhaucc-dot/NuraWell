@@ -37,7 +37,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'פרטי העלאה לא תקינים' }, { status: 400 });
   }
 
-  const { kind, content_type, original_filename, file_subtype } = parsed.data;
+  const { kind, content_type, size_bytes, original_filename, file_subtype } = parsed.data;
+  if (size_bytes > MAX_BYTES[kind]!) {
+    return NextResponse.json({ error: 'הקובץ גדול מהמותר לסוג הזה' }, { status: 400 });
+  }
   const bucketLabel = bucketForKind(kind);
   const bucket = r2BucketNameForMediaBucket(bucketLabel);
   if (!bucket) {
@@ -63,6 +66,8 @@ export async function POST(request: Request) {
     bucket,
     key: objectKey,
     expiresSeconds: 300,
+    contentType: content_type,
+    contentLength: size_bytes,
   });
 
   return NextResponse.json({

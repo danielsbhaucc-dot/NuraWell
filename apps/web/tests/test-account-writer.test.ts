@@ -9,7 +9,7 @@ describe('test account writer override', () => {
   });
   it('admins keep the real router, so the owner sees what users see', () => {
     expect(testAccountWriterOverride('admin')).toBeNull();
-    expect(testAccountWriterOverride('admin', 'owner@example.com')).toBeNull();
+    expect(testAccountWriterOverride('admin', 'owner@nurawell.ai')).toBeNull();
   });
   it('forces the cheap lane for @test.com emails even with role=user', () => {
     expect(testAccountWriterOverride('user', 'qa1@test.com')?.slug).toBe(TEST_ACCOUNT_WRITER_SLUG);

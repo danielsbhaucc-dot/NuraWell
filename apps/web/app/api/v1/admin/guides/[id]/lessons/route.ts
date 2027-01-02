@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { internalApiError } from '@/lib/api/error-response';
 import { z } from 'zod';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { readJsonBody } from '@/lib/api/json-request';
@@ -45,7 +46,7 @@ export async function POST(request: Request, ctx: RouteCtx) {
     .select('*')
     .single();
 
-  if (error || !data) return NextResponse.json({ error: error?.message ?? 'שגיאה' }, { status: 500 });
+  if (error || !data) return internalApiError(error);
   return NextResponse.json({ lesson: data });
 }
 

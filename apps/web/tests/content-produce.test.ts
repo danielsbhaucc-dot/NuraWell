@@ -138,7 +138,7 @@ describe('write', () => {
     expect(plan.lessons[0]!.payload).toMatchObject({ is_published: false });
   });
   it('a run that reached its price ceiling says so, and does not blame the lesson', async () => {
-    const out = await autoLesson({ title: 'x', habitKey: 'walk-after-meal' }, { ask: async () => { throw new Error('content-engine researcher: price ceiling reached'); }, readStudies: async () => [], searchStudies: async () => [], readPage: async () => '' } as never, { station: 'x' });
+    const out = await autoLesson({ title: 'x', habitKey: 'walk-after-meal' }, { ask: async () => { throw new Error('content-engine researcher: price ceiling reached'); }, readStudies: async () => [], searchStudies: async () => [], readPage: async () => '', fetch: asFetch(library()), now, pause: async () => {} } as never, { station: 'x' });
     expect(out).toMatchObject({ status: 'rejected', issues: [{ where: 'budget' }, {}] });
   });
   it('from a topic to a verdict with no person: only a lesson that passed gets an import file, still unpublished', async () => {
