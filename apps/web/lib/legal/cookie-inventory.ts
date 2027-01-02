@@ -1,7 +1,7 @@
 /**
  * Single source of truth for the public cookie notice, panel and /cookies page.
  * Names and durations mirror the code that sets them (proxy.ts, lib/challenge/gate-cookie.ts,
- * lib/demo-access/cookie.ts, lib/central/parent-session.ts, app/api/v1/central/qr/route.ts, lib/ops/device-trust.ts, lib/a11y/constants.ts, ...).
+ * lib/demo-access/cookie.ts, lib/central/parent-session.ts, app/api/v1/central/qr/route.ts, lib/ops/device-trust.ts, lib/a11y/kit.ts, ...).
  * Public copy: no vendor names, gender-neutral Hebrew.
  */
 export type CookieItem = { name: string; label: string; what: string; duration: string; why: string };
@@ -49,7 +49,7 @@ export const COOKIE_GROUPS: CookieGroup[] = [
     short: 'נשמרות רק בדפדפן שלך (אחסון מקומי) ולא נשלחות אלינו.',
     kind: 'device',
     items: [
-      { name: 'nurawell-a11y-preferences', label: 'הגדרות נגישות', what: 'גודל טקסט, ניגודיות ושאר ההעדפות שנבחרו.', duration: 'עד מחיקה ידנית', why: 'ההגדרות נשמרות בין ביקורים.' },
+      { name: 'core-a11y:v1:nurawell', label: 'הגדרות נגישות', what: 'גודל טקסט, ניגודיות ושאר ההתאמות שנבחרו, ועותק של עיצוב ההתאמות כדי להציג אותן מיד בטעינה.', duration: 'עד מחיקה ידנית', why: 'ההגדרות נשמרות בין ביקורים.' },
       { name: 'nura-lesson-audio-muted', label: 'השתקת שמע', what: 'האם השמע בשיעורים ובשאלות הושתק.', duration: 'עד מחיקה ידנית', why: 'לא נפעיל שמע כשלא רצית.' },
       { name: 'nurawell_guide_view_mode', label: 'תצוגת מדריכים', what: 'תצוגת המדריכים המועדפת.', duration: 'עד מחיקה ידנית', why: 'המדריכים נפתחים כמו שאהבת.' },
       { name: 'nurawell-cookie-notice', label: 'הודעת העוגיות', what: 'זוכרת שההודעה הזו כבר נקראה.', duration: 'עד מחיקה ידנית', why: 'כדי לא להציג אותה שוב ושוב.' },

@@ -25,7 +25,12 @@ export async function GET(request: Request, ctx: { params: Promise<{ file: strin
     try { bytes = await loadLegalObject(row.storage_key); } catch { bytes = null; }
   }
   if (!bytes || sha256Hex(bytes) !== row.sha256) return new NextResponse('Unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } });
-  await db.from('admin_audit_log').insert({ actor_id: auth.user.id, method: 'COMPLIANCE', path: `privacy_doc_download:${file}` });
+  // Audit-required: no audit row, no download (fail closed).
+  const { error: auditErr } = await db.from('admin_audit_log').insert({ actor_id: auth.user.id, method: 'COMPLIANCE', path: `privacy_doc_download:${file}` });
+  if (auditErr) {
+    console.error('[privacy-doc] audit', auditErr.message);
+    return new NextResponse('Unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  }
   const pdf = file.endsWith('.pdf');
   return new NextResponse(new Uint8Array(bytes), {
     headers: {

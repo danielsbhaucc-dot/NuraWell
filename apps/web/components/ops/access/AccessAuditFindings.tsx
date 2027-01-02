@@ -42,7 +42,7 @@ export async function AccessAuditFindings() {
     <Card className="space-y-3">
       <CardTitle>ביקורת גישה לילית</CardTitle>
       <p className="text-sm text-ink-soft">{last ? `ריצה אחרונה ${fmt(last.started_at)}: ${last.events} אירועים, ${last.flagged} סומנו${last.model_called ? ', נבדקו בבינה מלאכותית' : ''}.` : 'עדיין לא הייתה ריצה.'}</p>
-      {!rows.length ? <EmptyState icon="🛡️" title="אין ממצאים ב-14 הימים האחרונים" /> : (
+      {!rows.length ? <EmptyState title="אין ממצאים ב-14 הימים האחרונים" /> : (
         <>
           <h3 className="text-sm font-extrabold text-ink">פתוחים ({open.length})</h3>
           {open.length ? open.map((r) => (

@@ -304,7 +304,7 @@ export function filterJourneyGroupsForUser(
       const isFoundation = g.stationId === ctx.foundationStationId;
 
       if (isFoundation) {
-        return g;
+        return g.steps.length > 0 ? g : null; // nothing published in it yet: do not show an empty station
       }
 
       const visibleSteps = g.steps.filter((step) => {

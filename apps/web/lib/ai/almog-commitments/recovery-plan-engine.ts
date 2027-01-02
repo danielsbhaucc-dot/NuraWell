@@ -80,18 +80,18 @@ export function buildEncouragementReminder(
 
   if (rating === 'easy') {
     return {
-      title: 'מעולה! 🌟',
+      title: 'אלמוג',
       body: isMeal
-        ? `איזה יופי עם "${short}" — תנסה שוב בארוחה הבאה, בקצב שלך.`
-        : `איזה יופי עם "${short}" — מחר ננסה שוב, בקצב שלך.`,
+        ? `וואו, "${short}" זרם לך. בארוחה הבאה שוב?`
+        : `וואו, "${short}" זרם לך היום. מחר שוב?`,
     };
   }
 
   return {
-    title: 'המשך ככה 🌿',
+    title: 'אלמוג',
     body: isMeal
-      ? `"${short}" — נשמור על הקצב. בארוחה הבאה נבדוק שוב איך זה מרגיש.`
-      : `"${short}" — נשמור על הקצב. מחר נבדוק שוב איך זה מרגיש.`,
+      ? `"${short}" — שומרים על הקצב. בארוחה הבאה נראה איך זה מרגיש.`
+      : `"${short}" — שומרים על הקצב. מחר נראה איך זה מרגיש.`,
   };
 }
 
@@ -179,14 +179,14 @@ export async function scheduleStruggleInquiry(params: {
   const short = params.taskTitle.length > 50 ? `${params.taskTitle.slice(0, 50)}…` : params.taskTitle;
   const body =
     params.reportedToday > 0
-      ? `שמתי לב שסימנת ${params.reportedToday} מתוך ${params.expectedToday} על "${short}" — איך זה הרגיש? אפשר לכוון את הצעד.`
-      : `לא עדכנת על "${short}" — הכול בסדר? אם קשה, נמצא צעד קטן יותר יחד.`;
+      ? `${params.reportedToday} מתוך ${params.expectedToday} ב"${short}" היום — איך זה הרגיש? אם צריך, נכוון את זה.`
+      : `לא שמעתי ממך על "${short}". הכול טוב? אם זה קשה, נמצא משהו קטן יותר ביחד.`;
 
   const { error } = await params.admin.from('scheduled_reminders').insert({
     user_id: params.userId,
     fire_at: fireAt,
     kind: 'followup',
-    title: 'רגע קטן לבדוק יחד 🌿',
+    title: 'אלמוג',
     body,
     assignment_id: params.assignmentId ?? null,
     blocker_id: params.blockerId ?? null,
@@ -237,8 +237,8 @@ export async function scheduleRecoveryNoReplyFollowUp(params: {
     user_id: params.userId,
     fire_at: fireAt,
     kind: 'followup',
-    title: 'רק רוצה לוודא שהכול בסדר 💙',
-    body: `שאלתי לפני כמה שעות על "${short}" ולא קיבלתי תשובה — זה לגמרי בסדר. אם קשה, נמצא יחד משהו קטן יותר.`,
+    title: 'אלמוג',
+    body: `חושב עליך — איך הלך עם "${short}"? אם זה כבד כרגע, נמצא ביחד משהו קטן יותר.`,
     assignment_id: params.assignmentId ?? null,
     blocker_id: params.blockerId ?? null,
     status: 'pending',

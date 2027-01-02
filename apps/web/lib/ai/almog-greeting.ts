@@ -244,6 +244,8 @@ export function buildAlmogGreeting(params: {
   doneCount?: number;
   dueToday?: number;
   pendingTasks?: readonly AlmogGreetingTaskPreview[];
+  /** longest live streak in the plan: a fact about this person beats a stock line */
+  topStreak?: number;
   now?: Date;
 }): AlmogGreeting {
   const {
@@ -254,6 +256,7 @@ export function buildAlmogGreeting(params: {
     dueToday = 0,
     pendingTasks = [],
   } = params;
+  const streak = params.topStreak ?? 0;
   const now = params.now ?? new Date();
   const part = partOfDayInIsrael(now);
   const name = firstName?.trim() ? `${firstName.trim()}, ` : '';
@@ -281,7 +284,7 @@ export function buildAlmogGreeting(params: {
     return {
       lead: pendingLead.lead,
       featuredTask: pendingLead.featuredTask,
-      highlight: buildSmartHighlight({
+      highlight: streak >= 3 ? `כבר ${streak} ימים ברצף. היום ממשיכים אותו.` : buildSmartHighlight({
         taskState,
         pendingCount,
         doneCount,

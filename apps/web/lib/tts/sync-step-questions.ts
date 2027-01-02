@@ -173,7 +173,7 @@ async function ensureItemTts(params: {
   }
 
   try {
-    const buffer = await synthesizeQuestionSpeech(normalized);
+    const buffer = await synthesizeQuestionSpeech(normalized, 'tts_step_questions');
     const { sizeBytes } = await uploadTtsMp3ToR2({ objectKey, buffer });
     const url = buildTtsUrl(objectKey, contentHash);
     if (!url) {

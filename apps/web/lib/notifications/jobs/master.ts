@@ -1,11 +1,17 @@
+import { selectRotatingWindow } from '@/lib/notifications/rotating-window';
+import { withTouchBudgetScope } from '@/lib/notifications/touch-budget-scope';
 import { sealProfilePatch } from '@/lib/crypto/pii-seal';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { decInteractionResult } from '@/lib/crypto/pii-fields';
 import { withAiUser } from '@/lib/module-api/agent/lib-ai-usage-meter';
-import { insertNotification } from '@/lib/notifications/deliver';
-import { evaluateNotifyGate, filterNotifyEligibleUserIds } from '@/lib/notifications/notify-recipients';
+import { insertNotification, israelDayKey } from '@/lib/notifications/deliver';
+import { makeDeadline, selectAllPages, type RangeQuery } from '@/lib/notifications/paged-select';
+import { fetchLastAiTouch, orderLeastRecentlyTouched } from '@/lib/notifications/least-recently-touched';
+import { filterNotifyEligibleUserIds } from '@/lib/notifications/notify-recipients';
+import { gateAlmogUserFacingTouch } from '@/lib/notifications/almog-touch-send-gate';
 import { NextResponse } from 'next/server';
 import { openrouter } from '@/lib/module-api/agent/lib-ai-client';
+import { modelSlug } from '@/lib/module-api/agent/lib-ai-models';
 import {
   buildCronOpsNotification,
   daysSinceIso,
@@ -80,7 +86,8 @@ async function resolveCronOpsBody(
       params.fullName,
       params.streakDays,
       params.reason,
-      params.daysSinceActive
+      params.daysSinceActive,
+      { fluidRestriction: params.aiContext.safety_fluid_restriction === true }
     );
     if (!draft) throw new Error('no_template');
     return { title: draft.title, body: draft.body, template: true };
@@ -107,7 +114,8 @@ async function resolveCronOpsBody(
       params.fullName,
       params.streakDays,
       params.reason,
-      params.daysSinceActive
+      params.daysSinceActive,
+      { fluidRestriction: params.aiContext.safety_fluid_restriction === true }
     );
     if (!draft) throw e;
     console.warn('[cron/master] LLM notify fallback to template', {
@@ -195,6 +203,34 @@ function parseAnalysisJson(raw: string): Partial<AiUserContext> {
   return out;
 }
 
+/**
+ * Candidates by an id-only paged query → notify-eligible → least-recently-touched first → the top `limit`
+ * profile rows (decrypted), in that order. Any query error → { rows: null, error } (the phase is skipped).
+ */
+async function pickLeastRecentlyTouched(
+  admin: AdminDb,
+  idQuery: () => RangeQuery<{ id: string }>,
+  limit: number
+): Promise<{ rows: unknown[] | null; error: { message: string } | null }> {
+  try {
+    const { rows: idRows } = await selectAllPages(idQuery, { maxRows: 20_000, label: 'master candidates' });
+    const eligible = await filterNotifyEligibleUserIds(admin, idRows.map((r) => r.id));
+    const ordered = orderLeastRecentlyTouched(eligible, await fetchLastAiTouch(admin, eligible)).slice(0, limit);
+    if (ordered.length === 0) return { rows: [], error: null };
+    const { data, error } = await admin
+      .from('profiles')
+      .select('id, full_name, last_active_at, ai_context, streak_days')
+      .in('id', ordered)
+      .then(decProfileResult());
+    if (error) return { rows: null, error: { message: error.message } };
+    const rank = new Map(ordered.map((id, i) => [id, i]));
+    const rows = ((data ?? []) as Array<{ id: string }>).sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0));
+    return { rows, error: null };
+  } catch (e) {
+    return { rows: null, error: { message: e instanceof Error ? e.message : String(e) } };
+  }
+}
+
 async function runMasterCron() {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!serviceKey) {
@@ -202,6 +238,19 @@ async function runMasterCron() {
   }
 
   const admin: AdminDb = createAdminClient();
+  /**
+   * The route's maxDuration is 300s. Leave headroom: no new per-user work after MASTER_DEADLINE_MS (default
+   * 240s), heavy maintenance phases only when enough budget remains — a timeout mid-loop used to lose the
+   * response and the run's counts entirely.
+   */
+  const deadline = makeDeadline(Math.max(60_000, Number(process.env.MASTER_DEADLINE_MS) || 240_000));
+  let deadlineHit = false;
+  const pastDeadline = (phase: string): boolean => {
+    if (!deadline.expired()) return false;
+    if (!deadlineHit) errors.push(`deadline: stopped at ${phase}`);
+    deadlineHit = true;
+    return true;
+  };
 
   const sinceIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   const maxAnalysis = Math.min(100, Math.max(1, Number(process.env.CRON_MAX_ANALYSIS_USERS) || 20));
@@ -225,19 +274,33 @@ async function runMasterCron() {
   let nudgeSkipped = 0;
 
   // --- 1) Distinct users with ai_interactions in the last 24h → DeepSeek analysis → merge ai_context
-  const { data: interactionRows, error: intErr } = await admin
-    .from('ai_interactions')
-    .select('user_id')
-    .gte('created_at', sinceIso);
+  // Paged, newest first, stops as soon as maxAnalysis distinct users are known (was: every row of 24h in one
+  // unbounded select, silently cut at PostgREST max-rows). A page error skips the phase (fail closed).
+  let analysisUserIds: string[] | null = null;
+  try {
+    const seen = new Set<string>();
+    for (let from = 0; from < 20_000 && seen.size < maxAnalysis; from += 1000) {
+      const { data, error } = await admin
+        .from('ai_interactions')
+        .select('user_id')
+        .gte('created_at', sinceIso)
+        .order('created_at', { ascending: false })
+        .range(from, from + 999);
+      if (error) throw new Error(error.message);
+      const page = (data ?? []) as { user_id: string }[];
+      for (const r of page) if (r.user_id && seen.size < maxAnalysis) seen.add(r.user_id);
+      if (page.length < 1000) break;
+    }
+    analysisUserIds = [...seen];
+  } catch (e) {
+    errors.push(`ai_interactions: ${e instanceof Error ? e.message : String(e)}`);
+  }
 
-  if (intErr) {
-    errors.push(`ai_interactions: ${intErr.message}`);
-  } else {
-    const userIds = [
-      ...new Set((interactionRows as { user_id: string }[] | null)?.map((r) => r.user_id) ?? []),
-    ].slice(0, maxAnalysis);
+  if (analysisUserIds) {
+    const userIds = analysisUserIds;
 
     for (const userId of userIds) {
+      if (pastDeadline('analysis')) break;
       try {
         const { data: lines, error: linesErr } = await admin
           .from('ai_interactions')
@@ -263,8 +326,10 @@ async function runMasterCron() {
         // Do not send personal transcripts to DeepSeek (CN data residency). OpenRouter + redaction only.
         const completion = await withAiUser(userId, 'notify:master', () =>
           openrouter.chat.completions.create({
-            model: process.env.OPENROUTER_ANALYSIS_MODEL?.trim() || 'openai/gpt-4o-mini',
+            model: modelSlug('dailyAnalysis'),
             temperature: 0.2,
+            max_tokens: 900,
+            response_format: { type: 'json_object' },
             messages: [
               { role: 'system', content: ANALYSIS_PROMPT },
               {
@@ -272,7 +337,7 @@ async function runMasterCron() {
                 content: `תמליל אינטראקציות (24 שעות אחרונות, מזהים הוסרו):\n\n${safeTranscript}`,
               },
             ],
-          }),
+          }, { timeout: 25_000, maxRetries: 0 }),
         );
 
         const raw = completion.choices[0]?.message?.content?.trim();
@@ -314,19 +379,33 @@ async function runMasterCron() {
   const maxCelebrate = Math.min(30, Math.max(1, Number(process.env.CRON_MAX_CELEBRATE_USERS) || 8));
   const threeDaysAgoIso = new Date(Date.now() - 3 * DAY_MS).toISOString();
 
+  /** a throw here used to abort the whole master run (every later step); now the step is skipped and logged */
+  const eligibleOrSkip = (client: typeof admin, ids: string[]) =>
+    filterNotifyEligibleUserIds(client, ids).catch((e: unknown) => {
+      errors.push(`notify_eligibility: ${e instanceof Error ? e.message : String(e)}`);
+      return [] as string[];
+    });
+
   // --- 2a) רצף גבוה + פעילות אחרונה — חגיגה (בלי LLM)
-  const { data: celebrateRows, error: celErr } = await admin
-    .from('profiles')
-    .select('id, full_name, last_active_at, ai_context, streak_days')
-    .gte('streak_days', 7)
-    .gte('last_active_at', threeDaysAgoIso)
-    .limit(maxCelebrate).then(decProfileResult());
+  // candidates (ids only, paged) → least-recently-touched first → full rows for the top maxCelebrate only.
+  // Was: limit 8 with no ORDER BY — the same arbitrary 8 users every day.
+  const { rows: celebrateRows, error: celErr } = await pickLeastRecentlyTouched(
+    admin,
+    () =>
+      admin
+        .from('profiles')
+        .select('id')
+        .gte('streak_days', 7)
+        .gte('last_active_at', threeDaysAgoIso)
+        .order('id', { ascending: true }) as unknown as RangeQuery<{ id: string }>,
+    maxCelebrate
+  );
 
   if (celErr) {
     errors.push(`profiles celebrate: ${celErr.message}`);
   } else {
     const celebrateEligible = new Set(
-      await filterNotifyEligibleUserIds(
+      await eligibleOrSkip(
         admin,
         ((celebrateRows ?? []) as Array<{ id: string }>).map((r) => r.id)
       )
@@ -341,15 +420,17 @@ async function runMasterCron() {
       streak_days: number | null;
     }[];
 
+    const { gateAlmogUserFacingTouch, releaseAlmogTouchBudget } = await import('@/lib/notifications/almog-touch-send-gate');
     for (const profile of celebrateProfiles) {
+      if (pastDeadline('celebrate')) break;
       const userId = profile.id;
       try {
         if (isAvoidPushActive(profile.ai_context ?? {})) {
           nudgeSkipped++;
           continue;
         }
-
-        const { data: recentNudge } = await admin
+        // cooldown first: the gate below consumes a unit of today's touch budget
+        const { data: recentNudge, error: recentErr } = await admin
           .from('notifications')
           .select('id')
           .eq('user_id', userId)
@@ -357,7 +438,13 @@ async function runMasterCron() {
           .gte('created_at', cooldownIso)
           .limit(1);
 
-        if (recentNudge && (recentNudge as unknown[]).length > 0) {
+        if (recentErr || (recentNudge && (recentNudge as unknown[]).length > 0)) {
+          nudgeSkipped++;
+          continue;
+        }
+
+        /** full user-facing gate: safety pause, opt-out, quiet hours/Shabbat, inactivity fade, 3/day budget */
+        if (!(await gateAlmogUserFacingTouch(admin, userId, { respectQuietHours: true })).ok) {
           nudgeSkipped++;
           continue;
         }
@@ -376,7 +463,7 @@ async function runMasterCron() {
           urgency: 'low',
         });
 
-        const { error: insErr } = await insertNotification(admin, {
+        const { data: celIns, error: insErr, deduped: celDeduped } = await insertNotification(admin, {
           user_id: userId,
           type: 'ai_message',
           title: resolved.title,
@@ -393,13 +480,20 @@ async function runMasterCron() {
             urgency: 'low',
             template: resolved.template,
           },
-        });
+        }, { select: 'id', single: 'maybeSingle', idempotencyKey: `cron_ops:celebrate:${israelDayKey()}` });
 
+        if (celDeduped) {
+          await releaseAlmogTouchBudget(admin, userId);
+          nudgeSkipped++;
+          continue;
+        }
         if (insErr) throw new Error(insErr.message);
         const { afterAlmogInAppNotification } = await import(
           '@/lib/notifications/after-almog-insert'
         );
-        afterAlmogInAppNotification(userId, resolved.title, resolved.body);
+        afterAlmogInAppNotification(userId, resolved.title, resolved.body, {
+          notificationId: (celIns as { id?: string } | null)?.id ?? null,
+        });
         celebrated++;
         actionCounts.celebrate++;
       } catch (e) {
@@ -410,19 +504,25 @@ async function runMasterCron() {
 
   // --- 2b) נידג' לפי החלטת קצין מבצעים — LLM מותאם (fallback לתבנית)
   const twoDaysAgoIso = new Date(Date.now() - 2 * DAY_MS).toISOString();
-  const { data: churnRows, error: stErr } = await admin
-    .from('profiles')
-    .select('id, full_name, last_active_at, ai_context, streak_days')
-    .not('last_active_at', 'is', null)
-    .lt('last_active_at', twoDaysAgoIso)
-    .order('last_active_at', { ascending: false })
-    .limit(maxNudge).then(decProfileResult());
+  // Was: last_active desc limit 20 — only the most recently churned were ever reached, long-churned never.
+  // Now: every inactive candidate (ids, paged) ordered by least-recently-touched by Almog.
+  const { rows: churnRows, error: stErr } = await pickLeastRecentlyTouched(
+    admin,
+    () =>
+      admin
+        .from('profiles')
+        .select('id')
+        .not('last_active_at', 'is', null)
+        .lt('last_active_at', twoDaysAgoIso)
+        .order('id', { ascending: true }) as unknown as RangeQuery<{ id: string }>,
+    maxNudge
+  );
 
   if (stErr) {
     errors.push(`profiles churn: ${stErr.message}`);
   } else {
     const churnEligible = new Set(
-      await filterNotifyEligibleUserIds(
+      await eligibleOrSkip(
         admin,
         ((churnRows ?? []) as Array<{ id: string }>).map((r) => r.id)
       )
@@ -438,6 +538,7 @@ async function runMasterCron() {
     }[];
 
     for (const profile of churnProfiles) {
+      if (pastDeadline('churn')) break;
       const userId = profile.id;
       try {
         const daysSinceActive = daysSinceIso(profile.last_active_at) ?? 999;
@@ -460,8 +561,11 @@ async function runMasterCron() {
           nudgeSkipped++;
           continue;
         }
-        /** unified gate: recipient + prefs + inactivity fade (once/day → once/week) */
-        const gate = await evaluateNotifyGate(admin, userId);
+        /**
+         * unified gate: recipient + prefs + inactivity fade (once/day → once/week) AND Almog's 3-a-day touch cap —
+         * a churn nudge used to skip the cap and could be the 4th message of the day (check only; no budget unit).
+         */
+        const gate = await gateAlmogUserFacingTouch(admin, userId, { respectQuietHours: true, consumeBudget: false });
         if (!gate.ok) {
           actionCounts.silent++;
           nudgeSkipped++;
@@ -500,7 +604,7 @@ async function runMasterCron() {
           continue;
         }
 
-        const { error: insErr } = await insertNotification(admin, {
+        const { data: churnIns, error: insErr, deduped: churnDeduped } = await insertNotification(admin, {
           user_id: userId,
           type: 'ai_message',
           title: resolved.title,
@@ -517,13 +621,19 @@ async function runMasterCron() {
             urgency: decision.urgency,
             template: resolved.template,
           },
-        });
+        }, { select: 'id', single: 'maybeSingle', idempotencyKey: `cron_ops:nudge:${israelDayKey()}` });
 
+        if (churnDeduped) {
+          nudgeSkipped++;
+          continue;
+        }
         if (insErr) throw new Error(insErr.message);
         const { afterAlmogInAppNotification: afterNudge } = await import(
           '@/lib/notifications/after-almog-insert'
         );
-        afterNudge(userId, resolved.title, resolved.body);
+        afterNudge(userId, resolved.title, resolved.body, {
+          notificationId: (churnIns as { id?: string } | null)?.id ?? null,
+        });
 
         if (decision.action === 'crisis_reconnect') {
           const ctx = (profile.ai_context ?? {}) as Record<string, unknown>;
@@ -579,6 +689,7 @@ async function runMasterCron() {
     }
 
     for (const cand of candidates) {
+      if (pastDeadline('kickoff_watchdog')) break;
       const userId = cand.userId;
       try {
         const eligibility = await checkKickoffEligibility(admin, userId);
@@ -644,20 +755,37 @@ async function runMasterCron() {
    *      (פספסו את האפליקציה אבל הם רלוונטיים לחלוטין ל-journey companion).
    */
   const sevenDaysAgoIso = new Date(Date.now() - 7 * DAY_MS).toISOString();
+  // rotating windows: an unordered .limit() gave the same ~48 users every run, everyone else never got a turn
+  type JourneyCandidateRow = { id: string; full_name: string | null; ai_context: Record<string, unknown> | null; last_active_at: string | null; created_at: string | null };
+  const journeyQueryFailed = (e: unknown) => ({ data: null, error: { message: e instanceof Error ? e.message : String(e) } });
   const [journeyActiveRes, journeyNewRes] = await Promise.all([
-    admin
-      .from('profiles')
-      .select('id, full_name, ai_context, last_active_at, created_at')
-      .eq('onboarding_completed', true)
-      .gte('last_active_at', thirtyDaysAgoIso)
-      .limit(maxJourneyCompanion * 4).then(decProfileResult()),
-    admin
-      .from('profiles')
-      .select('id, full_name, ai_context, last_active_at, created_at')
-      .eq('onboarding_completed', true)
-      .is('last_active_at', null)
-      .gte('created_at', sevenDaysAgoIso)
-      .limit(maxJourneyCompanion * 2).then(decProfileResult()),
+    selectRotatingWindow<JourneyCandidateRow>(
+      ({ op, pivot, limit }) =>
+        admin
+          .from('profiles')
+          .select('id, full_name, ai_context, last_active_at, created_at')
+          .eq('onboarding_completed', true)
+          .gte('last_active_at', thirtyDaysAgoIso)
+          [op]('id', pivot)
+          .order('id', { ascending: true })
+          .limit(limit)
+          .then(decProfileResult()),
+      maxJourneyCompanion * 4
+    ).catch(journeyQueryFailed),
+    selectRotatingWindow<JourneyCandidateRow>(
+      ({ op, pivot, limit }) =>
+        admin
+          .from('profiles')
+          .select('id, full_name, ai_context, last_active_at, created_at')
+          .eq('onboarding_completed', true)
+          .is('last_active_at', null)
+          .gte('created_at', sevenDaysAgoIso)
+          [op]('id', pivot)
+          .order('id', { ascending: true })
+          .limit(limit)
+          .then(decProfileResult()),
+      maxJourneyCompanion * 2
+    ).catch(journeyQueryFailed),
   ]);
 
   const journeyCandidateRowsMap = new Map<
@@ -717,6 +845,7 @@ async function runMasterCron() {
       created_at: string;
     }[]) {
       if (journeyCompanionSent >= maxJourneyCompanion) break;
+      if (pastDeadline('journey_companion')) break;
       const userId = profile.id;
       try {
         if (await suppressUnlicensedNudge(admin, userId)) continue;
@@ -739,7 +868,7 @@ async function runMasterCron() {
               const { afterAlmogInAppNotification } = await import(
                 '@/lib/notifications/after-almog-insert'
               );
-              afterAlmogInAppNotification(userId, `${first} 🌴`, lifeResult.body);
+              afterAlmogInAppNotification(userId, `${first} 🌴`, lifeResult.body, { notificationId: typeof (lifeResult.inserted as { id?: unknown }).id === 'string' ? ((lifeResult.inserted as { id: string }).id) : null });
               journeyCompanionSent++;
             }
           }
@@ -767,7 +896,7 @@ async function runMasterCron() {
         const { afterAlmogInAppNotification } = await import(
           '@/lib/notifications/after-almog-insert'
         );
-        afterAlmogInAppNotification(userId, `${first} 🌿`, result.body);
+        afterAlmogInAppNotification(userId, `${first} 🌿`, result.body, { notificationId: typeof (result.inserted as { id?: unknown }).id === 'string' ? ((result.inserted as { id: string }).id) : null });
         journeyCompanionSent++;
       } catch (e) {
         errors.push(
@@ -777,9 +906,25 @@ async function runMasterCron() {
     }
   }
 
-  // --- Memory consolidation (05:00 master cron) — pending_chat_logs → user_insights
+  // --- Nightly memory chain (session close → rollups → behaviour patterns) in its own invocation
+  let memoryPipelineKick: { ok: boolean; reason?: string } | null = null;
+  if (process.env.MEMORY_PIPELINE_KICK_FROM_MASTER?.trim() !== '0') {
+    try {
+      const { kickCronRouteViaQstash } = await import('@/lib/api/kick-cron-route');
+      const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
+      memoryPipelineKick = await kickCronRouteViaQstash('/api/v1/ai/cron/memory-pipeline?full=1', day);
+    } catch (e) {
+      // ok:false makes the consolidation below run here instead (same as a failed kick)
+      memoryPipelineKick = { ok: false, reason: e instanceof Error ? e.message : String(e) };
+      errors.push(`memory_pipeline_kick: ${memoryPipelineKick.reason}`);
+    }
+    console.log('[cron/master] memory_pipeline_kick', JSON.stringify(memoryPipelineKick));
+  }
+
+  // --- Memory consolidation — pending_chat_logs → user_insights. The kicked memory-pipeline run
+  //     (?full=1) consolidates too, so master does it itself only when that kick failed (no double run).
   let memoryConsolidation: Awaited<ReturnType<typeof runMemoryConsolidationBatch>> | null = null;
-  if (process.env.MEMORY_CONSOLIDATION_IN_MASTER?.trim() !== '0') {
+  if (process.env.MEMORY_CONSOLIDATION_IN_MASTER?.trim() !== '0' && !memoryPipelineKick?.ok && !pastDeadline('memory_consolidation')) {
     try {
       memoryConsolidation = await runMemoryConsolidationBatch(admin, { now: new Date() });
       console.log(
@@ -799,7 +944,7 @@ async function runMasterCron() {
   }
 
   // --- PII backfill (idempotent; stops doing work once everything is ciphertext)
-  if (process.env.PII_BACKFILL_IN_MASTER?.trim() !== '0') {
+  if (process.env.PII_BACKFILL_IN_MASTER?.trim() !== '0' && deadline.remainingMs() > 50_000) {
     try {
       const { backfillDerivedPii } = await import('@/lib/crypto/backfill-derived');
       const { createRawAdminClient } = await import('@/lib/supabase/admin');
@@ -811,34 +956,16 @@ async function runMasterCron() {
   }
 
   // --- Field envelope (enc:v2) backfill for tables listed in FIELD_V2_BACKFILL_TABLES (code constant, staged)
-  try {
-    const { backfillFieldV2, recordBackfillRun } = await import('@/lib/security/field-backfill');
-    const t0 = Date.now();
-    const fb = await backfillFieldV2(30_000);
-    console.log('[cron/master] field_v2_backfill', JSON.stringify(fb));
-    await recordBackfillRun('master', Date.now() - t0, fb);
-  } catch (e) {
-    errors.push(`field_v2_backfill: ${e instanceof Error ? e.message : String(e)}`);
-  }
-
-  // --- Log retention backstop (24-month access logs, 30–90-day operational logs). The dedicated Vercel cron
-  // left no real run since 26.10, so master runs the same idempotent purge when the last real run is >20h old.
-  if (process.env.LOG_RETENTION_IN_MASTER?.trim() !== '0') {
+  if (deadline.remainingMs() > 35_000) {
     try {
-      const { runLogRetentionIfStale } = await import('@/lib/logs/retention-job');
-      console.log('[cron/master] log_retention', JSON.stringify(await runLogRetentionIfStale(admin)));
+      const { backfillFieldV2, recordBackfillRun } = await import('@/lib/security/field-backfill');
+      const t0 = Date.now();
+      const fb = await backfillFieldV2(30_000);
+      console.log('[cron/master] field_v2_backfill', JSON.stringify(fb));
+      await recordBackfillRun('master', Date.now() - t0, fb);
     } catch (e) {
-      errors.push(`log_retention: ${e instanceof Error ? e.message : String(e)}`);
+      errors.push(`field_v2_backfill: ${e instanceof Error ? e.message : String(e)}`);
     }
-  }
-
-  // --- Nightly memory chain (session close → rollups → behaviour patterns) in its own invocation
-  let memoryPipelineKick: { ok: boolean; reason?: string } | null = null;
-  if (process.env.MEMORY_PIPELINE_KICK_FROM_MASTER?.trim() !== '0') {
-    const { kickCronRouteViaQstash } = await import('@/lib/api/kick-cron-route');
-    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
-    memoryPipelineKick = await kickCronRouteViaQstash('/api/v1/ai/cron/memory-pipeline?full=1', day);
-    console.log('[cron/master] memory_pipeline_kick', JSON.stringify(memoryPipelineKick));
   }
 
   // --- Guide companion — סריקה יומית של מדריכים (Llama 4 / Groq)
@@ -867,6 +994,13 @@ async function runMasterCron() {
     await runAnomalyAlerts(admin);
   } catch (e) {
     errors.push(`anomaly_alerts: ${e instanceof Error ? e.message : String(e)}`);
+  }
+
+  try {
+    const { runCronHealthAlerts } = await import('@/lib/notifications/cron-health-alerts');
+    await runCronHealthAlerts(admin);
+  } catch (e) {
+    errors.push(`cron_health_alerts: ${e instanceof Error ? e.message : String(e)}`);
   }
 
   /** chat_perf_timings retention (no pg_cron on this project): keep 30 days */
@@ -945,6 +1079,7 @@ async function runMasterCron() {
     },
     memory_consolidation: memoryConsolidation,
     memory_pipeline_kick: memoryPipelineKick,
+    memory_pipeline_kick_ok: memoryPipelineKick ? (memoryPipelineKick.ok ? 1 : 0) : -1,
     guide_companion: guideCompanion,
     notifications_sent:
       celebrated + churnNotificationsSent + journeyCompanionSent + kickoffWatchdogSent,
@@ -960,11 +1095,11 @@ async function runMasterCron() {
  * או ניווט שגוי, ולגרום לכתיבת אלפי notifications + קריאת DeepSeek בעלות.
  * Upstash QStash Schedules ממילא שולח POST (ראו docs/CRON_SCHEDULES_SETUP.md).
  */
-export async function handleGet() {
-  return NextResponse.json(
-    { error: 'Method Not Allowed — POST only' },
-    { status: 405, headers: { Allow: 'POST' } }
-  );
+export async function handleGet(request: Request) {
+  /** GET runs the same job behind the same cron auth (handlePost → authorizeCronRequest): some
+   *  Upstash schedules are plain URL calls (GET), and a 405 here meant the job silently never ran.
+   *  An unauthenticated prefetch/monitor GET is still rejected by the auth check. */
+  return handlePost(request);
 }
 
 export async function handlePost(request: Request) {
@@ -974,5 +1109,6 @@ export async function handlePost(request: Request) {
   const idleSkip = await maybeReturnCronIdleSkip(request, createAdminClient(), 'master');
   if (idleSkip) return idleSkip;
 
-  return runMasterCron();
+  // touch-budget units taken by the celebrate / churn steps are given back for users who got nothing
+  return withTouchBudgetScope(() => runMasterCron());
 }

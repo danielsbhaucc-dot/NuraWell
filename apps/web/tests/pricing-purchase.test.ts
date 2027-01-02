@@ -10,37 +10,46 @@ import { PlansGrid } from '../components/billing/PlansGrid';
 
 const BASE = 'https://platform-core-preview.vercel.app/products/nurawell/';
 
-describe('/pricing sells all three plans through the parent purchase page', () => {
-  it('all three plans are on sale (no plan-level "coming soon") at 179 / 199 / 449', () => {
-    expect(PLANS.map((p) => [p.id, p.monthlyIls, p.comingSoon ?? false])).toEqual([['basic', 179, false], ['whatsapp', 199, false], ['premium', 449, false]]);
+describe('/pricing sells the catalog plans that are on sale (basic, premium); WhatsApp is not sold', () => {
+  it('sold plans at 179 / 449; whatsapp (199) stays in the data model as coming soon', () => {
+    expect(PLANS.map((p) => [p.id, p.monthlyIls, p.comingSoon ?? false])).toEqual([['basic', 179, false], ['whatsapp', 199, true], ['premium', 449, false]]);
   });
 
-  it('links carry exactly plan=basic|whatsapp|phone (agreed parent contract), round-trip with the DB codes', () => {
+  it('links carry exactly plan=basic|phone (agreed parent contract), round-trip with the DB codes; never a whatsapp link', () => {
     expect(purchaseHref(BASE, 'basic')).toBe(`${BASE}?plan=basic`);
-    expect(purchaseHref(BASE, 'whatsapp')).toBe(`${BASE}?plan=whatsapp`);
     expect(purchaseHref(BASE, 'premium')).toBe(`${BASE}?plan=phone`);
+    expect(purchaseHref(BASE, 'whatsapp')).toBeNull();
     for (const p of PLANS) expect(planIdFromCode(PURCHASE_PLAN_CODE[p.id])).toBe(p.id);
     expect(purchaseHref('http://insecure.example/', 'basic')).toBeNull();
     expect(purchaseHref('javascript:alert(1)', 'basic')).toBeNull();
     expect(purchaseHref(null, 'basic')).toBeNull();
   });
 
-  it('renders a buy link per plan, no waitlist, no white, RTL-safe copy', () => {
+  it('renders a buy link per sold plan, entitlement lines and the free plan, no white', () => {
     const html = renderToStaticMarkup(createElement(PlansGrid, { purchaseBase: BASE }));
-    expect(html.match(/data-testid="plan-buy"/g)?.length).toBe(3);
-    for (const c of ['basic', 'whatsapp', 'phone']) expect(html).toContain(`href="${BASE}?plan=${c}"`);
-    expect(html).not.toMatch(/רשימת המתנה|רשימת ההמתנה/);
+    expect(html.match(/data-testid="plan-buy"/g)?.length).toBe(2);
+    for (const c of ['basic', 'phone']) expect(html).toContain(`href="${BASE}?plan=${c}"`);
+    expect(html).not.toContain('?plan=whatsapp');
+    expect(html).not.toContain('data-plan="whatsapp"');
+    expect(html).toContain('אלמוג זמין 24/7 בצ׳אט, בלי מכסה יומית');
+    expect(html).toContain('30 דקות שיחת טלפון עם אלמוג בחודש (בקרוב)');
+    expect(html).toContain('data-testid="free-plan"');
+    expect(html).toContain('עד 20 הודעות לאלמוג ביום');
     expect(html).not.toMatch(/#fff\b|#ffffff|bg-white|text-white/i);
     expect(html).not.toContain('data-testid="trial-line"');
   });
 
-  it('active subscription → manage instead of a second purchase; no purchase URL → disabled, never a broken link', () => {
+  it('active subscription → manage; no purchase URL → "בקרוב" (signed out) or waitlist (signed in), never a broken link', () => {
     const active = renderToStaticMarkup(createElement(PlansGrid, { purchaseBase: BASE, hasActiveSubscription: true }));
-    expect(active.match(/data-testid="plan-manage"/g)?.length).toBe(3);
+    expect(active.match(/data-testid="plan-manage"/g)?.length).toBe(2);
     expect(active).not.toContain('plan-buy');
     const none = renderToStaticMarkup(createElement(PlansGrid, { purchaseBase: null }));
-    expect(none.match(/data-testid="plan-unavailable"/g)?.length).toBe(3);
+    expect(none.match(/data-testid="plan-unavailable"/g)?.length).toBe(2);
+    expect(none).toContain('בקרוב');
     expect(none).not.toContain('href="null"');
+    const waiting = renderToStaticMarkup(createElement(PlansGrid, { purchaseBase: null, signedIn: true }));
+    expect(waiting.match(/data-testid="plan-waitlist"/g)?.length).toBe(2);
+    expect(waiting).not.toContain('plan-buy');
   });
 });
 
@@ -55,7 +64,7 @@ describe('free trial switch (off by default)', () => {
 
   it('turning it on later works end to end (link param + local trial row length)', async () => {
     expect(trialEnabled({ days: 14 })).toBe(true);
-    expect(purchaseHref(BASE, 'whatsapp', { days: 14 })).toBe(`${BASE}?plan=whatsapp&trial=14`);
+    expect(purchaseHref(BASE, 'basic', { days: 14 })).toBe(`${BASE}?plan=basic&trial=14`);
     const inserted: Record<string, unknown>[] = [];
     const admin = {
       from: (t: string) => ({

@@ -127,3 +127,29 @@ describe('chat route gate', () => {
     expect(src).not.toMatch(/isHealthChatMessage\(lastUserText\)\s*&&\s*!parsed\.data\.resume_assistant/);
   });
 });
+
+describe('consent off + crisis', () => {
+  it('replies with the crisis message (not the consent notice) and still stores no text', async () => {
+    const { detectCrisisSignals } = await import('@/lib/safety/crisis-detector');
+    const crisis = detectCrisisSignals('אני שוקלת 50 קילו ואני רוצה למות');
+    expect(crisis.redFlag).toBe(true);
+    const rows: Array<{ content: string; metadata?: Record<string, unknown> }> = [];
+    const chain: Record<string, unknown> = {};
+    for (const k of ['select', 'eq']) chain[k] = () => chain;
+    chain.maybeSingle = async () => ({ data: { gender: null } });
+    chain.is = () => Promise.resolve({ count: 0 });
+    const res = await respondWithHealthRedaction({
+      supabase: {}, admin: { from: () => chain }, userId: 'u1', sessionId: 's1', debugId: 'd1',
+      ensureSession: async () => {},
+      insert: async (_sb, row) => void rows.push(row),
+      crisisReply: crisis.escalationMessage ?? '',
+    });
+    const body = await res.text();
+    expect(body).toBe(crisis.escalationMessage);
+    expect(body).not.toMatch(/הסכמה/);
+    expect(res.headers.get('x-almog-crisis')).toBe('1');
+    expect(rows[0].content).toBe(REDACTED_CONTENT);
+    expect(rows[1].metadata).toEqual({ crisis_reply: true });
+    expect(JSON.stringify(rows)).not.toMatch(/50 קילו|למות/);
+  });
+});

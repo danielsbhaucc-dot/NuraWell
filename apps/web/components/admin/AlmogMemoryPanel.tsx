@@ -1,9 +1,10 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
 import { piiFetch } from '@/lib/platform/access/pii-fetch';
 import { useCallback, useEffect, useState } from 'react';
 import { Brain, Loader2, Trash2, Sparkles } from 'lucide-react';
-import { glassCardStyle, glassPanelStyle } from '@/lib/module-api/site-content/components-media-manager-glass-styles';
+import { confirmDialog } from '@/components/shared/dialogs';
 import type { MemoryVectorCategory, UserMemoryListItem } from '@/lib/module-api/agent/lib-ai-upstash-vector-rest';
 
 const CATEGORY_LABELS: Partial<Record<MemoryVectorCategory, string>> = {
@@ -117,12 +118,12 @@ export function AlmogMemoryPanel({ userId }: Props) {
         message?: string;
         error?: string;
       };
-      if (!res.ok) throw new Error(data.error ?? 'שגיאה');
+      if (!res.ok) throw new Error(data.error ?? 'הפעולה נכשלה. אפשר לנסות שוב.');
       setItems(data.items ?? []);
       setConfigured(data.configured !== false);
       if (data.message && !data.items?.length) setError(data.message);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'שגיאת טעינה');
+      setError(hebrewError(e, 'הטעינה נכשלה. אפשר לנסות שוב.'));
       setItems([]);
     } finally {
       setLoading(false);
@@ -133,7 +134,15 @@ export function AlmogMemoryPanel({ userId }: Props) {
     void load();
   }, [load]);
 
-  const remove = async (id: string) => {
+  const remove = async (id: string, text: string) => {
+    const ok = await confirmDialog({
+      title: 'למחוק את הזיכרון?',
+      message: `"${text.length > 120 ? `${text.slice(0, 120)}…` : text}" יימחק, ואלמוג לא ישתמש בו יותר. אי אפשר לשחזר.`,
+      danger: true,
+      confirmLabel: 'מחיקה',
+      cancelLabel: 'ביטול',
+    });
+    if (!ok) return;
     setDeletingId(id);
     setError(null);
     try {
@@ -147,7 +156,7 @@ export function AlmogMemoryPanel({ userId }: Props) {
       if (!res.ok) throw new Error(data.error ?? 'מחיקה נכשלה');
       setItems((prev) => prev.filter((i) => i.id !== id));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'שגיאת מחיקה');
+      setError(hebrewError(e, 'המחיקה נכשלה. אפשר לנסות שוב.'));
     } finally {
       setDeletingId(null);
     }
@@ -160,15 +169,13 @@ export function AlmogMemoryPanel({ userId }: Props) {
 
   return (
     <section
-      className="rounded-2xl overflow-hidden"
-      style={glassPanelStyle}
+      className="rounded-2xl overflow-hidden bg-surface ring-1 ring-hairline/70"
       aria-labelledby="almog-memory-heading"
     >
-      <header className="flex items-start justify-between gap-3 px-4 py-3 border-b border-gc/40">
+      <header className="flex items-start justify-between gap-3 px-4 py-3 border-b border-hairline">
         <div className="flex items-center gap-2">
           <div
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-iris-700"
-            style={glassCardStyle}
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-iris-700 bg-surface-sunken/60 ring-1 ring-hairline/70"
           >
             <Brain className="w-5 h-5" aria-hidden />
           </div>
@@ -177,12 +184,12 @@ export function AlmogMemoryPanel({ userId }: Props) {
               מה אלמוג זוכר על המשתמש
             </h3>
             <p className="text-xs text-ink-soft/90 leading-relaxed">
-              תובנות שנבנו מהשיחות וההרשמה — מוזרקות לצ&apos;אט כשהנושא רלוונטי
+              מה שאלמוג למד מהשיחות ומההרשמה, ומזכיר כשזה רלוונטי
             </p>
           </div>
         </div>
         {!loading && items.length > 0 ? (
-          <span className="shrink-0 rounded-lg bg-background-card/40 px-2 py-1 text-[10px] font-bold text-iris-900 border border-gc/50">
+          <span className="shrink-0 rounded-lg bg-surface px-2 py-1 text-xs font-bold text-iris-900 border border-hairline">
             {items.length} פריטים
           </span>
         ) : null}
@@ -199,57 +206,57 @@ export function AlmogMemoryPanel({ userId }: Props) {
           </p>
         ) : items.length === 0 ? (
           <p className="text-sm text-ink-faint text-center py-6">
-            {error ?? 'עדיין אין זיכרון סמנטי — ייווצר מהשיחות וההרשמה'}
+            {error ?? 'עוד אין זיכרון. הוא נבנה מהשיחות ומההרשמה.'}
           </p>
         ) : (
           <div className="space-y-4">
             {error ? (
-              <p className="text-xs font-medium text-coral-700 bg-coral-50/80 rounded-lg px-2 py-1">
+              <p className="text-xs font-medium text-coral-800 bg-coral-100 rounded-lg px-2 py-1">
                 {error}
               </p>
             ) : null}
             {grouped.map(({ category, entries }) => (
               <div key={category}>
-                <p className="text-[10px] font-black uppercase tracking-wide text-ink-faint mb-2">
+                <p className="text-xs font-black text-ink-faint mb-2">
                   {categoryLabel(category)}
                 </p>
                 <ul className="space-y-2">
                   {entries.map((item) => (
                     <li
                       key={item.id}
-                      className="rounded-xl px-3 py-2.5 flex gap-2 items-start justify-between"
-                      style={glassCardStyle}
+                      className="rounded-xl px-3 py-2.5 flex gap-2 items-start justify-between bg-surface-sunken/60 ring-1 ring-hairline/70"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5 mb-1">
                           <span
-                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${categoryStyle(category)}`}
+                            className={`text-xs font-bold px-1.5 py-0.5 rounded-md border ${categoryStyle(category)}`}
                           >
                             {categoryLabel(category)}
                           </span>
                           {item.isInsight ? (
-                            <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-iris-800">
+                            <span className="inline-flex items-center gap-0.5 text-xs font-bold text-iris-800">
                               <Sparkles className="w-3 h-3" />
                               תובנה
                             </span>
                           ) : null}
                           {item.memoryLevel && item.memoryLevel >= 3 ? (
-                            <span className="text-[10px] text-ink-faint">רמה {item.memoryLevel}</span>
+                            <span className="text-xs text-ink-faint">רמה {item.memoryLevel}</span>
                           ) : null}
                         </div>
                         <p className="text-sm text-ink leading-relaxed">{item.text}</p>
                         {item.updatedAt ? (
-                          <p className="text-[10px] text-ink-faint mt-1">
+                          <p className="text-xs text-ink-faint mt-1">
                             עודכן {formatMemoryDate(item.updatedAt)}
                           </p>
                         ) : null}
                       </div>
                       <button
                         type="button"
-                        onClick={() => void remove(item.id)}
+                        onClick={() => void remove(item.id, item.text)}
                         disabled={deletingId === item.id}
-                        title="מחק זיכרון שגוי"
-                        className="shrink-0 p-1.5 rounded-lg text-coral-700/80 hover:bg-coral-50/80 hover:text-coral-800 disabled:opacity-50"
+                        title="מחיקת זיכרון שגוי"
+                        aria-label="מחיקת זיכרון שגוי"
+                        className="shrink-0 p-1.5 rounded-lg text-coral-800/80 hover:bg-coral-50/80 hover:text-coral-800 disabled:opacity-50"
                       >
                         {deletingId === item.id ? (
                           <Loader2 className="w-4 h-4 animate-spin" />

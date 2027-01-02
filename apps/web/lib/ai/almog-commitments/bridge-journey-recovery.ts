@@ -8,6 +8,8 @@ import type { JourneyTask, JourneyTaskDifficultyLevel } from '../../types/journe
 import { generateBlockerPivot } from './intervention-engine';
 import { fetchInterventionMemory } from './intervention-engine';
 import { normalizeFrictionCategory } from './friction';
+import { withAiUser } from '@/lib/module-api/agent/lib-ai-usage-meter';
+import { loadNotifySafety } from '@/lib/module-api/notifications/lib-notifications-notify-safety';
 import { getPreviousLevelId } from '@/lib/module-api/journey/lib-journey-task-level-meta';
 import {
   computeTaskLevelProgressSnapshot,
@@ -129,15 +131,17 @@ export async function bridgeJourneyDifficultyToRecoveryPlan(params: {
       .eq('user_id', params.userId);
   } else {
     const memory = await fetchInterventionMemory(params.admin, params.userId);
-    const generated = await generateBlockerPivot({
+    const safety = await loadNotifySafety(params.admin, params.userId);
+    const generated = await withAiUser(params.userId, 'blocker_pivot', () => generateBlockerPivot({
       description,
       category: 'motivational',
       currentStrategy: easedLevel?.description ?? params.task.description ?? null,
       attemptCount: 0,
       memory,
+      safety,
       activeTasks: [{ ref: 'T1', title: params.task.title }],
       originalTaskTitle: params.task.title,
-    });
+    }));
 
     const microStep =
       generated.proposal.micro_step ||
@@ -305,7 +309,7 @@ export async function bridgeJourneyDifficultyToRecoveryPlan(params: {
     assignmentId = (easeInsert as { id: string } | null)?.id;
   }
 
-  if (assignmentId && blockerId) {
+  if (assignmentId) {
     await params.admin
       .from('almog_blockers')
       .update({ related_assignment_id: assignmentId })

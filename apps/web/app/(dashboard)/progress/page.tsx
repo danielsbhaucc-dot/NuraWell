@@ -7,6 +7,7 @@ import { ProgressPageClient } from '../../../components/course/ProgressPageClien
 import { jerusalemDateKey } from '../../../lib/journey/task-schedule';
 import { parseJourneyTasksFull } from '../../../lib/journey/journey-report-parse';
 import { buildDailyAggregateDays } from '../../../lib/journey/build-daily-aggregate-days';
+import { openChapters, splitGuideEnrollments, type GuideAccessType } from '../../../lib/guides/access';
 import { firstNameFrom, type ProfileGender } from '@/lib/module-api/auth-signup/lib-profile-personalized-copy';
 
 export const metadata: Metadata = {
@@ -53,27 +54,29 @@ export default async function ProgressPage() {
 
   const { data: rawEnrollments } = await supabase
     .from('enrollments')
-    .select('course_id, enrolled_at, course:courses(id, title, thumbnail_url, lessons(id))')
+    .select('course_id, enrolled_at, is_active, access_type, trial_ends_at, course:courses(id, title, thumbnail_url, is_published, unlock_at, lessons(id, is_published))')
     .eq('user_id', user.id)
     .eq('is_active', true);
 
   const progressRows = (rawProgress as RawProgressRow[] | null) || [];
-  const enrollments = rawEnrollments as {
+  type EnrolledCourse = { id: string; title: string; thumbnail_url: string | null; is_published: boolean | null; unlock_at: string | null; lessons: { id: string; is_published: boolean | null }[] };
+  type EnrollmentRow = {
     course_id: string;
     enrolled_at: string;
-    course: { id: string; title: string; thumbnail_url: string | null; lessons: { id: string }[] } | null;
-  }[] | null || [];
+    is_active: boolean;
+    access_type: GuideAccessType | null;
+    trial_ends_at: string | null;
+    course: EnrolledCourse | EnrolledCourse[] | null;
+  };
+  const { open: enrollments } = splitGuideEnrollments<EnrolledCourse, EnrollmentRow>(rawEnrollments as EnrollmentRow[] | null);
 
   const completedRows = progressRows.filter(p => p.is_completed);
   const totalCompleted = completedRows.length;
   const totalTimeSeconds = progressRows.reduce((s, p) => s + (p.time_spent_seconds || 0), 0);
 
   const courseProgressMap = new Map<string, { title: string; thumbnail: string | null; total: number; completed: number }>();
-  for (const e of enrollments) {
-    if (!e.course) continue;
-    const course = Array.isArray(e.course) ? e.course[0] : e.course;
-    if (!course) continue;
-    const lessonsCount = course.lessons?.length || 0;
+  for (const { course } of enrollments) {
+    const lessonsCount = openChapters(course.lessons).length;
     courseProgressMap.set(course.id, {
       title: course.title,
       thumbnail: course.thumbnail_url,

@@ -220,6 +220,24 @@ describe('migrations from 000227 onward', () => {
     }
   });
 
+  it('000264 revokes TRUNCATE/TRIGGER/REFERENCES from the API roles on every public table and verifies none remain', () => {
+    const sql = readFileSync(join(DIR, '000264_revoke_truncate_trigger_references_api_roles.sql'), 'utf8');
+    const src = stripSqlComments(sql);
+    expect(src).toMatch(/revoke truncate, trigger, references on table public\.%I from public, anon, authenticated/i);
+    expect(src).toMatch(/c\.relkind in \('r', 'p'\)/);
+    // verification block raises if any table still grants one of the three to anon or authenticated
+    for (const role of ['anon', 'authenticated']) {
+      for (const priv of ['TRUNCATE', 'TRIGGER', 'REFERENCES']) {
+        expect(src).toContain(`has_table_privilege('${role}', c.oid, '${priv}')`);
+      }
+    }
+    expect(src).toMatch(/raise exception '000264:/);
+    // row access stays with the policies: nothing else is revoked or granted
+    expect(src).not.toMatch(/revoke\s+(all|select|insert|update|delete)\b/i);
+    expect(src).not.toMatch(/\bgrant\b/i);
+    expect(migrationIssues(sql)).toEqual([]);
+  });
+
   it('000228 revokes the compliance_tasks leftover and tightens postgres defaults', () => {
     const sql = readFileSync(join(DIR, '000228_api_grant_defaults.sql'), 'utf8');
     expect(sql).toMatch(/revoke all on table public\.compliance_tasks from public, anon, authenticated/i);

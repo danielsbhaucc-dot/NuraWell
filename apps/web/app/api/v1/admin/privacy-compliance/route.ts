@@ -37,6 +37,10 @@ export async function POST(request: Request) {
     { onConflict: 'item_key' },
   );
   if (error) return NextResponse.json({ error: 'השמירה נכשלה' }, { status: 500 });
-  await db.from('admin_audit_log').insert({ actor_id: auth.user.id, method: 'COMPLIANCE', path: `privacy_checklist:${p.data.key}`, detail: { done: p.data.done } });
+  const { error: auditErr } = await db.from('admin_audit_log').insert({ actor_id: auth.user.id, method: 'COMPLIANCE', path: `privacy_checklist:${p.data.key}`, detail: { done: p.data.done } });
+  if (auditErr) {
+    console.error('[privacy-compliance] audit', auditErr.message);
+    return NextResponse.json({ error: 'השינוי נשמר אבל התיעוד נכשל. כדאי לשמור שוב.' }, { status: 500, headers: NO_STORE });
+  }
   return NextResponse.json({ ok: true, updated_at: now }, { headers: NO_STORE });
 }

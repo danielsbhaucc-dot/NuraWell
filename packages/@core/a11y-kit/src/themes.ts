@@ -34,4 +34,14 @@ export const NEHORA_THEME = defineA11yTheme({
   panel: { side: 'start', maxWidth: 380, maxZoom: 1.25 },
 });
 
-export const THEMES = { nurawell: NURAWELL_THEME, nehora: NEHORA_THEME } as const;
+/** Base design for new products, adapted from Maaser Yashar's midnight and gold palette. */
+export const MAASER_YASHAR_THEME = defineA11yTheme({
+  id: 'maaser-yashar',
+  colors: {
+    bg: '#101528', surface: '#181f36', fg: '#eef0f7', fgMuted: '#bac6e2',
+    primary: '#f4d563', onPrimary: '#262517', focus: '#f4d563', link: '#adc8ff', danger: '#ffadba',
+  },
+  panel: { side: 'start', maxWidth: 410, maxZoom: 1.25 },
+});
+
+export const THEMES = { 'maaser-yashar': MAASER_YASHAR_THEME, nurawell: NURAWELL_THEME, nehora: NEHORA_THEME } as const;

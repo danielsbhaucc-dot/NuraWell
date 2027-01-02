@@ -173,6 +173,42 @@ export function forwarderAllowed(envelopeFrom: string, headers: Record<string, s
   return normalizeForwarder(envelopeFrom) !== '' && set.has(normalizeForwarder(envelopeFrom)) || cands.slice(1, 3).some((c) => set.has(normalizeForwarder(c)));
 }
 
+/** Mailbox providers where anyone can get a DKIM signature for the domain: DKIM alone never proves the forwarder there. */
+const SHARED_MAILBOX_DOMAINS = new Set(['gmail.com', 'googlemail.com', 'outlook.com', 'hotmail.com', 'live.com', 'yahoo.com', 'icloud.com', 'me.com', 'proton.me', 'protonmail.com']);
+
+export type ForwarderAuth = {
+  dkim: Array<{ domain: string; result: string }>;
+  /** SPF computed locally (only meaningful when the connecting IP was known). */
+  spf: string | null;
+  /** Newest ARC set, after the chain verified: who sealed it and what that hop saw for SPF. */
+  arc: { pass: boolean; sealer: string; spf: string | null; mailfrom: string | null } | null;
+};
+
+/** Sealers whose ARC-Authentication-Results we trust (the inbound MX, i.e. Cloudflare Email Routing). */
+export function trustedArcSealers(): string[] {
+  const env = (process.env.RECEIPTS_TRUSTED_ARC_SEALERS ?? '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+  return env.length ? env : ['cloudflare.net', 'cloudflare-email.net', 'cloudflare-email.com'];
+}
+
+/**
+ * The SMTP envelope sender is attacker-controlled, so an allowlisted forwarder only counts when it is authenticated:
+ * the envelope mailbox must be on the allowlist AND (SPF passed for it, locally or as recorded by a trusted ARC sealer,
+ * OR a DKIM signature aligned with its domain passed, except on shared mailbox domains). Headers never qualify alone.
+ */
+export function forwarderAuthenticated(envelopeFrom: string, allowed: string[], auth: ForwarderAuth, sealers: string[]): boolean {
+  const env = normalizeForwarder(envelopeFrom);
+  const set = new Set(allowed.map(normalizeForwarder).filter(Boolean));
+  if (!env || !env.includes('@') || !set.has(env)) return false;
+  const domain = env.split('@')[1] ?? '';
+  if (auth.spf === 'pass') return true;
+  const a = auth.arc;
+  const sealer = a?.sealer.toLowerCase() ?? '';
+  if (a?.pass && sealer && sealers.some((x) => sealer === x || sealer.endsWith(`.${x}`))
+    && a.spf === 'pass' && a.mailfrom && normalizeForwarder(a.mailfrom) === env) return true;
+  if (SHARED_MAILBOX_DOMAINS.has(domain)) return false;
+  return auth.dkim.some((d) => d.result === 'pass' && !!d.domain && (domain === d.domain.toLowerCase() || domain.endsWith(`.${d.domain.toLowerCase()}`)));
+}
+
 export function isGmailForwardingConfirmation(from: string, subject: string) {
   return /forwarding-noreply@google\.com/i.test(from) && /(forwarding|העברה)/i.test(subject);
 }

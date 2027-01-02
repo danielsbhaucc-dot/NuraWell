@@ -73,7 +73,7 @@ describe('shared module gate', () => {
   it('legal/money/access floor stays up even when its module is off', () => {
     const off = st(MODULES.filter((m) => !m.core).map((m) => m.id));
     expect(decideGate(MODULES, ownerOfPage(MODULES, '/accessibility'), off, '/accessibility').blocked).toBe(false);
-    for (const p of ['/api/webhooks/billing', '/api/v1/auth/post-verify', '/api/v1/account/delete']) expect([p, decideGate(MODULES, owner(p), off, p).blocked]).toEqual([p, false]);
+    for (const p of ['/api/v1/billing/webhook/cardcom', '/api/v1/auth/post-verify', '/api/v1/account/delete']) expect([p, decideGate(MODULES, owner(p), off, p).blocked]).toEqual([p, false]);
   });
   it('essential modules fail open: outage, no row, or license fail-closed mode never block them', () => {
     expect(decideGate(MODULES, ownerOfPage(MODULES, '/accessibility'), st(['a11y'], 'failsafe')).blocked).toBe(false);

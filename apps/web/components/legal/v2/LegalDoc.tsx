@@ -83,7 +83,7 @@ export function LegalDoc({
         </ul>
       </section>
 
-      <main id="ld-main" className="ld-main">
+      <main id="main-content" tabIndex={-1} className="ld-main">
         {sections.map((s, i) => (
           <div key={s.id}>
             <div className="ld-sep" aria-hidden />

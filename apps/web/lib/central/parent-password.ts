@@ -85,7 +85,7 @@ export async function centralPasswordLogin(request: NextRequest): Promise<NextRe
   const mode = await signinMode();
   if (!centralAuthOn(mode)) return reply(200, { fallback: 'native' });
   const ip = clientIp(request.headers) || 'na';
-  const rl = await consumeRateLimit({ key: ip, namespace: 'central-password', limit: 20, windowSeconds: 600 }).catch(() => ({ ok: true as const }));
+  const rl = await consumeRateLimit({ key: ip, namespace: 'central-password', limit: 20, windowSeconds: 600 }).catch(() => ({ ok: false as const })); // fail closed: no limiter, no password attempts
   if (!rl.ok) return reply(429, { error: 'rate_limited' });
   const b = await request.json().catch(() => null) as { email?: unknown; password?: unknown } | null;
   const email = typeof b?.email === 'string' ? b.email.trim().toLowerCase() : '';

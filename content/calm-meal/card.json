@@ -1,0 +1,170 @@
+{
+  "topic": "לאכול בנחת: בלי מסך, לאט, ולשים לב",
+  "habitKey": "calm-meal",
+  "askFirst": [
+    "הפרעת אכילה, היום או בעבר"
+  ],
+  "sources": [
+    {
+      "id": "pmid-23446890",
+      "design": "review",
+      "title": "Eating attentively: a systematic review and meta-analysis of the effect of food intake memory and awareness on eating.",
+      "by": "Robinson, Aveyard, Daley et al.",
+      "year": "2013",
+      "journal": "Am J Clin Nutr",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23446890/",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "pmid-35051544",
+      "design": "review",
+      "title": "Screen use during food consumption: Does it cause increased food intake? A systematic review.",
+      "by": "Tabares-Tabares, Moreno Aznar, Aguilera-Cervantes et al.",
+      "year": "2022",
+      "journal": "Appetite",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35051544/",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "pmid-24847856",
+      "design": "review",
+      "title": "A systematic review and meta-analysis examining the effect of eating rate on energy intake and hunger.",
+      "by": "Robinson, Almiron-Roig, Rutters et al.",
+      "year": "2014",
+      "journal": "Am J Clin Nutr",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24847856/",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "pmid-42341365",
+      "design": "review",
+      "title": "Effects of mindfulness and mindful eating on food intake and appetite: a systematic review and meta-analysis.",
+      "by": "Ahmadyar, Zhang, Ferriday et al.",
+      "year": "2026",
+      "journal": "Clin Psychol Rev",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42341365/",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "pmid-34687532",
+      "design": "review",
+      "title": "Systematic Review and Meta-Analysis on the Effect of Portion Size and Ingestive Frequency on Energy Intake and Body Weight among Adults in Randomized Controlled Feeding Trials.",
+      "by": "Higgins, Hudson, Hayes et al.",
+      "year": "2022",
+      "journal": "Adv Nutr",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34687532/",
+      "readAt": "2026-12-29"
+    }
+  ],
+  "claims": [
+    {
+      "id": "distract",
+      "text": "בסיכום של 24 מחקרים, אנשים שאכלו עם הסחת דעת אכלו יותר באותה ארוחה, ובהמשך ההבדל היה גדול עוד יותר",
+      "strength": "strong",
+      "evidence": [
+        {
+          "sourceId": "pmid-23446890",
+          "quote": "eating when distracted produced a moderate increase in immediate intake"
+        },
+        {
+          "sourceId": "pmid-23446890",
+          "quote": "but increased later intake to a greater extent"
+        },
+        {
+          "sourceId": "pmid-23446890",
+          "quote": "Twenty-four studies were reviewed"
+        }
+      ]
+    },
+    {
+      "id": "screen",
+      "text": "אכילה מול מסך עלולה להגדיל את הכמות שאוכלים",
+      "strength": "moderate",
+      "caveat": "לא בכל המחקרים נמצא הבדל, ועל טלפונים עוד אין מספיק מידע",
+      "evidence": [
+        {
+          "sourceId": "pmid-35051544",
+          "quote": "screen use during food consumption may increase intake"
+        },
+        {
+          "sourceId": "pmid-35051544",
+          "quote": "further evidence is necessary in order to determine the effect of mobile phone and tablet use while eating"
+        }
+      ]
+    },
+    {
+      "id": "slow",
+      "text": "בסיכום של 22 מחקרים, אכילה איטית הייתה קשורה לאכילה של פחות אוכל מאשר אכילה מהירה",
+      "strength": "strong",
+      "evidence": [
+        {
+          "sourceId": "pmid-24847856",
+          "quote": "a slower eating rate was associated with lower energy intake in comparison to a faster eating rate"
+        },
+        {
+          "sourceId": "pmid-24847856",
+          "quote": "Twenty-two studies were eligible for inclusion"
+        }
+      ]
+    },
+    {
+      "id": "slowhunger",
+      "text": "אכילה איטית לא שינתה את תחושת הרעב בסוף הארוחה",
+      "strength": "strong",
+      "evidence": [
+        {
+          "sourceId": "pmid-24847856",
+          "quote": "There was no significant relation between eating rate and hunger at the end of the meal"
+        }
+      ]
+    },
+    {
+      "id": "mindful",
+      "text": "תשומת לב בזמן האוכל הפחיתה את הכמות שאכלו, בעיקר במעבדה",
+      "strength": "strong",
+      "evidence": [
+        {
+          "sourceId": "pmid-42341365",
+          "quote": "effect sizes were substantially larger in laboratory-based studies"
+        },
+        {
+          "sourceId": "pmid-42341365",
+          "quote": "mindfulness and mindful eating reliably reduce food intake in controlled settings"
+        }
+      ]
+    },
+    {
+      "id": "see",
+      "text": "כשהסתירו מאנשים כמה כבר אכלו במהלך הארוחה, הם אכלו יותר באותה ארוחה",
+      "strength": "strong",
+      "evidence": [
+        {
+          "sourceId": "pmid-23446890",
+          "quote": "Removing visual information about the amount of food eaten during a meal increased immediate intake"
+        }
+      ]
+    },
+    {
+      "id": "portion",
+      "text": "כשהמנה גדולה יותר, אוכלים יותר",
+      "strength": "strong",
+      "evidence": [
+        {
+          "sourceId": "pmid-34687532",
+          "quote": "Consuming larger portion sizes was associated with higher daily energy intake"
+        }
+      ]
+    },
+    {
+      "id": "portionweight",
+      "text": "עוד אין מספיק מחקרים כדי לדעת איך גודל המנה משפיע על המשקל לאורך זמן",
+      "strength": "strong",
+      "evidence": [
+        {
+          "sourceId": "pmid-34687532",
+          "quote": "there is insufficient information to determine chronic effects on body weight"
+        }
+      ]
+    }
+  ]
+}

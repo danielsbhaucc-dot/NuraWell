@@ -68,9 +68,13 @@ export async function ingestUserMessageIntoVectorMemory(params: {
     return { facts_extracted: 0, upserts: [], skipped_reason: 'upstash_not_configured' };
   }
 
-  const facts =
-    params.preExtractedFacts ??
-    (await withAiUser(params.userId, 'memory_ingest', () => extractMemoryFactsFromUserMessage(params.userMessage))).facts;
+  const extraction: Pick<MemoryExtractionResult, 'facts' | 'model_error'> = params.preExtractedFacts
+    ? { facts: params.preExtractedFacts }
+    : await withAiUser(params.userId, 'memory_ingest', () => extractMemoryFactsFromUserMessage(params.userMessage));
+  const { facts } = extraction;
+  if (extraction.model_error) {
+    return { facts_extracted: 0, upserts: [], skipped_reason: 'model_error' };
+  }
   if (!facts.length) {
     return { facts_extracted: 0, upserts: [] };
   }
@@ -244,10 +248,7 @@ export async function previewVectorMemoryIngest(params: {
     });
   }
 
-  let query_probe: { embedded: boolean; top_hits: Array<{ id: string; score: number; text: string | null }> } = {
-    embedded: false,
-    top_hits: [],
-  };
+  let query_probe: { embedded: boolean; top_hits: Array<{ id: string; score: number; text: string | null }> };
 
   try {
     const qv = await embedTextForRag(params.userMessage);

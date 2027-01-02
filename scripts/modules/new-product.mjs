@@ -7,6 +7,7 @@ import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './lib.mjs';
 import { STARTER_KIT } from './inventory.mjs';
+import { pathToFileURL } from 'node:url';
 
 export function scaffoldProduct(id, name, { customer = false, license = 'subscription', root = ROOT } = {}) {
   if (!/^[a-z][a-z0-9-]{1,30}$/.test(id)) throw new Error('bad product id');
@@ -36,7 +37,7 @@ export function scaffoldProduct(id, name, { customer = false, license = 'subscri
   return { dir: `apps/${id}`, ownedByUs, license: ownedByUs ? null : license, files: Object.keys(files) };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [id, name, ...rest] = process.argv.slice(2);
   if (!id || !name) { console.error('usage: new-product.mjs <id> "<name>" [--customer] [--license subscription|perpetual]'); process.exit(2); }
   const li = rest.indexOf('--license');

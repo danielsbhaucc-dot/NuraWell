@@ -1,5 +1,6 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
 import { useCallback, useRef, useState } from 'react';
 import { Bold, Italic, Highlighter, Sparkles, Eye, Save, Loader2 } from 'lucide-react';
 import { sanitizeLessonHtml } from '@/lib/sanitize-lesson-html';
@@ -66,14 +67,14 @@ export function GuideLessonEditor({
       setMsg('נשמר');
       onSaved?.();
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : 'שגיאה');
+      setMsg(hebrewError(e, 'הפעולה נכשלה. אפשר לנסות שוב.'));
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="space-y-3 rounded-2xl border border-primary-100/80 bg-background-card/70 p-4 backdrop-blur-md" dir="rtl">
+    <div className="space-y-3 rounded-2xl bg-surface ring-1 ring-hairline/70 p-4" dir="rtl">
       <div className="flex flex-wrap items-center gap-2">
         <input
           className="flex-1 min-w-[180px] rounded-xl border border-hairline px-3 py-2 text-sm font-bold"
@@ -84,7 +85,7 @@ export function GuideLessonEditor({
         <button
           type="button"
           onClick={() => setPreview((p) => !p)}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-hairline bg-background-card px-3 py-2 text-xs font-bold text-ink-soft"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-surface ring-1 ring-hairline/70 px-3 py-2 text-xs font-bold text-ink-soft"
         >
           <Eye className="h-3.5 w-3.5" />
           {preview ? 'עריכה' : 'תצוגה מקדימה'}
@@ -93,10 +94,10 @@ export function GuideLessonEditor({
           type="button"
           disabled={saving}
           onClick={() => void save()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-primary-600 px-3 py-2 text-xs font-bold text-gc disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-primary-700 px-3 py-2 text-xs font-bold text-on-dark disabled:opacity-50"
         >
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-          שמור פרק
+          שמירת פרק
         </button>
       </div>
 
@@ -124,10 +125,10 @@ export function GuideLessonEditor({
             >
               <Highlighter className="h-3.5 w-3.5" />
             </button>
-            <button type="button" onClick={() => applyWrap('<h2>', '</h2>')} className="guide-editor-btn text-[11px] font-black">
+            <button type="button" onClick={() => applyWrap('<h2>', '</h2>')} className="guide-editor-btn text-xs font-black">
               H2
             </button>
-            <button type="button" onClick={() => applyWrap('<ul>\n<li>', '</li>\n</ul>')} className="guide-editor-btn text-[11px] font-black">
+            <button type="button" onClick={() => applyWrap('<ul>\n<li>', '</li>\n</ul>')} className="guide-editor-btn text-xs font-black">
               רשימה
             </button>
             <button
@@ -157,7 +158,7 @@ export function GuideLessonEditor({
         </article>
       )}
 
-      {msg ? <p className="text-xs font-bold text-primary-700">{msg}</p> : null}
+      {msg ? <p className="text-xs font-bold text-primary-800">{msg}</p> : null}
     </div>
   );
 }

@@ -28,23 +28,23 @@ const TONE_STYLES: Record<
   { iconWrap: string; btn: string; Icon: typeof AlertTriangle }
 > = {
   danger: {
-    iconWrap: 'border-coral-300/60 bg-coral-100/70 text-coral-600',
+    iconWrap: 'bg-coral-100 text-coral-800',
     btn: 'bg-linear-to-l from-coral-600 to-coral-500 shadow-coral-500/25',
     Icon: AlertTriangle,
   },
   warning: {
-    iconWrap: 'border-accent-300/60 bg-accent-100/70 text-accent-700',
+    iconWrap: 'bg-accent-100 text-accent-800',
     btn: 'bg-linear-to-l from-accent-600 to-energy-500 shadow-accent-500/25',
     Icon: AlertTriangle,
   },
   success: {
-    iconWrap: 'border-primary-300/60 bg-primary-100/70 text-primary-700',
-    btn: 'bg-linear-to-l from-primary-600 to-secondary-500 shadow-primary-500/25',
+    iconWrap: 'border-hairline bg-surface/85 text-primary-800',
+    btn: 'bg-linear-to-l from-primary-600 to-secondary-500',
     Icon: CheckCircle2,
   },
   info: {
-    iconWrap: 'border-iris-300/60 bg-iris-100/70 text-iris-700',
-    btn: 'bg-linear-to-l from-iris-600 to-iris-500 shadow-iris-500/25',
+    iconWrap: 'border-hairline bg-surface/85 text-iris-700',
+    btn: 'bg-linear-to-l from-iris-600 to-iris-500',
     Icon: Info,
   },
 };
@@ -75,16 +75,16 @@ export function ConfirmDialog({
       onClose={() => !busy && onCancel()}
       zIndex={320}
       aria-label={title}
-      backdropClassName="absolute inset-0 cursor-default bg-ink-900/30 backdrop-blur-sm"
-      panelClassName="max-w-sm overflow-hidden rounded-3xl border border-gc/40 bg-background-card/20 p-5 shadow-[0_20px_60px_-12px_rgba(15,23,42,0.5)] ring-1 ring-inset ring-gc/30 backdrop-blur-2xl backdrop-saturate-150"
+      backdropClassName="absolute inset-0 cursor-default bg-ink-900/30"
+      panelClassName="max-w-sm overflow-hidden rounded-3xl bg-surface ring-1 ring-hairline/70 p-5 shadow-lift ring-1 ring-inset ring-gc/30"
     >
       <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-linear-to-r from-transparent via-background-card/80 to-transparent" />
 
       <button
         type="button"
         onClick={() => !busy && onCancel()}
-        aria-label="סגור"
-        className="absolute inset-e-3 top-3 inline-flex h-7 w-7 items-center justify-center rounded-lg border border-gc/50 bg-background-card/40 text-ink-soft hover:bg-background-card/70"
+        aria-label="סגירה"
+        className="absolute inset-e-3 top-3 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-surface ring-1 ring-hairline/70 text-ink-soft hover:bg-surface-elevated"
       >
         <X className="h-4 w-4" />
       </button>
@@ -122,7 +122,7 @@ export function ConfirmDialog({
             value={input.value}
             placeholder={input.placeholder}
             onChange={(e) => input.onChange(e.target.value)}
-            className="w-full rounded-xl border border-gc/60 bg-background-card/60 px-3 py-2.5 text-base text-ink shadow-inner outline-hidden backdrop-blur-md placeholder:text-ink-faint focus:ring-2 focus:ring-secondary-400/60"
+            className="w-full rounded-xl bg-surface ring-1 ring-hairline/70 px-3 py-2.5 text-base text-ink shadow-inner outline-hidden placeholder:text-ink-faint focus:ring-2 focus:ring-secondary-400/60"
           />
         </form>
       ) : null}
@@ -134,7 +134,7 @@ export function ConfirmDialog({
           onClick={onConfirm}
           disabled={busy}
           className={[
-            'inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-black text-gc shadow-lg disabled:opacity-60',
+            'inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-black text-on-dark shadow-lg disabled:opacity-60',
             style.btn,
           ].join(' ')}
         >
@@ -146,7 +146,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="inline-flex items-center justify-center rounded-xl border border-gc/60 bg-background-card/40 px-4 py-2.5 text-sm font-bold text-ink-soft backdrop-blur-md hover:bg-background-card/70 disabled:opacity-60"
+            className="inline-flex items-center justify-center rounded-xl bg-surface ring-1 ring-hairline/70 px-4 py-2.5 text-sm font-bold text-ink-soft hover:bg-surface-elevated disabled:opacity-60"
           >
             {cancelLabel}
           </button>

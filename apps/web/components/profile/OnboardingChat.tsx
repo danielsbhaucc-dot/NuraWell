@@ -202,7 +202,7 @@ function AlmogTypingIndicator({ fun = false }: { fun?: boolean }) {
         {fun ? (
           <FunTypingLine />
         ) : (
-          <span className="text-[11px] font-semibold text-primary-200/85 px-0.5">אלמוג מקליד…</span>
+          <span className="text-xs font-semibold text-primary-200/85 px-0.5">אלמוג מקליד…</span>
         )}
         <div
           className="rounded-[20px] rounded-ee-md px-4 py-3"
@@ -272,7 +272,7 @@ function ChatHeader({
           <div
             className="shrink-0 rounded-full p-0.5"
             style={{
-              background: 'linear-gradient(140deg, rgba(255,255,255,0.45), rgba(255,255,255,0.1))',
+              background: 'linear-gradient(140deg, rgba(246,242,233,0.45), rgba(246,242,233,0.1))',
             }}
           >
             <AlmogAvatar size={40} className="border-on-dark/30" fun={isFun} />
@@ -280,11 +280,11 @@ function ChatHeader({
           <div className="text-start min-w-0">
             <p className="text-[16px] font-black leading-none text-on-dark">אלמוג</p>
             {typing ? (
-              <p className="mt-1 text-[11px] font-semibold text-on-dark/90">
+              <p className="mt-1 text-xs font-semibold text-on-dark/90">
                 <HeaderTypingDots />
               </p>
             ) : (
-              <p className="mt-1 text-[11px] font-medium text-on-dark/75 truncate">{subtitle}</p>
+              <p className="mt-1 text-xs font-medium text-on-dark/75 truncate">{subtitle}</p>
             )}
           </div>
         </div>
@@ -341,12 +341,12 @@ function ProfileUpdateIntentScreen({
 
         {savedLabels.length > 0 ? (
           <div className="w-full rounded-2xl border border-on-dark/10 bg-background-card/6 px-4 py-3 backdrop-blur-sm">
-            <p className="text-[11px] font-bold text-primary-200/90 mb-2">מה שכבר שמור אצלי:</p>
+            <p className="text-xs font-bold text-primary-200/90 mb-2">מה שכבר שמור אצלי:</p>
             <div className="flex flex-wrap gap-1.5">
               {savedLabels.map((label) => (
                 <span
                   key={label}
-                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold text-primary-100"
+                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold text-primary-100"
                   style={{ background: 'rgba(16,185,129,0.2)', border: '1px solid rgba(52,211,153,0.3)' }}
                 >
                   <Check className="h-3 w-3" strokeWidth={3} />
@@ -777,7 +777,7 @@ export function OnboardingChat({
                   <motion.div
                     className="shrink-0 rounded-full p-1"
                     style={{
-                      background: 'linear-gradient(140deg, rgba(255,255,255,0.5), rgba(255,255,255,0.12))',
+                      background: 'linear-gradient(140deg, rgba(246,242,233,0.5), rgba(246,242,233,0.12))',
                       boxShadow: '0 8px 32px rgba(0,0,0,0.35)',
                     }}
                     animate={{ y: [0, -4, 0] }}
@@ -804,7 +804,7 @@ export function OnboardingChat({
                     {collectedFlagKeys.map((k) => (
                       <span
                         key={k}
-                        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold text-primary-100"
+                        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold text-primary-100"
                         style={{ background: 'rgba(16,185,129,0.2)', border: '1px solid rgba(52,211,153,0.3)' }}
                       >
                         <Check className="h-3 w-3" strokeWidth={3} />
@@ -814,7 +814,7 @@ export function OnboardingChat({
                     {collectedPublicKeys.map((k) => (
                       <span
                         key={k}
-                        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold text-primary-100"
+                        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold text-primary-100"
                         style={{ background: 'rgba(16,185,129,0.2)', border: '1px solid rgba(52,211,153,0.3)' }}
                       >
                         <Check className="h-3 w-3" strokeWidth={3} />
@@ -984,9 +984,9 @@ export function OnboardingChat({
                           }
                         }}
                         placeholder="כתוב לאלמוג…"
-                        className="min-w-0 flex-1 rounded-2xl px-4 py-2.5 text-base text-ink-100 outline-hidden placeholder:text-ink-500"
+                        className="min-w-0 flex-1 rounded-2xl px-4 py-2.5 text-base text-ink-100 outline-hidden focus-visible:outline-2 focus-visible:outline-primary-300 placeholder:text-ink-500"
                         style={{
-                          background: isFun ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.07)',
+                          background: isFun ? 'rgba(246,242,233,0.1)' : 'rgba(246,242,233,0.07)',
                           border: isFun
                             ? '1px solid rgba(201,169,98,0.2)'
                             : '1px solid rgba(100,116,139,0.18)',

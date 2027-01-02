@@ -4,7 +4,15 @@
  * from here. To add WhatsApp later: implement a DeliveryChannel (respect user consent/prefs inside
  * `enabledFor`) and add it to CHANNELS — no sender changes needed.
  */
-export type OutboundMessage = { userId: string; title: string; body: string; url?: string; tag?: string };
+export type OutboundMessage = {
+  userId: string;
+  title: string;
+  body: string;
+  url?: string;
+  tag?: string;
+  /** notifications.id of the in-app row: deep link + toast identity on the device */
+  notificationId?: string;
+};
 
 export type DeliveryChannel = {
   id: 'web_push' | 'whatsapp' | 'email';
@@ -15,7 +23,7 @@ const webPush: DeliveryChannel = {
   id: 'web_push',
   deliver: async (m) => {
     const { deliverWebPushAfterAlmogNotification } = await import('../push/deliver-after-notification');
-    await deliverWebPushAfterAlmogNotification(m.userId, m.title, m.body, m.url || m.tag ? { url: m.url, tag: m.tag } : undefined);
+    await deliverWebPushAfterAlmogNotification(m.userId, m.title, m.body, { url: m.url, tag: m.tag, notificationId: m.notificationId });
   },
 };
 

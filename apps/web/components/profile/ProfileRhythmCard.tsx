@@ -72,7 +72,7 @@ export function ProfileRhythmCard({
       setEditing(false);
       onSaved?.();
     } catch {
-      setError('לא הצלחנו לשמור — נסה שוב.');
+      setError('לא הצלחנו לשמור, נסה שוב.');
     } finally {
       setSaving(false);
     }
@@ -92,10 +92,10 @@ export function ProfileRhythmCard({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.18 }}
-      className="crystal-surface rounded-2xl overflow-hidden"
+      className="crystal-surface rounded-[22px] overflow-hidden"
     >
-      <div className="px-5 pt-4 pb-2 flex items-center justify-between gap-2">
-        <h3 className="font-bold text-ink-900 flex items-center gap-2">
+      <div className="px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+        <h3 className="font-display text-base font-black text-ink flex items-center gap-2">
           <Clock className="w-4 h-4 text-primary-600" />
           קצב היום שלי
         </h3>
@@ -103,7 +103,7 @@ export function ProfileRhythmCard({
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="inline-flex items-center gap-1 text-xs font-bold text-primary-700 px-2 py-1 rounded-lg hover:bg-primary-50"
+            className="inline-flex items-center gap-1 text-xs font-bold text-primary-800 px-2 py-1 rounded-lg hover:bg-primary-50"
           >
             <Pencil className="w-3.5 h-3.5" />
             עריכה
@@ -116,17 +116,17 @@ export function ProfileRhythmCard({
               setEditing(false);
               setError(null);
             }}
-            className="inline-flex items-center gap-1 text-xs font-bold text-ink-500 px-2 py-1 rounded-lg hover:bg-ink-50"
+            className="inline-flex items-center gap-1 text-xs font-bold text-ink-soft px-2 py-1 rounded-lg hover:bg-ink-50"
           >
             <X className="w-3.5 h-3.5" />
             ביטול
           </button>
         )}
       </div>
-      <div className="crystal-divider mx-5" />
+      <div className="crystal-divider mx-4" />
 
       {!editing ? (
-        <div className="px-5 py-3 space-y-2.5 text-sm">
+        <div className="px-4 py-3 space-y-2.5 text-sm">
           <p className="text-ink-600">
             <Sun className="w-3.5 h-3.5 inline me-1 text-accent-500" />
             {formatSleepDisplayLabeled(initial)}
@@ -135,14 +135,14 @@ export function ProfileRhythmCard({
             <UtensilsCrossed className="w-3.5 h-3.5 inline me-1 text-primary-600" />
             {mealsSummary}
           </p>
-          <p className="text-[11px] text-ink-500 leading-relaxed">
-            ארוחות עיקריות וגדולות — משימות במסע מסתנכרנות לפי הזמנים האלה.
+          <p className="text-xs text-ink-soft leading-relaxed">
+            ארוחות עיקריות וגדולות. המשימות במסע מסתנכרנות לפי הזמנים האלה.
           </p>
         </div>
       ) : (
-        <div className="px-5 py-4 space-y-4">
+        <div className="px-4 py-4 space-y-4">
           <p className="text-xs text-ink-600 leading-relaxed">
-            כאן מגדירים את <strong>ארוחות העיקריות והגדולות</strong> שלך — לא נשנושים קטנים.
+            כאן מגדירים את <strong>הארוחות העיקריות והגדולות</strong> שלך, בלי נשנושים קטנים.
             המשימות במסע יתאימו את עצמן לזמנים האלה.
           </p>
 
@@ -177,8 +177,8 @@ export function ProfileRhythmCard({
                   onClick={() => updateMealCount(n)}
                   className="rounded-full px-3 py-1 text-xs font-bold"
                   style={{
-                    background: mealCount === n ? '#10b981' : '#f2f2f6',
-                    color: mealCount === n ? '#f2f2f6' : '#065f46',
+                    background: mealCount === n ? '#10b981' : '#f6f2e9',
+                    color: mealCount === n ? '#f6f2e9' : '#065f46',
                     border: '1px solid rgba(16,185,129,0.35)',
                   }}
                 >
@@ -197,7 +197,7 @@ export function ProfileRhythmCard({
                     <span className="text-xs font-bold text-ink-700">
                       ארוחה עיקרית {i + 1}
                       {slot ? (
-                        <span className="font-normal text-ink-500 ms-1">· {mealSlotLabel(slot)}</span>
+                        <span className="font-normal text-ink-soft ms-1">· {mealSlotLabel(slot)}</span>
                       ) : null}
                     </span>
                     <input
@@ -223,7 +223,7 @@ export function ProfileRhythmCard({
             disabled={saving}
             onClick={() => void save()}
             className="w-full flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-black text-on-dark disabled:opacity-60"
-            style={{ background: 'linear-gradient(145deg, #047857, #10b981)' }}
+            style={{ background: 'var(--brand-fill)' }}
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Moon className="w-4 h-4" />}
             שמור

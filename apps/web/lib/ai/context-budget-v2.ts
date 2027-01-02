@@ -8,13 +8,18 @@
  *    when the total is over budget.
  */
 export const V2_HISTORY_MESSAGES = 12;
+/** when the session has a rolling summary (live file), older turns are already in it: send a shorter raw tail */
+export const V2_HISTORY_MESSAGES_WITH_SUMMARY = 6;
 export const V2_HISTORY_BUDGET_CHARS = 9000;
 export const V2_MESSAGE_CAP_CHARS = 1500;
-export const V2_CONTEXT_BUDGET_CHARS = 11000;
-export const V2_SECTION_CAP_CHARS = 2200;
+/** 2026-12-19: 11000/2200 → 7000/1400. Staging writer turns averaged 13.7K-29K input tokens for ~40-250 out. */
+export const V2_CONTEXT_BUDGET_CHARS = 7000;
+export const V2_SECTION_CAP_CHARS = 1400;
+/** protected sections are never dropped, but a runaway one (a long plan, a big notification list) is still capped */
+export const V2_PROTECTED_CAP_CHARS = 2500;
 
-export function budgetHistoryV2<T extends { role: string; content: string }>(msgs: T[]): T[] {
-  const tail = msgs.slice(-V2_HISTORY_MESSAGES);
+export function budgetHistoryV2<T extends { role: string; content: string }>(msgs: T[], hasSessionSummary = false): T[] {
+  const tail = msgs.slice(-(hasSessionSummary ? V2_HISTORY_MESSAGES_WITH_SUMMARY : V2_HISTORY_MESSAGES));
   const out: T[] = [];
   let used = 0;
   for (let i = tail.length - 1; i >= 0; i -= 1) {
@@ -44,11 +49,13 @@ export function budgetContextSectionsV2(sections: string[]): { sections: string[
   let dropped = 0;
   const isProtected = (s: string) => PROTECTED.some((re) => re.test(s.trim()));
   let out = sections.map((s) => {
-    if (isProtected(s) || s.length <= V2_SECTION_CAP_CHARS) return s;
+    // safety text, real-action notices and the notification being replied to are never cut; other protected sections get a high cap
+    const cap = isProtected(s) ? (/^\[(?:בטיחות|פעולה שבוצעה|מענה להתראה)/.test(s.trim()) ? Infinity : V2_PROTECTED_CAP_CHARS) : V2_SECTION_CAP_CHARS;
+    if (s.length <= cap) return s;
     trimmed += 1;
-    const cut = s.slice(0, V2_SECTION_CAP_CHARS);
+    const cut = s.slice(0, cap);
     const nl = cut.lastIndexOf('\n');
-    return `${nl > V2_SECTION_CAP_CHARS * 0.6 ? cut.slice(0, nl) : cut}\n…(קוצר)`;
+    return `${nl > cap * 0.6 ? cut.slice(0, nl) : cut}\n…(קוצר)`;
   });
   let total = out.reduce((n, s) => n + s.length, 0);
   for (const re of LOW_PRIORITY) {

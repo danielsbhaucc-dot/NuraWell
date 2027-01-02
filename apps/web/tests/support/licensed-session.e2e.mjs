@@ -1,14 +1,19 @@
 /**
  * Stage 1 §4: after parent mint+license, NW callback → provision → original onboarding → session/grant → /home.
- * Uses local lab parent (:8443 via hosts) and Next :3012. Original UI unchanged. Local commits only.
+ * Needs the paired lab: a local parent with a mint endpoint, local Postgres, and Next on NW_BASE. It cannot run without them,
+ * so it is not in CI. The same registration outcomes are covered without a lab in tests/signin-contract.test.ts.
+ *   LAB_DIR=/path/to/lab MINT_URL=http://127.0.0.1:8799/mint-signup-code NW_BASE=http://127.0.0.1:3012 node apps/web/tests/support/licensed-session.e2e.mjs
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync, chmodSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync } from 'node:fs';
+import { join } from 'node:path';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const lab = '/workspace/local-lab-paired';
+const lab = process.env.LAB_DIR || '/workspace/local-lab-paired';
+const mintUrl = process.env.MINT_URL || 'http://127.0.0.1:8799/mint-signup-code';
+if (!existsSync(lab)) {
+  console.error(`licensed-session: no lab at ${lab}. Set LAB_DIR to the paired lab folder.`);
+  process.exit(1);
+}
 const art = join(lab, 'artifacts');
 const db = process.env.SIGNUP_DB || 'nurawell_stack_chain';
 const base = process.env.NW_BASE || 'http://127.0.0.1:3012';
@@ -33,7 +38,7 @@ const signin = psql(`select signin from public.platform_link_settings where id =
 if (signin !== 'test' && signin !== 'all') fail('signin-not-armed', { signin });
 
 // Fresh mint from local parent control
-const mintMeta = JSON.parse(execFileSync('curl', ['-s', '-X', 'POST', 'http://127.0.0.1:8799/mint-signup-code'], { encoding: 'utf8' }));
+const mintMeta = JSON.parse(execFileSync('curl', ['-s', '-X', 'POST', mintUrl], { encoding: 'utf8' }));
 if (!mintMeta.ok) fail('mint-failed', { mintMeta });
 const mint = JSON.parse(readFileSync(join(lab, 'secrets/mint-signup-code.json'), 'utf8'));
 writeFileSync(join(art, 's1s4-licensed-mint.json'), `${JSON.stringify(mintMeta)}\n`);
@@ -64,7 +69,7 @@ if (beforeUsers !== '0') {
   psql(`delete from auth.users where lower(email) = '${quote(email)}'`);
 }
 
-const { chromium } = await import('/tmp/pw/node_modules/playwright/index.mjs');
+const { chromium } = await import('playwright');
 const browser = await chromium.launch({ headless: true });
 const evidence = {
   ok: false,
@@ -158,7 +163,7 @@ try {
     `homeBlockedToLogin=${onLogin}`,
   ].join('\n') + '\n');
   if (!evidence.ok) process.exit(1);
-  console.log('licensed-session ok', JSON.stringify({ users, sessions, grants, plLic, homeUrl }));
+  console.info('licensed-session ok', JSON.stringify({ users, sessions, grants, plLic, homeUrl }));
 } finally {
   await browser.close();
 }

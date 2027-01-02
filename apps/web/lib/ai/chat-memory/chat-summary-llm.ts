@@ -7,11 +7,12 @@ import { currentAiUserId, recordBatchUsage } from '@/lib/ai/usage-meter';
 import { publicAppUrlForAiReferer } from '../../public-app-url';
 import type { ChatSummaryType } from './chat-period-keys';
 import { adaptGroqChatBody, groqCompatFetch } from '../groq-compat';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 export const CHAT_SUMMARY_MODEL =
   process.env.CHAT_SUMMARY_MODEL?.trim() ||
   process.env.MEMORY_EXTRACTION_MODEL?.trim() ||
-  'openai/gpt-oss-120b';
+  MODEL_DEFAULTS.backgroundStrong.slug;
 
 const TYPE_LABELS: Record<ChatSummaryType, string> = {
   daily: 'יום',
@@ -68,9 +69,18 @@ async function callOpenRouterSync(params: {
         { role: 'user', content: params.userContent },
       ],
     }),
+    // users run one after the other in one cron: a hung call must not take the whole run
+    signal: AbortSignal.timeout(30_000),
+  }).catch((e: unknown) => {
+    console.warn('[chat_periodic_summary] model call failed', { error: e instanceof Error ? e.name : 'unknown' });
+    return null;
   });
 
-  if (!res.ok) return '';
+  if (!res) return '';
+  if (!res.ok) {
+    console.warn('[chat_periodic_summary] model call failed', { status: res.status, model: CHAT_SUMMARY_MODEL });
+    return '';
+  }
   const data = (await res.json()) as {
     choices?: Array<{ message?: { content?: string | null } }>;
   };

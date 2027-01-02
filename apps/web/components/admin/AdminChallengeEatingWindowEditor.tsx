@@ -51,7 +51,7 @@ export function AdminChallengeEatingWindowEditor() {
   }
 
   return (
-    <div className="rounded-3xl border border-hairline/60 bg-background-card/70 p-5 shadow-xs backdrop-blur-md sm:p-6">
+    <div className="rounded-3xl bg-surface ring-1 ring-hairline/70 p-5 shadow-xs sm:p-6">
       <div className="mb-4 flex items-center gap-2">
         <BookOpen className="h-5 w-5 text-primary-600" />
         <h2 className="text-lg font-bold text-ink">שיעור חלון אכילה</h2>
@@ -101,12 +101,12 @@ export function AdminChallengeEatingWindowEditor() {
           type="button"
           disabled={saving}
           onClick={save}
-          className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-gc disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-xl bg-primary-700 px-4 py-2 text-sm font-semibold text-on-dark disabled:opacity-60"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          שמור שיעור
+          שמירת שיעור
         </button>
-        {saved ? <span className="text-sm text-primary-700">נשמר ✓</span> : null}
+        {saved ? <span className="text-sm text-primary-800">נשמר ✓</span> : null}
       </div>
     </div>
   );

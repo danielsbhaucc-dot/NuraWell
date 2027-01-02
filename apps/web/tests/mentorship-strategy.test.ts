@@ -212,7 +212,8 @@ describe('synthesizeUserStrategy', () => {
     expect(upsertUserMentorshipStrategy).toHaveBeenCalledWith(admin, userId, synthesized, undefined);
   });
 
-  it('falls back to default strategy when LLM fails', async () => {
+  it('LLM failure returns the default but never overwrites the stored strategy', async () => {
+    vi.mocked(upsertUserMentorshipStrategy).mockClear();
     vi.mocked(fetchInsightsForSynthesis).mockResolvedValue([
       {
         category: 'goal',
@@ -230,11 +231,6 @@ describe('synthesizeUserStrategy', () => {
     expect(result.ok).toBe(false);
     expect(result.used_default).toBe(true);
     expect(result.strategy).toEqual(DEFAULT_MENTORSHIP_STRATEGY);
-    expect(upsertUserMentorshipStrategy).toHaveBeenCalledWith(
-      admin,
-      userId,
-      DEFAULT_MENTORSHIP_STRATEGY,
-      undefined
-    );
+    expect(upsertUserMentorshipStrategy).not.toHaveBeenCalled();
   });
 });

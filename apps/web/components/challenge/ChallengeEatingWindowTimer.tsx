@@ -41,7 +41,7 @@ export function ChallengeEatingWindowTimer({ initialStatus }: Props) {
         <Clock className={`h-4 w-4 ${status.is_open ? 'text-primary-300' : 'text-on-dark/50'}`} />
         <span className="text-sm font-bold text-on-dark/80">חלון אכילה 12:12</span>
         <span
-          className={`ms-auto rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+          className={`ms-auto rounded-full px-2 py-0.5 text-xs font-bold uppercase ${
             status.is_open ? 'bg-primary-500/30 text-primary-200' : 'bg-background-card/10 text-on-dark/45'
           }`}
         >

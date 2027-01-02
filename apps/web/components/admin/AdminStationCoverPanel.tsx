@@ -1,5 +1,6 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
 import { useState } from 'react';
 import { ImageIcon, Loader2, Trash2, CheckCircle2, AlertTriangle, ImagePlus } from 'lucide-react';
 import type { StationCoverCredit } from '@/lib/module-api/site-content/lib-media-stock-image-attribution';
@@ -46,7 +47,7 @@ export function AdminStationCoverPanel({
     open({
       kind: 'image',
       mode: 'pick',
-      title: `תמונת רקע — ${stationTitle}`,
+      title: `תמונת רקע: ${stationTitle}`,
       uploadFolder: buildJourneyStationUploadFolder(stationTitle),
       onSelect: (asset: MediaAsset) => void applyAsset(asset),
     });
@@ -66,7 +67,7 @@ export function AdminStationCoverPanel({
         error?: string;
       };
       if (!res.ok || !data.ok) {
-        setError(data.error || 'שמירת תמונת התחנה נכשלה');
+        setError(hebrewError(data.error, 'שמירת תמונת התחנה נכשלה'));
         return;
       }
       const next: StationCoverState = {
@@ -98,7 +99,7 @@ export function AdminStationCoverPanel({
       });
       const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
-        setError(data.error || 'הסרת תמונת הרקע נכשלה');
+        setError(hebrewError(data.error, 'הסרת תמונת הרקע נכשלה'));
         return;
       }
       const next: StationCoverState = {
@@ -128,7 +129,7 @@ export function AdminStationCoverPanel({
       />
 
       {hasCover ? (
-        <div className={embedded ? 'mt-3' : 'border-t border-gc/40 bg-background-card/20 px-4 py-3 sm:px-5'}>
+        <div className={embedded ? 'mt-3' : 'border-t border-hairline bg-background-card/20 px-4 py-3 sm:px-5'}>
           <CoverPreview cover={cover} onRemove={() => setConfirmRemove(true)} removeBusy={removeBusy} />
         </div>
       ) : null}
@@ -150,7 +151,7 @@ export function AdminStationCoverPanel({
         open={confirmRemove}
         title="הסרת תמונת רקע"
         message="להסיר את תמונת הרקע של התחנה?"
-        confirmLabel="הסר"
+        confirmLabel="הסרה"
         danger
         busy={removeBusy}
         onCancel={() => setConfirmRemove(false)}
@@ -177,23 +178,23 @@ function CoverSummaryRow({
     <div
       className={
         embedded
-          ? 'rounded-2xl border border-gc/45 bg-background-card/25 p-4 backdrop-blur-md'
-          : 'border-t border-gc/40 bg-background-card/20 px-4 py-3 sm:px-5'
+          ? 'rounded-2xl bg-surface ring-1 ring-hairline/70 p-4'
+          : 'border-t border-hairline bg-background-card/20 px-4 py-3 sm:px-5'
       }
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gc/50 bg-background-card/25 shadow-xs backdrop-blur-md">
+          <div className="flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface ring-1 ring-hairline/70 shadow-xs">
             {hasCover && coverUrl ? (
               <img src={coverUrl} alt="" aria-hidden className="h-full w-full object-cover" />
             ) : (
               <ImageIcon className="h-5 w-5 text-ink-faint" aria-hidden />
             )}
           </div>
-          <div className="min-w-0 text-right">
+          <div className="min-w-0 text-start">
             <p className="text-sm font-bold text-ink">תמונת רקע לכרטיס התחנה</p>
             <p className="mt-0.5 text-xs text-ink-faint">
-              {hasCover ? 'מוגדרת תמונה שתוצג במסע.' : 'לא הוגדרה תמונה — יוצג עיצוב ברירת המחדל.'}
+              {hasCover ? 'מוגדרת תמונה שתוצג במסע.' : 'לא הוגדרה תמונה, לכן יוצג עיצוב ברירת המחדל.'}
             </p>
           </div>
         </div>
@@ -221,7 +222,7 @@ function CoverPreview({
   removeBusy: boolean;
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-gc/45 bg-background-card/15 backdrop-blur-md">
+    <div className="overflow-hidden rounded-2xl bg-surface ring-1 ring-hairline/70">
       <div className="relative min-h-[120px]">
         {cover.coverImageUrl ? (
           <img src={cover.coverImageUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
@@ -237,10 +238,10 @@ function CoverPreview({
             type="button"
             onClick={onRemove}
             disabled={removeBusy}
-            className={`${opsGlassBtnDangerClass} text-gc border-gc/30 bg-forest-950/20 hover:bg-forest-950/30`}
+            className={`${opsGlassBtnDangerClass} text-on-dark border-hairline bg-forest-950/20 hover:bg-forest-950/30`}
           >
             {removeBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
-            הסר תמונה
+            הסרת תמונה
           </button>
         </div>
       </div>

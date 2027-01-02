@@ -52,17 +52,23 @@ export async function POST(request: Request) {
         }
       };
 
+      // the function is killed at 120s: every stage takes its time from one clock, so an answer always goes out
+      const endsAt = Date.now() + 112_000;
+      const timeLeft = () => endsAt - Date.now();
       try {
         send({ phase: 'analyze' });
 
         const { result, model, provider } = await runFillLLM(sourceText, {
           clarificationAnswers,
           analysisSummary,
+          timeoutMs: 80_000,
         });
 
         // השלמה ליעדי המינימום (3 שאלות הבנה, 3 טענות משחק, 4 נקודות קשב) —
         // מעבר ממוקד אחד שמייצר רק את החסר, כדי שהצעד תמיד יהיה עשיר.
-        await ensureMinimums(sourceText, result, { clarificationAnswers, analysisSummary });
+        if (timeLeft() > 20_000) {
+          await ensureMinimums(sourceText, result, { clarificationAnswers, analysisSummary, timeoutMs: Math.min(40_000, timeLeft() - 10_000) });
+        }
 
         // זיהוי דטרמיניסטי של כל הקישורים בטקסט — כך שרשימת קישורים שלמה
         // הופכת לרשימת מחקרים מלאה (ולא רק הקישור שה-LLM הזכיר).
@@ -94,7 +100,7 @@ export async function POST(request: Request) {
 
         const enriched = await enrichResearchesFromLinks(result.researches, (processed, total) => {
           send({ phase: 'research', processed, total });
-        });
+        }, () => timeLeft() > 35_000);
         result.researches = enriched.researches;
 
         send({

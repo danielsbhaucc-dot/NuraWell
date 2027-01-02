@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { generateAltTextForImage } from '@/lib/module-api/a11y/lib-a11y-generate-alt-text';
+import { aiErrorHebrew } from '@/lib/text/ai-hebrew';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { readJsonBody } from '@/lib/api/json-request';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
@@ -74,7 +75,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ alt_text: altText });
   } catch (e) {
-    const message = e instanceof Error ? e.message : 'יצירת alt נכשלה';
-    return NextResponse.json({ error: message }, { status: 502 });
+    console.error('[generate-alt] failed', e);
+    return NextResponse.json({ error: aiErrorHebrew(e, 'הטקסט החלופי לא נוצר. אפשר לנסות שוב.') }, { status: 502 });
   }
 }

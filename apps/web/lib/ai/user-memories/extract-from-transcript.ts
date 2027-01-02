@@ -1,5 +1,6 @@
 import { openrouter } from '../client';
 import type { ExtractedMemoryFact, MemoryInsightLevel } from '../extract-memory-facts';
+import { dropForeignItems, userSideOfTranscript } from '../foreign-script-source';
 import { dedupeExtractedFacts } from '../memory-fact-dedupe';
 import { MEMORY_EXTRACTION_MODEL_OPENROUTER } from '../rag-config';
 import { MEMORY_FACT_CATEGORIES, type MemoryFactCategory } from '../memory-dossier/types';
@@ -54,7 +55,8 @@ export function parseFactsPayload(raw: string): ExtractedMemoryFact[] {
  */
 export async function extractMemoriesFromTranscript(transcript: string): Promise<ExtractedMemoryFact[]> {
   const clipped =
-    transcript.length > 14_000 ? `${transcript.slice(0, 14_000)}\n…[קוצץ]` : transcript;
+    // the newest facts are at the end, so a long chat keeps its opening and its end
+    transcript.length > 14_000 ? `${transcript.slice(0, 4_500)}\n…[קוצץ]…\n${transcript.slice(-9_500)}` : transcript;
   if (clipped.trim().length < 20) return [];
 
   const system = `אתה מנוע חילוץ זיכרונות לטווח ארוך מליווי בריאות (NuraWell).
@@ -78,7 +80,7 @@ export async function extractMemoriesFromTranscript(transcript: string): Promise
       ],
     });
     const raw = completion.choices[0]?.message?.content ?? '';
-    return parseFactsPayload(raw);
+    return dropForeignItems(parseFactsPayload(raw), userSideOfTranscript(transcript));
   } catch {
     return [];
   }

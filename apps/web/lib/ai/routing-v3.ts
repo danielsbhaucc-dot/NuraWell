@@ -2,15 +2,16 @@
  * Router v3 (Daniel, 2026-10-13) — OFF unless ALMOG_ROUTING_V3=1. The router is the core:
  *  • claude (sonnet-5): crisis / self-harm / eating-disorder signs + boundaries as originally defined
  *    (lying/covering, skipping rules, "tell me I'm right", adult-line requests)
- *  • grok (grok-4.5):   argument / attack / accusation (incl. subtle & indirect) / soft disagreement / excuses
+ *  • grok (grok-4.7):   argument / attack / accusation (incl. subtle & indirect) / soft disagreement / excuses
  *  • gpt (empathy):     sadness, breaking down, shame, loneliness, hard day → terra (or AI_CHAT_WRITER_EMPATHY, e.g. gpt-5.4-mini)
  *  • cheap (luna, Daniel round 2): everything else — routine, chit-chat, light turns, nutrition questions (non-crisis)
  *  • abuse-only daily soft cap → cheap lane for non-safety turns (never blocks)
  * The cheap model is NOT steered into arguments — those go to grok.
  */
 import type { ChatWriterKey } from './chat-writer-fleet';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
-export const HAIKU_SLUG_DEFAULT = 'anthropic/claude-haiku-5.5';
+export const HAIKU_SLUG_DEFAULT: string = MODEL_DEFAULTS.chatHaiku.slug;
 /** Cheap lane = the fleet everyday writer (luna). AI_CHAT_WRITER_CHEAP_V3 overrides (e.g. haiku). */
 export function cheapSlug(): string | null {
   return process.env.AI_CHAT_WRITER_CHEAP_V3?.trim() || null;

@@ -3,10 +3,59 @@
  * The parent identity returns an ES256 access token whose `lic` claim is the license id; we verify it locally against
  * the parent's public keys and store the id in app_metadata.pl_lic (server-written only). No parent token is kept.
  */
-export const PARENT = 'https://platform-core-preview.vercel.app';
+import { DEFAULT_PARENT_ORIGIN, parentOrigin, strictOrigin, type Env } from './parent-origin';
+
+export { DEFAULT_PARENT_ORIGIN, parentOrigin, strictOrigin };
+
+/**
+ * Product origins whose callback is registered with the parent identity client (exact match on the parent side,
+ * platform-core migrations 000091 and 000095). The first entry is canonical: a start on any other host is sent there before a
+ * transaction cookie is set. The app is served on nurawell.vercel.app today; nurawell.ai (and www.nurawell.ai, where the
+ * apex redirects today) are the owned domain, ready for when the app moves there (then put it first, via PLATFORM_ID_APP_ORIGINS or here).
+ */
+export const DEFAULT_APP_ORIGINS: readonly string[] = ['https://nurawell.vercel.app', 'https://nurawell.ai', 'https://www.nurawell.ai'];
+export const CALLBACK_PATH = '/api/v1/central/callback';
+
+/**
+ * Allowlisted product origins from PLATFORM_ID_APP_ORIGINS (comma separated, canonical first), else the defaults.
+ * One invalid entry makes the whole value fall back to the defaults, so a typo cannot silently drop the canonical host.
+ */
+export const appOrigins = (env: Env = process.env): string[] => {
+  const raw = env.PLATFORM_ID_APP_ORIGINS?.trim();
+  if (!raw) return [...DEFAULT_APP_ORIGINS];
+  const parts = raw.split(',').map((part) => part.trim()).filter(Boolean);
+  const origins = parts.map((part) => strictOrigin(part, env));
+  if (!origins.length || origins.length > 5 || origins.some((origin) => origin === null)) return [...DEFAULT_APP_ORIGINS];
+  return [...new Set(origins as string[])];
+};
+
+/** Canonical product origin (first allowlisted origin). */
+export const canonicalAppOrigin = (env: Env = process.env): string => appOrigins(env)[0] as string;
+
+/** The callback URI registered for an allowlisted origin. */
+export const redirectUriFor = (origin: string): string => `${origin}${CALLBACK_PATH}`;
+
+/**
+ * The allowlisted origin this request arrived on, or null. The request host is only compared, never copied:
+ * the returned value is always an entry of the allowlist.
+ */
+export const appOriginForRequest = (requestUrl: string | URL, env: Env = process.env): string | null => {
+  let origin: string;
+  try { origin = new URL(requestUrl).origin; } catch { return null; }
+  return appOrigins(env).find((allowed) => allowed === origin) ?? null;
+};
+
+/** Same path and query on the canonical origin (used when a flow starts on a host that is not allowlisted). */
+export const onCanonicalOrigin = (requestUrl: string | URL, env: Env = process.env): string => {
+  const url = new URL(requestUrl);
+  return `${canonicalAppOrigin(env)}${url.pathname}${url.search}`;
+};
+
+export const PARENT = parentOrigin();
 export const ISSUER = `${PARENT}/id`;
 export const CLIENT_ID = 'nurawell';
-export const REDIRECT_URI = 'https://nurawell.vercel.app/api/v1/central/callback';
+/** Callback on the canonical origin. Flows use redirectUriFor(appOriginForRequest(...)) for the host they run on. */
+export const REDIRECT_URI = redirectUriFor(canonicalAppOrigin());
 export const TX_COOKIE = 'pl_connect';
 /** R20 sign-in transaction (no NuraWell session yet): state.verifier.nonce. */
 export const SIGNIN_COOKIE = 'pl_signin';
@@ -28,23 +77,21 @@ export type AuthorizeMode = 'passkey' | 'qr';
  * Parent authorize URL. Password login sends no mode. Face ID sends mode=passkey and QR sends mode=qr.
  * Signup sends screen=signup. Unknown modes are not turned into a password authorize URL.
  */
-export const authorizeUrl = (state: string, challenge: string, nonce?: string, extra?: { mode?: AuthorizeMode; screen?: 'signup'; origin?: string }): string => {
+export const authorizeUrl = (state: string, challenge: string, nonce?: string, extra?: { mode?: AuthorizeMode; screen?: 'signup'; origin?: string; redirectUri?: string }): string => {
   const url = new URL(`${extra?.origin ?? PARENT}/id/authorize`);
-  const params = { response_type: 'code', client_id: CLIENT_ID, redirect_uri: REDIRECT_URI, state, code_challenge: challenge, code_challenge_method: 'S256' };
-  for (const [name, value] of Object.entries(params)) url.searchParams.set(name, value);
-  if (nonce) url.searchParams.set('nonce', nonce);
-  if (extra?.mode) url.searchParams.set('mode', extra.mode);
-  if (extra?.screen) url.searchParams.set('screen', extra.screen);
+  const params = { response_type: 'code', client_id: CLIENT_ID, redirect_uri: extra?.redirectUri ?? REDIRECT_URI, state, code_challenge: challenge, code_challenge_method: 'S256' };
+  const optional = { nonce, mode: extra?.mode, screen: extra?.screen };
+  for (const [name, value] of Object.entries({ ...params, ...optional })) if (value) url.searchParams.set(name, value);
   return url.toString();
 };
 
-/** Token request the callback already sends. The secret stays server-side. */
-export const tokenRequest = (origin: string, input: { code: string; verifier: string; secret: string }) => ({
+/** Token request the callback sends. redirect_uri must equal the one sent to authorize. The secret stays server-side. */
+export const tokenRequest = (origin: string, input: { code: string; verifier: string; secret: string; redirectUri: string }) => ({
   url: `${origin.replace(/\/$/, '')}/id/token`,
   body: {
     grant_type: 'authorization_code',
     code: input.code,
-    redirect_uri: REDIRECT_URI,
+    redirect_uri: input.redirectUri,
     code_verifier: input.verifier,
     client_id: CLIENT_ID,
     client_secret: input.secret,

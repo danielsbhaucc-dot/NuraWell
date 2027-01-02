@@ -15,7 +15,7 @@ export const LegalLinksRow = ({
   const linkClass =
     tone === 'dark'
       ? 'text-primary-100/80 hover:text-on-dark'
-      : 'text-primary-700/80 hover:text-primary-800';
+      : 'text-primary-800/80 hover:text-primary-800';
 
   // No separator glyphs: items are spaced by the flex gap only, so wrapping can
   // never leave a dot at the start or end of a line (R22).

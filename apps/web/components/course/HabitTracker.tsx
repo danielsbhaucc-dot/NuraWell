@@ -52,7 +52,7 @@ export function HabitTracker({ habits, habitProgress, lessonId, onHabitToggle }:
         </div>
         <div>
           <h3 className="font-black text-base leading-tight" style={{ color: '#1A1730' }}>מעקב הרגלים</h3>
-          <p className="text-xs" style={{ color: '#9896B8' }}>סמן כל יום שעמדת בו</p>
+          <p className="text-xs" style={{ color: 'var(--color-ink-faint)' }}>סמן כל יום שעמדת בו</p>
         </div>
       </div>
 
@@ -61,7 +61,7 @@ export function HabitTracker({ habits, habitProgress, lessonId, onHabitToggle }:
         <div /> {/* Habit name column */}
         {DAY_LABELS.map((d, i) => (
           <div key={i} className="text-center text-xs font-black py-1 rounded-lg"
-            style={{ color: i === todayIndex ? '#0d9488' : '#9896B8' }}>
+            style={{ color: i === todayIndex ? '#0d9488' : 'var(--color-ink-faint)' }}>
             {d}
           </div>
         ))}

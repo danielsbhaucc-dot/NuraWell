@@ -90,7 +90,7 @@ export function AdminChallengeTasksEditor() {
   };
 
   return (
-    <div className="rounded-3xl border border-hairline/60 bg-background-card/70 p-5 shadow-xs backdrop-blur-md sm:p-6">
+    <div className="rounded-3xl bg-surface ring-1 ring-hairline/70 p-5 shadow-xs sm:p-6">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h2 className="text-lg font-bold text-ink">משימות לפי יום</h2>
         <label className="ms-auto flex items-center gap-2 text-sm">
@@ -110,10 +110,10 @@ export function AdminChallengeTasksEditor() {
         <button
           type="button"
           onClick={addTask}
-          className="inline-flex items-center gap-1 rounded-xl bg-iris-600 px-3 py-2 text-sm font-semibold text-gc"
+          className="inline-flex items-center gap-1 rounded-xl bg-iris-600 px-3 py-2 text-sm font-semibold text-on-dark"
         >
           <Plus className="h-4 w-4" />
-          הוסף
+          הוספה
         </button>
       </div>
 
@@ -124,7 +124,7 @@ export function AdminChallengeTasksEditor() {
       ) : (
         <div className="space-y-3">
           {tasks.map((task) => (
-            <div key={task.id} className="rounded-2xl border border-hairline/80 bg-background-card p-4">
+            <div key={task.id} className="rounded-2xl bg-surface ring-1 ring-hairline/70 p-4">
               <div className="grid gap-3 sm:grid-cols-2">
                 <input
                   value={task.title_he}
@@ -156,18 +156,18 @@ export function AdminChallengeTasksEditor() {
                   type="button"
                   disabled={saving === task.id}
                   onClick={() => saveTask(task)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-primary-600 px-3 py-1.5 text-xs font-semibold text-gc"
+                  className="inline-flex items-center gap-1 rounded-lg bg-primary-700 px-3 py-1.5 text-xs font-semibold text-on-dark"
                 >
                   {saving === task.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-                  שמור
+                  שמירה
                 </button>
                 <button
                   type="button"
                   onClick={() => deleteTask(task.id)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-coral-200 px-3 py-1.5 text-xs text-coral-600"
+                  className="inline-flex items-center gap-1 rounded-lg border border-coral-200 px-3 py-1.5 text-xs text-coral-800"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  מחק
+                  מחיקה
                 </button>
               </div>
             </div>

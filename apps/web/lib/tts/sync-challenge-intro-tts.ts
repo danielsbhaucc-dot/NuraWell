@@ -18,7 +18,7 @@ export async function syncChallengeIntroTts(text: string): Promise<SyncChallenge
   }
 
   try {
-    const buffer = await synthesizeQuestionSpeech(normalized);
+    const buffer = await synthesizeQuestionSpeech(normalized, 'tts_challenge_intro');
     const contentHash = computeTtsContentHash(normalized);
     const objectKey = `tts/challenge/intro/${randomUUID()}.mp3`;
 

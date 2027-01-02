@@ -35,7 +35,7 @@ export function NotificationsBellButton({
       className={cn(
         isChallenge
           ? 'relative flex h-11 w-11 items-center justify-center rounded-2xl border border-on-dark/15 bg-forest-950/40 text-on-dark shadow-lg backdrop-blur-md transition hover:bg-forest-950/55 active:scale-95'
-          : 'relative w-[42px] h-[42px] rounded-[14px] flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-90',
+          : 'relative w-11 h-11 rounded-[14px] flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-90',
         className
       )}
       style={
@@ -43,11 +43,11 @@ export function NotificationsBellButton({
           ? undefined
           : {
               background:
-                'linear-gradient(145deg, rgba(255,255,255,0.22), rgba(255,255,255,0.08))',
-              border: '1px solid rgba(255,255,255,0.35)',
+                'linear-gradient(145deg, rgba(246,242,233,0.22), rgba(246,242,233,0.08))',
+              border: '1px solid rgba(246,242,233,0.35)',
               backdropFilter: 'blur(10px)',
               boxShadow:
-                'inset 0 1px 0 rgba(255,255,255,0.25), 0 4px 16px rgba(192,38,211,0.15)',
+                'inset 0 1px 0 rgba(246,242,233,0.25), 0 4px 16px rgba(192,38,211,0.15)',
             }
       }
     >
@@ -59,7 +59,7 @@ export function NotificationsBellButton({
         <span
           className={cn(
             isChallenge
-              ? 'absolute -inset-s-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-500 px-1 text-[10px] font-bold text-on-dark'
+              ? 'absolute -inset-s-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-500 px-1 text-xs font-bold text-on-dark'
               : 'absolute -inset-s-0.5 -top-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full text-[10px] font-black leading-none text-on-dark border-2 border-on-dark/90 shadow-md',
             badgeClassName
           )}

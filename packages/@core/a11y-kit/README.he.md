@@ -113,12 +113,28 @@ const a11y = mountA11yWidget({
 | 12 | Alt+A לפי `e.code` | + Alt+R, + fallback לעברית |
 | + | סגירה בגרירה, רוויה, ‏tablist | החלקה למטה (מגע ועכבר), רוויה, אקורדיון במקום tablist |
 
-### שילוב ב־NuraWell (אחרי עבודת ההתחברות)
-1. להעתיק את `packages/a11y-kit/assets/fonts` אל `public/a11y-fonts`.
-2. רכיב client אחד ב־layout: `useEffect(() => { const w = mountA11yWidget({ theme: NURAWELL_THEME, fontBase: '/a11y-fonts', statementHref: '/accessibility' }); return () => w.destroy(); }, [])`.
-3. להוסיף `fabReserveCss()` ל־CSS הגלובלי, ו־`.a11y-fab-safe` לעטיפת התוכן הגולל ולגיליונות עם כפתור בתחתית. כפתורים ראשיים מקבלים `data-a11y-primary`.
-4. להסיר את הווידג'ט הישן.
-5. להריץ את `demo/e2e.mjs` על הדפים האמיתיים: 320/360/390 × טקסט 130% / זום 130% ו־1440.
+### שילוב במוצר (React / Next.js)
+1. להעתיק את `assets/fonts` אל `public/a11y-fonts` (או להעביר `fontBase: null` אם המוצר לא מגיש גופנים, ואז מתג גופן הדיסלקציה לא מוצג).
+2. ב־`<head>`: `<script nonce={nonce} dangerouslySetInnerHTML={{ __html: a11yBootstrapScript('core-a11y:v1:nurawell') }} />`. הסקריפט מצייר את ההתאמות השמורות לפני ה־hydration, בלי הבהוב.
+3. רכיב client דק אחד ב־layout: `useEffect(() => { const w = mountA11yWidget({ theme, statementHref: '/accessibility' }); return () => w.destroy(); }, [])`. ההרכבה בטוחה ב־StrictMode.
+4. סרגל תחתון קבוע מקבל `data-a11y-avoid`. תוכן גולל מקבל `.a11y-fab-safe` (`fabReserveCss()`).
+5. ספריית אנימציה מבוססת JS (framer-motion): להאזין ל־`ca11y:change` או ל־`html[data-a11y-reduce-motion]` ולכבות בה תנועה (`MotionConfig reducedMotion="always"`).
+
+## 0.3.0: מה תוקן
+| בעיה | תיקון |
+|---|---|
+| הרכבה כפולה זרקה שגיאה (StrictMode) | הרכבה שנייה משתפת את הווידג'ט, `destroy()` עם ספירת הפניות |
+| רוויה/שחור־לבן שברו `position:fixed` | הפילטר על `<html>` (לא יוצר containing block) |
+| "הסתרת תמונות" הסתירה אזורים שלמים עם תמונת רקע | רק התמונה יורדת, התוכן נשאר |
+| ריווח, הדגשה וגופן עם `!important` על כל אלמנט | רק אלמנטים של טקסט. גופן לא נוגע ב־SVG, קוד ואייקונים |
+| הגדלת טקסט לא השפיעה על `text-[13px]` | `applyPxTextScale`: מדידה בשני גדלי שורש, הגדלה של טקסט קבוע ב־px, שחזור מלא |
+| הבהוב אחרי טעינה | `a11yBootstrapScript` + מטמון CSS שנבדק (רק אותו מקור) |
+| "עצירת אנימציות" לא עצרה אנימציות JS | עצירת Web Animations, `data-a11y-reduce-motion`, אירוע `ca11y:change` |
+| מדיה שנוספה אחרי ההשתקה התנגנה | השתקה גם למדיה חדשה |
+| הדף מאחורי הגיליון נשאר פעיל | `inert` כל עוד הגיליון פתוח |
+| חישוב מיקום הכפתור על כל גלילה | ויסות, מטמון למכשולים קבועים, ובגלילה רק בדיקה מקומית |
+| נתיב הגופן חסר | `fontBase: null` מסתיר את המתג; גופן שלא נטען מוכרז |
+| כלים שפורסמו ולא מומשו | מומשו: ריווח בין פסקאות, ניווט מקלדת, הקראה, הקראה בלחיצה, מבנה הדף. `zoomLevel`, `readingMode`, `screenReaderHints` שמורים (`RESERVED_FEATURES`), לא מוצגים |
 
 ### הדגמה ובדיקות דפדפן
 ```sh
@@ -126,3 +142,8 @@ node packages/a11y-kit/demo/build.mjs
 PW_DIR=/path/to/node_modules node packages/a11y-kit/demo/e2e.mjs packages/a11y-kit/demo/dist /tmp/a11y/shots
 ```
 הבדיקות: axe WCAG 2.2 AA = 0 (סגור, פתוח, ניגודיות גבוהה), אין גלישה, אין חפיפה של הכפתור, מקלדת (Enter/Esc/Alt+R), החלקה לסגירה, אין בקשות רשת חיצוניות.
+
+## ברירת מחדל למוצר חדש
+`mountA11yWidget()` משתמש בערכת `MAASER_YASHAR_THEME`. פרופילי הנגישות מבוססים על מעשר ישר ומוגבלים לכלים שהווידג׳ט המשותף מממש. מוצר יכול להגדיר ערכה משלו עם `defineA11yTheme(input, MAASER_YASHAR_THEME)`, לרבות צבע, גופן, צד ומידות. בחירת פרופיל מחליפה את קבוצת ההתאמות הפעילה.
+
+מתג מודול בלוח נשמר במערכת המרכזית. כדי להשפיע על המשתמשים, המוצר חייב לקרוא את ההקצאה ולחבר אותה לתצוגה שלו. קוד הווידג׳ט נשאר בחבילה בגרסה מוצמדת. עדכון יכולות מופץ באמצעות שדרוג החבילה ובנייה מחדש של המוצר.

@@ -84,6 +84,11 @@ export async function getMentorContext(
   if (insights.length === 0 && !probeText && verifyRows.length === 0 && patterns.length === 0) return '';
 
   const lines: string[] = ['<UserContext>'];
+  // patterns first: the section is capped by the context budget, and these are the most actionable lines
+  if (patterns.length > 0) {
+    lines.push(formatBehaviorPatterns(patterns, options?.now ?? new Date()));
+    lines.push('');
+  }
   for (const row of insights) {
     lines.push(`- ${row.insight_text}${formatMentionSuffix(row.mention_count)}`);
   }
@@ -109,17 +114,14 @@ export async function getMentorContext(
     lines.push('</InsightsNeedingVerification>');
   }
 
-  if (patterns.length > 0) {
-    lines.push('');
-    lines.push(formatBehaviorPatterns(patterns, options?.now ?? new Date()));
-  }
-
   lines.push('</UserContext>');
   return lines.join('\n');
 }
 
 type PatternMetaLite = {
   tip?: string;
+  reasons?: string[];
+  lead_up?: string;
   plan_title?: string;
   weekday?: number | null;
   daypart?: string | null;
@@ -133,7 +135,17 @@ function israelWeekday(d: Date): number {
   return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(wd);
 }
 
+// skipcq: JS-0067 -- ES module export, not a global
+function israelHour(d: Date): number {
+  return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', hour12: false }).format(d)) % 24;
+}
+
+const DAYPART_START: Record<string, number> = { morning: 5, midday: 12, evening: 17, night: 23 };
+const DAYPART_HE: Record<string, string> = { morning: 'הבוקר', midday: 'הצהריים', evening: 'הערב', night: 'הלילה' };
+
 /** Dated behaviour patterns from the nightly batch, with a "plan ahead" cue when the hard day is near. */
+// skipcq: JS-0067 -- ES module export, not a global
+// skipcq: JS-R1005 -- flat formatting of optional pattern fields; splitting scatters one prompt block
 export function formatBehaviorPatterns(
   rows: Array<{ insight_text: string; metadata: PatternMetaLite | null }>,
   now: Date
@@ -141,17 +153,24 @@ export function formatBehaviorPatterns(
   const today = israelWeekday(now);
   const out = [
     '<BehaviorPatterns>',
-    'דפוסים חוזרים מהנתונים (עם תאריכים). השתמש בהם כדי לתכנן מראש — לא כדי לנזוף. לכל היותר פעם אחת בשיחה, ורק כשזה יושב טבעי. אל תצטט אותם כרשימה.',
+    'דפוסים חוזרים מהנתונים (עם תאריכים וסיבות מהמילים שלו). השתמש בהם כדי לתכנן מראש, לא כדי לנזוף. לכל היותר פעם אחת בשיחה, ורק כשזה יושב טבעי. אל תצטט כרשימה.',
+    'כשזה מתאים, דבר מדויק וחם, למשל: "שמתי לב שבימי שני בערב זה נהיה קשה, בעיקר כש..." ואז "בוא נהיה חכמים הפעם:" וצעד אחד קטן. רק סיבות שמופיעות כאן, בלי להמציא.',
   ];
+  const hourNow = israelHour(now);
   for (const r of rows) {
     const m = r.metadata ?? {};
     let cue = '';
     if (typeof m.weekday === 'number') {
       const until = (m.weekday - today + 7) % 7;
-      if (until === 0) cue = ` ← היום ${WEEKDAYS_HE[m.weekday]}: בדוק בעדינות איך הולך ותן את הצעד הקטן.`;
+      const slot = m.daypart ? DAYPART_HE[m.daypart] ?? '' : '';
+      const slotStart = m.daypart ? DAYPART_START[m.daypart] ?? 0 : 0;
+      if (until === 0 && slot && hourNow < slotStart) cue = ` ← היום ${WEEKDAYS_HE[m.weekday]} ו${slot} עוד לפנינו: זה הרגע להתכונן יחד, צעד אחד קטן עכשיו.`;
+      else if (until === 0) cue = ` ← היום ${WEEKDAYS_HE[m.weekday]}: בדוק בעדינות איך הולך ותן את הצעד הקטן.`;
       else if (until === 1) cue = ` ← מחר ${WEEKDAYS_HE[m.weekday]}: הצע תוכנית קטנה מראש${m.plan_title ? ` ("${m.plan_title}")` : ''}.`;
     }
-    out.push(`- ${r.insight_text}${m.tip ? ` | צעד מוצע: ${m.tip}` : ''}${cue}`);
+    const why = m.reasons?.length ? ` | למה (מהמילים שלו): ${m.reasons.slice(0, 3).join('; ')}` : '';
+    const before = m.lead_up ? ` | מה קורה לפני: ${m.lead_up}` : '';
+    out.push(`- ${r.insight_text}${why}${before}${m.tip ? ` | צעד מוצע: ${m.tip}` : ''}${cue}`);
   }
   out.push('</BehaviorPatterns>');
   return out.join('\n');

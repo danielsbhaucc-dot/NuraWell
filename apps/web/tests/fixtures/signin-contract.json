@@ -1,0 +1,1683 @@
+{
+  "login page asks whether the parent signs in": {
+    "off": {
+      "status": 200,
+      "body": {
+        "on": false
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 200,
+      "body": {
+        "on": true
+      },
+      "cache": "no-store"
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "start: plain": {
+    "off": {
+      "status": 307,
+      "location": "/login?e=parent_unavailable"
+    },
+    "test": {
+      "status": 307,
+      "location": "<parent>/id/authorize?response_type=code&client_id=nurawell&redirect_uri=<app>%2Fapi%2Fv1%2Fcentral%2Fcallback&state=*&code_challenge=*&code_challenge_method=S256&nonce=*",
+      "cookies": [
+        "pl_signin=(set); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=600"
+      ],
+      "cache": "no-store"
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "start: face or fingerprint": {
+    "off": {
+      "status": 307,
+      "location": "/login?e=parent_unavailable"
+    },
+    "test": {
+      "status": 307,
+      "location": "<parent>/id/authorize?response_type=code&client_id=nurawell&redirect_uri=<app>%2Fapi%2Fv1%2Fcentral%2Fcallback&state=*&code_challenge=*&code_challenge_method=S256&nonce=*&mode=passkey",
+      "cookies": [
+        "pl_signin=(set); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=600"
+      ],
+      "cache": "no-store"
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "start: code to scan": {
+    "off": {
+      "status": 307,
+      "location": "/login?e=parent_unavailable"
+    },
+    "test": {
+      "status": 307,
+      "location": "<parent>/id/authorize?response_type=code&client_id=nurawell&redirect_uri=<app>%2Fapi%2Fv1%2Fcentral%2Fcallback&state=*&code_challenge=*&code_challenge_method=S256&nonce=*&mode=qr",
+      "cookies": [
+        "pl_signin=(set); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=600"
+      ],
+      "cache": "no-store"
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "start: unknown method": {
+    "off": {
+      "status": 307,
+      "location": "/login?e=parent_unavailable"
+    },
+    "test": {
+      "status": 307,
+      "location": "/login?e=parent_unsupported"
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "start: new registration": {
+    "off": {
+      "status": 307,
+      "location": "/login?e=parent_unavailable"
+    },
+    "test": {
+      "status": 307,
+      "location": "<parent>/id/authorize?response_type=code&client_id=nurawell&redirect_uri=<app>%2Fapi%2Fv1%2Fcentral%2Fcallback&state=*&code_challenge=*&code_challenge_method=S256&nonce=*&screen=signup",
+      "cookies": [
+        "pl_signin=(set); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=600"
+      ],
+      "cache": "no-store"
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "password: right, ordinary account": {
+    "off": {
+      "status": 200,
+      "body": {
+        "fallback": "native"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 200,
+      "body": {
+        "fallback": "native"
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password",
+        "parent called: /id/jwks"
+      ]
+    },
+    "all": {
+      "status": 200,
+      "body": {
+        "ok": true,
+        "next": "/home"
+      },
+      "cookies": [
+        "pl_parent_session=(set); HttpOnly; Secure; SameSite=lax; Path=/; Max-Age=43200"
+      ],
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password",
+        "parent called: /id/jwks",
+        "account u-plain updated: app_metadata",
+        "product session opened for u-plain",
+        "grant issued to u-plain"
+      ]
+    },
+    "unreadable": "same as off"
+  },
+  "password: right, account in the test group": {
+    "off": {
+      "status": 200,
+      "body": {
+        "fallback": "native"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 200,
+      "body": {
+        "ok": true,
+        "next": "/home"
+      },
+      "cookies": [
+        "pl_parent_session=(set); HttpOnly; Secure; SameSite=lax; Path=/; Max-Age=43200"
+      ],
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password",
+        "parent called: /id/jwks",
+        "account u-flagged updated: app_metadata",
+        "product session opened for u-flagged",
+        "grant issued to u-flagged"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "password: right, account linked to someone else": {
+    "off": {
+      "status": 200,
+      "body": {
+        "fallback": "native"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 403,
+      "body": {
+        "error": "parent_linked"
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password",
+        "parent called: /id/jwks"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "password: right, email never confirmed here": {
+    "off": {
+      "status": 200,
+      "body": {
+        "fallback": "native"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 403,
+      "body": {
+        "error": "parent_no_account"
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password",
+        "parent called: /id/jwks"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "password: right, no account here": {
+    "off": {
+      "status": 200,
+      "body": {
+        "fallback": "native"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 403,
+      "body": {
+        "error": "parent_no_account"
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password",
+        "parent called: /id/jwks"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "password: wrong, ordinary account": {
+    "off": {
+      "status": 200,
+      "body": {
+        "fallback": "native"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 200,
+      "body": {
+        "fallback": "native"
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password"
+      ]
+    },
+    "all": {
+      "status": 401,
+      "body": {
+        "error": "credentials"
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password"
+      ]
+    },
+    "unreadable": "same as off"
+  },
+  "password: wrong, account in the test group": {
+    "off": {
+      "status": 200,
+      "body": {
+        "fallback": "native"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 401,
+      "body": {
+        "error": "credentials"
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "password: account locked": {
+    "off": {
+      "status": 200,
+      "body": {
+        "fallback": "native"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 429,
+      "body": {
+        "error": "locked"
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "password: no licence, account in the test group": {
+    "off": {
+      "status": 200,
+      "body": {
+        "fallback": "native"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 403,
+      "body": {
+        "error": "parent_no_license"
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "password: parent down, ordinary account": {
+    "off": {
+      "status": 200,
+      "body": {
+        "fallback": "native"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 200,
+      "body": {
+        "fallback": "native"
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password"
+      ]
+    },
+    "all": {
+      "status": 403,
+      "body": {
+        "error": "parent_unavailable"
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password"
+      ]
+    },
+    "unreadable": "same as off"
+  },
+  "password: parent down, account in the test group": {
+    "off": {
+      "status": 200,
+      "body": {
+        "fallback": "native"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 403,
+      "body": {
+        "error": "parent_unavailable"
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "password: parent email not verified": {
+    "off": {
+      "status": 200,
+      "body": {
+        "fallback": "native"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 403,
+      "body": {
+        "error": "parent_unavailable"
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password",
+        "parent called: /id/jwks"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "password: answer belongs to another attempt": {
+    "off": {
+      "status": 200,
+      "body": {
+        "fallback": "native"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 403,
+      "body": {
+        "error": "parent_restart"
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password",
+        "parent called: /id/jwks"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "password: session cannot be recorded": {
+    "off": {
+      "status": 200,
+      "body": {
+        "fallback": "native"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 503,
+      "body": {
+        "error": "parent_unavailable"
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password",
+        "parent called: /id/jwks",
+        "account u-flagged updated: app_metadata",
+        "product session opened for u-flagged",
+        "product session dropped (local)"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "password: empty": {
+    "off": {
+      "status": 200,
+      "body": {
+        "fallback": "native"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 401,
+      "body": {
+        "error": "credentials"
+      },
+      "cache": "no-store"
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "password: from another site": {
+    "off": {
+      "status": 403,
+      "body": {
+        "error": "origin"
+      },
+      "cache": "no-store"
+    },
+    "test": "same as off",
+    "all": "same as off",
+    "unreadable": "same as off"
+  },
+  "password: server secret missing": {
+    "off": {
+      "status": 200,
+      "body": {
+        "fallback": "native"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 503,
+      "body": {
+        "error": "parent_unavailable"
+      },
+      "cache": "no-store"
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "return: ordinary account": {
+    "off": {
+      "status": 307,
+      "location": "/login?e=parent_unavailable",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 307,
+      "location": "/login?e=parent_unavailable",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/token",
+        "parent called: /id/jwks"
+      ]
+    },
+    "all": {
+      "status": 307,
+      "location": "/home",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_parent_session=(set); HttpOnly; Secure; SameSite=lax; Path=/; Max-Age=43200"
+      ],
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/token",
+        "parent called: /id/jwks",
+        "account u-plain updated: app_metadata",
+        "product session opened for u-plain",
+        "grant issued to u-plain"
+      ]
+    },
+    "unreadable": "same as test"
+  },
+  "return: account in the test group": {
+    "off": {
+      "status": 307,
+      "location": "/login?e=parent_unavailable",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 307,
+      "location": "/home",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_parent_session=(set); HttpOnly; Secure; SameSite=lax; Path=/; Max-Age=43200"
+      ],
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/token",
+        "parent called: /id/jwks",
+        "account u-flagged updated: app_metadata",
+        "product session opened for u-flagged",
+        "grant issued to u-flagged"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as test"
+  },
+  "return: account linked to someone else": {
+    "off": {
+      "status": 307,
+      "location": "/login?e=parent_unavailable",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 307,
+      "location": "/login?e=parent_linked",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/token",
+        "parent called: /id/jwks"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as test"
+  },
+  "return: no account, came to sign in": {
+    "off": {
+      "status": 307,
+      "location": "/login?e=parent_unavailable",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 307,
+      "location": "/login?e=parent_no_account",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/token",
+        "parent called: /id/jwks"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as test"
+  },
+  "return: no account, came to register, licence active": {
+    "off": {
+      "status": 307,
+      "location": "/login?e=parent_unavailable",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 307,
+      "location": "/register/form",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_provision=(set); HttpOnly; Secure; SameSite=lax; Path=/; Max-Age=600"
+      ],
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/token",
+        "parent called: /id/jwks"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as test"
+  },
+  "return: no account, came to register, no licence": {
+    "off": {
+      "status": 307,
+      "location": "/login?e=parent_unavailable",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 307,
+      "location": "/login?e=parent_no_license",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/token",
+        "parent called: /id/jwks"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as test"
+  },
+  "return: request expired": {
+    "off": {
+      "status": 307,
+      "location": "/login?e=parent_restart",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store"
+    },
+    "test": "same as off",
+    "all": "same as off",
+    "unreadable": "same as off"
+  },
+  "return: licence refused by the parent": {
+    "off": {
+      "status": 307,
+      "location": "/login?e=parent_no_license",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store"
+    },
+    "test": "same as off",
+    "all": "same as off",
+    "unreadable": "same as off"
+  },
+  "return: state does not match": {
+    "off": {
+      "status": 307,
+      "location": "/login?e=parent_restart",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store"
+    },
+    "test": "same as off",
+    "all": "same as off",
+    "unreadable": "same as off"
+  },
+  "return: answer belongs to another attempt": {
+    "off": {
+      "status": 307,
+      "location": "/login?e=parent_unavailable",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 307,
+      "location": "/login?e=parent_restart",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/token",
+        "parent called: /id/jwks"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as test"
+  },
+  "return: parent down": {
+    "off": {
+      "status": 307,
+      "location": "/login?e=parent_unavailable",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 307,
+      "location": "/login?e=parent_unavailable",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/token"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as test"
+  },
+  "return: session cannot be recorded": {
+    "off": {
+      "status": 307,
+      "location": "/login?e=parent_unavailable",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 307,
+      "location": "/login?e=parent_unavailable",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/token",
+        "parent called: /id/jwks",
+        "account u-flagged updated: app_metadata",
+        "product session opened for u-flagged",
+        "product session dropped (local)"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as test"
+  },
+  "return: nothing was started here": {
+    "off": {
+      "status": 307,
+      "location": "/license-required",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store"
+    },
+    "test": "same as off",
+    "all": "same as off",
+    "unreadable": "same as off"
+  },
+  "connect a purchase: signed in": {
+    "off": {
+      "status": 307,
+      "location": "<parent>/id/authorize?response_type=code&client_id=nurawell&redirect_uri=<app>%2Fapi%2Fv1%2Fcentral%2Fcallback&state=*&code_challenge=*&code_challenge_method=S256",
+      "cookies": [
+        "pl_connect=(set); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=600"
+      ],
+      "cache": "no-store"
+    },
+    "test": "same as off",
+    "all": "same as off",
+    "unreadable": "same as off"
+  },
+  "connect a purchase: signed out": {
+    "off": {
+      "status": 307,
+      "location": "/login?redirect=/api/v1/central/connect"
+    },
+    "test": "same as off",
+    "all": "same as off",
+    "unreadable": "same as off"
+  },
+  "connect a purchase: return": {
+    "off": {
+      "status": 307,
+      "location": "/home",
+      "cookies": [
+        "pl_connect=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0",
+        "pl_signin=(cleared); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=0"
+      ],
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/token",
+        "parent called: /id/jwks",
+        "account u-plain updated: app_metadata"
+      ]
+    },
+    "test": "same as off",
+    "all": "same as off",
+    "unreadable": "same as off"
+  },
+  "code to scan: start": {
+    "off": {
+      "status": 403,
+      "body": {
+        "error": "parent_unavailable"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 200,
+      "body": {
+        "url": "<parent>/account/approve/?t=tttttttttttttttttttttttt",
+        "expires_at": "*"
+      },
+      "cookies": [
+        "pl_signin=(set); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=600",
+        "pl_qr_poll=(set); HttpOnly; Secure; SameSite=lax; Path=/api/v1/central; Max-Age=120"
+      ],
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/ceremony"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "code to scan: approved": {
+    "off": {
+      "status": 403,
+      "body": {
+        "error": "parent_unavailable"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 200,
+      "body": {
+        "status": "approved",
+        "code": "cccccccccccccccccccccccccccccccc",
+        "state": "sssssssssssssssssssssssssssssssssssssssssss"
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/ceremony/poll"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "code to scan: poll without a start": {
+    "off": {
+      "status": 403,
+      "body": {
+        "error": "parent_unavailable"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 200,
+      "body": {
+        "status": "denied"
+      },
+      "cache": "no-store"
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "code to scan: refused by the parent": {
+    "off": {
+      "status": 403,
+      "body": {
+        "error": "parent_unavailable"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 403,
+      "body": {
+        "error": "parent_unsupported"
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/ceremony"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "code to scan: unknown request": {
+    "off": {
+      "status": 403,
+      "body": {
+        "error": "parent_unavailable"
+      },
+      "cache": "no-store"
+    },
+    "test": {
+      "status": 400,
+      "body": {
+        "error": "bad_request"
+      },
+      "cache": "no-store"
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "own passkey is open": {
+    "off": {
+      "status": 403,
+      "body": {
+        "error": "forbidden"
+      },
+      "cache": "no-store, max-age=0"
+    },
+    "test": {
+      "status": 403,
+      "body": {
+        "error": "parent_method_unsupported"
+      },
+      "cache": "no-store, max-age=0"
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "own backup code is open": {
+    "off": {
+      "status": 403,
+      "body": {
+        "error": "forbidden"
+      },
+      "cache": "no-store, max-age=0"
+    },
+    "test": {
+      "status": 403,
+      "body": {
+        "error": "parent_method_unsupported"
+      },
+      "cache": "no-store, max-age=0"
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "own code to scan is open": {
+    "off": {
+      "status": 400,
+      "body": {
+        "error": "bad_request"
+      }
+    },
+    "test": {
+      "status": 403,
+      "body": {
+        "error": "parent_method_unsupported"
+      },
+      "cache": "no-store"
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "page: password session, ordinary account": {
+    "off": {
+      "result": "page shown"
+    },
+    "test": "same as off",
+    "all": {
+      "redirect": "/login?e=parent_session"
+    },
+    "unreadable": "same as off"
+  },
+  "page: password session, account in the test group": {
+    "off": {
+      "result": "page shown"
+    },
+    "test": {
+      "redirect": "/login?e=parent_session"
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "page: valid proof": {
+    "off": {
+      "result": "page shown"
+    },
+    "test": {
+      "result": "page shown",
+      "effects": [
+        "grant renewed",
+        "cookie pl_parent_session=(set); HttpOnly; Secure; SameSite=lax; Path=/; Max-Age=43200"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "page: revoked": {
+    "off": {
+      "result": "page shown"
+    },
+    "test": {
+      "redirect": "/login?e=parent_session",
+      "effects": [
+        "cookie pl_parent_session=(cleared); HttpOnly; Secure; SameSite=lax; Path=/; Max-Age=0"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "page: proof of another session": {
+    "off": {
+      "result": "page shown"
+    },
+    "test": {
+      "redirect": "/login?e=parent_session"
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "page: proof expired": {
+    "off": {
+      "result": "page shown"
+    },
+    "test": {
+      "result": "page shown",
+      "effects": [
+        "grant renewed",
+        "cookie pl_parent_session=(set); HttpOnly; Secure; SameSite=lax; Path=/; Max-Age=43200"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "page: licence ended": {
+    "off": {
+      "result": "page shown"
+    },
+    "test": {
+      "redirect": "/login?e=parent_session",
+      "effects": [
+        "grant not renewed"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "page: licence cannot be checked": {
+    "off": {
+      "result": "page shown"
+    },
+    "test": "same as off",
+    "all": "same as off",
+    "unreadable": "same as off"
+  },
+  "api: password session, ordinary account": {
+    "off": {
+      "result": "request allowed"
+    },
+    "test": "same as off",
+    "all": {
+      "status": 401,
+      "body": {
+        "error": "parent_session_required"
+      },
+      "cache": "no-store"
+    },
+    "unreadable": "same as off"
+  },
+  "api: password session, account in the test group": {
+    "off": {
+      "result": "request allowed"
+    },
+    "test": {
+      "status": 401,
+      "body": {
+        "error": "parent_session_required"
+      },
+      "cache": "no-store"
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "api: valid proof": {
+    "off": {
+      "result": "request allowed"
+    },
+    "test": {
+      "result": "request allowed",
+      "effects": [
+        "grant renewed",
+        "cookie pl_parent_session=(set); HttpOnly; Secure; SameSite=lax; Path=/; Max-Age=43200"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "api: revoked": {
+    "off": {
+      "result": "request allowed"
+    },
+    "test": {
+      "status": 401,
+      "body": {
+        "error": "parent_session_required"
+      },
+      "cache": "no-store",
+      "effects": [
+        "cookie pl_parent_session=(cleared); HttpOnly; Secure; SameSite=lax; Path=/; Max-Age=0"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "action: password session, ordinary account": {
+    "off": {
+      "result": {
+        "ok": true,
+        "userId": "u-plain"
+      }
+    },
+    "test": "same as off",
+    "all": {
+      "result": {
+        "ok": false
+      }
+    },
+    "unreadable": "same as off"
+  },
+  "action: password session, account in the test group": {
+    "off": {
+      "result": {
+        "ok": true,
+        "userId": "u-flagged"
+      }
+    },
+    "test": {
+      "result": {
+        "ok": false
+      }
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "action: valid proof": {
+    "off": {
+      "result": {
+        "ok": true,
+        "userId": "u-flagged"
+      }
+    },
+    "test": {
+      "result": {
+        "ok": true,
+        "userId": "u-flagged"
+      },
+      "effects": [
+        "grant renewed"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "browsing keeps a valid proof fresh": {
+    "off": {
+      "status": 200
+    },
+    "test": {
+      "status": 200,
+      "cookies": [
+        "pl_parent_session=(set); HttpOnly; Secure; SameSite=lax; Path=/; Max-Age=43200"
+      ],
+      "effects": [
+        "grant renewed"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "browsing does not revive a revoked proof": {
+    "off": {
+      "status": 200
+    },
+    "test": "same as off",
+    "all": "same as off",
+    "unreadable": "same as off"
+  },
+  "sign out": {
+    "off": {
+      "status": 200,
+      "body": {
+        "ok": true
+      },
+      "cache": "no-store",
+      "effects": [
+        "grant revoked for u-flagged",
+        "cookie pl_parent_session=(cleared); HttpOnly; Secure; SameSite=lax; Path=/; Max-Age=0"
+      ]
+    },
+    "test": "same as off",
+    "all": "same as off",
+    "unreadable": "same as off"
+  },
+  "change password": {
+    "off": {
+      "status": 200,
+      "body": {
+        "ok": true,
+        "local": true
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password/set",
+        "account u-plain updated: password"
+      ]
+    },
+    "test": "same as off",
+    "all": "same as off",
+    "unreadable": "same as off"
+  },
+  "change password: current one is wrong": {
+    "off": {
+      "status": 401,
+      "body": {
+        "error": "credentials"
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password/set"
+      ]
+    },
+    "test": "same as off",
+    "all": "same as off",
+    "unreadable": "same as off"
+  },
+  "change password: parent down": {
+    "off": {
+      "status": 503,
+      "body": {
+        "error": "unavailable"
+      },
+      "cache": "no-store",
+      "effects": [
+        "parent called: /id/password/set"
+      ]
+    },
+    "test": "same as off",
+    "all": "same as off",
+    "unreadable": "same as off"
+  },
+  "change password: server secret missing": {
+    "off": {
+      "status": 503,
+      "body": {
+        "error": "config"
+      },
+      "cache": "no-store"
+    },
+    "test": "same as off",
+    "all": "same as off",
+    "unreadable": "same as off"
+  },
+  "change password: signed out": {
+    "off": {
+      "status": 401,
+      "body": {
+        "error": "unauthenticated"
+      },
+      "cache": "no-store"
+    },
+    "test": "same as off",
+    "all": "same as off",
+    "unreadable": "same as off"
+  },
+  "forgot password: ordinary account": {
+    "off": {
+      "status": 200,
+      "body": {
+        "ok": true
+      },
+      "cache": "no-store, max-age=0",
+      "effects": [
+        "mail sent: password_reset, link=https://nurawell.vercel.app/login/reset"
+      ]
+    },
+    "test": "same as off",
+    "all": {
+      "status": 200,
+      "body": {
+        "ok": true
+      },
+      "cache": "no-store, max-age=0",
+      "effects": [
+        "mail sent: password_reset_parent, link=<parent>/account/reset/"
+      ]
+    },
+    "unreadable": "same as off"
+  },
+  "forgot password: account in the test group": {
+    "off": {
+      "status": 200,
+      "body": {
+        "ok": true
+      },
+      "cache": "no-store, max-age=0",
+      "effects": [
+        "mail sent: password_reset, link=https://nurawell.vercel.app/login/reset"
+      ]
+    },
+    "test": {
+      "status": 200,
+      "body": {
+        "ok": true
+      },
+      "cache": "no-store, max-age=0",
+      "effects": [
+        "mail sent: password_reset_parent, link=<parent>/account/reset/"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "forgot password: unknown address": {
+    "off": {
+      "status": 200,
+      "body": {
+        "ok": true
+      },
+      "cache": "no-store, max-age=0"
+    },
+    "test": "same as off",
+    "all": "same as off",
+    "unreadable": "same as off"
+  },
+  "new password from the mail: ordinary account": {
+    "off": {
+      "status": 200,
+      "body": {
+        "ok": true
+      },
+      "cache": "no-store, max-age=0",
+      "effects": [
+        "product session opened for u-plain",
+        "account u-plain updated: password",
+        "signed out everywhere (global)",
+        "mail sent: password_changed_notice, link=none"
+      ]
+    },
+    "test": "same as off",
+    "all": {
+      "status": 409,
+      "body": {
+        "error": "parent_owned",
+        "reset_url": "<parent>/account/reset/"
+      },
+      "cache": "no-store, max-age=0",
+      "effects": [
+        "product session opened for u-plain",
+        "signed out everywhere (global)"
+      ]
+    },
+    "unreadable": "same as off"
+  },
+  "new password from the mail: account in the test group": {
+    "off": {
+      "status": 200,
+      "body": {
+        "ok": true
+      },
+      "cache": "no-store, max-age=0",
+      "effects": [
+        "product session opened for u-flagged",
+        "account u-flagged updated: password",
+        "signed out everywhere (global)",
+        "mail sent: password_changed_notice, link=none"
+      ]
+    },
+    "test": {
+      "status": 409,
+      "body": {
+        "error": "parent_owned",
+        "reset_url": "<parent>/account/reset/"
+      },
+      "cache": "no-store, max-age=0",
+      "effects": [
+        "product session opened for u-flagged",
+        "signed out everywhere (global)"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "delete account": {
+    "off": {
+      "status": 200,
+      "body": {
+        "ok": true,
+        "vectorsRemoved": 3,
+        "parent": "scheduled",
+        "parentDeletionAt": "2027-01-29"
+      },
+      "effects": [
+        "parent called: /id/product/leave",
+        "account data deleted"
+      ]
+    },
+    "test": "same as off",
+    "all": {
+      "status": 200,
+      "body": {
+        "ok": true,
+        "vectorsRemoved": 3,
+        "parent": "scheduled",
+        "parentDeletionAt": "2027-01-29"
+      },
+      "effects": [
+        "grant renewed",
+        "cookie pl_parent_session=(set); HttpOnly; Secure; SameSite=lax; Path=/; Max-Age=43200",
+        "parent called: /id/product/leave",
+        "account data deleted"
+      ]
+    },
+    "unreadable": "same as off"
+  },
+  "delete account: parent down": {
+    "off": {
+      "status": 503,
+      "body": {
+        "error": "המחיקה לא בוצעה כי אין כרגע חיבור לחשבון המרכזי. כדאי לנסות שוב בעוד כמה דקות."
+      },
+      "effects": [
+        "parent called: /id/product/leave"
+      ]
+    },
+    "test": "same as off",
+    "all": {
+      "status": 503,
+      "body": {
+        "error": "המחיקה לא בוצעה כי אין כרגע חיבור לחשבון המרכזי. כדאי לנסות שוב בעוד כמה דקות."
+      },
+      "effects": [
+        "grant renewed",
+        "cookie pl_parent_session=(set); HttpOnly; Secure; SameSite=lax; Path=/; Max-Age=43200",
+        "parent called: /id/product/leave"
+      ]
+    },
+    "unreadable": "same as off"
+  },
+  "delete account: server secret missing": {
+    "off": {
+      "status": 503,
+      "body": {
+        "error": "המחיקה לא בוצעה כי אין כרגע חיבור לחשבון המרכזי. כדאי לנסות שוב בעוד כמה דקות."
+      }
+    },
+    "test": "same as off",
+    "all": {
+      "status": 401,
+      "body": {
+        "error": "parent_session_required"
+      },
+      "cache": "no-store"
+    },
+    "unreadable": "same as off"
+  },
+  "register: no parent check": {
+    "off": {
+      "result": {
+        "ok": true,
+        "redirectTo": "/register/check-email?email=new%40example.test",
+        "needsEmailVerification": true
+      },
+      "effects": [
+        "account created: confirmed=false, linked=false",
+        "confirmation mail sent"
+      ]
+    },
+    "test": "same as off",
+    "all": "same as off",
+    "unreadable": "same as off"
+  },
+  "register: after a parent check": {
+    "off": {
+      "result": {
+        "ok": true,
+        "redirectTo": "/register/check-email?email=new%40example.test",
+        "needsEmailVerification": true
+      },
+      "effects": [
+        "account created: confirmed=false, linked=false",
+        "confirmation mail sent"
+      ]
+    },
+    "test": {
+      "result": {
+        "ok": true,
+        "redirectTo": "/home",
+        "needsEmailVerification": false
+      },
+      "effects": [
+        "account created: confirmed=true, linked=true",
+        "product session opened for u-created",
+        "grant issued to u-created",
+        "signup claim finished",
+        "cookie pl_provision=(cleared); HttpOnly; Secure; SameSite=lax; Path=/; Max-Age=0",
+        "cookie pl_parent_session=(set); HttpOnly; Secure; SameSite=lax; Path=/; Max-Age=43200"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "register: parent checked another email": {
+    "off": {
+      "result": {
+        "ok": true,
+        "redirectTo": "/register/check-email?email=new%40example.test",
+        "needsEmailVerification": true
+      },
+      "effects": [
+        "account created: confirmed=false, linked=false",
+        "confirmation mail sent"
+      ]
+    },
+    "test": {
+      "result": {
+        "ok": false,
+        "error": "האימייל צריך להיות האימייל המאומת מהחשבון המרכזי"
+      }
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "register: same check used twice at once": {
+    "off": {
+      "result": {
+        "ok": true,
+        "redirectTo": "/register/check-email?email=new%40example.test",
+        "needsEmailVerification": true
+      },
+      "effects": [
+        "account created: confirmed=false, linked=false",
+        "confirmation mail sent"
+      ]
+    },
+    "test": {
+      "result": {
+        "ok": false,
+        "error": "ההרשמה הזו כבר נפתחה. אם לא נכנסת, אפשר להתחיל שוב מהחשבון המרכזי."
+      }
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "register: check already used": {
+    "off": {
+      "result": {
+        "ok": true,
+        "redirectTo": "/register/check-email?email=new%40example.test",
+        "needsEmailVerification": true
+      },
+      "effects": [
+        "account created: confirmed=false, linked=false",
+        "confirmation mail sent"
+      ]
+    },
+    "test": {
+      "result": {
+        "ok": false,
+        "error": "החשבון כבר נפתח. אפשר להיכנס עם הכניסה הקיימת."
+      }
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "register: check rejected": {
+    "off": {
+      "result": {
+        "ok": true,
+        "redirectTo": "/register/check-email?email=new%40example.test",
+        "needsEmailVerification": true
+      },
+      "effects": [
+        "account created: confirmed=false, linked=false",
+        "confirmation mail sent"
+      ]
+    },
+    "test": {
+      "result": {
+        "ok": true,
+        "redirectTo": "/login?e=parent_restart",
+        "needsEmailVerification": false
+      }
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "register: address already has an account": {
+    "off": {
+      "result": {
+        "ok": false,
+        "error": "כתובת האימייל כבר רשומה — נסו להתחבר"
+      }
+    },
+    "test": {
+      "result": {
+        "ok": false,
+        "error": "כתובת האימייל כבר רשומה — נסו להתחבר"
+      },
+      "effects": [
+        "signup claim released"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  },
+  "register: session cannot be recorded": {
+    "off": {
+      "result": {
+        "ok": true,
+        "redirectTo": "/register/check-email?email=new%40example.test",
+        "needsEmailVerification": true
+      },
+      "effects": [
+        "account created: confirmed=false, linked=false",
+        "confirmation mail sent"
+      ]
+    },
+    "test": {
+      "result": {
+        "ok": true,
+        "redirectTo": "/login?e=parent_restart",
+        "needsEmailVerification": false
+      },
+      "effects": [
+        "account created: confirmed=true, linked=true",
+        "product session opened for u-created",
+        "signup claim released"
+      ]
+    },
+    "all": "same as test",
+    "unreadable": "same as off"
+  }
+}

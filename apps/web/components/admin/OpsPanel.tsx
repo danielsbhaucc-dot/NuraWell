@@ -5,31 +5,38 @@ import { cn } from '@/lib/cn';
 type Tone = 'emerald' | 'violet' | 'sky' | 'amber' | 'rose' | 'slate';
 
 const ICON_TONES: Record<Tone, string> = {
-  emerald: 'from-primary-500 to-secondary-600 text-gc shadow-primary-600/25',
-  violet: 'from-iris-500 to-iris-600 text-gc shadow-iris-600/25',
-  sky: 'from-secondary-500 to-secondary-600 text-gc shadow-secondary-600/25',
-  amber: 'from-accent-500 to-energy-600 text-gc shadow-accent-600/25',
-  rose: 'from-coral-500 to-coral-600 text-gc shadow-coral-600/25',
-  slate: 'from-ink-700 to-ink-900 text-gc shadow-ink-900/20',
+  emerald: 'from-ok-ink to-ok text-on-dark shadow-primary-600/25',
+  violet: 'from-iris-800 to-iris-700 text-on-dark shadow-iris-600/25',
+  sky: 'from-secondary-800 to-secondary-700 text-on-dark shadow-secondary-600/25',
+  amber: 'from-accent-800 to-energy-800 text-on-dark shadow-accent-600/25',
+  rose: 'from-coral-800 to-coral-700 text-on-dark shadow-coral-600/25',
+  slate: 'from-ink-700 to-ink-900 text-on-dark shadow-ink-900/20',
 };
 
 export const opsGlassCardClass =
-  'relative overflow-hidden rounded-3xl border border-gc/50 bg-background-card/45 p-4 shadow-[0_12px_40px_rgba(15,23,42,0.1)] backdrop-blur-2xl sm:p-6';
+  'relative overflow-hidden rounded-3xl bg-surface p-4 ring-1 ring-hairline/70 shadow-float sm:p-6';
 
 export const opsInputClass =
-  'w-full rounded-xl border border-gc/55 bg-background-card/35 px-3 py-2.5 text-sm font-medium text-ink outline-hidden backdrop-blur-md transition placeholder:text-ink-faint focus:border-primary-300/60 focus:ring-2 focus:ring-primary-400/30';
+  'w-full min-h-11 rounded-xl bg-surface-sunken/70 px-3 py-2.5 text-sm font-medium text-ink ring-1 ring-hairline outline-hidden transition-[background-color,box-shadow] duration-200 placeholder:text-ink-faint focus:bg-surface focus:ring-2 focus:ring-primary-600/45 disabled:opacity-60';
 
 /** כפתור זכוכית שקוף — לפעולות משניות */
 export const opsGlassBtnClass =
-  'inline-flex items-center justify-center gap-1.5 rounded-xl border border-gc/55 bg-background-card/30 px-3.5 py-2 text-xs font-bold text-ink shadow-xs backdrop-blur-md transition hover:border-primary-300/50 hover:bg-background-card/50 active:scale-[0.99] disabled:opacity-50';
+  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl ops-btn bg-surface/85 px-3.5 py-2 text-sm font-bold text-ink ring-1 ring-hairline shadow-float transition-[background-color,transform] duration-200 ease-(--ease-spring) hover:bg-surface-elevated active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:opacity-50';
 
 /** כפתור זכוכית מודגש — לפעולה ראשית */
 export const opsGlassBtnPrimaryClass =
-  'inline-flex items-center justify-center gap-1.5 rounded-xl border border-primary-300/55 bg-primary-500/15 px-4 py-2 text-xs font-bold text-primary-900 shadow-xs backdrop-blur-md transition hover:border-primary-400/60 hover:bg-primary-500/25 active:scale-[0.99] disabled:opacity-50';
+  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-linear-to-br from-primary-800 to-primary-700 px-4 py-2 text-sm font-bold text-on-dark shadow-btn transition-[filter,transform] duration-200 ease-(--ease-spring) hover:brightness-110 active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:opacity-50';
+
+const opsTintBtn =
+  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold ring-1 transition-[background-color,transform] duration-200 ease-(--ease-spring) active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50';
+/** חיבור, קישור, עדכון */
+export const opsGlassBtnInfoClass = `${opsTintBtn} bg-secondary-700/12 text-secondary-900 ring-secondary-700/40 hover:bg-secondary-700/20 focus-visible:outline-secondary-700`;
+/** השהיה, הסתרה, ניתוק זמני */
+export const opsGlassBtnWarnClass = `${opsTintBtn} bg-accent-300/40 text-accent-900 ring-accent-700/45 hover:bg-accent-300/60 focus-visible:outline-accent-700`;
 
 /** כפתור זכוכית מסוכן */
 export const opsGlassBtnDangerClass =
-  'inline-flex items-center justify-center gap-1.5 rounded-xl border border-coral-300/50 bg-coral-500/10 px-3.5 py-2 text-xs font-bold text-coral-800 shadow-xs backdrop-blur-md transition hover:border-coral-400/55 hover:bg-coral-500/20 active:scale-[0.99] disabled:opacity-50';
+  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-coral-600/10 px-3.5 py-2 text-sm font-bold text-coral-800 ring-1 ring-coral-600/40 transition-[background-color,transform] duration-200 ease-(--ease-spring) hover:bg-coral-600/18 active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-700 disabled:opacity-50';
 
 export function OpsPanelHeader({
   icon: Icon,
@@ -47,7 +54,7 @@ export function OpsPanelHeader({
   className?: string;
 }) {
   return (
-    <div className={cn('flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between', className)}>
+    <div className={cn('flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between border-b border-hairline pb-4', className)}>
       <div className="flex min-w-0 items-start gap-3">
         <span
           className={cn(
@@ -67,12 +74,7 @@ export function OpsPanelHeader({
   );
 }
 
-/** Ops section divider: a single-hue teal hairline that fades out, anchored by a small gold jewel dot. */
+/** A quiet line between two parts of one screen. */
 export function OpsDivider({ className }: { className?: string }) {
-  return (
-    <div aria-hidden className={cn('relative flex h-3 items-center px-4 sm:px-5', className)}>
-      <span className="size-1.5 shrink-0 rotate-45 rounded-[2px] bg-accent-500/80 shadow-[0_0_0_3px_rgba(245,158,11,0.12)]" />
-      <span className="ms-2 h-px flex-1 bg-gradient-to-r from-secondary-700/45 via-secondary-700/20 to-transparent rtl:bg-gradient-to-l" />
-    </div>
-  );
+  return <div aria-hidden className={cn('h-px bg-linear-to-l from-hairline via-hairline/70 to-transparent', className)} />;
 }

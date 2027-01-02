@@ -6,22 +6,20 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JourneyStepProgress } from '../../lib/types/journey';
 import { useJourneyProgressLive } from '../../lib/journey/use-journey-progress-live';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useReducedMotion } from '@/lib/client/useReducedMotion';
 import {
   CheckCircle2,
   Lock,
   Play,
-  Sparkles,
+  Route,
   Droplets,
-  ChevronRight,
   Trophy,
   Sun,
   Moon,
   Sunrise,
   Sunset,
   Calendar,
-  Target,
-  Flame,
 } from 'lucide-react';
 import type { JourneyStepWithProgress } from '../../lib/types/journey';
 import type { JourneyStationGroup } from '../../lib/journey/group-journey-by-station';
@@ -33,7 +31,9 @@ import { AlmogAssignmentsSection, AlmogCompletedSection } from './AlmogAssignmen
 import { stationCoverAlt } from '@/lib/module-api/a11y/lib-a11y-alt-text';
 import { getIsraelTimeOfDay } from '../../lib/time/greeting';
 import { palette as tokens } from '../../lib/theme/tokens';
-import { Button } from '../ui';
+import { LeafDivider, SectionTitle } from '@/components/shared/SectionTitle';
+import { SectionTabs } from '@/components/shared/SectionTabs';
+import { Carousel } from '@/components/shared/Carousel';
 
 interface JourneyPageProps {
   groups: JourneyStationGroup[];
@@ -247,6 +247,16 @@ function GalleryView({
     return { activeGroups: active, completedGroups: completed };
   }, [groups]);
 
+  const stationList = (list: JourneyStationGroup[], offset: number) => (
+    <div>
+      <Carousel label="תחנות המסע">
+        {list.map((g, idx) => (
+          <JourneyStationCard key={g.key} group={g} index={offset + idx} onSelect={() => onSelect(g.key)} />
+        ))}
+      </Carousel>
+    </div>
+  );
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -263,17 +273,8 @@ function GalleryView({
       />
 
       {/* ═══ BODY ═══ */}
-      <div
-        style={{
-          background: tokens.mint,
-          borderRadius: '28px 28px 0 0',
-          marginTop: '-22px',
-          padding: '26px 16px 32px',
-          position: 'relative',
-          zIndex: 3,
-          minHeight: '50vh',
-        }}
-      >
+      <div className="member-sheet relative z-3 -mt-7 min-h-[50vh] rounded-t-[28px] border-t border-on-dark/50 px-4 pb-10 pt-6">
+        <div className="mx-auto max-w-lg">
         {groups.length === 0 ? (
           <EmptyState firstName={firstName} />
         ) : (
@@ -284,50 +285,47 @@ function GalleryView({
             {hasFoundationStation &&
             !foundationComplete &&
             !completedGroups.some((g) => g.isFoundation) ? (
-              <p className="mb-4 rounded-2xl border border-primary-200/60 bg-primary-50/80 px-4 py-3 text-sm text-primary-900">
-                קודם נשלים את <strong>תחנת החובה</strong> — אחר כך אלמוג יפתח שיעורים מותאמים אישית
+              <p className="mb-4 rounded-2xl border border-primary-600/25 bg-primary-500/15 px-4 py-3 text-sm text-primary-900">
+                קודם נשלים את <strong>תחנת החובה</strong>, אחר כך אלמוג יפתח שיעורים מותאמים אישית
                 בקצב שלך.
               </p>
             ) : null}
 
-            {/* 2. התחנות במסלול — תחנות פעילות */}
-            {activeGroups.length > 0 ? (
-              <>
-                <SectionHeader
-                  count={activeGroups.length}
-                  completed={0}
-                  variant="active"
-                />
-                <div className="mb-6 space-y-5">
-                  {activeGroups.map((g, idx) => (
-                    <JourneyStationCard
-                      key={g.key}
-                      group={g}
-                      index={idx}
-                      onSelect={() => onSelect(g.key)}
-                    />
-                  ))}
-                </div>
-              </>
-            ) : null}
-
-            {/* 3. הושלמו — תחנות שסיימת */}
-            {completedGroups.length > 0 ? (
-              <CompletedSection
-                groups={completedGroups}
-                onSelect={onSelect}
-                stationOffset={activeGroups.length}
+            {/* 2. התחנות במסלול: פתוחות, ובלשונית השנייה אלה שכבר נסגרו */}
+            <section className="mb-6">
+              <SectionTitle
+                title="התחנות שלי"
+                subtitle={
+                  activeGroups.length === 0
+                    ? 'כל התחנות מאחוריך, אני גאה בך'
+                    : activeGroups.length === 1
+                      ? 'יש תחנה אחת פתוחה, בואו ניכנס אליה'
+                      : `${activeGroups.length} תחנות פתוחות, בוחרים אחת וממשיכים`
+                }
               />
-            ) : null}
+              <SectionTabs
+                label="התחנות שלי"
+                tabs={[
+                  ...(activeGroups.length > 0
+                    ? [{ id: 'open', label: 'פתוחות', count: activeGroups.length, panel: stationList(activeGroups, 0) }]
+                    : []),
+                  ...(completedGroups.length > 0
+                    ? [{ id: 'closed', label: 'כבר סגרנו', count: completedGroups.length, panel: stationList(completedGroups, activeGroups.length) }]
+                    : []),
+                ]}
+              />
+            </section>
 
             {/* 4. פאנל אלמוג + באנר אישי */}
             <AlmogAssignmentsSection />
+            <LeafDivider />
             <AlmogTouchBanner firstName={firstName} overall={overall} />
 
             {/* 5. משימות אישיות שהושלמו — בתחתית */}
             <AlmogCompletedSection />
           </>
         )}
+        </div>
       </div>
     </motion.div>
   );
@@ -362,11 +360,7 @@ function HeroSection({
 
   return (
     <div
-      className="-mt-16 pt-16 relative overflow-hidden"
-      style={{
-        background:
-          `linear-gradient(160deg, ${tokens.primary[950]} 0%, ${tokens.primary[900]} 35%, ${tokens.primary[700]} 65%, ${tokens.primary[500]} 92%, ${tokens.primary[400]} 100%)`,
-      }}
+      className="member-hero -mt-16 pt-16 relative overflow-hidden"
     >
       {/* ✦ Aurora — מעטה אורות זוהר מונפש שזורם ברקע ה-HERO */}
       <AuroraField reduced={reduced} />
@@ -394,14 +388,14 @@ function HeroSection({
               transition={{ duration: 0.45, delay: 0.12 }}
               className="flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5"
               style={{
-                background: 'rgba(255,255,255,0.16)',
-                border: '1px solid rgba(255,255,255,0.28)',
+                background: 'rgba(246,242,233,0.16)',
+                border: '1px solid rgba(246,242,233,0.28)',
                 backdropFilter: 'blur(8px)',
                 WebkitBackdropFilter: 'blur(8px)',
               }}
             >
-              <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent-300" />
-              <span className="text-[13px] font-bold text-on-dark">המסע שלי</span>
+              <Route className="h-3.5 w-3.5 shrink-0 text-accent-300" />
+              <span className="text-sm font-bold text-on-dark">המסע שלי</span>
             </motion.div>
 
             {daysInJourney > 0 ? (
@@ -419,7 +413,7 @@ function HeroSection({
                 }}
               >
                 <Calendar className="h-3.5 w-3.5 shrink-0 text-accent-200" />
-                <span className="text-[12px] font-bold text-accent-50">
+                <span className="text-xs font-bold text-accent-50">
                   יום {daysInJourney} במסע
                 </span>
               </motion.div>
@@ -435,10 +429,10 @@ function HeroSection({
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.18 }}
-              className="flex items-center justify-center gap-1.5 text-[15px] font-bold tracking-wide text-primary-100/95 sm:text-[16px]"
+              className="flex items-center justify-center gap-1.5 text-base font-bold tracking-wide text-primary-100/95 sm:text-[16px]"
               style={{
                 textShadow: '0 2px 10px rgba(2,44,34,0.45)',
-                fontFamily: "'Rubik','Heebo',sans-serif",
+                fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
               }}
             >
               {tod ? <TimeOfDayIcon tod={tod} /> : null}
@@ -479,7 +473,7 @@ function HeroSection({
                 transition={{ duration: 0.7, delay: 0.24, ease: [0.22, 1, 0.36, 1] as const }}
                 className="relative text-[56px] font-black leading-[0.98] sm:text-[72px]"
                 style={{
-                  fontFamily: "'Rubik','Heebo',sans-serif",
+                  fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
                   letterSpacing: '-0.03em',
                   filter:
                     'drop-shadow(0 2px 14px rgba(2,44,34,0.6)) drop-shadow(0 0 32px rgba(252,211,77,0.32))',
@@ -496,7 +490,7 @@ function HeroSection({
               transition={{ duration: 0.55, delay: 0.36 }}
               className="flex items-center justify-center gap-2 text-[22px] font-black leading-[1.15] text-on-dark sm:text-[30px]"
               style={{
-                fontFamily: "'Rubik','Heebo',sans-serif",
+                fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
                 textShadow: '0 2px 18px rgba(2,44,34,0.55)',
                 letterSpacing: '-0.015em',
               }}
@@ -511,7 +505,7 @@ function HeroSection({
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.46 }}
-            className="mx-auto mt-4 max-w-md text-center text-[14px] leading-relaxed text-primary-50/85 sm:mt-5 sm:text-[15px]"
+            className="mx-auto mt-4 max-w-md text-center text-sm leading-relaxed text-primary-50/85 sm:mt-5 sm:text-[15px]"
           >
             {intro.subline}
           </motion.p>
@@ -525,29 +519,29 @@ function HeroSection({
               className="mx-auto mt-6 flex max-w-md items-center gap-4 rounded-3xl px-4 py-3.5"
               style={{
                 background:
-                  'linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.08))',
-                border: '1px solid rgba(255,255,255,0.22)',
+                  'linear-gradient(135deg, rgba(246,242,233,0.16), rgba(246,242,233,0.08))',
+                border: '1px solid rgba(246,242,233,0.22)',
                 backdropFilter: 'blur(10px)',
                 WebkitBackdropFilter: 'blur(10px)',
-                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18), 0 8px 22px rgba(2,44,34,0.25)',
+                boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.18), 0 8px 22px rgba(2,44,34,0.25)',
               }}
             >
               <ProgressRing pct={overall.pct} reduced={reduced} />
               <div className="min-w-0 flex-1 text-start">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-primary-100/85">
+                <p className="text-xs font-bold text-primary-100/85">
                   ככה זה נראה אצלי
                 </p>
                 <p
-                  className="mt-0.5 text-[18px] font-black text-on-dark"
-                  style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+                  className="mt-0.5 text-lg font-black text-on-dark"
+                  style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                 >
                   <CountUp value={overall.done} reduced={reduced} /> מתוך{' '}
                   <CountUp value={overall.all} reduced={reduced} /> צעדים
                 </p>
-                <p className="mt-0.5 text-[12px] text-primary-50/85">
+                <p className="mt-0.5 text-xs text-primary-50/85">
                   {overall.stationsDone > 0
-                    ? `כבר סגרנו ${overall.stationsDone} תחנ${overall.stationsDone === 1 ? 'ה' : 'ות'} — יפה מאוד ✦`
-                    : 'כל צעד מקרב אותך — אני איתך'}
+                    ? `כבר סגרנו ${overall.stationsDone} תחנ${overall.stationsDone === 1 ? 'ה' : 'ות'}, יפה מאוד`
+                    : 'כל צעד מקרב אותך, אני איתך'}
                 </p>
               </div>
             </motion.div>
@@ -600,9 +594,9 @@ function buildIntroText(
     return {
       preamble,
       message: 'אני מחכה לך כאן',
-      sparkle: '✦',
+      sparkle: '✿',
       subline:
-        'כשתרצה נצא לדרך — אני אכין לך תחנות, צעדים והרגלים שמתאימים לחיים שלך.',
+        'כשתרצה נצא לדרך. אני אכין לך תחנות, צעדים והרגלים שמתאימים לחיים שלך.',
     };
   }
   if (overall.done === 0) {
@@ -612,10 +606,10 @@ function buildIntroText(
       sparkle: '✿',
       subline:
         tod?.bucket === 'morning'
-          ? 'יש לי תחנה שמחכה לך. ניכנס אליה בקצב שלך — אני איתך.'
+          ? 'יש לי תחנה שמחכה לך. ניכנס אליה בקצב שלך, אני איתך.'
           : tod?.bucket === 'night'
             ? 'גם עכשיו זה זמן טוב. בוחרים תחנה, ואני אהיה פה איתך.'
-            : 'בוחרים תחנה ויוצאים לדרך — צעד אחד, בלי למהר.',
+            : 'בוחרים תחנה ויוצאים לדרך, צעד אחד, בלי למהר.',
     };
   }
   if (overall.pct >= 100) {
@@ -631,9 +625,9 @@ function buildIntroText(
     return {
       preamble,
       message: 'אנחנו כבר שם כמעט',
-      sparkle: '✦',
+      sparkle: '✿',
       subline:
-        'ראיתי כמה השקעת — עברת יותר ממחצית. עוד צעד קטן ואנחנו שם.',
+        'ראיתי כמה השקעת, כבר עברת יותר ממחצית. עוד צעד קטן ואנחנו שם.',
     };
   }
   if (overall.pct >= 30) {
@@ -641,7 +635,7 @@ function buildIntroText(
       preamble,
       message: 'ממשיכים בדרך הנכונה',
       sparkle: '✿',
-      subline: 'אני רואה שזה מתחיל להתיישב. נמשיך בקצב שלך — אני פה.',
+      subline: 'אני רואה שזה מתחיל להתיישב. נמשיך בקצב שלך, אני פה.',
     };
   }
   return {
@@ -650,7 +644,7 @@ function buildIntroText(
     sparkle: '✿',
     subline:
       tod?.bucket === 'morning'
-        ? 'בוקר טוב. בוחרים תחנה וממשיכים — אני איתך.'
+        ? 'בוקר טוב. בוחרים תחנה וממשיכים, אני איתך.'
         : 'בוחרים תחנה וממשיכים יחד. אני פה אם משהו יעלה.',
   };
 }
@@ -696,7 +690,7 @@ function AnimatedSparkle({ char, reduced }: { char: string; reduced: boolean }) 
       className="inline-block"
       style={{
         textShadow:
-          '0 0 14px rgba(252,211,77,0.7), 0 0 4px rgba(242,242,246,0.85)',
+          '0 0 14px rgba(252,211,77,0.7), 0 0 4px rgba(246,242,233,0.85)',
       }}
       animate={
         reduced
@@ -758,7 +752,7 @@ function ProgressRing({ pct, reduced }: { pct: number; reduced: boolean }) {
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="rgba(255,255,255,0.18)"
+          stroke="rgba(246,242,233,0.18)"
           strokeWidth={stroke}
         />
         <motion.circle
@@ -780,8 +774,8 @@ function ProgressRing({ pct, reduced }: { pct: number; reduced: boolean }) {
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">
         <span
-          className="text-[15px] font-black text-on-dark"
-          style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+          className="text-base font-black text-on-dark"
+          style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
         >
           <CountUp value={pct} reduced={reduced} duration={1.1} />%
         </span>
@@ -935,7 +929,7 @@ function SweepingLightBeam() {
         className="absolute -top-1/4 h-[150%] w-[180px]"
         style={{
           background:
-            'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.06) 25%, rgba(167,243,208,0.18) 48%, rgba(252,211,77,0.16) 55%, rgba(255,255,255,0.06) 75%, transparent 100%)',
+            'linear-gradient(90deg, transparent 0%, rgba(246,242,233,0.06) 25%, rgba(167,243,208,0.18) 48%, rgba(252,211,77,0.16) 55%, rgba(246,242,233,0.06) 75%, transparent 100%)',
           filter: 'blur(10px)',
           transform: 'skewX(-14deg)',
           mixBlendMode: 'screen',
@@ -969,9 +963,9 @@ function ShootingStar() {
           width: 140,
           height: 2,
           background:
-            'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(242,242,246,0.95) 60%, rgba(207,208,214,0.95) 100%)',
+            'linear-gradient(90deg, rgba(246,242,233,0) 0%, rgba(246,242,233,0.95) 60%, rgba(207,208,214,0.95) 100%)',
           borderRadius: 9999,
-          filter: 'drop-shadow(0 0 6px rgba(242,242,246,0.95)) drop-shadow(0 0 14px rgba(207,208,214,0.7))',
+          filter: 'drop-shadow(0 0 6px rgba(246,242,233,0.95)) drop-shadow(0 0 14px rgba(207,208,214,0.7))',
           transform: 'rotate(-18deg)',
         }}
         initial={{ x: 0, opacity: 0 }}
@@ -995,9 +989,9 @@ function ShootingStar() {
           width: 110,
           height: 2,
           background:
-            'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(242,242,246,0.85) 60%, rgba(251,191,36,0.9) 100%)',
+            'linear-gradient(90deg, rgba(246,242,233,0) 0%, rgba(246,242,233,0.85) 60%, rgba(251,191,36,0.9) 100%)',
           borderRadius: 9999,
-          filter: 'drop-shadow(0 0 6px rgba(242,242,246,0.9)) drop-shadow(0 0 14px rgba(251,191,36,0.6))',
+          filter: 'drop-shadow(0 0 6px rgba(246,242,233,0.9)) drop-shadow(0 0 14px rgba(251,191,36,0.6))',
           transform: 'rotate(-12deg)',
         }}
         initial={{ x: 0, opacity: 0 }}
@@ -1044,7 +1038,7 @@ function FloatingSparkles() {
             top: s.top,
             width: s.size,
             height: s.size,
-            background: 'rgba(242,242,246,0.9)',
+            background: 'rgba(246,242,233,0.9)',
             boxShadow:
               '0 0 8px rgba(207,208,214,0.85), 0 0 14px rgba(110,231,183,0.6)',
           }}
@@ -1070,106 +1064,15 @@ function FloatingSparkles() {
    SECTION HEADER + EMPTY STATE
    ════════════════════════════════════════════════════════════════ */
 
-function SectionHeader({
-  count,
-  completed,
-  variant = 'all',
-}: {
-  count: number;
-  completed: number;
-  variant?: 'active' | 'all';
-}) {
-  return (
-    <div className="mb-5 flex items-center gap-3 px-1">
-      <div
-        className="h-7 w-1.5 shrink-0 rounded-full"
-        style={{ background: `linear-gradient(to bottom, ${tokens.primary[300]}, ${tokens.primary[700]})` }}
-      />
-      <div className="flex-1 text-start">
-        <p
-          className="text-[17px] font-black"
-          style={{ color: tokens.ink, fontFamily: "'Rubik','Heebo',sans-serif" }}
-        >
-          התחנות שמחכות לך
-        </p>
-        <p className="mt-0.5 text-xs text-primary-800/70">
-          {variant === 'active'
-            ? count === 1
-              ? 'יש תחנה אחת — בואו ניכנס אליה'
-              : `יש לך ${count} תחנות פתוחות — בוחרים אחת וממשיכים`
-            : `${count} תחנות · ${completed} הושלמו`}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function CompletedSection({
-  groups,
-  onSelect,
-  stationOffset,
-}: {
-  groups: JourneyStationGroup[];
-  onSelect: (key: string) => void;
-  stationOffset: number;
-}) {
-  const [expanded, setExpanded] = useState(groups.length <= 2);
-
-  if (groups.length === 0) return null;
-
-  const shown = expanded ? groups : groups.slice(0, 2);
-
-  return (
-    <div className="mb-6">
-      <div className="mb-3 flex items-center gap-3 px-1">
-        <div
-          className="h-7 w-1.5 shrink-0 rounded-full"
-          style={{ background: `linear-gradient(to bottom, ${tokens.primary[200]}, ${tokens.primary[400]})` }}
-        />
-        <div className="flex-1 text-start">
-          <p
-            className="text-[17px] font-black"
-            style={{ color: tokens.ink, fontFamily: "'Rubik','Heebo',sans-serif" }}
-          >
-            כבר סגרנו את אלה
-          </p>
-          <p className="mt-0.5 text-xs text-primary-800/70">
-            {groups.length === 1
-              ? 'תחנה אחת מאחוריך — כל הכבוד'
-              : `${groups.length} תחנות מאחוריך — אני גאה בך`}
-          </p>
-        </div>
-      </div>
-
-      <div className="space-y-3">
-        {shown.map((g, idx) => (
-          <JourneyStationCard
-            key={g.key}
-            group={g}
-            index={stationOffset + idx}
-            onSelect={() => onSelect(g.key)}
-          />
-        ))}
-      </div>
-
-      {!expanded && groups.length > 2 ? (
-        <Button variant="secondary" size="sm" className="mt-3 w-full" onClick={() => setExpanded(true)}>
-          הצג עוד ({groups.length - 2} תחנות)
-        </Button>
-      ) : null}
-    </div>
-  );
-}
-
 function EmptyState({ firstName }: { firstName: string }) {
   return (
-    <div className="glass-surface rounded-3xl px-6 py-16 text-center">
+    <div className="glass-surface rounded-[22px] px-4 py-10 text-center">
       <Droplets className="mx-auto mb-4 h-12 w-12 text-primary-300" />
       <h3 className="mb-2 text-xl font-black" style={{ color: tokens.ink }}>
         {firstName}, אני מחכה לך כאן
       </h3>
-      <p className="text-sm text-ink-500">
-        כשיצטרפו תחנות — אני אדאג שיופיעו פה בדיוק בשבילך
+      <p className="text-sm text-ink-soft">
+        כשיצטרפו תחנות, אני אדאג שיופיעו פה בדיוק בשבילך
       </p>
     </div>
   );
@@ -1193,16 +1096,13 @@ function AlmogTouchBanner({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.55, delay: 0.18, ease: [0.22, 1, 0.36, 1] as const }}
-      className="relative mt-7 overflow-hidden rounded-[28px]"
+      className="member-hero relative mt-4 overflow-hidden rounded-[22px]"
       style={{
-        // זכוכית ירוקה כהה — שקופה, עם blur ו-saturate כדי לקבל אפקט "tinted glass"
-        background:
-          'linear-gradient(135deg, rgba(6,78,59,0.92) 0%, rgba(4,120,87,0.88) 50%, rgba(2,44,34,0.94) 100%)',
         backdropFilter: 'blur(18px) saturate(150%)',
         WebkitBackdropFilter: 'blur(18px) saturate(150%)',
         border: '1px solid rgba(167,243,208,0.32)',
         boxShadow:
-          '0 16px 38px rgba(2,44,34,0.28), 0 2px 10px rgba(2,44,34,0.10), inset 0 1px 0 rgba(255,255,255,0.18)',
+          '0 16px 38px rgba(2,44,34,0.28), 0 2px 10px rgba(2,44,34,0.10), inset 0 1px 0 rgba(246,242,233,0.18)',
       }}
     >
       {/* ✦ זוהר זהב עדין מאחורי האווטאר */}
@@ -1233,15 +1133,15 @@ function AlmogTouchBanner({
         <AlmogAvatarChip size={52} />
         <div className="min-w-0 flex-1">
           <p
-            className="text-[10.5px] font-black uppercase tracking-[0.14em] text-primary-200/90"
-            style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+            className="text-xs font-black text-primary-200/90"
+            style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
           >
             ממני, אלמוג
           </p>
           <p
-            className="mt-1.5 text-[14.5px] font-bold leading-relaxed text-on-dark"
+            className="mt-1.5 text-sm font-bold leading-relaxed text-on-dark"
             style={{
-              fontFamily: "'Rubik','Heebo',sans-serif",
+              fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
               textShadow: '0 1px 6px rgba(2,44,34,0.45)',
             }}
           >
@@ -1265,10 +1165,10 @@ function buildAlmogMessage(
     return `${firstName}, אין פה מירוץ. כשיתאים לך, נצא יחד.`;
   }
   if (overall.done === 0) {
-    return `${firstName}, הצעד הראשון תמיד הכי קשה — אני פה איתך, באמת.`;
+    return `${firstName}, הצעד הראשון תמיד הכי קשה, אני פה איתך, באמת.`;
   }
   if (overall.pct >= 100) {
-    return `${firstName}, סיימת הכל. אני גאה בך — עכשיו רק לשמור על מה שבנית.`;
+    return `${firstName}, סיימת הכל. אני גאה בך, עכשיו רק לשמור על מה שבנית.`;
   }
   if (overall.pct >= 60) {
     return `${firstName}, אני רואה כמה השקעת. נמשיך יחד, בקצב שלך.`;
@@ -1309,17 +1209,8 @@ function StationDetailView({
     >
       <StationHeader group={group} onBack={onBack} pct={pct} allDone={allDone} />
 
-      <div
-        style={{
-          background: tokens.mint,
-          borderRadius: '28px 28px 0 0',
-          marginTop: '-22px',
-          padding: '24px 16px 40px',
-          position: 'relative',
-          zIndex: 3,
-          minHeight: '50vh',
-        }}
-      >
+      <div className="member-sheet relative z-3 -mt-7 min-h-[50vh] rounded-t-[28px] border-t border-on-dark/50 px-4 pb-10 pt-6">
+        <div className="mx-auto max-w-lg">
         <motion.div
           dir="rtl"
           initial={{ opacity: 0, y: 10 }}
@@ -1333,7 +1224,7 @@ function StationDetailView({
             className="pointer-events-none absolute inset-x-4 top-px h-px"
             style={{
               background:
-                'linear-gradient(90deg, transparent, rgba(242,242,246,0.85), transparent)',
+                'linear-gradient(90deg, transparent, rgba(246,242,233,0.85), transparent)',
             }}
           />
 
@@ -1348,14 +1239,14 @@ function StationDetailView({
               />
               <div className="text-start">
                 <p
-                  className="text-[11px] font-black uppercase tracking-[0.12em] text-primary-700"
-                  style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+                  className="text-xs font-black text-primary-800"
+                  style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                 >
                   הצעדים בתחנה
                 </p>
                 <p
-                  className="mt-0.5 text-[15px] font-black text-primary-950"
-                  style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+                  className="mt-0.5 text-base font-black text-primary-950"
+                  style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                 >
                   {completedCount} מתוך {totalCount} הושלמו
                 </p>
@@ -1369,7 +1260,7 @@ function StationDetailView({
                   background:
                     'linear-gradient(135deg, rgba(245,158,11,0.95), rgba(251,191,36,0.95))',
                   boxShadow:
-                    '0 6px 16px rgba(245,158,11,0.4), inset 0 1px 0 rgba(255,255,255,0.35)',
+                    '0 6px 16px rgba(245,158,11,0.4), inset 0 1px 0 rgba(246,242,233,0.35)',
                 }}
               >
                 <Trophy className="h-3.5 w-3.5" />
@@ -1378,8 +1269,8 @@ function StationDetailView({
             ) : (
               <div className="glass-pill flex items-center gap-2 rounded-full px-3 py-1.5">
                 <span
-                  className="text-[13px] font-black text-primary-700 tabular-nums"
-                  style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+                  className="text-sm font-black text-primary-800 tabular-nums"
+                  style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                 >
                   {pct}%
                 </span>
@@ -1390,10 +1281,10 @@ function StationDetailView({
 
         {totalCount === 0 ? (
           <p
-            className="glass-inset rounded-2xl py-6 text-center text-sm text-ink-500"
+            className="glass-inset rounded-2xl py-6 text-center text-sm text-ink-soft"
             style={{ borderStyle: 'dashed', borderColor: 'rgba(110,231,183,0.55)' }}
           >
-            בתחנה הזו עדיין אין צעדים — זה יתעדכן מיד כשהתוכן יתפרסם.
+            בתחנה הזו עדיין אין צעדים, זה יתעדכן מיד כשהתוכן יתפרסם.
           </p>
         ) : (
           <StepsTimeline
@@ -1402,6 +1293,7 @@ function StationDetailView({
             linearLock={group.isFoundation}
           />
         )}
+        </div>
       </div>
     </motion.div>
   );
@@ -1456,7 +1348,7 @@ function StationHeader({
 
         {allDone ? (
           <div
-            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-black text-on-dark shadow-sm"
+            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-black text-on-dark shadow-sm"
             style={{
               background:
                 'linear-gradient(135deg, rgba(245,158,11,0.95), rgba(251,191,36,0.95))',
@@ -1511,21 +1403,21 @@ function StationHeader({
           >
             <div className="mb-2 flex items-center gap-2">
               <div
-                className="flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-bold text-on-dark"
+                className="flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-bold text-on-dark"
                 style={{
-                  background: 'rgba(255,255,255,0.18)',
-                  border: '1px solid rgba(255,255,255,0.28)',
+                  background: 'rgba(246,242,233,0.18)',
+                  border: '1px solid rgba(246,242,233,0.28)',
                   backdropFilter: 'blur(8px)',
                   WebkitBackdropFilter: 'blur(8px)',
                 }}
               >
-                <Sparkles className="h-3 w-3 text-accent-300" />
+                <Route className="h-3 w-3 text-accent-300" />
                 תחנה במסע
               </div>
             </div>
             <h1
               className="text-start text-[28px] font-black leading-tight text-on-dark drop-shadow-lg sm:text-[34px]"
-              style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+              style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
             >
               {group.title}
             </h1>
@@ -1538,7 +1430,7 @@ function StationHeader({
             <div className="mt-4">
               <div
                 className="h-2 overflow-hidden rounded-full"
-                style={{ background: 'rgba(255,255,255,0.22)' }}
+                style={{ background: 'rgba(246,242,233,0.22)' }}
               >
                 <motion.div
                   initial={{ width: 0 }}
@@ -1623,19 +1515,19 @@ function StepsTimeline({
                         transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' as const }}
                       />
                     ) : (
-                      <Lock className="h-2.5 w-2.5 text-ink-400" />
+                      <Lock className="h-2.5 w-2.5 text-ink-soft" />
                     )}
                   </div>
                 </div>
 
                 <div
-                  className="glass-surface overflow-hidden rounded-2xl transition-all duration-200 hover:scale-[1.01] active:scale-[0.98]"
+                  className="glass-surface overflow-hidden rounded-[22px] transition-all duration-200 hover:scale-[1.01] active:scale-[0.98]"
                   style={
                     isActive
                       ? {
                           border: '1.5px solid rgba(16,185,129,0.45)',
                           boxShadow:
-                            '0 10px 28px rgba(16,185,129,0.22), inset 0 1px 0 rgba(242,242,246,0.65), inset 0 -1px 0 rgba(255,255,255,0.10), 0 0 0 4px rgba(16,185,129,0.08)',
+                            '0 10px 28px rgba(16,185,129,0.22), inset 0 1px 0 rgba(246,242,233,0.65), inset 0 -1px 0 rgba(246,242,233,0.10), 0 0 0 4px rgba(16,185,129,0.08)',
                         }
                       : undefined
                   }
@@ -1650,26 +1542,26 @@ function StepsTimeline({
                             : isActive
                               ? 'rgba(16,185,129,0.12)'
                               : 'rgba(0,0,0,0.04)',
-                          color: isCompleted ? tokens.primary[600] : isActive ? tokens.primary[700] : tokens.neutral[400],
+                          color: isCompleted ? tokens.primary[800] : isActive ? tokens.primary[700] : 'var(--color-ink-soft)',
                         }}
                       >
                         שלב {step.step_number}
                       </span>
                       {step.duration_minutes ? (
-                        <span className="text-xs text-ink-400">
+                        <span className="text-xs text-ink-soft">
                           {step.duration_minutes} דקות
                         </span>
                       ) : null}
                       {isCompleted ? (
-                        <span className="ms-auto flex items-center gap-1 text-xs font-bold text-primary-600">
-                          <CheckCircle2 className="h-3 w-3" /> הושלם ✨
+                        <span className="ms-auto flex items-center gap-1 text-xs font-bold text-primary-800">
+                          <CheckCircle2 className="h-3 w-3" /> הושלם
                         </span>
                       ) : null}
                     </div>
 
                     <h3
-                      className="mb-1.5 text-[17px] font-black leading-snug"
-                      style={{ color: tokens.ink, fontFamily: "'Rubik','Heebo',sans-serif" }}
+                      className="mb-1.5 text-lg font-black leading-snug"
+                      style={{ color: tokens.ink, fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                     >
                       {step.title}
                     </h3>
@@ -1678,7 +1570,7 @@ function StepsTimeline({
                       <div>
                         <p
                           className={[
-                            'text-sm leading-relaxed text-ink-500',
+                            'text-sm leading-relaxed text-ink-soft',
                             descExpanded ? '' : 'line-clamp-2',
                           ].join(' ')}
                         >
@@ -1687,7 +1579,7 @@ function StepsTimeline({
                         {step.description.trim().length > 90 ? (
                           <button
                             type="button"
-                            className="mt-1 text-xs font-bold text-primary-700 underline-offset-2 hover:underline"
+                            className="mt-1 text-xs font-bold text-primary-800 underline-offset-2 hover:underline"
                             onClick={(e) => {
                               e.preventDefault();
                               e.stopPropagation();
@@ -1710,10 +1602,10 @@ function StepsTimeline({
                           className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold text-on-dark"
                           style={{
                             background: `linear-gradient(135deg, ${tokens.primary[700]}, ${tokens.primary[500]})`,
-                            boxShadow: '0 4px 12px rgba(16,185,129,0.3)',
+                            boxShadow: 'var(--shadow-btn)',
                           }}
                         >
-                          <Play className="h-3.5 w-3.5" fill="#f2f2f6" />
+                          <Play className="h-3.5 w-3.5" fill="#f6f2e9" />
                           <span>בוא נתחיל!</span>
                         </div>
                       </div>

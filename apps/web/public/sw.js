@@ -21,6 +21,19 @@ self.addEventListener('push', (event) => {
     /* ignore */
   }
 
+  /** notifications.id (uuid) from the server payload — the toast / reply modal key on it. */
+  const notificationId =
+    typeof payload.notification_id === 'string' && payload.notification_id
+      ? payload.notification_id
+      : typeof payload.id === 'string' && payload.id
+        ? payload.id
+        : null;
+  /** deep link: the server already appends ?n=<id>; older payloads get it here. */
+  let deepLink = payload.url || payload.action_url || '/home';
+  if (notificationId && !/[?&]n=/.test(deepLink)) {
+    deepLink += (deepLink.includes('?') ? '&' : '?') + 'n=' + encodeURIComponent(notificationId);
+  }
+
   event.waitUntil(
     (async () => {
       const allClients = await self.clients.matchAll({
@@ -39,11 +52,12 @@ self.addEventListener('push', (event) => {
           client.postMessage({
             type: 'live-notification',
             payload: {
-              id: payload.id || `push-${Date.now()}`,
+              id: notificationId || `push-${Date.now()}`,
+              notification_id: notificationId,
               title: payload.title || 'אלמוג',
               body: payload.body || '',
               icon_emoji: payload.icon_emoji ?? null,
-              action_url: payload.url || payload.action_url || null,
+              action_url: deepLink,
               is_read: false,
               created_at: payload.created_at || new Date().toISOString(),
               type: payload.type || 'ai_message',
@@ -65,8 +79,8 @@ self.addEventListener('push', (event) => {
         badge: '/icon-192.png',
         dir: 'rtl',
         lang: 'he',
-        tag: payload.tag || 'almog',
-        data: { url: payload.url || '/home' },
+        tag: payload.tag || (notificationId ? 'almog-' + notificationId : 'almog'),
+        data: { url: deepLink, notificationId },
       });
     })()
   );

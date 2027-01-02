@@ -18,7 +18,8 @@ describe('recovery-plan-engine', () => {
       journey_schedule: 'per_meal',
     });
     expect(msg.body).toContain('ארוחה הבאה');
-    expect(msg.title).toContain('מעולה');
+    expect(msg.title).toBe('אלמוג');
+    expect(msg.body).toContain('זרם לך');
   });
 
   it('exports graduation constants', () => {

@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
-import { Banner, Button, Card, CardTitle, Input, LoadingState } from '@/components/ui';
+import { Banner, Button, Card, CardTitle, Input, inputClass, LoadingState, PasswordInput } from '@/components/ui';
 
 type Step = 'opening' | 'gone' | 'factor' | 'match' | 'register' | 'done';
 async function call(body: Record<string, unknown>): Promise<{ status: number; j: Record<string, unknown> }> {
@@ -78,7 +78,7 @@ export function EnrollClient({ token }: { token: string }) {
           <div className="space-y-3">
             <p className="text-sm text-on-dark-soft">הזינו סיסמה ואמתו עם גורם חזק שכבר רשום אצלכם.</p>
             <Input type="email" autoComplete="username" placeholder="אימייל" value={email} onChange={(e) => setEmail(e.target.value)} dir="ltr" />
-            <Input type="password" autoComplete="current-password" placeholder="סיסמה" value={password} onChange={(e) => setPassword(e.target.value)} dir="ltr" />
+            <PasswordInput autoComplete="current-password" placeholder="סיסמה" aria-label="סיסמה" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
             <Button variant="primary" loading={busy} disabled={!email || !password} onClick={() => void submitFactor('passkey')} className="w-full">אמתו עם פאסקי או מפתח אבטחה</Button>
             <Input inputMode="text" autoComplete="one-time-code" placeholder="או קוד גיבוי" value={code} onChange={(e) => setCode(e.target.value)} dir="ltr" />
             <Button variant="secondary" loading={busy} disabled={!email || !password || code.length < 8} onClick={() => void submitFactor('backup')} className="w-full">אמתו עם קוד גיבוי</Button>

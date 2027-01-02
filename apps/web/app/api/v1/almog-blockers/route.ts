@@ -1,4 +1,5 @@
 import { enterAiUsage } from '@/lib/ai/usage-meter';
+import { aiRouteGuard } from '@/lib/ai/ai-route-guard';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireApiSession } from '../../../../lib/api/route-guards';
@@ -10,6 +11,8 @@ import {
   generateBlockerOptions,
   generateBlockerPivot,
 } from '@/lib/module-api/reminders/lib-ai-almog-commitments-intervention-engine';
+import { loadNotifySafety } from '@/lib/module-api/notifications/lib-notifications-notify-safety';
+import { mirrorAlmogAssignmentToPlan } from '@/lib/module-api/agent/lib-ai-agent-actions';
 import { packCoachContext } from '@/lib/module-api/reminders/lib-ai-almog-commitments-coach-context';
 import {
   evaluateRecoveryGraduation,
@@ -201,6 +204,14 @@ async function createFromProposal(
     }
   }
 
+  // the micro-step must show in the plan (almog_assignments has no INSERT→plan trigger); failure never blocks the coach
+  await mirrorAlmogAssignmentToPlan(admin, userId, {
+    id: assignmentId,
+    title: proposal.micro_step,
+    detail: proposal.label,
+    schedule,
+  }).catch(() => null);
+
   // הקפאה/החלפה של המשימה המקורית
   if (originalId && (relation === 'replaces' || relation === 'eases')) {
     const { data: orig } = await admin
@@ -279,6 +290,8 @@ export async function POST(request: Request) {
   const auth = await requireApiSession(request);
   if (!auth.ok) return auth.response;
   const { user } = auth;
+  const guarded = await aiRouteGuard(user, 'almog_blockers', { ...{ windows: [{ limit: 20, windowSeconds: 60 }, { limit: 200, windowSeconds: 86_400 }] }, spendCap: false });
+  if (guarded) return guarded;
 
   let body: unknown;
   try {
@@ -319,6 +332,7 @@ export async function POST(request: Request) {
     }
 
     const generated = await generateBlockerPivot({
+      safety: await loadNotifySafety(admin, user.id),
       description: blocker.description,
       category: blocker.category,
       currentStrategy: blocker.strategy,
@@ -454,6 +468,7 @@ export async function POST(request: Request) {
     const ctx = await packCoachContext(admin, user.id, blocker);
 
     const generated = await generateBlockerPivot({
+      safety: await loadNotifySafety(admin, user.id),
       description: blocker.description,
       category: blocker.category,
       currentStrategy: blocker.strategy,
@@ -535,6 +550,7 @@ export async function POST(request: Request) {
 
     enterAiUsage({ feature: 'almog_blockers', userId: user.id });
     const generated = await generateBlockerOptions({
+      safety: await loadNotifySafety(admin, user.id),
       description: blocker.description,
       category: blocker.category,
       currentStrategy: blocker.strategy,
@@ -628,6 +644,7 @@ export async function POST(request: Request) {
 
     enterAiUsage({ feature: 'almog_blockers', userId: user.id });
     const generated = await generateBlockerOptions({
+      safety: await loadNotifySafety(admin, user.id),
       description: blocker.description,
       category: blocker.category,
       currentStrategy: blocker.strategy,

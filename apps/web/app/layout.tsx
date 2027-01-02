@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from 'next';
+import { PUBLIC_APP_URL_DEFAULT } from '@/lib/public-app-url';
 import { headers } from 'next/headers';
 import { AccessibilityToolbarClient } from '@/lib/module-api/a11y/components-a11y-AccessibilityToolbarClient';
-import { accessibilityBootstrapScript } from '@/lib/module-api/a11y/lib-a11y-apply-preferences';
+import { accessibilityBootstrapScript } from '@/lib/module-api/a11y/lib-a11y-kit';
 import { DialogHost } from '@/components/shared/dialogs';
 import { CookieNotice } from '@/lib/module-api/legal/components-legal-cookies-CookieNotice';
 import { fontVariables } from './fonts';
@@ -27,7 +28,7 @@ function metadataBaseUrl(): URL {
       /* fall through */
     }
   }
-  return new URL('https://nurawell.co.il/');
+  return new URL(`${PUBLIC_APP_URL_DEFAULT}/`);
 }
 
 export const metadata: Metadata = {

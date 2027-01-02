@@ -29,6 +29,8 @@ export async function ingestChatTurnIntoMemoryDossier(params: {
   userId: string;
   userMessage: string;
   assistantMessage?: string;
+  /** dated conversation slice; batch mode (every few turns + session close) */
+  transcript?: string;
   recentTaskExecutions?: Array<{
     task_id: string;
     outcome: string;
@@ -54,6 +56,7 @@ export async function ingestChatTurnIntoMemoryDossier(params: {
   const patch = await withAiUser(params.userId, 'memory_dossier', () => extractMemoryDossierPatch({
     userMessage: params.userMessage,
     assistantMessage: params.assistantMessage,
+    transcript: params.transcript,
     existingDossier: existing,
     taskContext: taskContext || undefined,
     habitContext: habitContext || undefined,
@@ -63,6 +66,7 @@ export async function ingestChatTurnIntoMemoryDossier(params: {
     Object.keys(patch).length > 0 &&
     (patch.tags_add?.length ||
       patch.inferred_insights?.length ||
+      patch.recurring_worries?.length ||
       patch.vector_facts?.length ||
       patch.ai_context_patch ||
       patch.goals ||

@@ -76,7 +76,7 @@ export function PlanMap({ stations, startIndex = 0 }: { stations: MapStation[]; 
               >
                 <span className="line-clamp-2 text-sm font-semibold text-primary-900">{s.title}</span>
                 {s.total && s.state !== 'locked' ? (
-                  <span className="block text-xs text-primary-800/70">
+                  <span className="block text-xs text-ink-soft">
                     {s.done}/{s.total} · {pct}%
                   </span>
                 ) : null}

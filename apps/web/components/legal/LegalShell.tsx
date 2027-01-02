@@ -32,7 +32,7 @@ export function LegalShell({
       chips={[`עודכן ${updatedAt}`]}
       currentPath={currentPath}
     >
-      <main id="ld-main" className="ld-main ld-main--shell">{children}</main>
+      <main id="main-content" tabIndex={-1} className="ld-main ld-main--shell">{children}</main>
     </LdChrome>
   );
 }

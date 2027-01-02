@@ -5,6 +5,7 @@ import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit'
 import { readJsonBody } from '@/lib/api/json-request';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { readDemoDefaultTarget, writeDemoDefaultTarget } from '@/lib/demo-access/create';
+import { DEMO_TARGET_PRIVILEGED_ERROR, isPrivilegedDemoTarget } from '@/lib/demo-access/privileged-target';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -33,6 +34,9 @@ export async function PUT(request: Request) {
   if (id) {
     const { data } = await admin.from('profiles').select('id').eq('id', id).maybeSingle();
     if (!data) return NextResponse.json({ error: 'משתמש היעד לא נמצא.' }, { status: 404 });
+    if (await isPrivilegedDemoTarget(admin, id)) {
+      return NextResponse.json({ error: DEMO_TARGET_PRIVILEGED_ERROR }, { status: 403 });
+    }
   }
   const r = await writeDemoDefaultTarget(admin, id);
   if (!r.ok) {

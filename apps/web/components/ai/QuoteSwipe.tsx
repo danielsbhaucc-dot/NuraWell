@@ -95,7 +95,7 @@ export function QuoteSwipe({ children, onQuote, disabled }: { children: ReactNod
           }}
           aria-label="הגב להודעה הזו"
           data-testid="quote-almog-btn"
-          className="hidden shrink-0 items-center gap-1 rounded-full border border-primary-300/20 bg-primary-950/55 px-2 py-1 text-[11px] font-bold text-primary-100 opacity-0 backdrop-blur-md transition hover:text-accent-200 focus-visible:opacity-100 group-hover/quote:opacity-100 motion-reduce:transition-none md:inline-flex"
+          className="hidden shrink-0 items-center gap-1 rounded-full border border-primary-300/20 bg-primary-950/55 px-2 py-1 text-xs font-bold text-primary-100 opacity-0 backdrop-blur-md transition hover:text-accent-200 focus-visible:opacity-100 group-hover/quote:opacity-100 motion-reduce:transition-none md:inline-flex"
         >
           <CornerUpLeft className="h-3 w-3" aria-hidden />
           הגב
@@ -121,7 +121,7 @@ export function ComposerQuotePreview({ text, onCancel }: { text: string; onCance
     >
       <span aria-hidden className="w-[3px] shrink-0 bg-gradient-to-b from-accent-300 to-primary-300" />
       <div className="min-w-0 flex-1 px-3 py-2">
-        <p className="flex items-center gap-1 text-[11px] font-bold text-accent-200">
+        <p className="flex items-center gap-1 text-xs font-bold text-accent-200">
           <CornerUpLeft className="h-3 w-3" aria-hidden />
           תגובה לאלמוג
         </p>

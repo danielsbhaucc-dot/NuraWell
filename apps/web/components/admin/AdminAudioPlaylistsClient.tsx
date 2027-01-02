@@ -1,5 +1,6 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -26,7 +27,7 @@ import {
 } from '@/lib/module-api/agent/lib-audio-transcode-client';
 import { GlassAudioPlayer } from '@/lib/module-api/agent/components-audio-GlassAudioPlayer';
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog';
-import { OpsPanelHeader, opsGlassCardClass, opsInputClass } from '@/components/admin/OpsPanel';
+import { OpsPanelHeader, opsGlassBtnPrimaryClass, opsGlassCardClass, opsInputClass } from '@/components/admin/OpsPanel';
 import { useMediaManager } from '@/lib/module-api/site-content/components-media-manager-MediaManagerProvider';
 import type { MediaAsset } from '@/lib/module-api/site-content/components-media-manager-types';
 import type { AudioCredit, AudioTrack, AudioPlaylistSummary } from '@/lib/types/audio';
@@ -89,7 +90,7 @@ export function AdminAudioPlaylistsClient() {
       const res = await fetch('/api/v1/admin/audio/playlists', { credentials: 'include' });
       if (!res.ok) {
         const e = await res.json().catch(() => ({}));
-        setListError(e.error || `שגיאה ${res.status}`);
+        setListError(hebrewError(e.error, 'הפלייליסטים לא נטענו. אפשר לנסות שוב.'));
         return;
       }
       setPlaylists((await res.json()) as AudioPlaylistSummary[]);
@@ -175,14 +176,14 @@ export function AdminAudioPlaylistsClient() {
         <OpsPanelHeader
           icon={Disc3}
           title="הפלייליסטים שלי"
-          tone="violet"
+          tone="emerald"
           description="לחצו על פלייליסט לניהול רצועות ושיוך לצעדים."
           className="mb-4"
           actions={
             <button
               type="button"
               onClick={() => setShowCreateForm((v) => !v)}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-primary-600 to-secondary-500 px-4 py-2.5 text-sm font-bold text-gc shadow-md shadow-primary-500/20 transition hover:brightness-105"
+              className={opsGlassBtnPrimaryClass}
             >
               <Plus className="h-4 w-4" />
               פלייליסט חדש
@@ -191,7 +192,7 @@ export function AdminAudioPlaylistsClient() {
         />
 
         {showCreateForm ? (
-          <div className="mb-4 grid grid-cols-1 gap-3 rounded-2xl border border-primary-200/60 bg-primary-50/30 p-4 sm:grid-cols-[1fr_1.4fr_auto] sm:items-end">
+          <div className="mb-4 grid grid-cols-1 gap-3 rounded-2xl border border-hairline bg-surface/85 p-4 sm:grid-cols-[1fr_1.4fr_auto] sm:items-end">
             <label className="block">
               <span className="mb-1 block text-xs font-bold text-ink-soft">שם הפלייליסט</span>
               <input
@@ -214,10 +215,10 @@ export function AdminAudioPlaylistsClient() {
               type="button"
               onClick={() => void createPlaylist()}
               disabled={!newTitle.trim() || creating}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-primary-600 to-secondary-500 px-5 py-3 font-bold text-gc shadow-lg shadow-primary-500/20 transition active:scale-[0.99] disabled:opacity-45"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary-700 px-5 py-3 font-bold text-on-dark shadow-lg transition active:scale-[0.99] disabled:opacity-45"
             >
               {creating ? <Loader2 className="h-5 w-5 animate-spin" /> : <Plus className="h-5 w-5" />}
-              צור
+              יצירה
             </button>
           </div>
         ) : null}
@@ -227,7 +228,7 @@ export function AdminAudioPlaylistsClient() {
             <Loader2 className="h-5 w-5 animate-spin" /> טוען…
           </div>
         ) : listError ? (
-          <p className="flex items-center gap-2 py-4 text-sm text-coral-700">
+          <p className="flex items-center gap-2 py-4 text-sm text-coral-800">
             <AlertTriangle className="h-4 w-4" /> {listError}
           </p>
         ) : playlists.length === 0 ? (
@@ -242,8 +243,8 @@ export function AdminAudioPlaylistsClient() {
                     className={[
                       'flex flex-col gap-3 rounded-2xl border px-3 py-3 transition-colors sm:flex-row sm:items-center',
                       active
-                        ? 'border-primary-400/70 bg-primary-50/80 shadow-[0_10px_28px_rgba(16,185,129,0.12)]'
-                        : 'border-gc/60 bg-background-card/55 hover:bg-background-card/75',
+                        ? 'border-primary-400/70 bg-primary-50/80 shadow-float'
+                        : 'border-hairline bg-surface hover:bg-surface-elevated',
                     ].join(' ')}
                   >
                     <button
@@ -256,9 +257,9 @@ export function AdminAudioPlaylistsClient() {
                           setPlaylistTab('tracks');
                         }
                       }}
-                      className="flex min-w-0 flex-1 items-center gap-3 text-right"
+                      className="flex min-w-0 flex-1 items-center gap-3 text-start"
                     >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary-500/20 to-secondary-500/20 text-primary-700">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary-500/20 to-secondary-500/20 text-primary-800">
                         <Music className="h-5 w-5" />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -279,8 +280,8 @@ export function AdminAudioPlaylistsClient() {
                         className={[
                           'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-black transition-colors disabled:opacity-60',
                           pl.is_published
-                            ? 'border-primary-300/70 bg-primary-100/80 text-primary-800 hover:bg-primary-200/80'
-                            : 'border-accent-300/70 bg-accent-50/90 text-accent-800 hover:bg-accent-100',
+                            ? 'border-hairline bg-surface/85 text-primary-800 hover:bg-primary-200/80'
+                            : 'bg-accent-100 text-accent-800 hover:bg-accent-100',
                         ].join(' ')}
                       >
                         {publishingId === pl.id ? (
@@ -295,8 +296,8 @@ export function AdminAudioPlaylistsClient() {
                       <button
                         type="button"
                         onClick={() => setConfirmDelete(pl)}
-                        title="מחק פלייליסט"
-                        className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-coral-200/70 bg-coral-50/70 text-coral-600 hover:bg-coral-100"
+                        title="מחיקת פלייליסט"
+                        className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-coral-600/35 bg-surface/85 text-coral-800 hover:bg-coral-100"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -304,16 +305,16 @@ export function AdminAudioPlaylistsClient() {
                   </div>
 
                   {active && (
-                    <div className="mt-2 rounded-2xl border border-gc/60 bg-background-card/40 p-3 backdrop-blur-md sm:p-4">
-                      <div className="mb-3 flex gap-1.5 rounded-xl border border-gc/50 bg-background-card/35 p-1">
+                    <div className="mt-2 rounded-2xl bg-surface ring-1 ring-hairline/70 p-3 sm:p-4">
+                      <div className="mb-3 flex gap-1.5 rounded-xl bg-surface ring-1 ring-hairline/70 p-1">
                         <button
                           type="button"
                           onClick={() => setPlaylistTab('tracks')}
                           className={[
                             'flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition-all',
                             playlistTab === 'tracks'
-                              ? 'bg-linear-to-l from-iris-500 to-iris-600 text-gc shadow-xs'
-                              : 'text-ink-soft hover:bg-background-card/55',
+                              ? 'bg-iris-700 text-on-dark shadow-xs'
+                              : 'text-ink-soft hover:bg-surface-elevated',
                           ].join(' ')}
                         >
                           <Music className="h-3.5 w-3.5" />
@@ -325,8 +326,8 @@ export function AdminAudioPlaylistsClient() {
                           className={[
                             'flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition-all',
                             playlistTab === 'assign'
-                              ? 'bg-linear-to-l from-secondary-500 to-secondary-600 text-gc shadow-xs'
-                              : 'text-ink-soft hover:bg-background-card/55',
+                              ? 'bg-primary-700 text-on-dark shadow-xs'
+                              : 'text-ink-soft hover:bg-surface-elevated',
                           ].join(' ')}
                         >
                           <MapPin className="h-3.5 w-3.5" />
@@ -361,7 +362,7 @@ export function AdminAudioPlaylistsClient() {
             ? `"${confirmDelete.title}" וכל הרצועות שבו יימחקו לצמיתות, כולל הקבצים מ-R2. לא ניתן לשחזר.`
             : undefined
         }
-        confirmLabel="מחק"
+        confirmLabel="מחיקה"
         cancelLabel="ביטול"
         busy={deleting}
         onConfirm={() => void confirmDeletePlaylist()}
@@ -441,10 +442,10 @@ function PlaylistTrackManager({
         <button
           type="button"
           onClick={() => setShowUploader((v) => !v)}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-gc/55 bg-background-card/30 px-3 py-1.5 text-xs font-bold text-ink backdrop-blur-md transition hover:bg-background-card/50"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-surface ring-1 ring-hairline/70 px-3 py-1.5 text-xs font-bold text-ink transition hover:bg-surface-elevated"
         >
           <Upload className="h-3.5 w-3.5" />
-          {showUploader ? 'סגור העלאה' : 'הוסף רצועה'}
+          {showUploader ? 'סגירת העלאה' : 'הוספת רצועה'}
         </button>
       </div>
 
@@ -471,7 +472,7 @@ function PlaylistTrackManager({
             {tracks.map((track) => (
               <li
                 key={track.id}
-                className="rounded-xl border border-gc/60 bg-background-card/65 p-3"
+                className="rounded-xl bg-surface ring-1 ring-hairline/70 p-3"
               >
                 {editingId === track.id ? (
                   <TrackEditor
@@ -484,7 +485,7 @@ function PlaylistTrackManager({
                     <div className="flex items-center gap-2">
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-bold text-ink">{track.title}</span>
-                        <span className="block truncate text-[11px] text-ink-faint">
+                        <span className="block truncate text-xs text-ink-faint">
                           {formatDuration(track.duration_seconds)} · {formatBytes(track.size_bytes)} ·{' '}
                           {track.credit?.author ? `${track.credit.author} (${track.credit.source})` : 'ללא קרדיט'}
                         </span>
@@ -492,23 +493,23 @@ function PlaylistTrackManager({
                       <button
                         type="button"
                         onClick={() => setEditingId(track.id)}
-                        title="ערוך פרטים"
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary-200/70 bg-primary-50/70 text-primary-700 hover:bg-primary-100"
+                        title="עריכת פרטים"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary-600/35 bg-surface/85 text-primary-800 hover:bg-primary-100"
                       >
                         <Pencil className="h-4 w-4" />
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmTrack(track)}
-                        title="מחק רצועה"
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-coral-200/70 bg-coral-50/70 text-coral-600 hover:bg-coral-100"
+                        title="מחיקת רצועה"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-coral-600/35 bg-surface/85 text-coral-800 hover:bg-coral-100"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                     {track.url ? (
                       <details className="mt-2">
-                        <summary className="cursor-pointer text-[11px] font-bold text-primary-700">האזנה</summary>
+                        <summary className="cursor-pointer text-xs font-bold text-primary-800">האזנה</summary>
                         <div className="mt-1.5">
                           <GlassAudioPlayer src={track.url} />
                         </div>
@@ -533,7 +534,7 @@ function PlaylistTrackManager({
             ? `"${confirmTrack.title}" יימחק לצמיתות, כולל הקובץ מ-R2. לא ניתן לשחזר.`
             : undefined
         }
-        confirmLabel="מחק"
+        confirmLabel="מחיקה"
         cancelLabel="ביטול"
         busy={deletingTrack}
         onConfirm={() => void confirmDeleteTrack()}
@@ -568,7 +569,7 @@ function PlaylistStepAssigner({ playlistId }: { playlistId: string }) {
       try {
         const res = await fetch('/api/v1/admin/journey-steps', { credentials: 'include' });
         if (!res.ok) {
-          setError(`שגיאה בטעינת הצעדים (${res.status})`);
+          setError('הצעדים לא נטענו. אפשר לנסות שוב.');
           return;
         }
         const data = (await res.json()) as JourneyStepLite[];
@@ -613,17 +614,17 @@ function PlaylistStepAssigner({ playlistId }: { playlistId: string }) {
     : steps;
 
   return (
-    <div className="mt-4 rounded-2xl border border-secondary-200/60 bg-linear-to-br from-secondary-50/70 to-background-card/30 p-3 backdrop-blur-xl sm:p-4">
+    <div className="mt-4 rounded-2xl border border-secondary-200/60 bg-linear-to-br from-secondary-50/70 to-background-card/30 p-3 sm:p-4">
       <div className="mb-1 flex items-center gap-2">
         <MapPin className="h-4 w-4 text-secondary-600" />
         <h4 className="text-sm font-black text-ink-soft">איפה זה מתנגן?</h4>
         {assignedCount > 0 && (
-          <span className="rounded-full bg-secondary-100 px-2 py-0.5 text-[11px] font-bold text-secondary-700">
+          <span className="rounded-full bg-secondary-100 px-2 py-0.5 text-xs font-bold text-secondary-800">
             {assignedCount} צעדים
           </span>
         )}
       </div>
-      <p className="mb-3 text-[11px] text-ink-faint">
+      <p className="mb-3 text-xs text-ink-faint">
         בחרו את הצעדים שבהם הפלייליסט יתנגן ברקע. צעד יכול להיות משויך לפלייליסט אחד בלבד.
       </p>
 
@@ -632,7 +633,7 @@ function PlaylistStepAssigner({ playlistId }: { playlistId: string }) {
           <Loader2 className="h-4 w-4 animate-spin" /> טוען צעדים…
         </div>
       ) : error ? (
-        <p className="flex items-center gap-2 py-1 text-sm text-coral-700">
+        <p className="flex items-center gap-2 py-1 text-sm text-coral-800">
           <AlertTriangle className="h-4 w-4" /> {error}
         </p>
       ) : steps.length === 0 ? (
@@ -643,7 +644,7 @@ function PlaylistStepAssigner({ playlistId }: { playlistId: string }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="חיפוש צעד לפי שם…"
-            className="mb-2 w-full rounded-lg border border-gc/70 bg-background-card/80 px-3 py-2 text-sm outline-hidden focus:border-secondary-400"
+            className="mb-2 w-full rounded-lg bg-surface ring-1 ring-hairline/70 px-3 py-2 text-sm outline-hidden focus:border-secondary-400"
           />
           <ul className="max-h-64 space-y-1.5 overflow-y-auto pe-1">
             {filtered.map((step) => {
@@ -656,16 +657,16 @@ function PlaylistStepAssigner({ playlistId }: { playlistId: string }) {
                     onClick={() => void toggleStep(step)}
                     disabled={savingId === step.id}
                     className={[
-                      'flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-right transition-colors',
+                      'flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-start transition-colors',
                       assignedHere
                         ? 'border-secondary-400/70 bg-secondary-100/70'
-                        : 'border-gc/70 bg-background-card/55 hover:bg-background-card/80',
+                        : 'border-hairline bg-surface hover:bg-surface-elevated',
                     ].join(' ')}
                   >
                     <span
                       className={[
                         'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors',
-                        assignedHere ? 'border-secondary-500 bg-secondary-500 text-gc' : 'border-ink-300 bg-background-card/70',
+                        assignedHere ? 'border-secondary-500 bg-secondary-700 text-on-dark' : 'border-ink-300 bg-surface',
                       ].join(' ')}
                     >
                       {savingId === step.id ? (
@@ -680,13 +681,13 @@ function PlaylistStepAssigner({ playlistId }: { playlistId: string }) {
                         {step.title}
                       </span>
                       {step.journey_stations?.title && (
-                        <span className="block truncate text-[11px] text-ink-faint">
+                        <span className="block truncate text-xs text-ink-faint">
                           {step.journey_stations.title}
                         </span>
                       )}
                     </span>
                     {assignedElsewhere && (
-                      <span className="shrink-0 rounded-full bg-surface px-2 py-0.5 text-[10px] font-bold text-ink-faint">
+                      <span className="shrink-0 rounded-full bg-surface px-2 py-0.5 text-xs font-bold text-ink-faint">
                         משויך לאחר
                       </span>
                     )}
@@ -744,7 +745,7 @@ function applySourcePreset(credit: AudioCredit, type: CreditSourceType): AudioCr
 }
 
 const inputCls =
-  'w-full rounded-lg border border-gc/60 bg-background-card/80 px-3 py-2 text-sm outline-hidden focus:border-primary-400';
+  'w-full rounded-lg bg-surface ring-1 ring-hairline/70 px-3 py-2 text-sm outline-hidden focus:border-primary-400';
 
 /** טופס קרדיט משותף להעלאה ולעריכה — כולל בורר מקור (Pixabay / Suno / אחר). */
 function CreditFields({
@@ -781,7 +782,7 @@ function CreditFields({
                     ? s.id === 'suno'
                       ? 'border-iris-400/70 bg-iris-100/80 text-iris-800'
                       : 'border-primary-400/70 bg-primary-100/80 text-primary-800'
-                    : 'border-gc/70 bg-background-card/60 text-ink-soft hover:bg-background-card/90',
+                    : 'border-hairline bg-surface text-ink-soft hover:bg-surface-elevated',
                 ].join(' ')}
               >
                 {s.id === 'suno' && <Sparkles className="h-3.5 w-3.5" />}
@@ -793,13 +794,13 @@ function CreditFields({
       </div>
 
       {isSuno && (
-        <div className="sm:col-span-2 rounded-xl border border-iris-300/60 bg-linear-to-br from-iris-100/70 to-iris-50/40 p-3 backdrop-blur-xl">
-          <div className="flex items-center gap-1.5 text-[11px] font-black text-iris-800">
+        <div className="sm:col-span-2 rounded-xl border border-iris-300/60 bg-linear-to-br from-iris-100/70 to-iris-50/40 p-3">
+          <div className="flex items-center gap-1.5 text-xs font-black text-iris-800">
             <Sparkles className="h-3.5 w-3.5" />
             תוכן שנוצר ב-Suno (מנוי Pro/Premier)
           </div>
-          <ul className="mt-1.5 list-disc space-y-0.5 pe-4 text-[11px] leading-snug text-iris-900/90">
-            <li>אין חובת קרדיט ל-Suno — הבעלות והשימוש המסחרי שלך (מומלץ לציין שנוצר ב-AI).</li>
+          <ul className="mt-1.5 list-disc space-y-0.5 pe-4 text-xs leading-snug text-iris-900/90">
+            <li>אין חובת קרדיט ל-Suno. הבעלות והשימוש המסחרי שלך (מומלץ לציין שנוצר ב-AI).</li>
             <li>הרישיון תקף רק לרצועות שנוצרו בזמן מנוי Pro/Premier פעיל.</li>
             <li>חובה להיות בעל 100% מהזכויות בחומר (ללא מילים/דגימות של אחרים).</li>
           </ul>
@@ -896,7 +897,7 @@ function TrackEditor({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError((data as { error?: string }).error || `שגיאה בשמירה (${res.status})`);
+        setError(hebrewError((data as { error?: string }).error, 'השמירה נכשלה. אפשר לנסות שוב.'));
         return;
       }
       onSaved(data as TrackWithUrl);
@@ -920,7 +921,7 @@ function TrackEditor({
       <CreditFields credit={credit} onChange={setCredit} />
 
       {error && (
-        <p className="flex items-center gap-1.5 text-xs text-coral-700">
+        <p className="flex items-center gap-1.5 text-xs text-coral-800">
           <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> {error}
         </p>
       )}
@@ -930,16 +931,16 @@ function TrackEditor({
           type="button"
           onClick={() => void save()}
           disabled={saving}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-linear-to-l from-primary-600 to-secondary-500 px-4 py-2 text-sm font-bold text-gc disabled:opacity-50"
+          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary-700 px-4 py-2 text-sm font-bold text-on-dark disabled:opacity-50"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          שמור
+          שמירה
         </button>
         <button
           type="button"
           onClick={onCancel}
           disabled={saving}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-gc/70 bg-background-card/60 px-4 py-2 text-sm font-bold text-ink-soft hover:bg-background-card/90 disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-surface ring-1 ring-hairline/70 px-4 py-2 text-sm font-bold text-ink-soft hover:bg-surface-elevated disabled:opacity-50"
         >
           <X className="h-4 w-4" />
           ביטול
@@ -1073,7 +1074,7 @@ function TrackUploader({ playlistId, onUploaded }: TrackUploaderProps) {
       );
       const data = (await res.json()) as AudioTrack & { url?: string | null; error?: string };
       if (!res.ok) {
-        setResult({ error: data.error || 'הוספה מהספרייה נכשלה' });
+        setResult({ error: hebrewError(data.error, 'ההוספה מהספרייה נכשלה. אפשר לנסות שוב.') });
         return;
       }
       clearDraft();
@@ -1083,7 +1084,7 @@ function TrackUploader({ playlistId, onUploaded }: TrackUploaderProps) {
       onUploaded({ ...data, url: data.url ?? null });
       setResult({ ok: true });
     } catch {
-      setResult({ error: 'שגיאת רשת' });
+      setResult({ error: 'אין תקשורת עם השרת. אפשר לנסות שוב.' });
     } finally {
       setPhase('idle');
     }
@@ -1238,7 +1239,7 @@ function TrackUploader({ playlistId, onUploaded }: TrackUploaderProps) {
   };
 
   return (
-    <div className="rounded-2xl border border-gc/60 bg-background-card/55 p-3 sm:p-4" dir="rtl">
+    <div className="rounded-2xl bg-surface ring-1 ring-hairline/70 p-3 sm:p-4" dir="rtl">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h4 className="flex items-center gap-2 text-sm font-black text-ink-soft">
           <Upload className="h-4 w-4 text-primary-600" />
@@ -1251,7 +1252,7 @@ function TrackUploader({ playlistId, onUploaded }: TrackUploaderProps) {
             openMediaManager({
               kind: 'audio',
               mode: 'pick',
-              title: 'בחר אודיו מהספרייה',
+              title: 'בחירת אודיו מהספרייה',
               onSelect: (asset: MediaAsset) => void addFromLibrary(asset),
             })
           }
@@ -1262,7 +1263,7 @@ function TrackUploader({ playlistId, onUploaded }: TrackUploaderProps) {
       </div>
 
       {draftRestored && (
-        <div className="mb-3 flex flex-col gap-2 rounded-xl border border-accent-300/60 bg-linear-to-br from-accent-100/70 to-accent-50/40 px-3 py-2.5 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-3 flex flex-col gap-2 rounded-xl border border-accent-300/60 bg-linear-to-br from-accent-100/70 to-accent-50/40 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
           <span className="text-xs font-semibold leading-snug text-accent-900">
             שמרנו את הפרטים שמילאת קודם (שם וקרדיט) כדי שלא תצטרך להקליד שוב. בחר קובץ אודיו והעלה.
           </span>
@@ -1270,7 +1271,7 @@ function TrackUploader({ playlistId, onUploaded }: TrackUploaderProps) {
             type="button"
             onClick={reset}
             title="מחיקת הפרטים השמורים והתחלה מאפס"
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-accent-300/70 bg-background-card/30 px-3 py-1.5 text-[11px] font-bold text-accent-900 backdrop-blur-md transition-colors hover:bg-background-card/50"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-accent-300/70 bg-background-card/30 px-3 py-1.5 text-xs font-bold text-accent-900 transition-colors hover:bg-surface-elevated"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             התחל מחדש
@@ -1301,7 +1302,7 @@ function TrackUploader({ playlistId, onUploaded }: TrackUploaderProps) {
         }}
         className={[
           'flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed px-4 py-6 text-center transition-all',
-          dragOver ? 'border-primary-500 bg-primary-50/90' : 'border-primary-200/90 bg-primary-50/40',
+          dragOver ? 'border-primary-500 bg-primary-50/90' : 'border-hairline bg-surface/85',
         ].join(' ')}
       >
         <Music className="h-5 w-5 text-primary-600" />
@@ -1311,7 +1312,7 @@ function TrackUploader({ playlistId, onUploaded }: TrackUploaderProps) {
             {file.name} · {formatBytes(file.size)}
           </p>
         ) : (
-          <p className="text-[11px] text-ink-faint">הקובץ יידחס ל-MP3 בדפדפן לפני ההעלאה</p>
+          <p className="text-xs text-ink-faint">הקובץ יידחס ל-MP3 בדפדפן לפני ההעלאה</p>
         )}
       </label>
 
@@ -1328,7 +1329,7 @@ function TrackUploader({ playlistId, onUploaded }: TrackUploaderProps) {
         type="button"
         onClick={() => void upload()}
         disabled={!file || busy}
-        className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-linear-to-l from-primary-600 to-secondary-500 px-5 py-2.5 font-bold text-gc disabled:opacity-45"
+        className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary-700 px-5 py-2.5 font-bold text-on-dark disabled:opacity-45"
       >
         {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Upload className="h-5 w-5" />}
         {phase === 'transcoding'
@@ -1342,22 +1343,22 @@ function TrackUploader({ playlistId, onUploaded }: TrackUploaderProps) {
         <div className="mt-2.5" aria-live="polite">
           <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-hairline/70 ring-1 ring-gc/60">
             <div
-              className="nura-flow-bar absolute inset-y-0 right-0 rounded-full transition-[width] duration-200 ease-out"
+              className="nura-flow-bar absolute inset-y-0 inset-s-0 rounded-full transition-[width] duration-200 ease-out"
               style={{ width: phase === 'transcoding' ? `${progress}%` : '100%' }}
             />
             {phase === 'uploading' && (
               <div className="absolute inset-0 animate-pulse rounded-full bg-background-card/20" />
             )}
           </div>
-          <div className="mt-1 flex items-center justify-between text-[11px] font-semibold text-ink-faint">
+          <div className="mt-1 flex items-center justify-between text-xs font-semibold text-ink-faint">
             <span>{phase === 'transcoding' ? 'דוחס בדפדפן (איכות מרבית, משקל נמוך)' : 'מעלה ישירות ל-CDN'}</span>
-            <span className="tabular-nums text-primary-600">{phase === 'transcoding' ? `${progress}%` : '…'}</span>
+            <span className="tabular-nums text-primary-800">{phase === 'transcoding' ? `${progress}%` : '…'}</span>
           </div>
         </div>
       )}
 
       {result?.error ? (
-        <p className="mt-2 flex items-center gap-2 text-sm text-coral-700">
+        <p className="mt-2 flex items-center gap-2 text-sm text-coral-800">
           <AlertTriangle className="h-4 w-4 shrink-0" /> {result.error}
         </p>
       ) : result?.ok ? (

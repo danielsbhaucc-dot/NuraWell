@@ -24,13 +24,13 @@ export function Divider({ variant = 'hair', tone = 'emerald', label, count, clas
     <div role={label ? 'separator' : 'presentation'} aria-label={label} className={cn('flex items-center gap-3', className)}>
       {line('start')}
       {label ? (
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-accent-400/30 bg-glass/35 px-3 py-1 font-[Rubik] text-[12px] font-bold text-secondary-900 shadow-[0_4px_14px_-6px_rgba(6,78,59,0.35)] backdrop-blur-md">
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-accent-400/30 bg-glass/35 px-3 py-1 font-[Rubik] text-[13px] font-bold text-secondary-900 shadow-float">
           <span aria-hidden className="h-1.5 w-1.5 rotate-45 rounded-[1px] bg-accent-500/80" />
           {label}
-          {count !== undefined ? <span className="tabular-nums text-accent-700">{count}</span> : null}
+          {count !== undefined ? <span className="tabular-nums text-accent-800">{count}</span> : null}
         </span>
       ) : (
-        <span aria-hidden className="h-2 w-2 shrink-0 rotate-45 rounded-[2px] border border-accent-500/60 bg-accent-400/30 shadow-[0_0_10px_rgba(217,119,6,0.35)]" />
+        <span aria-hidden className="h-2 w-2 shrink-0 rotate-45 rounded-[2px] border border-accent-500/60 bg-accent-400/30 shadow-float" />
       )}
       {line('end')}
     </div>

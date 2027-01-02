@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { AI_MODELS, groq, openrouter } from '@/lib/module-api/agent/lib-ai-client';
+import { withDefaultAiFeature } from '@/lib/module-api/agent/lib-ai-usage-meter';
+import { modelSlug } from '@/lib/module-api/agent/lib-ai-models';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { readJsonBody } from '@/lib/api/json-request';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
@@ -147,14 +149,14 @@ async function runClarificationLLM(payload: {
   userContent +=
     '\n\nהחלט: האם צריך עוד שאלות חידוד לשלב הנוכחי/הבא, או שיש מספיק מידע (ready)?';
 
-  const openrouterModel = process.env.STEP_AIFILL_MODEL?.trim() || 'meta-llama/llama-4-maverick';
+  const openrouterModel = modelSlug('stepFill');
   const groqModel = process.env.STEP_AIFILL_GROQ_MODEL?.trim() || AI_MODELS.background_groq_strong;
   const groqEnabled = isGroqLaneAvailable();
 
   const call = async (provider: 'openrouter' | 'groq') => {
     const model = provider === 'openrouter' ? openrouterModel : groqModel;
     const client = provider === 'openrouter' ? openrouter : groq;
-    const completion = await client.chat.completions.create({
+    const completion = await withDefaultAiFeature('step_ai_fill', () => client.chat.completions.create({
       model,
       temperature: 0.25,
       max_tokens: 3000,
@@ -163,7 +165,8 @@ async function runClarificationLLM(payload: {
         { role: 'system', content: CLARIFICATION_SYSTEM_PROMPT },
         { role: 'user', content: userContent },
       ],
-    });
+      // maxDuration is 60s: a slow main model must leave room for the backup
+    }, { timeout: 26_000, maxRetries: 0 }));
     const content = completion.choices[0]?.message?.content ?? '{}';
     const parsed = JSON.parse(pickJsonObject(content)) as Record<string, unknown>;
     const statusRaw = str(parsed.status, 32);
@@ -183,6 +186,7 @@ async function runClarificationLLM(payload: {
     try {
       return await call('openrouter');
     } catch (err) {
+      console.warn('[step-fill session] main model failed, trying the backup', { model: openrouterModel, error: err instanceof Error ? err.name : 'unknown' });
       if (!groqEnabled) throw err;
     }
   }

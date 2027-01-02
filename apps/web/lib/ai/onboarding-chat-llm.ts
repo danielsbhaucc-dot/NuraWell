@@ -19,6 +19,7 @@ import { imperativeTap, type ProfileGender } from '@/lib/module-api/auth-signup/
 import { isGroqLaneAvailable } from './groq-compat';
 import { parseLlmJsonObject } from './parse-llm-json';
 import { HEBREW_JSON_VALUES_RULE, hebrewAddressingRule } from './hebrew-output-rules';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 export type OnboardingChatTurn = { role: 'user' | 'assistant'; content: string };
 
@@ -50,7 +51,7 @@ export type OnboardingChatResult = {
 };
 
 const ONBOARDING_MODEL_GROQ = AI_MODELS.background_groq_strong;
-const ONBOARDING_MODEL_OPENROUTER = 'openai/gpt-oss-120b';
+const ONBOARDING_MODEL_OPENROUTER = MODEL_DEFAULTS.backgroundStrong.slug;
 
 const TIME_RE = /^([01]?\d|2[0-3]):[0-5]\d$/;
 

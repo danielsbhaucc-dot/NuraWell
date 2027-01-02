@@ -9,7 +9,7 @@ export default async function OpsPrivacyPage() {
   await requireAdminPageOr404();
   return (
     <div className="space-y-5 sm:space-y-6">
-      <OpsPageHeader icon={ShieldCheck} eyebrow="פרטיות" title="ציות להגנת הפרטיות" tone="emerald"
+      <OpsPageHeader icon={ShieldCheck} title="ציות להגנת הפרטיות"
         description="מה נשאר לך לעשות כדי לעמוד בחוק ובתקנות אבטחת המידע, עם הסבר קצר לכל סעיף והמסמכים במקום אחד." />
       <AdminPrivacyCompliancePanel />
     </div>

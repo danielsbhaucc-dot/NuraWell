@@ -8,7 +8,7 @@ import type { ResolvedChatUi, UiProposal } from '@/lib/ai/chat-ui/blocks';
  * Cards + chips under Almog's latest message. Cream surface (no pure white), dark-green ink, RTL, ≥40px tap targets.
  * Nothing changes without a tap: proposals call the owner-only routes; picks/chips continue the conversation.
  */
-const CREAM = '#f2f2f6';
+const CREAM = '#f6f2e9';
 const INK = '#0F3D2E';
 
 type Props = {
@@ -21,9 +21,10 @@ type Props = {
 type Status = 'idle' | 'busy' | 'done' | 'dup' | 'error';
 
 function proposalLabel(p: UiProposal): string {
-  if (p.kind === 'level') return p.direction === 'easier' ? `להקל את "${p.title}" בצעד אחד` : `להעלות את "${p.title}" צעד אחד`;
-  if (p.kind === 'habit') return p.replaces ? `הרגל חלופי: "${p.title}" (במקום "${p.replaces}")` : `משימה חדשה: "${p.title}"`;
-  return `מטרה חדשה: "${p.text}"`;
+  // Almog's words under his own message — not form labels
+  if (p.kind === 'level') return p.direction === 'easier' ? `קצת יותר קל: "${p.title}"` : `צעד אחד למעלה: "${p.title}"`;
+  if (p.kind === 'habit') return p.replaces ? `"${p.title}" במקום "${p.replaces}"` : `"${p.title}"`;
+  return `המטרה שלך: "${p.text}"`;
 }
 
 async function applyProposal(p: UiProposal, sessionId?: string | null): Promise<Status> {
@@ -33,7 +34,7 @@ async function applyProposal(p: UiProposal, sessionId?: string | null): Promise<
         ? await fetch('/api/v1/tasks/level', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ assignmentId: p.assignmentId, direction: p.direction, source: 'chat', reason: 'סוכם בצ׳אט עם אלמוג' }),
+            body: JSON.stringify({ assignmentId: p.assignmentId, direction: p.direction, source: 'chat', reason: 'סיכמנו על זה בצ׳אט' }),
           })
         : await fetch('/api/v1/ai/chat-agreements', {
             method: 'POST',
@@ -96,7 +97,7 @@ export function AlmogChatUiBlock({ ui, disabled, getSessionId, onSend }: Props) 
                     }
                   }}
                   className="flex min-h-[40px] items-center gap-2 rounded-xl border px-3 py-2 text-start text-[13px] font-semibold transition active:scale-[0.98] disabled:opacity-60"
-                  style={{ borderColor: 'rgba(15,61,46,0.18)', background: '#e8e8ed' }}
+                  style={{ borderColor: 'rgba(15,61,46,0.18)', background: '#ece8e0' }}
                 >
                   {o.emoji ? <span aria-hidden>{o.emoji}</span> : null}
                   <span className="flex-1 leading-snug">{o.title}</span>
@@ -105,13 +106,13 @@ export function AlmogChatUiBlock({ ui, disabled, getSessionId, onSend }: Props) 
               );
             })}
           </div>
-          {Object.values(status).includes('error') ? <p className="mt-1.5 text-[11.5px] text-coral-800">משהו השתבש, אפשר לנסות שוב.</p> : null}
+          {Object.values(status).includes('error') ? <p className="mt-1.5 text-xs text-coral-800">משהו השתבש, אפשר לנסות שוב.</p> : null}
         </div>
       ) : null}
 
       {ui.proposals?.length ? (
         <div className="rounded-2xl p-3" style={{ background: CREAM, color: INK, boxShadow: '0 6px 18px rgba(0,0,0,0.18)' }}>
-          <p className="mb-2 text-[12.5px] font-bold">לעדכן בתוכנית שלך?</p>
+          <p className="mb-2 text-[12.5px] font-bold">שאכניס את זה לתוכנית שלך?</p>
           <div className="flex flex-col gap-2">
             {ui.proposals.map((p, i) => {
               const k = `p:${i}`;
@@ -122,7 +123,7 @@ export function AlmogChatUiBlock({ ui, disabled, getSessionId, onSend }: Props) 
                   {st === 'done' || st === 'dup' ? (
                     <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-bold text-primary-800">
                       <Check className="h-4 w-4" aria-hidden />
-                      {st === 'dup' ? 'כבר בתוכנית' : 'עודכן'}
+                      {st === 'dup' ? 'כבר אצלך' : 'נכנס'}
                     </span>
                   ) : (
                     <button
@@ -135,7 +136,7 @@ export function AlmogChatUiBlock({ ui, disabled, getSessionId, onSend }: Props) 
                       className="min-h-[40px] shrink-0 rounded-full px-4 text-[12.5px] font-bold transition active:scale-[0.97] disabled:opacity-60"
                       style={{ background: INK, color: CREAM }}
                     >
-                      {st === 'busy' ? <Loader2 className="h-4 w-4 animate-spin" aria-label="מעדכן" /> : st === 'error' ? 'שוב' : 'אישור'}
+                      {st === 'busy' ? <Loader2 className="h-4 w-4 animate-spin" aria-label="מעדכן" /> : st === 'error' ? 'שוב' : 'כן, תכניס'}
                     </button>
                   )}
                 </div>

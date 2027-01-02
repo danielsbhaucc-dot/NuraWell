@@ -14,6 +14,8 @@ export default defineConfig({
       '@saas/billing': path.resolve(__dirname, '../../packages/billing/src/index.ts'),
       '@platform/iam': path.resolve(__dirname, '../../packages/@platform/iam/src/index.ts'),
       '@platform/qc': path.resolve(__dirname, '../../packages/@platform/qc/src/index.ts'),
+      '@platform/content-engine': path.resolve(__dirname, '../../packages/@platform/content-engine/src/index.ts'),
+      '@platform/media-rights': path.resolve(__dirname, '../../packages/@platform/media-rights/src/index.ts'),
       '@platform/hooks': path.resolve(__dirname, '../../packages/@platform/hooks/src/index.ts'),
       '@platform/access': path.resolve(__dirname, '../../packages/@platform/access/src/index.ts'),
       '@platform/ui': path.resolve(__dirname, '../../packages/@platform/ui/src/index.ts'),

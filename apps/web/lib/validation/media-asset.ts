@@ -51,7 +51,23 @@ export const mediaPresignSchema = z
     original_filename: z.string().max(300).optional(),
     file_subtype: z.enum(FILE_SUBTYPES).optional(),
   })
-  .strict();
+  .strict()
+  .refine((v) => isSafeMediaContentType(v.kind, v.content_type), {
+    path: ['content_type'],
+    message: 'content_type not allowed for this kind',
+  });
+
+/**
+ * Uploads are served from the CDN on the app's parent domain: active types (HTML, SVG, XML, JS)
+ * could run script there (stored XSS). Images/audio must be the matching media family.
+ */
+export function isSafeMediaContentType(kind: 'image' | 'audio' | 'file', contentType: string): boolean {
+  const ct = contentType.trim().toLowerCase().split(';')[0] ?? '';
+  if (/html|svg|xml|javascript|ecmascript|x-sh\b/.test(ct)) return false;
+  if (kind === 'image') return /^image\/(jpeg|png|webp|gif|avif)$/.test(ct);
+  if (kind === 'audio') return /^audio\/[a-z0-9.+-]+$/.test(ct);
+  return /^[a-z]+\/[a-z0-9.+-]+$/.test(ct);
+}
 
 export const mediaCompleteUploadSchema = z
   .object({

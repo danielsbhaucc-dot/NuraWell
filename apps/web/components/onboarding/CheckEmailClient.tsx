@@ -128,7 +128,7 @@ export function CheckEmailClient({ email, hasAuthError, firstName, gender }: Che
         >
           <Mail className="w-8 h-8 text-primary-300" />
         </section>
-        <h1 className="text-2xl font-black text-on-dark mb-3" style={{ fontFamily: 'Rubik, Heebo, sans-serif' }}>
+        <h1 className="text-2xl font-black text-on-dark mb-3" style={{ fontFamily: 'var(--font-rubik), var(--font-heebo), sans-serif' }}>
           {copy.title}
         </h1>
         <p className="text-primary-50/85 text-[15px] leading-relaxed mb-1">

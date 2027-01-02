@@ -22,8 +22,8 @@ export function DeletedMessageBubble({ text, time }: { text: string; time: strin
         </svg>
         {REDACTED_PLACEHOLDER}
       </p>
-      {reason && <p className="mt-0.5 text-[11px] text-ink-400">{reason}</p>}
-      <div className="mt-1 text-end text-[10px] text-ink-500">{time}</div>
+      {reason && <p className="mt-0.5 text-xs text-ink-400">{reason}</p>}
+      <div className="mt-1 text-end text-xs text-ink-500">{time}</div>
     </div>
   );
 }

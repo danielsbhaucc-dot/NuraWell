@@ -200,3 +200,13 @@ export function formatHebrewRelativeFromDateKey(
 
   return formatCalendarDaysAgo(calDays, false, parseDayKeyUtc(dateKey));
 }
+
+/** כותרת קבוצה לרשימה לפי ימים: היום, אתמול, השבוע, קודם. */
+export function hebrewDayBucket(iso: string, nowMs: number): string {
+  const ms = new Date(iso).getTime();
+  if (!Number.isFinite(ms)) return 'קודם';
+  const days = daysBetweenDateKeys(dayKeyInJerusalem(nowMs), dayKeyInJerusalem(ms));
+  if (days <= 0) return 'היום';
+  if (days === 1) return 'אתמול';
+  return days < 7 ? 'השבוע האחרון' : 'קודם';
+}

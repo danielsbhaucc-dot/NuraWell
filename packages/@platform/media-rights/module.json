@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../modules/module.schema.json",
+  "id": "media-rights",
+  "package": "@platform/media-rights",
+  "version": "0.1.0",
+  "distribution": "shareable",
+  "category": "feature",
+  "toggleable": true,
+  "description": "Commercial-use proof for images: licence policy for CC0, approved stock and approved AI models, a full rights record written inside the file as XMP, and a keyless CC0 search. Pure logic.",
+  "provides": {
+    "routes": [],
+    "apis": [],
+    "jobs": [],
+    "ui": [],
+    "tables": []
+  },
+  "requires": {
+    "modules": {}
+  },
+  "env": [],
+  "migrations": [],
+  "conformance": [
+    "unknown-licence-is-refused",
+    "record-survives-roundtrip"
+  ],
+  "tests": [
+    "apps/web/tests/platform-media-rights.test.ts"
+  ],
+  "dataPolicy": "הרישום נשמר בתוך קובץ התמונה. המודול עצמו לא שומר כלום.",
+  "store": {
+    "name": "זכויות בתמונות",
+    "summary": "הוכחת שימוש מסחרי שנשמרת בתוך קובץ התמונה: מקור, קישור, יוצר, רישיון ותאריך.",
+    "descriptionHe": "לכל תמונה נשמר רישום מלא בתוך הקובץ עצמו: מאיפה היא הגיעה, מי יצר אותה, מה הרישיון ומתי הורדה. בתמונה מ-AI נשמרים גם שם המודל והטקסט שממנו נוצרה. תמונה ממקור שלא אושר לשימוש מסחרי נדחית.",
+    "audience": [
+      "מוצרים שמוסיפים תמונות באופן אוטומטי",
+      "מי שרוצה הוכחה מוכנה אם תגיע טענה"
+    ],
+    "useCases": [
+      "תמונת שער למדריך",
+      "עמוד קרדיטים שנבנה לבד",
+      "בדיקה שאין באתר תמונה בלי מקור"
+    ],
+    "features": [
+      "הרישום נשמר בתוך הקובץ וקריא בכל תוכנת תמונות",
+      "רק מקורות ומודלים שאושרו מראש",
+      "חיפוש תמונות חופשיות בלי מפתח",
+      "שורת קרדיט מוכנה לעמוד הקרדיטים"
+    ],
+    "dataTouched": [
+      "פרטי תמונה ורישיון בלבד"
+    ],
+    "permissions": [
+      "אין הרשאות משלו. המוצר מחליט מי מפעיל אותו"
+    ],
+    "security": [
+      "מקור לא מוכר נדחה כברירת מחדל",
+      "אין מידע על משתמשים"
+    ],
+    "whereDataLives": "הרישום נשמר בתוך קובץ התמונה. המודול עצמו לא שומר כלום.",
+    "installConfig": "המוצר מעביר רשימה של מאגרים ומודלים שתנאי השימוש שלהם נקראו ואושרו.",
+    "compatibility": "TypeScript, Node 20 ומעלה. בלי תלויות חיצוניות.",
+    "limitations": [
+      "לא מזהה לבד אדם או לוגו בתוך תמונה",
+      "חיפוש בלי מפתח מוגבל ל-10 ביום",
+      "רישום אינו ייעוץ משפטי"
+    ],
+    "support": "תמיכה דרך בעל הספרייה. תיקונים חוזרים לספרייה כ-PR לריפו NuraWell, עם בדיקות."
+  }
+}

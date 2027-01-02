@@ -93,6 +93,20 @@ async function insertDeduped(
   return 'inserted';
 }
 
+/** fire times (ms) of pending reminders the agent scheduled in the last hour (see the reminders loop). */
+async function fetchAgentChatReminderTimes(admin: Admin, userId: string, now: Date): Promise<number[]> {
+  const { data, error } = await admin
+    .from('scheduled_reminders')
+    .select('fire_at')
+    .eq('user_id', userId)
+    .eq('status', 'pending')
+    .eq('source', 'almog_agent_reminder') // AGENT_REMINDER_SOURCE (lib/ai/agent/actions.ts); metadata is sealed
+    .gte('created_at', new Date(now.getTime() - 60 * 60_000).toISOString())
+    .limit(20);
+  if (error || !data) return [];
+  return (data as Array<{ fire_at: string }>).map((r) => new Date(r.fire_at).getTime()).filter(Number.isFinite);
+}
+
 /** מנרמל טקסט עברי/אנגלי למפתח dedupe יציב. */
 function dedupeKey(text: string): string {
   return normalizeTitleKey(text);
@@ -237,15 +251,24 @@ export async function persistCommitmentExtraction(params: {
   // הלולאות (ה-cron רץ רק כל 30 דק', וזה מאחר תזכורות "בעוד 5 דקות").
   const freshFireAts: string[] = [];
 
+  // Reminders Almog already scheduled himself (agent tool schedule_reminder) — the extractor reads the same promise
+  // from his reply ("קבעתי לך תזכורת…"), so skip one within ±30 min of an agent-made pending reminder.
+  const agentFireTimes = await fetchAgentChatReminderTimes(admin, userId, now);
+  const nearAgentReminder = (iso: string) => {
+    const t = new Date(iso).getTime();
+    return agentFireTimes.some((x) => Math.abs(x - t) <= 30 * 60_000);
+  };
+
   // ── תזכורות ────────────────────────────────────────────────────
   for (const rem of extraction.reminders) {
     const fireAt = rem.fire_at_iso ?? defaultReminderIso(now);
+    if (nearAgentReminder(fireAt)) continue;
     const key = reminderDedupeKey(rem.what, fireAt);
     const outcome = await insertDeduped(admin, 'scheduled_reminders', userId, key, {
       user_id: userId,
       fire_at: fireAt,
       kind: 'reminder',
-      title: 'תזכורת מאלמוג',
+      title: 'אלמוג',
       body: rem.notify_text ?? rem.what,
       status: 'pending',
       dedupe_key: key,
@@ -260,12 +283,13 @@ export async function persistCommitmentExtraction(params: {
   // ── follow-ups (מעקב אחרי משימה שניתנה) ────────────────────────
   for (const fu of extraction.followups) {
     const fireAt = fu.fire_at_iso ?? defaultFollowUpIso(now);
+    if (nearAgentReminder(fireAt)) continue;
     const key = `fu|${reminderDedupeKey(fu.what, fireAt)}`;
     const outcome = await insertDeduped(admin, 'scheduled_reminders', userId, key, {
       user_id: userId,
       fire_at: fireAt,
       kind: 'followup',
-      title: 'בדיקה קצרה מאלמוג',
+      title: 'אלמוג',
       body: fu.notify_text ?? fu.what,
       status: 'pending',
       dedupe_key: key,
@@ -327,7 +351,7 @@ export async function persistCommitmentExtraction(params: {
           user_id: userId,
           fire_at: nextCheck,
           kind: 'check_progress',
-          title: 'אלמוג חושב עליך 🧭',
+          title: 'אלמוג',
           body: checkBody,
           blocker_id: (inserted as { id: string }).id,
           status: 'pending',
