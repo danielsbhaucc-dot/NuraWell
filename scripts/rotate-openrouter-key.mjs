@@ -55,14 +55,17 @@ async function rotate() {
   const limit = opt('limit');
 
   const payload = { name };
-  if (limit) payload.limit = Number(limit);
+  if (limit) {
+    payload.limit = Number(limit);
+    if (!(payload.limit > 0)) fail('--limit must be a positive number of dollars');
+  }
   const created = await or('/keys', { method: 'POST', body: JSON.stringify(payload) });
   const secret = created.key;
   if (!secret) fail('OpenRouter did not return a key');
 
   const q = team ? `?teamId=${encodeURIComponent(team)}` : '';
   const vh = { Authorization: `Bearer ${vt}`, 'Content-Type': 'application/json' };
-  const res = await fetch(`https://api.vercel.com/v10/projects/${project}/env${q ? q + '&' : '?'}upsert=true`, {
+  const res = await fetch(`https://api.vercel.com/v10/projects/${encodeURIComponent(project)}/env${q ? q + '&' : '?'}upsert=true`, {
     method: 'POST',
     headers: vh,
     body: JSON.stringify({ key: envName, value: secret, type: 'sensitive', target: targets }),
@@ -73,5 +76,8 @@ async function rotate() {
 }
 
 if (has('list')) await list();
-else if (has('revoke')) await revoke(opt('revoke') || fail('--revoke needs a hash'));
-else await rotate();
+else if (has('revoke')) {
+  const hash = opt('revoke');
+  if (!hash || hash.startsWith('--')) fail('--revoke needs a hash');
+  await revoke(hash);
+} else await rotate();
