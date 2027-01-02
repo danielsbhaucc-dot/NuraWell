@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, LineChart, MessageCircle, TrendingDown, TrendingUp } from 'lucide-react';
-import { dispatchOpenAlmogChatWithPrefill } from '../../lib/notifications/open-almog-chat';
+import { dispatchOpenAlmogChatWithPrefill } from '@/lib/module-api/notifications/lib-notifications-open-almog-chat';
 
 type Tone = 'positive' | 'plateau' | 'concern' | 'neutral';
 
@@ -33,7 +33,7 @@ function ChatButton({ label, prefill }: { label: string; prefill: string }) {
     <button
       type="button"
       onClick={() => dispatchOpenAlmogChatWithPrefill(prefill)}
-      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold text-secondary-700 bg-teal-500/8 border border-teal-500/20 transition active:scale-[0.98]"
+      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold text-secondary-800 bg-secondary-500/8 border border-secondary-500/20 transition active:scale-[0.98]"
     >
       <MessageCircle className="w-4 h-4" />
       {label}
@@ -70,9 +70,9 @@ export function WeightTrendInsightCard() {
   if (loading) {
     return (
       <div dir="rtl" className="crystal-surface rounded-3xl p-4">
-        <div className="h-3 w-28 rounded-full bg-black/6 animate-pulse mb-3" />
-        <div className="h-3 w-full rounded-full bg-black/4 animate-pulse mb-2" />
-        <div className="h-3 w-3/4 rounded-full bg-black/4 animate-pulse" />
+        <div className="h-3 w-28 rounded-full bg-forest-950/6 animate-pulse mb-3" />
+        <div className="h-3 w-full rounded-full bg-forest-950/4 animate-pulse mb-2" />
+        <div className="h-3 w-3/4 rounded-full bg-forest-950/4 animate-pulse" />
       </div>
     );
   }
@@ -90,12 +90,12 @@ export function WeightTrendInsightCard() {
             className="flex items-center justify-center w-8 h-8 rounded-xl"
             style={{ background: 'rgba(99,102,241,0.10)' }}
           >
-            <LineChart className="w-4 h-4 text-indigo-500" />
+            <LineChart className="w-4 h-4 text-iris-500" />
           </div>
-          <span className="text-sm font-black text-[#1A1730]">מעקב משקל</span>
+          <span className="text-sm font-black text-ink">מעקב משקל</span>
         </div>
-        <p className="text-[13px] text-[#9896B8] leading-relaxed mb-3 text-center">
-          עוד אין מספיק מדידות לניתוח מגמה. אפשר פשוט לכתוב לאלמוג את המשקל — בלי טפסים.
+        <p className="text-sm text-ink-faint leading-relaxed mb-3 text-center">
+          עוד אין מספיק מדידות לניתוח מגמה. אפשר פשוט לכתוב לאלמוג את המשקל, בלי טפסים.
         </p>
         <div className="flex justify-center">
           <ChatButton label="ספר לאלמוג את המשקל" prefill="אלמוג, אני שוקל היום " />
@@ -122,22 +122,22 @@ export function WeightTrendInsightCard() {
           >
             <ToneIcon className="w-4 h-4" style={{ color: style.iconColor }} strokeWidth={2.4} />
           </div>
-          <span className="text-sm font-black text-[#1A1730]">תובנת משקל מאלמוג</span>
+          <span className="text-sm font-black text-ink">תובנת משקל מאלמוג</span>
         </div>
         {stats?.latestKg != null ? (
-          <span className="text-[12px] font-bold text-[#9896B8] tabular-nums">
+          <span className="text-xs font-bold text-ink-faint tabular-nums">
             {stats.latestKg} ק&quot;ג
           </span>
         ) : null}
       </div>
 
-      <p className="text-[13.5px] text-[#1A1730]/80 leading-relaxed mb-3">{insight.summary}</p>
+      <p className="text-sm text-ink/80 leading-relaxed mb-3">{insight.summary}</p>
 
       {insight.checklist.length > 0 ? (
         <ul className="space-y-1.5 mb-3">
           {insight.checklist.map((c, i) => (
-            <li key={i} className="flex items-start gap-2 text-[12.5px] text-[#9896B8]">
-              <Check className="w-3.5 h-3.5 text-teal-600 shrink-0 mt-0.5" strokeWidth={3} />
+            <li key={i} className="flex items-start gap-2 text-sm text-ink-faint">
+              <Check className="w-3.5 h-3.5 text-secondary-600 shrink-0 mt-0.5" strokeWidth={3} />
               <span className="leading-snug">{c}</span>
             </li>
           ))}

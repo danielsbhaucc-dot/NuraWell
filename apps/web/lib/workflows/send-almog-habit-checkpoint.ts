@@ -1,13 +1,14 @@
+import { withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-touch-budget-scope';
 import { sealProfilePatch } from '@/lib/crypto/pii-seal';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
-import { withAiUser } from '@/lib/ai/usage-meter';
-import { insertNotification } from '@/lib/notifications/deliver';
+import { withAiUser } from '@/lib/module-api/agent/lib-ai-usage-meter';
+import { insertNotification } from '@/lib/module-api/notifications/lib-notifications-deliver';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { AI_MODELS } from '../ai/client';
+import { AI_MODELS } from '@/lib/module-api/agent/lib-ai-client';
 import {
   fetchTodayChatTurns,
   formatDailyShortTermBlock,
-} from '../ai/almog-daily-context';
+} from '@/lib/module-api/agent/lib-ai-almog-daily-context';
 import {
   buildSlotDaypartPromptBlock,
   fetchTodayAlmogTouches,
@@ -15,22 +16,26 @@ import {
   formatTodayTouchesCooldownBlock,
   shouldFetchWeekRecentBodies,
   type TodayAlmogTouch,
-} from '../ai/almog-notify-day-context';
-import { completeEmpathyNotifyBody } from '../ai/empathy-notify-completion';
+} from '@/lib/module-api/agent/lib-ai-almog-notify-day-context';
+import { completeEmpathyNotifyBody } from '@/lib/module-api/agent/lib-ai-empathy-notify-completion';
 import {
   buildHabitCheckpointSystemPrompt,
   countUnansweredEarlierToday,
-} from '../ai/habit-checkpoint-llm';
-import { isDailyAvailabilityLowToday } from '../ai/memory';
-import { fetchNotifyUserProfile } from '../ai/notify-user-profile';
-import { buildProfileScheduleHints } from '../ai/profile-schedule-anchors';
-import { ALMOG_NOTIFY_MAX_OUTPUT_TOKENS } from '../ai/prompts';
+} from '@/lib/module-api/agent/lib-ai-habit-checkpoint-llm';
+import { isDailyAvailabilityLowToday } from '@/lib/module-api/agent/lib-ai-memory';
+import { fetchNotifyUserProfile } from '@/lib/module-api/agent/lib-ai-notify-user-profile';
+import { buildProfileScheduleHints } from '@/lib/module-api/agent/lib-ai-profile-schedule-anchors';
+import { ALMOG_NOTIFY_MAX_OUTPUT_TOKENS } from '@/lib/module-api/agent/lib-ai-prompts';
 import type { AlmogHabitCheckpointPayload, HabitCheckpointSlot } from './almog-habit-checkpoint-payload';
 import { isActiveReengagementMove, churnSurveyOptions, type ReengagementMove } from '../churn/reengagement-moves';
 import { patchReengagementContext } from '../churn/patch-reengagement-context';
+import { churnTouchCode, logChurnTouch } from '../churn/log-touch';
 import { checkpointShouldOpenPlansPage } from '../ai/almog-commitments/plans-page-tracking';
 import { reportError } from '../monitoring/report-error';
-import { gateAlmogUserFacingTouch } from '../notifications/almog-touch-send-gate';
+import {
+  gateAlmogUserFacingTouch,
+  releaseAlmogTouchBudget,
+} from '@/lib/module-api/notifications/lib-notifications-almog-touch-send-gate';
 
 const SLOT_HE: Record<HabitCheckpointSlot, string> = {
   morning: 'בוקר',
@@ -218,7 +223,7 @@ async function fetchProfileScheduleHints(admin: SupabaseClient, userId: string) 
     sleep_time?: string | null;
     dinner_time?: string | null;
     meal_schedule?: Array<{ time: string; label?: string }> | null;
-    ai_context?: import('../ai/memory').AiUserContext | null;
+    ai_context?: import('@/lib/module-api/agent/lib-ai-memory').AiUserContext | null;
   } | null;
   const hints = buildProfileScheduleHints(row);
   return { ...hints, aiContext: row?.ai_context ?? null };
@@ -345,13 +350,18 @@ async function clearHabitTuneFlag(admin: SupabaseClient, userId: string): Promis
   }
 }
 
-export async function sendAlmogHabitCheckpointNotification(
+/** a touch-budget unit taken by the gate is given back if this send ends without an insert */
+export const sendAlmogHabitCheckpointNotification: typeof sendAlmogHabitCheckpointNotificationUnscoped = (...args) => withTouchBudgetScope(() => sendAlmogHabitCheckpointNotificationUnscoped(...args));
+
+async function sendAlmogHabitCheckpointNotificationUnscoped(
   admin: SupabaseClient,
   payload: AlmogHabitCheckpointPayload
 ): Promise<{ body: string; inserted: Record<string, unknown> | null }> {
   const habitIdsForGate = payload.habits.map((h) => h.id);
   const touchGate = await gateAlmogUserFacingTouch(admin, payload.userId, {
     habitIds: habitIdsForGate,
+    // fixed system slots (08/13/20): no Shabbat, Yom Tov or memorial-day nudges (owner rule, notify-recipients.ts)
+    respectQuietHours: 'calendar',
   });
   if (!touchGate.ok) {
     return { body: '', inserted: null };
@@ -560,7 +570,7 @@ export async function sendAlmogHabitCheckpointNotification(
   const notificationSource = isBreakup ? 'almog_churn_survey' : 'almog_habit_checkpoint';
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: inserted, error } = await insertNotification(admin, {
+  const { data: inserted, error, deduped } = await insertNotification(admin, {
       user_id: payload.userId,
       type: 'ai_message',
       title,
@@ -595,8 +605,17 @@ export async function sendAlmogHabitCheckpointNotification(
         ...(payload.engagementStatus ? { engagement_status: payload.engagementStatus } : {}),
         ...(surveyMeta ? { survey: surveyMeta } : {}),
       },
-    }, { select: 'id, user_id, type, title, archived_at, is_read, is_sent, created_at', single: 'single' });
+    }, {
+      select: 'id, user_id, type, title, archived_at, is_read, is_sent, created_at',
+      single: 'single',
+      /** one checkpoint per user × day × slot (also enforced by meta_unique_bidx for the checkpoint source) */
+      idempotencyKey: `habit:${payload.checkpointDate}:${payload.slot}`,
+    });
 
+  if (deduped) {
+    await releaseAlmogTouchBudget(admin, payload.userId);
+    return { body: '', inserted: null };
+  }
   if (error) throw new Error(error.message);
 
   try {
@@ -617,10 +636,18 @@ export async function sendAlmogHabitCheckpointNotification(
    */
   if (isActiveReengagementMove(move)) {
     await patchReengagementContext(admin, payload.userId, move);
+    await logChurnTouch(admin, {
+      userId: payload.userId,
+      touch: churnTouchCode('move', isBreakup ? 'breakup_survey' : move),
+      daysInactive: payload.daysSinceLastActive,
+      notificationId: (inserted as { id?: string } | null)?.id ?? null,
+    });
   }
 
-  const { afterAlmogInAppNotification } = await import('../notifications/after-almog-insert');
-  afterAlmogInAppNotification(payload.userId, title, body);
+  const { afterAlmogInAppNotification } = await import('@/lib/module-api/notifications/lib-notifications-after-almog-insert');
+  afterAlmogInAppNotification(payload.userId, title, body, {
+    notificationId: (inserted as { id?: string } | null)?.id ?? null,
+  });
 
   return { body, inserted: inserted as Record<string, unknown> | null };
 }

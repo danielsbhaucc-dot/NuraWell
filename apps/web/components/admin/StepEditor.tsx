@@ -1,33 +1,41 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
 import { JourneyAgentPanel } from './JourneyAgentPanel';
 import type { AiFilledStep } from '@/lib/admin/journey-agent/fill-core';
+import { confirmDialog } from '@/components/shared/dialogs';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import {
   Save, ArrowRight, Plus, Trash2, Video, HelpCircle,
   Gamepad2, Heart, FileText, BookOpen, ListChecks, Sparkles, Brain, ChevronDown, Volume2,
-  Loader2, Plug, AudioLines, UploadCloud, Check, Wand2, ChevronUp
+  Loader2, Plug, AudioLines, UploadCloud, Check, Wand2
 } from 'lucide-react';
 import type {
   JourneyStep, QuizQuestion, GameItem, CommitmentData,
   Research, JourneyTask, JourneyHabit, QuestionTtsMeta,
   JourneyTaskLevelingConfig,
 } from '../../lib/types/journey';
-import { useMediaManager } from '@/components/media-manager/MediaManagerProvider';
+import { useMediaManager } from '@/lib/module-api/site-content/components-media-manager-MediaManagerProvider';
+import { OpsPageHeader } from '@/components/admin/OpsPageHeader';
+import { opsGlassBtnClass, opsGlassBtnPrimaryClass, opsGlassCardClass } from '@/components/admin/OpsPanel';
+import { Button } from '@/components/ui';
+import { cn } from '@/lib/cn';
 import { ConfirmDialog, type ConfirmDialogTone } from '@/components/admin/ConfirmDialog';
-import type { MediaAsset } from '@/components/media-manager/types';
-import { buildJourneyStepUploadFolder } from '@/lib/media-manager/folders';
+import type { MediaAsset } from '@/lib/module-api/site-content/components-media-manager-types';
+import { buildJourneyStepUploadFolder } from '@/lib/module-api/site-content/lib-media-manager-folders';
 import {
   formatSecondsAsClock,
   parseClockToSeconds,
   parseImmersiveAttentionStops,
   serializeImmersiveAttentionStops,
   type ImmersiveAttentionStop,
-} from '../../lib/journey/immersiveAttentionStops';
+} from '@/lib/module-api/journey/lib-journey-immersiveAttentionStops';
 
 interface StepEditorProps {
   step: JourneyStep | null;
+  /** step number to start from when creating a new step */
+  defaultStepNumber?: number;
 }
 type EditorSectionId = 'basic' | 'video' | 'quiz' | 'game' | 'commitment' | 'research' | 'tasks' | 'habits' | 'pdf';
 
@@ -160,16 +168,16 @@ function TtsStatusBadge({ text, tts }: { text: string; tts?: QuestionTtsMeta | n
   const trimmed = text.trim();
   if (!trimmed) {
     return (
-      <span className="text-[11px] font-semibold text-gray-400">אין טקסט להקראה</span>
+      <span className="text-xs font-semibold text-ink-faint">אין טקסט להקראה</span>
     );
   }
   if (tts?.status === 'ready' && tts.url) {
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
+      <span className="inline-flex items-center gap-1 text-xs font-bold text-primary-800">
         <Volume2 className="w-3 h-3" />
         הקראה מוכנה
         {tts.size_bytes ? (
-          <span className="font-normal text-emerald-600/80">
+          <span className="font-normal text-primary-800/80">
             ({Math.max(1, Math.round(tts.size_bytes / 1024))}KB)
           </span>
         ) : null}
@@ -178,17 +186,17 @@ function TtsStatusBadge({ text, tts }: { text: string; tts?: QuestionTtsMeta | n
   }
   if (tts?.status === 'error') {
     return (
-      <span className="text-[11px] font-bold text-red-600" title={tts.error}>
-        שגיאת הקראה — ינסה שוב בשמירה
+      <span className="text-xs font-bold text-coral-800" title={tts.error}>
+        ההקראה נכשלה. ננסה שוב בשמירה
       </span>
     );
   }
   return (
-    <span className="text-[11px] font-semibold text-amber-700">יווצר/יעודכן בשמירה</span>
+    <span className="text-xs font-semibold text-ink-soft">יווצר/יעודכן בשמירה</span>
   );
 }
 
-export function StepEditor({ step }: StepEditorProps) {
+export function StepEditor({ step, defaultStepNumber }: StepEditorProps) {
   const { open: openMediaManager } = useMediaManager();
   const router = useRouter();
   const pathname = usePathname();
@@ -249,7 +257,7 @@ export function StepEditor({ step }: StepEditorProps) {
   // Basic fields
   const [title, setTitle] = useState(step?.title || '');
   const [description, setDescription] = useState(step?.description || '');
-  const [stepNumber, setStepNumber] = useState(step?.step_number || 1);
+  const [stepNumber, setStepNumber] = useState(step?.step_number || defaultStepNumber || 1);
   const [isPublished, setIsPublished] = useState(step?.is_published || false);
   const [durationMinutes, setDurationMinutes] = useState(step?.duration_minutes || 8);
   const [summaryText, setSummaryText] = useState(step?.summary_text || '');
@@ -351,6 +359,27 @@ export function StepEditor({ step }: StepEditorProps) {
     setTasks(s.tasks ?? []);
     setHabits(s.habits ?? []);
     setImmersiveAttentionStops(s.attention_stops ?? []);
+  };
+
+  /** The agent's draft replaces these fields, so ask first when there is something in them. */
+  const applyAgentDraft = async (s: AiFilledStep): Promise<boolean> => {
+    const formHasContent =
+      [title, summaryText, description].some((v) => v.trim()) ||
+      [quizQuestions, gameItems, tasks, habits, researches, immersiveAttentionStops].some((list) => list.length > 0) ||
+      commitment !== null;
+    if (
+      formHasContent &&
+      !(await confirmDialog({
+        title: 'להחליף את מה שכבר כתוב בצעד?',
+        message: 'הטיוטה תחליף את הכותרת, הסיכום, השאלות, המשחק, המשימות, ההרגלים והמחקרים שבטופס. הווידאו נשאר, ושום דבר לא נשמר עד לחיצה על שמירה.',
+        confirmLabel: 'להחליף',
+        cancelLabel: 'לא עכשיו',
+        tone: 'warning',
+      }))
+    )
+      return false;
+    applyAiFilledStep(s);
+    return true;
   };
 
   const runAiGeneration = async (
@@ -539,12 +568,12 @@ export function StepEditor({ step }: StepEditorProps) {
       setAiMessage(
         `מולא אוטומטית (${done.provider ?? 'AI'}): ${parts.join(' · ') || 'כותרת וסיכום'}. ` +
           linksNote +
-          'עברו על הסעיפים, הוסיפו וידאו, ואז שמרו — סיכומי המחקרים המלאים יסונכרנו לזיכרון של אלמוג בשמירה.'
+          'עברו על הסעיפים, הוסיפו וידאו, ואז שמרו. בשמירה אלמוג לומד גם את סיכומי המחקרים.'
       );
       setAiFillMode('done');
       setAiPanelOpen(false);
     } catch (e) {
-      fail(e instanceof Error ? e.message : 'שגיאה במילוי אוטומטי');
+      fail(hebrewError(e, 'שגיאה במילוי אוטומטי'));
     } finally {
       stopTicker();
       setAiFilling(false);
@@ -617,7 +646,7 @@ export function StepEditor({ step }: StepEditorProps) {
       setAiClarificationAnswers({});
       setAiFillMode('clarifying');
     } catch (e) {
-      setAiError(e instanceof Error ? e.message : 'שגיאה בשיחת חידוד');
+      setAiError(hebrewError(e, 'שגיאה בשיחת חידוד'));
     } finally {
       setAiFilling(false);
     }
@@ -668,7 +697,7 @@ export function StepEditor({ step }: StepEditorProps) {
       {
         id: `${Date.now()}-start`,
         role: 'user',
-        text: 'הדבקתי את תוכן השיעור — בוא נבנה ממנו צעד מדויק.',
+        text: 'הדבקתי את תוכן השיעור, בוא נבנה ממנו צעד מדויק.',
       },
     ]);
 
@@ -711,7 +740,7 @@ export function StepEditor({ step }: StepEditorProps) {
       setAiClarificationQuestions(data.questions ?? []);
       setAiFillMode('clarifying');
     } catch (e) {
-      setAiError(e instanceof Error ? e.message : 'שגיאה במילוי אוטומטי');
+      setAiError(hebrewError(e, 'שגיאה במילוי אוטומטי'));
     } finally {
       setAiFilling(false);
     }
@@ -813,7 +842,7 @@ export function StepEditor({ step }: StepEditorProps) {
       finishProgress();
       showAlert(
         'שגיאה בשמירה',
-        e instanceof Error ? e.message : 'תקלת רשת',
+        hebrewError(e, 'אין תקשורת עם השרת. אפשר לנסות שוב.'),
         'danger',
       );
       setSaving(false);
@@ -880,7 +909,7 @@ export function StepEditor({ step }: StepEditorProps) {
       });
       setResearchMessage(`המחקר נסרק בהצלחה (${data.provider ?? 'AI'}). יש לשמור את הצעד כדי לסנכרן אוטומטית לאלמוג.`);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'שגיאת סריקה';
+      const msg = hebrewError(e, 'הסיכום נכשל. אפשר לנסות שוב.');
       patchResearch(index, { scan_status: 'error', scan_error: msg });
       setResearchMessage(msg);
     } finally {
@@ -920,7 +949,7 @@ export function StepEditor({ step }: StepEditorProps) {
       const suffix = data.errors?.length ? ` שגיאות: ${data.errors.join(' | ')}` : '';
       setResearchMessage(`סונכרנו ${data.synced ?? 0} מחקרים לאלמוג.${suffix}`);
     } catch (e) {
-      setResearchMessage(e instanceof Error ? e.message : 'שגיאת סנכרון');
+      setResearchMessage(hebrewError(e, 'העדכון נכשל. אפשר לנסות שוב.'));
     } finally {
       setResearchSyncing(null);
     }
@@ -942,164 +971,69 @@ export function StepEditor({ step }: StepEditorProps) {
   };
 
   return (
-    <div className="relative mx-auto max-w-4xl pb-24">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 rounded-[32px]"
-        style={{
-          background: 'linear-gradient(145deg, rgba(16,185,129,0.14), rgba(59,130,246,0.12), rgba(168,85,247,0.10))',
-          filter: 'blur(0px)',
-        }}
+    <div className="space-y-5 pb-28 sm:pb-24">
+      <OpsPageHeader
+        icon={BookOpen}
+        title={isNew ? 'צעד חדש' : step!.title}
+        description={isNew ? 'ממלאים לבד או נותנים ל-AI טיוטה, ורק אז שומרים.' : `צעד ${step!.step_number} במסע. השינויים מגיעים למשתמשים אחרי שמירה.`}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => router.push(journeyListPath)}>
+              <ArrowRight className="size-4" aria-hidden />
+              חזרה למסע
+            </Button>
+            {!isNew ? (
+              <Button variant="secondary" onClick={() => router.push(`${pathname.startsWith('/ops') ? '/ops' : ''}/steps/${step!.id}/preview`)}>
+                תצוגה מקדימה
+              </Button>
+            ) : null}
+          </>
+        }
       />
-      {/* Header */}
-      <div
-        className="mb-5 flex flex-col gap-3 rounded-3xl px-3 py-3 backdrop-blur-md sm:flex-row sm:items-center"
-        style={{ background: 'rgba(248,251,246,0.62)', border: '1px solid rgba(248,251,246,0.65)', boxShadow: '0 10px 24px rgba(16,24,40,0.08)' }}
-      >
-        <div className="flex min-w-0 items-center gap-3">
-        <button onClick={() => router.push(journeyListPath)}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-xs transition-colors"
-          style={{ background: 'linear-gradient(135deg, #0f766e, #10b981)', border: '1px solid rgba(248,251,246,0.55)' }}>
-          <ArrowRight className="w-5 h-5 text-gc" />
-        </button>
-        <h1 className="min-w-0 flex-1 truncate text-lg font-black sm:text-xl" style={{ color: '#1A1730' }}>
-          {isNew ? 'צעד חדש' : `עריכת: ${step!.title}`}
-        </h1>
-        </div>
-        <button onClick={handleSave} disabled={saving}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold text-gc shadow-lg transition-all active:scale-[0.99] disabled:opacity-50 sm:mr-auto sm:w-auto sm:min-h-10 sm:py-2.5"
-          style={{ background: 'linear-gradient(135deg, #047857, #10b981)' }}>
-          <Save className="w-4 h-4" />
-          {saving ? 'שומר...' : 'שמור'}
-        </button>
-      </div>
 
-      <div className="space-y-5">
-        {/* ═══ AI AUTO-FILL ═══ */}
-        <div
-          className="rounded-2xl p-4 space-y-3 backdrop-blur-md"
-          style={{
-            background: 'linear-gradient(135deg, rgba(124,58,237,0.10), rgba(37,99,235,0.10))',
-            border: '1px solid rgba(124,58,237,0.22)',
-            boxShadow: '0 12px 28px rgba(76,29,149,0.12)',
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => setAiPanelOpen((v) => !v)}
-            className="flex w-full items-center justify-between gap-2 text-right"
-          >
-            <span className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl" style={{ background: 'linear-gradient(135deg, #7c3aed, #2563eb)' }}>
-                <Wand2 className="h-4 w-4 text-gc" />
-              </span>
-              <span className="flex flex-col">
-                <span className="text-sm font-black" style={{ color: '#3730a3' }}>סוכן AI למילוי הצעד</span>
-                <span className="text-[11px] font-semibold text-violet-700/80">קורא, אומר מה הוא חושב, שואל אם צריך, כותב ובודק את עצמו — בלייב</span>
-              </span>
+      {/* ═══ AI AUTO-FILL ═══ */}
+      <section className="ops-hero rounded-3xl p-4 shadow-lift sm:p-5">
+        <button type="button" onClick={() => setAiPanelOpen((v) => !v)} aria-expanded={aiPanelOpen} className="flex min-h-11 w-full items-center justify-between gap-3 text-start">
+          <span className="flex min-w-0 items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-on-dark/10 text-glow ring-1 ring-on-dark/20">
+              <Wand2 className="size-5" aria-hidden />
             </span>
-            {aiPanelOpen ? <ChevronUp className="h-4 w-4 text-violet-700" /> : <ChevronDown className="h-4 w-4 text-violet-700" />}
-          </button>
+            <span className="min-w-0">
+              <span className="block text-base font-extrabold text-on-dark">מילוי הצעד עם AI</span>
+              <span className="block text-sm text-on-dark-soft">כותבים על מה הצעד, והסוכן מכין טיוטה לכל החלקים.</span>
+            </span>
+          </span>
+          <ChevronDown className={cn('size-5 shrink-0 text-on-dark-soft transition-transform', aiPanelOpen && 'rotate-180')} aria-hidden />
+        </button>
+        {aiPanelOpen ? (
+          <div className="mt-4 rounded-2xl bg-surface p-4 text-ink">
+            <JourneyAgentPanel stepId={step?.id ?? null} onApply={applyAgentDraft} />
+          </div>
+        ) : null}
+        {aiMessage ? <p role="status" className="mt-3 text-sm font-semibold text-on-dark">{aiMessage}</p> : null}
+      </section>
 
-          {aiPanelOpen && (
-            <JourneyAgentPanel stepId={step?.id ?? null} onApply={applyAiFilledStep} />
-          )}
-
-          {aiMessage && (
-            <p className="rounded-xl px-3 py-2 text-xs font-semibold leading-relaxed" style={{ background: 'rgba(16,185,129,0.12)', color: '#065f46', border: '1px solid rgba(16,185,129,0.25)' }}>
-              {aiMessage}
-            </p>
-          )}
-        </div>
-
+      <div className="grid items-start gap-5 lg:grid-cols-[14rem_minmax(0,1fr)]">
         {/* ═══ SECTION NAVIGATION ═══ */}
-        <div
-          className="rounded-2xl p-4 space-y-3 backdrop-blur-md"
-          style={{
-            background: 'linear-gradient(135deg, rgba(248,251,246,0.75), rgba(241,245,249,0.75))',
-            border: '1px solid rgba(248,251,246,0.9)',
-            boxShadow: '0 14px 32px rgba(15,23,42,0.12)',
-          }}
-        >
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-            <h2
-              className="text-sm font-black px-3 py-1.5 rounded-lg"
-              style={{ color: '#1A1730', background: 'linear-gradient(135deg, rgba(16,185,129,0.18), rgba(59,130,246,0.18))' }}
-            >
-              מבנה הצעד
-            </h2>
-            <span className="text-xs text-gray-600">החליקו הצידה במובייל ובחרו את החלק לעריכה</span>
-          </div>
-          <div className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0">
-            <SectionTab
-              number={1}
-              label="פרטים בסיסיים"
-              color="#047857"
-              active={activeSection === 'basic'}
-              onClick={() => setActiveSection('basic')}
-            />
-            <SectionTab
-              number={2}
-              label="וידאו"
-              detail={`${immersiveAttentionStops.length} נקודות קשב`}
-              color="#2563eb"
-              active={activeSection === 'video'}
-              onClick={() => setActiveSection('video')}
-            />
-            <SectionTab
-              number={3}
-              label="שאלות הבנה"
-              color="#059669"
-              active={activeSection === 'quiz'}
-              onClick={() => setActiveSection('quiz')}
-            />
-            <SectionTab
-              number={4}
-              label="משחק"
-              color="#d97706"
-              active={activeSection === 'game'}
-              onClick={() => setActiveSection('game')}
-            />
-            <SectionTab
-              number={5}
-              label="התחייבות"
-              color="#db2777"
-              active={activeSection === 'commitment'}
-              onClick={() => setActiveSection('commitment')}
-            />
-            <SectionTab
-              number={6}
-              label="מחקרים"
-              color="#7c3aed"
-              active={activeSection === 'research'}
-              onClick={() => setActiveSection('research')}
-            />
-            <SectionTab
-              number={7}
-              label="משימות"
-              color="#ea580c"
-              active={activeSection === 'tasks'}
-              onClick={() => setActiveSection('tasks')}
-            />
-            <SectionTab
-              number={8}
-              label="הרגלים"
-              color="#10b981"
-              active={activeSection === 'habits'}
-              onClick={() => setActiveSection('habits')}
-            />
-            <SectionTab
-              number={9}
-              label="PDF"
-              color="#ef4444"
-              active={activeSection === 'pdf'}
-              onClick={() => setActiveSection('pdf')}
-            />
-          </div>
-        </div>
+        <nav aria-label="חלקי הצעד" className="-mx-1 flex snap-x scrollbar-none gap-1.5 overflow-x-auto px-1 pb-1 [&::-webkit-scrollbar]:hidden lg:sticky lg:top-20 lg:mx-0 lg:flex-col lg:overflow-visible lg:rounded-3xl lg:bg-surface lg:p-2 lg:shadow-float lg:ring-1 lg:ring-hairline/70">
+          {([
+            ['basic', 'פרטים בסיסיים', null],
+            ['video', 'וידאו', immersiveAttentionStops.length],
+            ['quiz', 'שאלות הבנה', quizQuestions.length],
+            ['game', 'משחק', gameItems.length],
+            ['commitment', 'התחייבות', null],
+            ['research', 'מחקרים', researches.length],
+            ['tasks', 'משימות', tasks.length],
+            ['habits', 'הרגלים', habits.length],
+            ['pdf', 'קובץ PDF', null],
+          ] as Array<[EditorSectionId, string, number | null]>).map(([id, label, count]) => (
+            <SectionTab key={id} label={label} count={count} active={activeSection === id} onClick={() => setActiveSection(id)} />
+          ))}
+        </nav>
 
+        <div className="min-w-0 space-y-5">
         {/* ═══ BASIC INFO ═══ */}
-        <Section title="פרטים בסיסיים" icon={BookOpen} color="#047857" sectionNumber={1} isVisible={activeSection === 'basic'}>
+        <Section title="פרטים בסיסיים" icon={BookOpen} isVisible={activeSection === 'basic'}>
           <Field label="כותרת הצעד">
             <input value={title} onChange={e => setTitle(e.target.value)}
               className="input-field" placeholder='למשל: 2 כוסות מים לפני כל ארוחה 💧' />
@@ -1119,7 +1053,7 @@ export function StepEditor({ step }: StepEditorProps) {
             </Field>
             <Field label="סטטוס">
               <button onClick={() => setIsPublished(!isPublished)}
-                className={`w-full py-2.5 rounded-xl font-bold text-sm transition-all ${isPublished ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
+                className={`w-full py-2.5 rounded-xl font-bold text-sm transition-all ${isPublished ? 'bg-primary-100 text-primary-800' : 'bg-surface text-ink-faint'}`}>
                 {isPublished ? '✓ פורסם' : 'טיוטה'}
               </button>
             </Field>
@@ -1137,7 +1071,7 @@ export function StepEditor({ step }: StepEditorProps) {
                 </option>
               ))}
             </select>
-            <p className="mt-1.5 text-xs text-gray-500 leading-relaxed">
+            <p className="mt-1.5 text-xs text-ink-faint leading-relaxed">
               תחנה מקבצת צעדים לוגית (ללא הגבלת כמות). ניתן לנהל תחנות במסך &quot;מסע ותחנות&quot;.
             </p>
           </Field>
@@ -1150,11 +1084,11 @@ export function StepEditor({ step }: StepEditorProps) {
               <option value="">ללא מוזיקה</option>
               {audioPlaylists.map((p) => (
                 <option key={p.id} value={p.id} disabled={!p.is_published}>
-                  {p.title} ({p.track_count} רצועות){p.is_published ? '' : ' — טיוטה'}
+                  {p.title} ({p.track_count} רצועות){p.is_published ? '' : ', טיוטה'}
                 </option>
               ))}
             </select>
-            <p className="mt-1.5 text-xs text-gray-500 leading-relaxed">
+            <p className="mt-1.5 text-xs text-ink-faint leading-relaxed">
               הפלייליסט ינוגן ברקע לאורך כל הצעד (מהשלב הראשון ועד הסיכום), יונמך בזמן וידאו, ויוצג לו
               קרדיט. ניתן לנהל פלייליסטים במסך &quot;מוזיקת רקע&quot;. רק פלייליסט מפורסם זמין לבחירה.
             </p>
@@ -1166,14 +1100,14 @@ export function StepEditor({ step }: StepEditorProps) {
         </Section>
 
         {/* ═══ VIDEO ═══ */}
-        <Section title="וידאו" icon={Video} color="#3b82f6" sectionNumber={2} isVisible={activeSection === 'video'}>
+        <Section title="וידאו" icon={Video} isVisible={activeSection === 'video'}>
           <button
             type="button"
             onClick={() =>
               openMediaManager({
                 kind: 'video',
                 mode: 'pick',
-                title: 'בחר וידאו',
+                title: 'בחירת וידאו',
                 uploadFolder: stepUploadFolder,
                 onSelect: (asset: MediaAsset) => {
                   setVideoProvider('bunny');
@@ -1182,7 +1116,7 @@ export function StepEditor({ step }: StepEditorProps) {
                 },
               })
             }
-            className="mb-3 rounded-xl border border-blue-300/60 bg-blue-500/10 px-4 py-2 text-sm font-bold text-blue-900"
+            className="mb-3 rounded-xl border border-secondary-300/60 bg-secondary-500/10 px-4 py-2 text-sm font-bold text-ink-soft"
           >
             העלאת וידאו
           </button>
@@ -1203,23 +1137,18 @@ export function StepEditor({ step }: StepEditorProps) {
                   className="input-field" placeholder="https://..." dir="ltr" />
               </Field>
             ) : (
-              <Field label="מזהה / ID">
+              <Field label="מזהה הסרטון">
                 <input value={videoExternalId} onChange={e => setVideoExternalId(e.target.value)}
                   className="input-field" placeholder={videoProvider === 'bunny' ? 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' : 'video ID'} dir="ltr" />
               </Field>
             )}
           </div>
           {videoProvider === 'bunny' && (
-            <Field label="כתובת HLS (Pull Zone — video.nurawell.ai)">
+            <Field label="כתובת הסרטון">
               <input value={videoExternalUrl} onChange={e => setVideoExternalUrl(e.target.value)}
                 className="input-field" placeholder="https://video.nurawell.ai/{מזהה-וידאו}/playlist.m3u8" dir="ltr" />
-              <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">
-                זה הדומיין המחובר ל־Bunny Stream אצלכם. אפשר להדביק את ה־URL המלא, או רק את הנתיב (למשל{' '}
-                <span dir="ltr" className="font-mono text-[11px]">/uuid/playlist.m3u8</span>
-                ). אפשר גם להזין <strong>רק UUID</strong> של הסרטון בשדה &quot;מזהה&quot; למעלה — יבנה אוטומטית ל־playlist ב־video.nurawell.ai.
-                אם ב־Bunny מופעל <strong>Block direct URL file access</strong>, הוסיפו בפריסה (למשל Vercel) את{' '}
-                <span dir="ltr" className="font-mono text-[11px]">NEXT_PUBLIC_BUNNY_STREAM_LIBRARY_ID</span>
-                {' '}— מספר הספרייה מ־Stream (כמו ב־embed URL) — והאתר יעבור אוטומטית לנגן ה־embed במקום טעינת m3u8 ישירה.
+              <p className="mt-1.5 text-[13px] leading-relaxed text-ink-soft">
+                לא חובה. אם מילאתם את המזהה למעלה, הכתובת נבנית לבד.
               </p>
             </Field>
           )}
@@ -1228,23 +1157,23 @@ export function StepEditor({ step }: StepEditorProps) {
               className="input-field" placeholder="כותרת שתופיע מעל הסרטון" />
           </Field>
 
-          <div className="rounded-2xl p-4 space-y-3" style={{ background: 'rgba(59,130,246,0.06)', border: '1px solid rgba(59,130,246,0.15)' }}>
+          <div className="rounded-2xl p-4 space-y-3 bg-surface-sunken">
             <div className="flex items-center gap-2">
-              <Brain className="w-4 h-4 text-blue-600" />
-              <h3 className="text-sm font-black text-blue-800">
+              <Brain className="w-4 h-4 text-secondary-600" />
+              <h3 className="text-sm font-black text-ink-soft">
                 נקודות קשב במסך מלא ({immersiveAttentionStops.length})
               </h3>
             </div>
-            <p className="text-xs text-blue-900/80 leading-relaxed">
+            <p className="text-xs text-ink-soft leading-relaxed">
               יופיע רק בנגן מסך מלא: הסרטון יעצור בזמן שתבחרו, תוצג שאלה קצרה, ואז משוב והמשך אוטומטי או ידני.
             </p>
             {immersiveAttentionStops.map((stop, si) => (
-              <div key={stop.id || si} className="p-3 rounded-xl bg-background-card border border-blue-100 space-y-2.5">
+              <div key={stop.id || si} className="p-3 rounded-xl bg-background-card border border-secondary-100 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-blue-700">נקודה {si + 1}</span>
+                  <span className="text-xs font-bold text-ink-soft">נקודה {si + 1}</span>
                   <button
                     onClick={() => setImmersiveAttentionStops(prev => prev.filter((_, i) => i !== si))}
-                    className="text-red-400 hover:text-red-600"
+                    className="text-coral-400 hover:text-coral-600"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -1300,10 +1229,10 @@ export function StepEditor({ step }: StepEditorProps) {
                             arr[si] = { ...arr[si], correct_option_index: oi };
                             setImmersiveAttentionStops(arr);
                           }}
-                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold ${
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${
                             stop.correct_option_index === oi
-                              ? 'border-emerald-500 bg-emerald-500 text-gc'
-                              : 'border-gray-300 text-gray-400'
+                              ? 'border-primary-500 bg-primary-700 text-on-dark'
+                              : 'border-ink-300 text-ink-faint'
                           }`}
                         >
                           {stop.correct_option_index === oi ? '✓' : oi + 1}
@@ -1341,7 +1270,7 @@ export function StepEditor({ step }: StepEditorProps) {
                             };
                             setImmersiveAttentionStops(arr);
                           }}
-                          className="text-red-400 hover:text-red-600"
+                          className="text-coral-400 hover:text-coral-600"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -1356,9 +1285,9 @@ export function StepEditor({ step }: StepEditorProps) {
                           arr[si] = { ...arr[si], options };
                           setImmersiveAttentionStops(arr);
                         }}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-800"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-ink-soft hover:text-ink-soft"
                       >
-                        <Plus className="h-3.5 w-3.5" /> הוסף אפשרות
+                        <Plus className="h-3.5 w-3.5" /> הוספת אפשרות
                       </button>
                     )}
                   </div>
@@ -1401,52 +1330,51 @@ export function StepEditor({ step }: StepEditorProps) {
               </div>
             ))}
             <AddButton
-              label="הוסף נקודת קשב"
+              label="הוספת נקודת קשב"
               onClick={() => setImmersiveAttentionStops(prev => [...prev, { ...emptyAttentionStop, id: genId() }])}
             />
           </div>
         </Section>
 
         {/* ═══ QUIZ ═══ */}
-        <Section title={`שאלות הבנה (${quizQuestions.length})`} icon={HelpCircle} color="#10b981" sectionNumber={3} isVisible={activeSection === 'quiz'}>
-          <p className="text-xs text-emerald-900/80 leading-relaxed rounded-xl px-3 py-2" style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.15)' }}>
-            בשמירה, טקסט השאלה יומר אוטומטית לקול Liam (ElevenLabs v3), יידחס, יועלה ל-R2 ויישמר בספריית המדיה.
-            קובץ קיים לא ייווצר מחדש אם הטקסט לא השתנה.
+        <Section title="שאלות הבנה" icon={HelpCircle} isVisible={activeSection === 'quiz'}>
+          <p className="text-[13px] text-ink-soft leading-relaxed rounded-xl px-3 py-2 bg-surface-sunken">
+            בשמירה נוצרת הקראה לכל שאלה. אם הטקסט לא השתנה, ההקראה הקיימת נשארת.
           </p>
           {ttsSaveMessage && activeSection === 'quiz' && (
-            <p className="rounded-xl px-3 py-2 text-xs font-semibold text-emerald-800" style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.2)' }}>
+            <p className="rounded-xl px-3 py-2 text-[13px] font-semibold text-ink-soft bg-surface-sunken">
               {ttsSaveMessage}
             </p>
           )}
           {quizQuestions.map((q, qi) => (
-            <div key={q.id || qi} className="rounded-xl border border-emerald-100 overflow-hidden" style={{ background: 'rgba(248,251,246,0.85)' }}>
+            <div key={q.id || qi} className="overflow-hidden rounded-2xl bg-surface-sunken/60 ring-1 ring-hairline/70">
+              <div className="flex items-center gap-1 pe-2">
               <button
                 type="button"
+                aria-expanded={expandedQuiz === qi}
                 onClick={() => setExpandedQuiz(expandedQuiz === qi ? null : qi)}
-                className="w-full p-3 flex items-center justify-between gap-2 text-right transition-colors hover:bg-emerald-50/80"
+                className="flex min-h-12 min-w-0 flex-1 items-center justify-between gap-2 px-3 py-2 text-start"
               >
-                <span className="text-sm font-bold text-gray-800 min-w-0 flex-1 truncate">
+                <span className="text-sm font-bold text-ink min-w-0 flex-1 truncate">
                   שאלה {qi + 1}
-                  {q.question.trim() ? ` — ${q.question.trim().slice(0, 72)}${q.question.trim().length > 72 ? '…' : ''}` : ''}
+                  {q.question.trim() ? `: ${q.question.trim().slice(0, 72)}${q.question.trim().length > 72 ? '…' : ''}` : ''}
                 </span>
-                <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setQuizQuestions(prev => prev.filter((_, i) => i !== qi));
-                      setExpandedQuiz((ex) => (ex === qi ? null : ex));
-                    }}
-                    className="p-1.5 rounded-lg text-red-400 hover:text-red-600 hover:bg-red-50"
-                    aria-label="מחק שאלה"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                  <ChevronDown className={`w-4 h-4 text-emerald-700 transition-transform ${expandedQuiz === qi ? 'rotate-180' : ''}`} />
-                </div>
+                <ChevronDown className={`size-4 shrink-0 text-ink-faint transition-transform ${expandedQuiz === qi ? 'rotate-180' : ''}`} />
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuizQuestions(prev => prev.filter((_, i) => i !== qi));
+                  setExpandedQuiz(null);
+                }}
+                className="grid size-11 shrink-0 place-items-center rounded-xl text-coral-700 hover:bg-coral-500/10"
+                aria-label="מחיקת שאלה"
+              >
+                <Trash2 className="size-4" />
+              </button>
+              </div>
               {expandedQuiz === qi && (
-                <div className="p-4 pt-0 space-y-3 border-t border-emerald-100/80 bg-background-card/90">
+                <div className="p-4 pt-0 space-y-3 border-t border-hairline/60">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <TtsStatusBadge text={q.question} tts={q.tts} />
                     {q.tts?.status === 'ready' && q.tts.url ? (
@@ -1460,7 +1388,7 @@ export function StepEditor({ step }: StepEditorProps) {
                     <div key={oi} className="flex items-center gap-2">
                       <button type="button" onClick={() => {
                         const arr = [...quizQuestions]; arr[qi] = { ...arr[qi], correct_index: oi }; setQuizQuestions(arr);
-                      }} className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0 ${q.correct_index === oi ? 'bg-emerald-500 text-gc' : 'bg-gray-200 text-gray-500'}`}>
+                      }} className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0 ${q.correct_index === oi ? 'bg-primary-700 text-on-dark' : 'bg-hairline text-ink-faint'}`}>
                         {String.fromCharCode(1488 + oi)}
                       </button>
                       <input value={opt} onChange={e => {
@@ -1475,7 +1403,7 @@ export function StepEditor({ step }: StepEditorProps) {
               )}
             </div>
           ))}
-          <AddButton label="הוסף שאלה" onClick={() => {
+          <AddButton label="הוספת שאלה" onClick={() => {
             const next = quizQuestions.length;
             setQuizQuestions(prev => [...prev, { ...emptyQuiz, id: genId() }]);
             setExpandedQuiz(next);
@@ -1483,39 +1411,39 @@ export function StepEditor({ step }: StepEditorProps) {
         </Section>
 
         {/* ═══ GAME ═══ */}
-        <Section title={`משחק נכון/לא נכון (${gameItems.length})`} icon={Gamepad2} color="#f59e0b" sectionNumber={4} isVisible={activeSection === 'game'}>
-          <p className="text-xs text-amber-900/80 leading-relaxed rounded-xl px-3 py-2" style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.15)' }}>
-            רק טקסט הטענה יוקרא — לא תשובות ולא הסברים. הקובץ נוצר פעם אחת ונשמר ב-R2 תחת תחנה + צעד.
+        <Section title="משחק נכון/לא נכון" icon={Gamepad2} isVisible={activeSection === 'game'}>
+          <p className="text-[13px] text-ink-soft leading-relaxed rounded-xl px-3 py-2 bg-surface-sunken">
+            רק הטענה מוקראת, בלי התשובה ובלי ההסבר.
           </p>
           {gameItems.map((g, gi) => (
-            <div key={g.id || gi} className="rounded-xl border border-amber-100 overflow-hidden" style={{ background: 'rgba(248,251,246,0.88)' }}>
+            <div key={g.id || gi} className="overflow-hidden rounded-2xl bg-surface-sunken/60 ring-1 ring-hairline/70">
+              <div className="flex items-center gap-1 pe-2">
               <button
                 type="button"
+                aria-expanded={expandedGame === gi}
                 onClick={() => setExpandedGame(expandedGame === gi ? null : gi)}
-                className="w-full p-3 flex items-center justify-between gap-2 text-right transition-colors hover:bg-amber-50/90"
+                className="flex min-h-12 min-w-0 flex-1 items-center justify-between gap-2 px-3 py-2 text-start"
               >
-                <span className="text-sm font-bold text-gray-800 min-w-0 flex-1 truncate">
+                <span className="text-sm font-bold text-ink min-w-0 flex-1 truncate">
                   טענה {gi + 1}
-                  {g.statement.trim() ? ` — ${g.statement.trim().slice(0, 72)}${g.statement.trim().length > 72 ? '…' : ''}` : ''}
+                  {g.statement.trim() ? `: ${g.statement.trim().slice(0, 72)}${g.statement.trim().length > 72 ? '…' : ''}` : ''}
                 </span>
-                <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setGameItems(prev => prev.filter((_, i) => i !== gi));
-                      setExpandedGame((ex) => (ex === gi ? null : ex));
-                    }}
-                    className="p-1.5 rounded-lg text-red-400 hover:text-red-600 hover:bg-red-50"
-                    aria-label="מחק טענה"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                  <ChevronDown className={`w-4 h-4 text-amber-700 transition-transform ${expandedGame === gi ? 'rotate-180' : ''}`} />
-                </div>
+                <ChevronDown className={`size-4 shrink-0 text-ink-faint transition-transform ${expandedGame === gi ? 'rotate-180' : ''}`} />
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setGameItems(prev => prev.filter((_, i) => i !== gi));
+                  setExpandedGame(null);
+                }}
+                className="grid size-11 shrink-0 place-items-center rounded-xl text-coral-700 hover:bg-coral-500/10"
+                aria-label="מחיקת טענה"
+              >
+                <Trash2 className="size-4" />
+              </button>
+              </div>
               {expandedGame === gi && (
-                <div className="p-4 pt-0 space-y-3 border-t border-amber-100/90 bg-background-card/90">
+                <div className="p-4 pt-0 space-y-3 border-t border-hairline/60">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <TtsStatusBadge text={g.statement} tts={g.tts} />
                     {g.tts?.status === 'ready' && g.tts.url ? (
@@ -1527,11 +1455,11 @@ export function StepEditor({ step }: StepEditorProps) {
                   }} className="input-field" placeholder="טקסט הטענה" />
                   <div className="flex items-center gap-3">
                     <button type="button" onClick={() => { const arr = [...gameItems]; arr[gi] = { ...arr[gi], is_true: true }; setGameItems(arr); }}
-                      className={`px-4 py-2 rounded-lg font-bold text-sm ${g.is_true ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
+                      className={`px-4 py-2 rounded-lg font-bold text-sm ${g.is_true ? 'bg-primary-100 text-primary-800' : 'bg-surface text-ink-faint'}`}>
                       ✓ נכון
                     </button>
                     <button type="button" onClick={() => { const arr = [...gameItems]; arr[gi] = { ...arr[gi], is_true: false }; setGameItems(arr); }}
-                      className={`px-4 py-2 rounded-lg font-bold text-sm ${!g.is_true ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-500'}`}>
+                      className={`px-4 py-2 rounded-lg font-bold text-sm ${!g.is_true ? 'bg-coral-100 text-coral-800' : 'bg-surface text-ink-faint'}`}>
                       ✗ לא נכון
                     </button>
                   </div>
@@ -1542,7 +1470,7 @@ export function StepEditor({ step }: StepEditorProps) {
               )}
             </div>
           ))}
-          <AddButton label="הוסף טענה" onClick={() => {
+          <AddButton label="הוספת טענה" onClick={() => {
             const next = gameItems.length;
             setGameItems(prev => [...prev, { ...emptyGame, id: genId() }]);
             setExpandedGame(next);
@@ -1550,15 +1478,14 @@ export function StepEditor({ step }: StepEditorProps) {
         </Section>
 
         {/* ═══ COMMITMENT ═══ */}
-        <Section title="התחייבות" icon={Heart} color="#ec4899" sectionNumber={5} isVisible={activeSection === 'commitment'}>
+        <Section title="התחייבות" icon={Heart} isVisible={activeSection === 'commitment'}>
           {commitment ? (
-            <div className="p-4 rounded-xl bg-gray-50 border border-gray-100 space-y-3">
+            <div className="p-4 rounded-xl bg-surface-sunken border border-hairline/60 space-y-3">
               <Field label="טקסט ההתחייבות">
                 <input value={commitment.text} onChange={e => setCommitment({ ...commitment, text: e.target.value })}
                   className="input-field" placeholder="למשל: לשתות 2 כוסות מים לפני כל ארוחה" />
-                <p className="mt-1.5 text-xs text-gray-500 leading-relaxed">
-                  אל תכתבו &quot;אני מתחייב&quot; — המערכת מוסיפה אוטומטית פתיח מותאם מגדר
-                  (&quot;אני מתחייב&quot; / &quot;אני מתחייבת&quot;) לפי פרופיל המשתמש. כתבו רק את ההמשך.
+                <p className="mt-1.5 text-xs text-ink-faint leading-relaxed">
+                  הפתיח &quot;אני מתחייב&quot; או &quot;אני מתחייבת&quot; נוסף לבד, לפי המשתמש. כותבים רק את ההמשך.
                 </p>
               </Field>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -1573,22 +1500,22 @@ export function StepEditor({ step }: StepEditorProps) {
                   </Field>
                 </div>
               </div>
-              <button onClick={() => setCommitment(null)} className="text-sm text-red-500 hover:text-red-700">
-                הסר התחייבות
+              <button onClick={() => setCommitment(null)} className="text-sm text-coral-800 hover:text-coral-700">
+                הסרת התחייבות
               </button>
             </div>
           ) : (
-            <AddButton label="הוסף התחייבות" onClick={() => setCommitment({ text: '', emoji: '💪', description: '' })} />
+            <AddButton label="הוספת התחייבות" onClick={() => setCommitment({ text: '', emoji: '💪', description: '' })} />
           )}
         </Section>
 
         {/* ═══ RESEARCHES ═══ */}
-        <Section title={`מחקרים (${researches.length})`} icon={FileText} color="#8b5cf6" sectionNumber={6} isVisible={activeSection === 'research'}>
-          <div className="rounded-xl p-3 text-xs leading-relaxed" style={{ background: 'rgba(139,92,246,0.08)', border: '1px solid rgba(139,92,246,0.18)', color: '#4c1d95' }}>
-            הזינו קישור או הדביקו Abstract/טקסט מרכזי, לחצו &quot;סרוק בזול&quot;, ואז שמרו את הצעד. בשמירה המחקרים המסוכמים נכנסים אוטומטית ל-RAG של אלמוג. אפשר גם לסנכרן ידנית.
+        <Section title="מחקרים" icon={FileText} isVisible={activeSection === 'research'}>
+          <div className="rounded-xl p-3 text-[13px] leading-relaxed bg-surface-sunken">
+            מדביקים קישור או את תקציר המחקר, וה-AI מסכם. אחרי שמירת הצעד אלמוג מכיר את המחקר ויכול להשתמש בו בשיחות.
           </div>
           {researchMessage && (
-            <p className="rounded-xl px-3 py-2 text-xs font-semibold" style={{ background: 'rgba(99,102,241,0.10)', color: '#3730a3', border: '1px solid rgba(99,102,241,0.18)' }}>
+            <p className="rounded-xl px-3 py-2 text-[13px] font-semibold bg-surface-sunken">
               {researchMessage}
             </p>
           )}
@@ -1597,22 +1524,20 @@ export function StepEditor({ step }: StepEditorProps) {
               type="button"
               onClick={() => void syncResearchesToAlmog()}
               disabled={researchSyncing !== null || isNew}
-              className="rounded-xl px-3 py-2 text-sm font-bold disabled:opacity-50"
-              style={{ background: 'linear-gradient(135deg, #7c3aed, #2563eb)', color: 'var(--color-gc)' }}
+              className={opsGlassBtnPrimaryClass}
             >
-              {researchSyncing === 'all' ? 'מסנכרן...' : 'סנכרן את כל המחקרים לאלמוג'}
+              {researchSyncing === 'all' ? 'מעדכן…' : 'ללמד את אלמוג את כל המחקרים'}
             </button>
           )}
           {researches.map((r, ri) => (
-            <div key={r.id || ri} className="rounded-xl border overflow-hidden" style={{ borderColor: 'rgba(139,92,246,0.18)', background: 'rgba(248,251,246,0.72)' }}>
+            <div key={r.id || ri} className="overflow-hidden rounded-2xl bg-surface-sunken/60 ring-1 ring-hairline/70">
               <button
                 type="button"
                 onClick={() => setExpandedResearch(expandedResearch === ri ? null : ri)}
-                className="w-full p-3 flex items-center justify-between text-right"
-                style={{ background: 'linear-gradient(135deg, rgba(139,92,246,0.12), rgba(99,102,241,0.08))' }}
+                className="w-full p-3 flex items-center justify-between text-start"
               >
-                <span className="text-sm font-bold text-violet-900">מחקר {ri + 1}</span>
-                <ChevronDown className={`w-4 h-4 text-violet-700 transition-transform ${expandedResearch === ri ? 'rotate-180' : ''}`} />
+                <span className="text-sm font-bold text-ink-soft">מחקר {ri + 1}</span>
+                <ChevronDown className={`w-4 h-4 text-ink-soft transition-transform ${expandedResearch === ri ? 'rotate-180' : ''}`} />
               </button>
               {expandedResearch === ri && (
                 <div className="p-3 space-y-3">
@@ -1642,67 +1567,65 @@ export function StepEditor({ step }: StepEditorProps) {
                       type="button"
                       onClick={() => void scanResearch(ri)}
                       disabled={researchScanning === ri}
-                      className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold disabled:opacity-60"
-                      style={{ background: 'rgba(124,58,237,0.12)', color: '#5b21b6', border: '1px solid rgba(124,58,237,0.22)' }}
+                      className={opsGlassBtnClass}
                     >
                       <Sparkles className="w-4 h-4" />
-                      {researchScanning === ri ? 'סורק...' : 'סרוק בזול'}
+                      {researchScanning === ri ? 'סורק…' : 'סיכום עם AI'}
                     </button>
                     <button
                       type="button"
                       onClick={() => void syncResearchesToAlmog(ri)}
                       disabled={researchSyncing === ri || isNew || !(r.ai_summary || r.key_findings?.length)}
-                      className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold disabled:opacity-50"
-                      style={{ background: 'rgba(37,99,235,0.12)', color: '#1d4ed8', border: '1px solid rgba(37,99,235,0.22)' }}
+                      className={opsGlassBtnClass}
                     >
                       <Brain className="w-4 h-4" />
-                      {researchSyncing === ri ? 'מסנכרן...' : 'סנכרן לאלמוג'}
+                      {researchSyncing === ri ? 'מעדכן…' : 'ללמד את אלמוג'}
                     </button>
                     {r.rag_doc_id && (
-                      <span className="rounded-lg bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-800 border border-emerald-200">
-                        מסונכרן ל-RAG
+                      <span className="rounded-lg bg-primary-50 px-2 py-1 text-xs font-bold text-primary-800 border border-primary-200">
+                        אלמוג מכיר
                       </span>
                     )}
                     {r.scan_status === 'ready' && !r.rag_doc_id && (
-                      <span className="rounded-lg bg-amber-50 px-2 py-1 text-xs font-bold text-amber-800 border border-amber-200">
-                        נסרק, ממתין לשמירה/סנכרון
+                      <span className="rounded-lg bg-accent-50 px-2 py-1 text-xs font-bold text-ink-soft border border-accent-200">
+                        סוכם, אלמוג עוד לא מכיר
                       </span>
                     )}
                   </div>
 
                   {(r.ai_summary || r.key_findings?.length || r.practical_takeaway || r.limitations) && (
-                    <div className="rounded-xl p-3 space-y-2 text-sm" style={{ background: 'rgba(248,251,246,0.72)', border: '1px solid rgba(124,58,237,0.16)' }}>
-                      <p className="text-xs font-black text-violet-900">מה אלמוג יקבל מהמחקר</p>
-                      {r.ai_summary && <p className="leading-relaxed text-slate-700">{r.ai_summary}</p>}
+                    <div className="rounded-xl p-3 space-y-2 text-sm bg-surface-sunken">
+                      <p className="text-xs font-black text-ink-soft">מה אלמוג יקבל מהמחקר</p>
+                      {r.ai_summary && <p className="leading-relaxed text-ink-soft">{r.ai_summary}</p>}
                       {r.key_findings?.length ? (
-                        <ul className="list-disc pr-5 text-slate-700 space-y-1">
+                        <ul className="list-disc ps-5 text-ink-soft space-y-1">
                           {r.key_findings.map((finding, idx) => <li key={`${r.id}-finding-${idx}`}>{finding}</li>)}
                         </ul>
                       ) : null}
-                      {r.practical_takeaway && <p className="text-slate-700"><strong>משמעות לשיעור:</strong> {r.practical_takeaway}</p>}
-                      {r.limitations && <p className="text-slate-600"><strong>סייגים:</strong> {r.limitations}</p>}
-                      <p className="text-xs text-slate-500">רמת ראיות: {r.evidence_level ?? 'unknown'}</p>
+                      {r.practical_takeaway && <p className="text-ink-soft"><strong>משמעות לשיעור:</strong> {r.practical_takeaway}</p>}
+                      {r.limitations && <p className="text-ink-soft"><strong>סייגים:</strong> {r.limitations}</p>}
+                      <p className="text-xs text-ink-faint">רמת ראיות: {r.evidence_level ?? 'unknown'}</p>
                     </div>
                   )}
 
                   {r.scan_error && (
-                    <p className="rounded-lg bg-red-50 px-2 py-1 text-xs font-semibold text-red-700 border border-red-200">
+                    <p className="rounded-lg bg-coral-100 px-2 py-1 text-xs font-semibold text-coral-800 border border-coral-200">
                       {r.scan_error}
                     </p>
                   )}
 
                   <button type="button" onClick={() => setResearches(prev => prev.filter((_, i) => i !== ri))}
-                    className="text-red-500 hover:text-red-700 text-sm font-semibold">מחק מחקר</button>
+                    className="text-coral-800 hover:text-coral-700 text-sm font-semibold">מחיקת מחקר</button>
                 </div>
               )}
             </div>
           ))}
-          <AddButton label="הוסף מחקר" onClick={() => setResearches(prev => [...prev, { ...emptyResearch, id: genId() }])} />
+          <AddButton label="הוספת מחקר" onClick={() => setResearches(prev => [...prev, { ...emptyResearch, id: genId() }])} />
         </Section>
 
         {/* ═══ TASKS ═══ */}
-        <Section title={`משימות (${tasks.length})`} icon={ListChecks} color="#f97316" sectionNumber={7} isVisible={activeSection === 'tasks'}>
-          <div className="rounded-xl p-3 text-xs leading-relaxed" style={{ background: 'rgba(249,115,22,0.08)', border: '1px solid rgba(249,115,22,0.18)', color: '#9a3412' }}>
+        <Section title="משימות" icon={ListChecks} isVisible={activeSection === 'tasks'}>
+          <div className="rounded-xl p-3 text-[13px] leading-relaxed bg-surface-sunken">
             כל משימה צריכה להיות פעולה ברורה. בנוסף ל-&quot;מקובל/לא מקובל&quot; בסיכום, אפשר לבחור תזמון:
             <br />
             <strong>חד-פעמי</strong> = אישור פעם אחת · <strong>יומי</strong> = checkbox חדש כל יום · <strong>כמה פעמים ביום</strong> = סלוטים (בוקר/צהריים/ערב) ·
@@ -1727,15 +1650,14 @@ export function StepEditor({ step }: StepEditorProps) {
               t.meal_timing === 'after' ? 'after' : t.meal_timing === 'during' ? 'during' : 'before';
             const mealTarget: 'fixed' | 'all' = t.meal_target === 'all' ? 'all' : 'fixed';
             return (
-            <div key={t.id || ti} className="rounded-xl border overflow-hidden" style={{ borderColor: 'rgba(249,115,22,0.2)', background: 'rgba(248,251,246,0.75)' }}>
+            <div key={t.id || ti} className="overflow-hidden rounded-2xl bg-surface-sunken/60 ring-1 ring-hairline/70">
               <button
                 type="button"
                 onClick={() => setExpandedTask(expandedTask === ti ? null : ti)}
-                className="w-full p-3 flex items-center justify-between text-right"
-                style={{ background: 'linear-gradient(135deg, rgba(249,115,22,0.15), rgba(251,146,60,0.10))' }}
+                className="w-full p-3 flex items-center justify-between text-start"
               >
-                <span className="text-sm font-bold text-orange-900">משימה {ti + 1}: {t.title || 'ללא כותרת'}</span>
-                <ChevronDown className={`w-4 h-4 text-orange-700 transition-transform ${expandedTask === ti ? 'rotate-180' : ''}`} />
+                <span className="text-sm font-bold text-ink-soft">משימה {ti + 1}: {t.title || 'ללא כותרת'}</span>
+                <ChevronDown className={`w-4 h-4 text-ink-soft transition-transform ${expandedTask === ti ? 'rotate-180' : ''}`} />
               </button>
               {expandedTask === ti && (
                 <div className="p-3 space-y-2">
@@ -1825,7 +1747,7 @@ export function StepEditor({ step }: StepEditorProps) {
                           }}
                           className="input-field"
                         />
-                        <p className="text-[10px] text-slate-500 mt-1">
+                        <p className="text-xs text-ink-faint mt-1">
                           שלילי = לפני, 0 = בזמן, חיובי = אחרי. מסתנכרן עם שעות הארוחות מהפרופיל של המשתמש.
                         </p>
                       </Field>
@@ -1961,9 +1883,9 @@ export function StepEditor({ step }: StepEditorProps) {
                   ) : null}
 
                   {/* ── שכבות קושי ── */}
-                  <div className="rounded-lg p-3 space-y-2" style={{ background: 'rgba(249,115,22,0.06)', border: '1px solid rgba(249,115,22,0.15)' }}>
+                  <div className="rounded-lg p-3 space-y-2 bg-surface-sunken">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-orange-900">סולם רמות קושי</span>
+                      <span className="text-xs font-bold text-ink-soft">סולם רמות קושי</span>
                       <button
                         type="button"
                         onClick={() => {
@@ -1975,9 +1897,9 @@ export function StepEditor({ step }: StepEditorProps) {
                           }
                           setTasks(arr);
                         }}
-                        className="text-[11px] font-semibold text-orange-700 hover:text-orange-900"
+                        className="text-xs font-semibold text-ink-soft hover:text-ink-soft"
                       >
-                        {t.leveling ? 'הסר סולם' : 'הוסף סולם'}
+                        {t.leveling ? 'הסרת סולם' : 'הוספת סולם'}
                       </button>
                     </div>
                     {t.leveling ? (
@@ -2005,8 +1927,7 @@ export function StepEditor({ step }: StepEditorProps) {
                         {(t.leveling.levels ?? []).map((lvl, li) => (
                           <div
                             key={lvl.id || li}
-                            className="rounded-lg p-2 space-y-1"
-                            style={{ background: 'rgba(248,251,246,0.7)', border: '1px solid rgba(249,115,22,0.12)' }}
+                            className="space-y-1 rounded-xl bg-surface p-2 ring-1 ring-hairline/70"
                           >
                             <div className="flex flex-wrap items-center gap-2">
                               <input
@@ -2023,7 +1944,7 @@ export function StepEditor({ step }: StepEditorProps) {
                                 className="input-field flex-1 min-w-[120px]"
                                 placeholder="שם הרמה"
                               />
-                              <label className="flex items-center gap-1 text-[10px] font-semibold text-orange-800">
+                              <label className="flex items-center gap-1 text-xs font-semibold text-ink-soft">
                                 <input
                                   type="radio"
                                   name={`start-${t.id}`}
@@ -2039,7 +1960,7 @@ export function StepEditor({ step }: StepEditorProps) {
                                 />
                                 התחלה
                               </label>
-                              <label className="flex items-center gap-1 text-[10px] font-semibold text-orange-800">
+                              <label className="flex items-center gap-1 text-xs font-semibold text-ink-soft">
                                 <input
                                   type="radio"
                                   name={`rec-${t.id}`}
@@ -2074,9 +1995,9 @@ export function StepEditor({ step }: StepEditorProps) {
                                     })
                                   );
                                 }}
-                                className="text-red-500 text-[10px] font-semibold"
+                                className="text-coral-800 text-xs font-semibold"
                               >
-                                מחק
+                                מחיקה
                               </button>
                             </div>
                             <input
@@ -2116,43 +2037,42 @@ export function StepEditor({ step }: StepEditorProps) {
                               })
                             );
                           }}
-                          className="text-[11px] font-semibold text-orange-700"
+                          className="text-xs font-semibold text-ink-soft"
                         >
                           + הוסף רמה
                         </button>
                       </div>
                     ) : (
-                      <p className="text-[10px] text-orange-800/70">ללא סולם — המשימה תוצג ברמה אחת בלבד.</p>
+                      <p className="text-xs text-ink-soft">בלי סולם המשימה מוצגת ברמה אחת.</p>
                     )}
                   </div>
 
                   <button onClick={() => setTasks(prev => prev.filter((_, i) => i !== ti))}
-                    className="text-red-500 hover:text-red-700 text-sm font-semibold">מחק משימה</button>
+                    className="text-coral-800 hover:text-coral-700 text-sm font-semibold">מחיקת משימה</button>
                 </div>
               )}
             </div>
           );
           })}
-          <AddButton label="הוסף משימה" onClick={() => setTasks(prev => [...prev, { ...emptyTask, id: genId() }])} />
+          <AddButton label="הוספת משימה" onClick={() => setTasks(prev => [...prev, { ...emptyTask, id: genId() }])} />
         </Section>
 
         {/* ═══ HABITS ═══ */}
-        <Section title={`הרגלים (${habits.length})`} icon={Sparkles} color="#10b981" sectionNumber={8} isVisible={activeSection === 'habits'}>
-          <div className="rounded-xl p-3 text-xs leading-relaxed" style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)', color: '#065f46' }}>
+        <Section title="הרגלים" icon={Sparkles} isVisible={activeSection === 'habits'}>
+          <div className="rounded-xl p-3 text-[13px] leading-relaxed bg-surface-sunken">
             הרגל = דפוס חוזר (לא משימה חד-פעמית). מומלץ להוסיף עד 1-2 הרגלים בכל צעד.
             <br />
             דוגמה: &quot;לפני כל ארוחה שותה כוס מים&quot;.
           </div>
           {habits.map((h, hi) => (
-            <div key={h.id || hi} className="rounded-xl border overflow-hidden" style={{ borderColor: 'rgba(16,185,129,0.24)', background: 'rgba(248,251,246,0.76)' }}>
+            <div key={h.id || hi} className="overflow-hidden rounded-2xl bg-surface-sunken/60 ring-1 ring-hairline/70">
               <button
                 type="button"
                 onClick={() => setExpandedHabit(expandedHabit === hi ? null : hi)}
-                className="w-full p-3 flex items-center justify-between text-right"
-                style={{ background: 'linear-gradient(135deg, rgba(16,185,129,0.16), rgba(6,182,212,0.10))' }}
+                className="w-full p-3 flex items-center justify-between text-start"
               >
-                <span className="text-sm font-bold text-emerald-900">הרגל {hi + 1}: {h.title || 'ללא כותרת'}</span>
-                <ChevronDown className={`w-4 h-4 text-emerald-700 transition-transform ${expandedHabit === hi ? 'rotate-180' : ''}`} />
+                <span className="text-sm font-bold text-primary-900">הרגל {hi + 1}: {h.title || 'ללא כותרת'}</span>
+                <ChevronDown className={`w-4 h-4 text-primary-800 transition-transform ${expandedHabit === hi ? 'rotate-180' : ''}`} />
               </button>
               {expandedHabit === hi && (
                 <div className="p-3 space-y-2">
@@ -2233,23 +2153,23 @@ export function StepEditor({ step }: StepEditorProps) {
                     </Field>
                   ) : null}
                   <button onClick={() => setHabits(prev => prev.filter((_, i) => i !== hi))}
-                    className="text-red-500 hover:text-red-700 text-sm font-semibold">מחק הרגל</button>
+                    className="text-coral-800 hover:text-coral-700 text-sm font-semibold">מחיקת הרגל</button>
                 </div>
               )}
             </div>
           ))}
-          <AddButton label="הוסף הרגל" onClick={() => setHabits(prev => [...prev, { ...emptyHabit, id: genId() }])} />
+          <AddButton label="הוספת הרגל" onClick={() => setHabits(prev => [...prev, { ...emptyHabit, id: genId() }])} />
         </Section>
 
         {/* ═══ PDF ═══ */}
-        <Section title="קובץ PDF" icon={FileText} color="#ef4444" sectionNumber={9} isVisible={activeSection === 'pdf'}>
+        <Section title="קובץ PDF" icon={FileText} isVisible={activeSection === 'pdf'}>
           <button
             type="button"
             onClick={() =>
               openMediaManager({
                 kind: 'file',
                 mode: 'pick',
-                title: 'בחר קובץ PDF',
+                title: 'בחירת קובץ PDF',
                 uploadFolder: stepUploadFolder,
                 onSelect: (asset: MediaAsset) => {
                   setPdfUrl(asset.url ?? asset.public_url ?? '');
@@ -2257,7 +2177,7 @@ export function StepEditor({ step }: StepEditorProps) {
                 },
               })
             }
-            className="mb-3 rounded-xl border border-red-300/60 bg-red-500/10 px-4 py-2 text-sm font-bold text-red-900"
+            className="mb-3 rounded-xl border border-coral-300/60 bg-coral-500/10 px-4 py-2 text-sm font-bold text-coral-900"
           >
             העלאת קובץ
           </button>
@@ -2271,161 +2191,34 @@ export function StepEditor({ step }: StepEditorProps) {
           </Field>
         </Section>
 
-        <div className="flex items-center justify-between gap-3 rounded-2xl p-3 backdrop-blur-sm" style={{ background: 'rgba(248,251,246,0.68)', border: '1px solid rgba(248,251,246,0.9)' }}>
-          <button
-            type="button"
-            onClick={goPrevSection}
-            disabled={!canGoBack}
-            className="px-4 py-2.5 rounded-xl font-bold text-sm border transition disabled:opacity-40"
-            style={{ borderColor: 'rgba(0,0,0,0.12)', background: '#F7FBF4', color: '#374151' }}
-          >
-            שלב קודם
-          </button>
-          <span className="text-xs text-gray-500">שלב {activeSectionIndex + 1} מתוך {sectionOrder.length}</span>
-          <button
-            type="button"
-            onClick={goNextSection}
-            disabled={!canGoNext}
-            className="px-4 py-2.5 rounded-xl font-bold text-sm text-gc transition disabled:opacity-40"
-            style={{ background: 'linear-gradient(135deg, #047857, #10b981)' }}
-          >
-            שלב הבא
-          </button>
+        <div className="flex items-center justify-between gap-3">
+          <Button variant="secondary" onClick={goPrevSection} disabled={!canGoBack}>החלק הקודם</Button>
+          <span className="text-sm text-ink-soft">חלק {activeSectionIndex + 1} מתוך {sectionOrder.length}</span>
+          <Button variant="secondary" onClick={goNextSection} disabled={!canGoNext}>החלק הבא</Button>
+        </div>
         </div>
       </div>
 
-      {/* Floating save — מוגבה בנייד כדי שיהיה נוח ללחיצה */}
-      <div
-        className="fixed left-1/2 z-40 -translate-x-1/2 bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] sm:bottom-6"
-      >
-        <button onClick={handleSave} disabled={saving}
-          className="inline-flex items-center gap-2 px-8 py-3.5 rounded-2xl font-bold text-gc shadow-2xl transition-all hover:scale-105 disabled:opacity-50"
-          style={{ background: 'linear-gradient(135deg, #047857, #10b981)', boxShadow: '0 8px 30px rgba(16,185,129,0.4)' }}>
-          <Save className="w-5 h-5" />
-          {saving ? 'שומר...' : 'שמור צעד'}
-        </button>
+      {/* Always in reach; on phones it sits above the tab bar */}
+      <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] z-40 mx-auto w-fit sm:bottom-6">
+        <Button size="lg" onClick={handleSave} disabled={saving} className="shadow-lift">
+          <Save className="size-5" aria-hidden />
+          {saving ? 'שומר…' : 'שמירת הצעד'}
+        </Button>
       </div>
 
-      {/* Save progress overlay */}
-      {saving && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-slate-900/45 backdrop-blur-sm px-4" dir="rtl">
-          <div
-            className="w-full max-w-sm rounded-3xl p-6 text-center"
-            style={{ background: 'rgba(248,251,246,0.97)', border: '1px solid rgba(248,251,246,0.9)', boxShadow: '0 24px 60px rgba(15,23,42,0.35)' }}
-          >
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: 'linear-gradient(135deg, #047857, #10b981)' }}>
-              <Loader2 className="h-7 w-7 animate-spin text-gc" />
-            </div>
-
-            <h3 className="text-lg font-black" style={{ color: '#1A1730' }}>
-              {saveHasTts ? 'שומר ויוצר הקראות' : 'שומר צעד'}
-            </h3>
-            <p className="mt-1 text-sm font-bold text-emerald-700">
-              {saveHasTts ? `${SAVE_STAGES[saveStageIndex]?.label}…` : 'שומר את הצעד…'}
-            </p>
-
-            {/* Progress bar */}
-            <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-emerald-100/70">
-              <div
-                className="h-full rounded-full transition-all duration-200"
-                style={{ width: `${saveProgress}%`, background: 'linear-gradient(90deg, #047857, #10b981, #34d399)' }}
-              />
-            </div>
-            <p className="mt-2 text-2xl font-black tabular-nums" style={{ color: '#047857' }}>
-              {saveProgress}%
-            </p>
-
-            {saveHasTts && (
-              <ul className="mt-4 space-y-2 text-right">
-                {SAVE_STAGES.map((stage, i) => {
-                  const done = i < saveStageIndex || saveProgress >= 100;
-                  const active = i === saveStageIndex && saveProgress < 100;
-                  const StageIcon = stage.icon;
-                  return (
-                    <li
-                      key={stage.key}
-                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors"
-                      style={{
-                        background: active ? 'rgba(16,185,129,0.12)' : done ? 'rgba(16,185,129,0.06)' : 'rgba(0,0,0,0.03)',
-                        color: done ? '#047857' : active ? '#065f46' : '#94a3b8',
-                      }}
-                    >
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg" style={{ background: done || active ? 'rgba(16,185,129,0.2)' : 'rgba(0,0,0,0.05)' }}>
-                        {done ? <Check className="h-3.5 w-3.5" /> : active ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <StageIcon className="h-3.5 w-3.5" />}
-                      </span>
-                      <span className="flex-1">{stage.label}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-
-            <p className="mt-4 text-xs text-slate-500 leading-relaxed">
-              {saveHasTts
-                ? 'יצירת אודיו ב-ElevenLabs עשויה לקחת מספר שניות לכל שאלה. לא לסגור את החלון.'
-                : 'רק רגע, שומר את הצעד…'}
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* AI fill progress overlay */}
-      {aiFilling && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-slate-900/45 backdrop-blur-sm px-4" dir="rtl">
-          <div
-            className="w-full max-w-sm rounded-3xl p-6 text-center"
-            style={{ background: 'rgba(248,251,246,0.97)', border: '1px solid rgba(248,251,246,0.9)', boxShadow: '0 24px 60px rgba(76,29,149,0.35)' }}
-          >
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: 'linear-gradient(135deg, #7c3aed, #2563eb)' }}>
-              <Loader2 className="h-7 w-7 animate-spin text-gc" />
-            </div>
-
-            <h3 className="text-lg font-black" style={{ color: '#1A1730' }}>
-              מילוי אוטומטי עם AI
-            </h3>
-            <p className="mt-1 text-sm font-bold text-violet-700">
-              {AIFILL_STAGES[aiStageIndex]?.label}…
-            </p>
-
-            <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-violet-100/70">
-              <div
-                className="h-full rounded-full transition-all duration-200"
-                style={{ width: `${aiProgress}%`, background: 'linear-gradient(90deg, #7c3aed, #6366f1, #2563eb)' }}
-              />
-            </div>
-            <p className="mt-2 text-2xl font-black tabular-nums" style={{ color: '#5b21b6' }}>
-              {aiProgress}%
-            </p>
-
-            <ul className="mt-4 space-y-2 text-right">
-              {AIFILL_STAGES.map((stage, i) => {
-                const done = i < aiStageIndex || aiProgress >= 100;
-                const active = i === aiStageIndex && aiProgress < 100;
-                const StageIcon = stage.icon;
-                return (
-                  <li
-                    key={stage.key}
-                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors"
-                    style={{
-                      background: active ? 'rgba(124,58,237,0.12)' : done ? 'rgba(124,58,237,0.06)' : 'rgba(0,0,0,0.03)',
-                      color: done ? '#5b21b6' : active ? '#4c1d95' : '#94a3b8',
-                    }}
-                  >
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg" style={{ background: done || active ? 'rgba(124,58,237,0.2)' : 'rgba(0,0,0,0.05)' }}>
-                      {done ? <Check className="h-3.5 w-3.5" /> : active ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <StageIcon className="h-3.5 w-3.5" />}
-                    </span>
-                    <span className="flex-1">{stage.label}</span>
-                  </li>
-                );
-              })}
-            </ul>
-
-            <p className="mt-4 text-xs text-slate-500 leading-relaxed">
-              סריקת קישורי המחקרים עשויה לקחת מספר שניות. אל תסגור/י את החלון.
-            </p>
-          </div>
-        </div>
-      )}
+      {saving ? (
+        <ProgressDialog
+          title={saveHasTts ? 'שומר ומכין הקראות' : 'שומר את הצעד'}
+          percent={saveProgress}
+          stages={saveHasTts ? SAVE_STAGES : []}
+          stageIndex={saveStageIndex}
+          note={saveHasTts ? 'הקראה לוקחת כמה שניות לכל שאלה. לא לסגור את החלון.' : undefined}
+        />
+      ) : null}
+      {aiFilling ? (
+        <ProgressDialog title="ה-AI ממלא את הצעד" percent={aiProgress} stages={AIFILL_STAGES} stageIndex={aiStageIndex} note="קריאת המחקרים לוקחת כמה שניות. לא לסגור את החלון." />
+      ) : null}
 
       <ConfirmDialog
         open={aiFillConfirmOpen}
@@ -2452,92 +2245,73 @@ export function StepEditor({ step }: StepEditorProps) {
 
 // ── Helper components ──
 
-function Section({
-  title,
-  icon: Icon,
-  color,
-  sectionNumber,
-  isVisible,
-  children,
-}: {
-  title: string;
-  icon: React.ElementType;
-  color: string;
-  sectionNumber: number;
-  isVisible: boolean;
-  children: React.ReactNode;
-}) {
+function Section({ title, icon: Icon, isVisible, children }: { title: string; icon: React.ElementType; isVisible: boolean; children: React.ReactNode }) {
   if (!isVisible) return null;
   return (
-    <div className="rounded-2xl p-4 sm:p-5 space-y-4 backdrop-blur-md" style={{ background: 'rgba(248,251,246,0.74)', border: '1px solid rgba(248,251,246,0.95)', boxShadow: '0 12px 28px rgba(6,78,59,0.10)' }}>
-      <div className="flex items-center gap-2">
-        <div className="w-7 h-7 rounded-full text-gc text-xs font-black flex items-center justify-center" style={{ background: color }}>
-          {sectionNumber}
-        </div>
-        <Icon className="w-4 h-4" style={{ color }} />
-        <h2 className="font-black text-[15px]" style={{ color: '#1A1730' }}>{title}</h2>
-      </div>
+    <section className={cn(opsGlassCardClass, 'space-y-4')}>
+      <h2 className="flex items-center gap-2 text-lg font-extrabold text-ink">
+        <Icon className="size-5 text-primary-700" aria-hidden />
+        {title}
+      </h2>
       {children}
-    </div>
+    </section>
   );
 }
 
-function SectionTab({
-  number,
-  label,
-  detail,
-  color,
-  active,
-  onClick,
-}: {
-  number: number;
-  label: string;
-  detail?: string;
-  color: string;
-  active: boolean;
-  onClick: () => void;
-}) {
+function SectionTab({ label, count, active, onClick }: { label: string; count: number | null; active: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex min-w-54 snap-start items-center gap-2 rounded-xl px-3 py-2.5 text-right backdrop-blur-md transition-all sm:min-w-0 sm:w-full"
-      style={{
-        background: active
-          ? `linear-gradient(135deg, ${color}18, rgba(248,251,246,0.55))`
-          : 'linear-gradient(135deg, rgba(241,244,234,0.42), rgba(241,244,234,0.18))',
-        border: active
-          ? `1px solid ${color}55`
-          : '1px solid rgba(248,251,246,0.55)',
-        boxShadow: active
-          ? `0 8px 24px ${color}22, inset 0 1px 0 rgba(248,251,246,0.65)`
-          : '0 2px 10px rgba(15,23,42,0.06), inset 0 1px 0 rgba(241,244,234,0.45)',
-      }}
+      aria-current={active ? 'true' : undefined}
+      className={cn(
+        'flex min-h-11 shrink-0 snap-start items-center justify-between gap-2 rounded-xl px-3.5 text-start text-sm font-bold transition-colors duration-200',
+        active ? 'bg-primary-700 text-on-dark' : 'bg-surface text-ink-soft ring-1 ring-hairline/70 hover:text-ink lg:bg-transparent lg:ring-0 lg:hover:bg-surface-sunken',
+      )}
     >
-      <span
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-black text-gc shadow-xs"
-        style={{ background: `linear-gradient(135deg, ${color}, ${color}cc)` }}
-      >
-        {number}
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
-        <span className="text-sm font-bold" style={{ color: active ? '#0f172a' : '#475569' }}>
-          {label}
-        </span>
-        {detail ? (
-          <span className="text-[11px] font-semibold leading-tight" style={{ color: active ? '#64748b' : '#94a3b8' }}>
-            {detail}
-          </span>
-        ) : null}
-      </span>
+      {label}
+      {count ? <span className={cn('text-xs tabular-nums', active ? 'text-on-dark-soft' : 'text-ink-faint')}>{count}</span> : null}
     </button>
+  );
+}
+
+/** Blocks the screen while the step is saved or drafted: what happens now, how far it got, what is left. */
+function ProgressDialog({ title, percent, stages, stageIndex, note }: { title: string; percent: number; stages: ReadonlyArray<{ key: string; label: string; icon: React.ElementType }>; stageIndex: number; note?: string }) {
+  return (
+    <div role="alertdialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-60 flex items-center justify-center bg-forest-950/60 px-4" dir="rtl">
+      <div className="w-full max-w-sm rounded-3xl bg-surface p-6 shadow-lift ring-1 ring-hairline">
+        <div className="flex items-baseline justify-between gap-3">
+          <h3 className="text-lg font-extrabold text-ink">{title}</h3>
+          <span className="text-lg font-extrabold tabular-nums text-primary-800">{percent}%</span>
+        </div>
+        <div role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={title} className="mt-3 h-2 overflow-hidden rounded-full bg-surface-sunken">
+          <div className="h-full rounded-full bg-primary-700 transition-[width] duration-200" style={{ width: `${percent}%` }} />
+        </div>
+        {stages.length ? (
+          <ul className="mt-4 space-y-2.5">
+            {stages.map((stage, i) => {
+              const done = i < stageIndex || percent >= 100;
+              const active = i === stageIndex && percent < 100;
+              const Icon = done ? Check : active ? Loader2 : stage.icon;
+              return (
+                <li key={stage.key} className={cn('flex items-center gap-2.5 text-sm', active ? 'font-bold text-ink' : done ? 'text-ok-ink' : 'text-ink-faint')}>
+                  <Icon className={cn('size-4 shrink-0', active && 'animate-spin')} aria-hidden />
+                  {stage.label}
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+        {note ? <p className="mt-4 text-[13px] text-ink-soft">{note}</p> : null}
+      </div>
+    </div>
   );
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="text-xs font-bold text-gray-600 mb-1.5 block">{label}</label>
+      <label className="text-xs font-bold text-ink-soft mb-1.5 block">{label}</label>
       {children}
     </div>
   );
@@ -2545,8 +2319,8 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button onClick={onClick}
-      className="w-full py-3 rounded-xl border-2 border-dashed border-gray-200 text-gray-400 font-bold text-sm flex items-center justify-center gap-2 hover:border-emerald-300 hover:text-emerald-600 transition-all">
+    <button type="button" onClick={onClick}
+      className="min-h-11 w-full rounded-xl border-2 border-dashed border-hairline text-ink-soft font-bold text-sm flex items-center justify-center gap-2 hover:border-primary-300 hover:text-primary-600 transition-all">
       <Plus className="w-4 h-4" /> {label}
     </button>
   );

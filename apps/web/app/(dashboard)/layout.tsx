@@ -1,28 +1,32 @@
-import { UserGenderProvider } from '@/components/providers/UserGenderProvider';
+import { UserGenderProvider } from '@/lib/module-api/auth-signup/components-providers-UserGenderProvider';
 import type { Viewport } from 'next';
 import { redirect } from 'next/navigation';
 import { MobileHeader } from '../../components/shared/MobileHeader';
 import { BottomNav } from '../../components/shared/BottomNav';
-import { AIOverlaysClient } from '../../components/ai/AIOverlaysClient';
-import { ProgressReportProvider } from '../../components/progress-report/ProgressReportProvider';
-import { ActionHubProvider } from '../../components/action-hub/ActionHubProvider';
-import { NotificationsProvider } from '../../components/notifications/NotificationsProvider';
-import { DolevFirstLoginHost } from '../../components/onboarding/DolevFirstLoginHost';
-import { AlmogFirstLoginHost } from '../../components/onboarding/AlmogFirstLoginHost';
-import type { ProfileSummarySource } from '../../lib/onboarding/profile-summary-rows';
+import { AIOverlaysClient } from '@/lib/module-api/agent/components-ai-AIOverlaysClient';
+import { ProgressReportProvider } from '@/lib/module-api/journey/components-progress-report-ProgressReportProvider';
+import { ActionHubProvider } from '@/lib/module-api/journey/components-action-hub-ActionHubProvider';
+import { NotificationsProvider } from '@/lib/module-api/notifications/components-notifications-NotificationsProvider';
+import { DolevFirstLoginHost } from '@/lib/module-api/auth-signup/components-onboarding-DolevFirstLoginHost';
+import { AlmogFirstLoginHost } from '@/lib/module-api/auth-signup/components-onboarding-AlmogFirstLoginHost';
+import type { ProfileSummarySource } from '@/lib/module-api/auth-signup/lib-onboarding-profile-summary-rows';
 import {
   getCachedAuthUser,
   getCachedDashboardProfile,
 } from '../../lib/supabase/cached-auth';
 import { DemoAccessBanner } from '../../components/demo-access/DemoAccessBanner';
-import { ConsentSheetHost } from '../../components/legal/ConsentSheetHost';
-import { PasskeyNudgeHost } from '../../components/settings/PasskeyNudge';
+import { ConsentSheetHost } from '@/lib/module-api/legal/components-legal-ConsentSheetHost';
+import { licenseGate, profileRole } from '@/lib/central/license-gate';
+import { enforceParentSessionPage } from '@/lib/central/parent-data-plane';
+import { PasskeyNudgeHost } from '@/lib/module-api/auth-signup/components-settings-PasskeyNudge';
+import { PolicyReacceptGate } from '@/lib/module-api/legal/components-legal-PolicyReacceptGate';
+import { needsPolicyReaccept } from '@/lib/module-api/legal/lib-legal-policy-reaccept';
+import { LEGAL_POLICY_VERSION } from '@/lib/module-api/privacy-retention/lib-privacy-constants';
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  // no maximumScale / userScalable:false — blocking pinch-zoom fails WCAG 1.4.4 / IS 5568
   interactiveWidget: 'resizes-content',
 };
 
@@ -38,6 +42,14 @@ export default async function DashboardLayout({
   }
 
   const profile = await getCachedDashboardProfile(user.id);
+
+  await enforceParentSessionPage(user);
+
+  // Phase 2b parent-license gate (off unless armed by env AND the DB kill switch; admins never blocked; fail-open).
+  if (process.env.PLATFORM_LICENSE_MODE === 'enforce') {
+    const gate = await licenseGate(user, await profileRole(user.id));
+    if (gate.block) redirect('/license-required');
+  }
 
   const showDolevWelcome =
     Boolean(user.email_confirmed_at) &&
@@ -64,6 +76,8 @@ export default async function DashboardLayout({
     meal_schedule: profile?.meal_schedule ?? null,
   };
 
+  const showPolicyReaccept = needsPolicyReaccept(profile as { onboarding_completed?: boolean | null; accepted_policy_version?: string | null } | null);
+
   const fullName = (profile?.full_name ?? '') as string;
   const firstName = fullName.trim().split(/\s+/)[0] || '';
 
@@ -84,7 +98,8 @@ export default async function DashboardLayout({
             <MobileHeader user={user} profileFullName={profile?.full_name ?? null} />
             <DemoAccessBanner />
             <ConsentSheetHost />
-            <PasskeyNudgeHost allowed={profile?.onboarding_completed === true && !showDolevWelcome && !showAlmogWelcome} />
+            {showPolicyReaccept ? <PolicyReacceptGate show version={LEGAL_POLICY_VERSION} /> : null}
+            <PasskeyNudgeHost allowed={profile?.onboarding_completed === true && !showDolevWelcome && !showAlmogWelcome && !showPolicyReaccept} />
             <main id="main-content" className="pb-44 pt-16 min-h-screen page-enter" tabIndex={-1}>
               {children}
             </main>

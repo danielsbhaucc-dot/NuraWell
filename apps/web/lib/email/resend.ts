@@ -5,6 +5,7 @@
 
 import { type EmailSenderKey, resolveEmailFrom } from './senders';
 import { logDelivery } from '@/lib/logging/delivery';
+import { outboundAllowed } from '@/lib/env/deploy-env';
 
 export type SendResendEmailInput = {
   to: string;
@@ -34,6 +35,9 @@ async function sendResendEmailRaw(input: SendResendEmailInput): Promise<SendResu
 
   if (!apiKey) {
     return { ok: false, error: 'RESEND לא מוגדר (RESEND_API_KEY)' };
+  }
+  if (!outboundAllowed(input.to)) {
+    return { ok: false, error: 'outbound_blocked_in_preview' };
   }
   if (!from) {
     return { ok: false, error: 'חסרה כתובת שולח (sender / from)' };

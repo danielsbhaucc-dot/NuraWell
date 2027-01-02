@@ -1,24 +1,26 @@
+import { genderFromInstruction } from '@/lib/module-api/notifications/lib-notifications-notify-hebrew-lint';
+import { withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-touch-budget-scope';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
-import { withAiUser } from '@/lib/ai/usage-meter';
-import { insertNotification } from '@/lib/notifications/deliver';
+import { withAiUser } from '@/lib/module-api/agent/lib-ai-usage-meter';
+import { insertNotification } from '@/lib/module-api/notifications/lib-notifications-deliver';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { AI_MODELS } from '../ai/client';
+import { AI_MODELS } from '@/lib/module-api/agent/lib-ai-client';
 import {
   fetchTodayChatTurns,
   formatDailyShortTermBlock,
-} from '../ai/almog-daily-context';
+} from '@/lib/module-api/agent/lib-ai-almog-daily-context';
 import {
   buildSlotDaypartPromptBlock,
   fetchTodayAlmogTouches,
   formatTodayTouchesCooldownBlock,
-} from '../ai/almog-notify-day-context';
-import { getIsraelNowMinutes, parseHHMMToMinutes } from '../ai/almog-time-context';
+} from '@/lib/module-api/agent/lib-ai-almog-notify-day-context';
+import { getIsraelNowMinutes, parseHHMMToMinutes } from '@/lib/module-api/agent/lib-ai-almog-time-context';
 import {
   buildHabitCheckpointSystemPrompt,
   countUnansweredEarlierToday,
-} from '../ai/habit-checkpoint-llm';
-import { buildProfileScheduleHints } from '../ai/profile-schedule-anchors';
-import { ALMOG_NOTIFY_MAX_OUTPUT_TOKENS, buildAlmogNotifySystemPrompt } from '../ai/prompts';
+} from '@/lib/module-api/agent/lib-ai-habit-checkpoint-llm';
+import { buildProfileScheduleHints } from '@/lib/module-api/agent/lib-ai-profile-schedule-anchors';
+import { ALMOG_NOTIFY_MAX_OUTPUT_TOKENS, buildAlmogNotifySystemPrompt } from '@/lib/module-api/agent/lib-ai-prompts';
 import {
   computeCadenceStage,
   computeCompletionStatus,
@@ -27,9 +29,9 @@ import {
   fetchTrueLastActiveByUser,
 } from './habit-checkpoint-batch';
 import { habitSlotFromCheckInTime } from './personalized-check-in-journey';
-import { completeEmpathyNotifyBody } from '../ai/empathy-notify-completion';
-import { normalizeCheckInTimes } from '../ai/onboarding-check-in-time';
-import { fetchNotifyUserProfile } from '../ai/notify-user-profile';
+import { completeEmpathyNotifyBody } from '@/lib/module-api/agent/lib-ai-empathy-notify-completion';
+import { normalizeCheckInTimes } from '@/lib/module-api/agent/lib-ai-onboarding-check-in-time';
+import { fetchNotifyUserProfile } from '@/lib/module-api/agent/lib-ai-notify-user-profile';
 import type {
   AlmogHabitCheckpointPayload,
   HabitCheckpointSlot,
@@ -39,7 +41,7 @@ import {
   formatLifeContextNotifyBlock,
   readLifeContext,
   sendLifeContextTouch,
-} from '../ai/life-context';
+} from '@/lib/module-api/agent/lib-ai-life-context';
 import {
   fetchJourneyCompanionContext,
   formatCompanionBlockForPersonalizedCheckIn,
@@ -51,7 +53,11 @@ import {
   fetchPersonalizedCheckInJourneyContext,
   formatJourneyBlockForPersonalizedCheckIn,
 } from './personalized-check-in-journey';
-import { gateAlmogUserFacingTouch } from '../notifications/almog-touch-send-gate';
+import {
+  gateAlmogUserFacingTouch,
+  releaseAlmogTouchBudget,
+} from '@/lib/module-api/notifications/lib-notifications-almog-touch-send-gate';
+import { checkInIdempotencyKey } from '@/lib/module-api/notifications/lib-notifications-check-in-tick';
 import { sendJourneyCompanionNudge } from './send-journey-companion-nudge';
 
 const NOTIFY_PERSONALIZED_TASK = buildAlmogNotifySystemPrompt(
@@ -64,7 +70,10 @@ function trimProfilePromptForNotify(prompt: string, maxChars = 260): string {
   if (t.length <= maxChars) return t;
   return `${t.slice(0, maxChars)}…`;
 }
-export async function sendOnboardingCheckInNotification(
+/** a touch-budget unit taken by the gate is given back if this send ends without an insert */
+export const sendOnboardingCheckInNotification: typeof sendOnboardingCheckInNotificationUnscoped = (...args) => withTouchBudgetScope(() => sendOnboardingCheckInNotificationUnscoped(...args));
+
+async function sendOnboardingCheckInNotificationUnscoped(
   admin: SupabaseClient,
   payload: OnboardingCheckInPayload,
   aiSystemPrompt: string
@@ -106,10 +115,14 @@ export async function sendOnboardingCheckInNotification(
         payload.checkInTime
       );
       if (lifeResult?.inserted) {
-        const { afterAlmogInAppNotification } = await import('../notifications/after-almog-insert');
-        afterAlmogInAppNotification(payload.userId, `${firstName} 🌴`, lifeResult.body);
+        const { afterAlmogInAppNotification } = await import('@/lib/module-api/notifications/lib-notifications-after-almog-insert');
+        afterAlmogInAppNotification(payload.userId, `${firstName} 🌴`, lifeResult.body, {
+          notificationId: typeof lifeResult.inserted.id === 'string' ? lifeResult.inserted.id : null,
+        });
+        return { body: lifeResult.body, inserted: lifeResult.inserted };
       }
-      return { body: lifeResult?.body ?? '', inserted: lifeResult?.inserted ?? null };
+      // the life-context touch was blocked (quiet hours, fatigue, dedupe): the user's own check-in time still
+      // gets the regular check-in below instead of being swallowed (the slot claim is already spent)
     }
   }
 
@@ -127,13 +140,16 @@ export async function sendOnboardingCheckInNotification(
       );
       if (companionResult?.inserted) {
         if (companionCtx.followUpDue) {
-          const { clearJourneyFollowUp } = await import('../ai/journey-follow-up-promise');
+          const { clearJourneyFollowUp } = await import('@/lib/module-api/agent/lib-ai-journey-follow-up-promise');
           await clearJourneyFollowUp(admin, payload.userId);
         }
-        const { afterAlmogInAppNotification } = await import('../notifications/after-almog-insert');
-        afterAlmogInAppNotification(payload.userId, `${firstName} 🌿`, companionResult.body);
+        const { afterAlmogInAppNotification } = await import('@/lib/module-api/notifications/lib-notifications-after-almog-insert');
+        afterAlmogInAppNotification(payload.userId, `${firstName} 🌿`, companionResult.body, {
+          notificationId: typeof companionResult.inserted.id === 'string' ? companionResult.inserted.id : null,
+        });
+        return { body: companionResult.body, inserted: companionResult.inserted };
       }
-      return { body: companionResult?.body ?? '', inserted: companionResult?.inserted ?? null };
+      // blocked companion nudge → fall through to the regular check-in (same reason as above)
     }
   }
 
@@ -373,6 +389,10 @@ ${dailyBlock ? `${dailyBlock}\n` : ''}${cooldownBlock ? `${cooldownBlock}\n` : '
   }
 
   const body = await withAiUser(payload.userId, 'workflow:onboarding-check-in', () => completeEmpathyNotifyBody({
+    // name + gender: wrong-name / gender lint, name masking and the QC editor need them
+    recipientFirstName: firstName && firstName !== 'שם' ? firstName : undefined,
+    recipientGender: genderFromInstruction(genderInstruction),
+    userId: payload.userId,
     label: 'almog_personalized_check_in',
     temperature: 0.82,
     presencePenalty: 0.45,
@@ -406,7 +426,7 @@ ${dailyBlock ? `${dailyBlock}\n` : ''}${cooldownBlock ? `${cooldownBlock}\n` : '
   const iconEmoji = isKickoffNeeded ? '🚀' : '🌿';
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: inserted, error } = await insertNotification(admin, {
+  const { data: inserted, error, deduped } = await insertNotification(admin, {
       user_id: payload.userId,
       type: 'ai_message',
       title,
@@ -429,13 +449,22 @@ ${dailyBlock ? `${dailyBlock}\n` : ''}${cooldownBlock ? `${cooldownBlock}\n` : '
         journey_phase: phaseForKickoff ?? null,
         habit_ids: journeyCtx?.habits.map((h) => h.id) ?? [],
       },
-    }, { select: 'id, user_id, type, title, archived_at, is_read, is_sent, created_at', single: 'single' });
+    }, {
+      select: 'id, user_id, type, title, archived_at, is_read, is_sent, created_at',
+      single: 'single',
+      idempotencyKey: checkInIdempotencyKey(payload.checkpointDate, payload.checkInIndex),
+    });
 
-  /** dedupe (migration 000089): workflow retry / overlapping cron tick → already sent, no double push */
-  if (error && (error as { code?: string }).code === '23505') {
+  /** dedupe (uq_notifications_user_dedupe_key / meta_unique_bidx): retry / overlapping tick → already sent, no double push */
+  if (deduped) {
+    await releaseAlmogTouchBudget(admin, payload.userId);
     return { body, inserted: null };
   }
   if (error) throw new Error(error.message);
+  /** the main check-in path used to stop here: no device push. Same fan-out as the life/companion branches. */
+  const notificationId = (inserted as { id?: string } | null)?.id ?? null;
+  const { afterAlmogInAppNotification } = await import('@/lib/module-api/notifications/lib-notifications-after-almog-insert');
+  afterAlmogInAppNotification(payload.userId, title, body, { notificationId });
   return { body, inserted: inserted as Record<string, unknown> | null };
 }
 
@@ -530,18 +559,18 @@ async function loadJourneyExecutionContextForUser(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: execRows } = await admin
     .from('journey_task_executions')
-    .select('task_id, slot, status')
+    .select('task_id, slot, outcome')
     .eq('user_id', userId)
     .eq('date_key', todayKey)
     .limit(200);
 
   const doneTaskIds = new Set<string>();
   if (Array.isArray(execRows)) {
-    for (const row of execRows as Array<{ task_id?: string; slot?: string; status?: string }>) {
+    for (const row of execRows as Array<{ task_id?: string; slot?: string; outcome?: string }>) {
       const tid = typeof row.task_id === 'string' ? row.task_id : '';
       if (!tid) continue;
-      /** מסומן כבוצע אם יש לפחות סלוט אחד שהושלם — מודל פשוט לפרסונליסטי. */
-      if (row.status === 'done' || row.slot) doneTaskIds.add(tid);
+      /** בוצע = לפחות ביצוע אחד היום שאינו "ניסיתי ולא הצלחתי" (outcome, 000030; אין עמודת status) */
+      if (row.outcome !== 'attempt_failed') doneTaskIds.add(tid);
     }
   }
 
@@ -597,7 +626,8 @@ async function loadJourneyExecutionContextForUser(
     completedHabitsCount: completedTodayHabits.length,
     completedTasksCount: completedTodayTasks.length,
     pendingHabitsCount: journeyCtx.habits.length,
-    pendingTasksCount: journeyCtx.pendingTasks.length,
+    // completedTodayTasks is a subset of pendingTasks: count only what is still open, or "full" can never happen
+    pendingTasksCount: Math.max(0, journeyCtx.pendingTasks.length - completedTodayTasks.length),
   });
 
   return {
@@ -635,7 +665,7 @@ async function fetchProfileScheduleForCheckIn(admin: SupabaseClient, userId: str
     sleep_time?: string | null;
     dinner_time?: string | null;
     meal_schedule?: Array<{ time: string; label?: string }> | null;
-    ai_context?: import('../ai/memory').AiUserContext | null;
+    ai_context?: import('@/lib/module-api/agent/lib-ai-memory').AiUserContext | null;
   } | null;
   const hints = buildProfileScheduleHints(row);
   return { ...hints, aiContext: row?.ai_context ?? null };

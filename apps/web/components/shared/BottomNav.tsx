@@ -7,7 +7,7 @@ import { APP_HOME_PATH } from '../../lib/navigation/app-home-path';
 import { cn } from '../../lib/cn';
 import { motion } from 'framer-motion';
 import { useEffect } from 'react';
-import { useActionHub } from '../action-hub/ActionHubProvider';
+import { useActionHub } from '@/lib/module-api/journey/components-action-hub-ActionHubProvider';
 import { runWhenIdle } from '../../lib/client/run-when-idle';
 
 const leftItems = [
@@ -43,23 +43,21 @@ export function BottomNav() {
   }, [router]);
 
   return (
-    <nav className="fixed bottom-0 inset-e-0 inset-s-0 z-50 safe-area-bottom" aria-label="ניווט ראשי">
+    <nav className="fixed bottom-0 inset-e-0 inset-s-0 z-50 safe-area-bottom" aria-label="ניווט ראשי" data-a11y-avoid>
       {/* שכבת זכוכית */}
       <div
         className="absolute inset-0"
         style={{
-          background: 'linear-gradient(180deg, rgba(248,251,246,0.66) 0%, rgba(248,251,246,0.94) 100%)',
-          backdropFilter: 'blur(26px) saturate(190%)',
-          WebkitBackdropFilter: 'blur(26px) saturate(190%)',
-          borderTop: '1px solid rgba(248,251,246,0.9)',
-          boxShadow: '0 -12px 40px rgba(6,78,59,0.12)',
+          background: 'var(--color-nav)', // solid Apple neutral (no blur: content tint must not bleed through)
+          borderTop: '1px solid var(--color-hairline)',
+          boxShadow: '0 -8px 24px rgba(17,19,23,0.08)',
         }}
       />
       {/* קו הדגשה עליון בגרדיאנט */}
       <div
         aria-hidden
         className="absolute inset-x-0 top-0 h-px"
-        style={{ background: 'linear-gradient(90deg, transparent, rgba(16,185,129,0.6), transparent)' }}
+        style={{ background: 'transparent' }}
       />
       <div className="container-mobile relative">
         {/* Center raised button */}
@@ -82,7 +80,7 @@ export function BottomNav() {
               width: '62px', height: '62px',
               background: 'linear-gradient(155deg, #047857 0%, #059669 50%, #34d399 100%)',
               borderRadius: '50%',
-              boxShadow: '0 12px 30px rgba(6,78,59,0.42), inset 0 2px 4px rgba(255,255,255,0.4), inset 0 -6px 12px rgba(6,78,59,0.35)',
+              boxShadow: '0 12px 30px rgba(6,78,59,0.42), inset 0 2px 4px rgba(246,242,233,0.4), inset 0 -6px 12px rgba(6,78,59,0.35)',
               border: '2px solid rgba(248,251,246,0.55)',
             }}
           >
@@ -90,9 +88,9 @@ export function BottomNav() {
             <span
               aria-hidden
               className="pointer-events-none absolute inset-x-0 top-0 h-1/2"
-              style={{ background: 'radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,0.45), transparent 60%)' }}
+              style={{ background: 'radial-gradient(120% 90% at 50% 0%, rgba(246,242,233,0.45), transparent 60%)' }}
             />
-            <Sparkles className="relative h-6 w-6 text-white drop-shadow-sm" strokeWidth={2.2} />
+            <Sparkles className="relative h-6 w-6 text-on-dark drop-shadow-sm" strokeWidth={2.2} />
           </motion.button>
         </div>
 
@@ -126,7 +124,7 @@ function NavItem({ item, isActive }: { item: { href: string; label: string; icon
         aria-current={isActive ? 'page' : undefined}
         className={cn(
           'relative flex flex-col items-center justify-center gap-1 px-1 py-1.5 rounded-2xl transition-all duration-200 no-tap-highlight touch-manipulation min-w-0 w-full',
-          isActive ? 'text-primary-700' : 'text-[#9896B8] hover:text-[#5A5880]'
+          isActive ? 'text-brand-accent' : 'text-ink-500 hover:text-ink-900'
         )}
       >
         {isActive && (
@@ -134,9 +132,8 @@ function NavItem({ item, isActive }: { item: { href: string; label: string; icon
             layoutId="nav-indicator"
             className="absolute inset-x-1 inset-y-0 rounded-2xl"
             style={{
-              background: 'linear-gradient(165deg, rgba(16,185,129,0.16), rgba(16,185,129,0.06))',
-              border: '1px solid rgba(16,185,129,0.24)',
-              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.5)',
+              background: 'var(--color-canvas)',
+              border: '1px solid var(--color-hairline)',
             }}
             transition={{ type: 'spring', stiffness: 380, damping: 30 }}
           />
@@ -150,8 +147,8 @@ function NavItem({ item, isActive }: { item: { href: string; label: string; icon
         </motion.div>
         <span
           className={cn(
-            'text-[10.5px] leading-none font-bold relative z-10 whitespace-nowrap transition-all',
-            isActive ? 'text-primary-700' : 'text-[#9896B8]'
+            'text-xs leading-none font-bold relative z-10 whitespace-nowrap transition-all',
+            isActive ? 'text-primary-800' : 'text-ink-faint'
           )}
         >
           {item.label}

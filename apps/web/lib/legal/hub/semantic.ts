@@ -20,8 +20,8 @@ async function up<T>(path: string, body: unknown): Promise<T> {
 }
 async function embedText(text: string): Promise<number[] | null> {
   const { embed } = await import('ai');
-  const { createAiProvider } = await import('@/lib/ai/provider-factory');
-  const { EMBEDDING_MODEL_OPENROUTER } = await import('@/lib/ai/rag-config');
+  const { createAiProvider } = await import('@/lib/module-api/agent/lib-ai-provider-factory');
+  const { EMBEDDING_MODEL_OPENROUTER } = await import('@/lib/module-api/agent/lib-ai-rag-config');
   try {
     const { embedding } = await embed({ model: createAiProvider().embedding(EMBEDDING_MODEL_OPENROUTER), value: text.slice(0, 1000) });
     return embedding?.length === DIM ? embedding : null;
@@ -42,7 +42,9 @@ export async function syncAssetVectors(db: SupabaseClient, max = 40): Promise<nu
   let n = 0;
   for (const r of todo) {
     const v = await embedText(assetDoc(r)); if (!v) continue;
-    await up(`/upsert/${NS}`, { id: r.asset_key, vector: v, metadata: { k: r.kind } }).catch(() => null);
+    // a failed upsert stays unsynced, so the next run retries it instead of losing the asset from search
+    const saved = await up(`/upsert/${NS}`, { id: r.asset_key, vector: v, metadata: { k: r.kind } }).then(() => true, () => false);
+    if (!saved) continue;
     await db.from('media_provenance_assets').update({ vector_synced_at: new Date().toISOString() }).eq('asset_key', r.asset_key);
     n++;
   }

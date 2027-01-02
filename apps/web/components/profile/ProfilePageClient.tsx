@@ -1,11 +1,13 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { ParentAccountNotice } from '@/lib/module-api/legal/components-legal-ParentAccountNotice';
 import { motion } from 'framer-motion';
 import {
-  User, Award, BookOpen, Flame, LogOut, ChevronLeft, Shield, Settings, Save, X, Bell,
-  MessageCircle, Pencil, Camera,
+  User, Award, BookOpen, Flame, LogOut, ChevronDown, ChevronLeft, Shield, Settings, Save, X, Bell,
+  MessageCircle, Pencil, Camera, ShoppingBag, ExternalLink,
 } from 'lucide-react';
+import { connectionText } from '../../lib/auth/connection-text';
 import { ProfileRhythmCard, type ProfileRhythmInitial } from './ProfileRhythmCard';
 import { signOutClient } from '../../lib/auth/sign-out-client';
 import { useRouter } from 'next/navigation';
@@ -13,7 +15,7 @@ import Link from 'next/link';
 import { OnboardingChat } from './OnboardingChat';
 import { ProfileAvatarUpload } from './ProfileAvatarUpload';
 import { ProfileSettingsDrawer } from './ProfileSettingsDrawer';
-import { LegalLinksRow } from '../legal/LegalLinksRow';
+import { LegalLinksRow } from '@/lib/module-api/legal/components-legal-LegalLinksRow';
 import { AnimatedDialog } from '../shared/AnimatedDialog';
 import { useProfileAvatarUrl } from '@/lib/client/useProfileAvatarUrl';
 import {
@@ -24,6 +26,9 @@ import {
   memberSinceLabel,
 } from '@/lib/profile/personalized-copy';
 import { buildProfileSummaryRows } from '@/lib/onboarding/profile-summary-rows';
+import { MemberPage, MemberPageHeader } from '@/components/shared/MemberPage';
+import { CardSeam } from '@/components/shared/SectionTitle';
+import { SectionTabs } from '@/components/shared/SectionTabs';
 
 interface ProfileData {
   id: string;
@@ -52,6 +57,8 @@ interface ProfilePageClientProps {
   totalCompleted: number;
   enrolledCount: number;
   rhythm: ProfileRhythmInitial;
+  /** כרטיס המנוי, מרונדר בשרת */
+  planCard?: React.ReactNode;
   /** סשן קישור דמו פעיל — מציג «משתמש דמו» וחוסם קישור לפאנל ניהול */
   isDemoAccess?: boolean;
 }
@@ -66,12 +73,34 @@ const activityLabels: Record<string, string> = {
 
 type EditField = 'name' | 'gender' | 'weight' | 'height' | 'activity' | null;
 
+/** The outside account page, when the sign-in connection has one. */
+const AccountLink = () => {
+  const { account } = connectionText;
+  if (!account) return null;
+  return (
+    <a
+      href={account.href}
+      className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-primary-50/60 border-t border-primary-950/10"
+    >
+      <div className="crystal-pill w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0">
+        <ShoppingBag className="w-4 h-4 text-primary-800" />
+      </div>
+      <span className="flex-1 min-w-0 text-start">
+        <span className="block text-sm font-semibold text-ink-700">{account.label}</span>
+        <span className="block text-xs text-ink-soft">{account.hint}</span>
+      </span>
+      <ExternalLink aria-hidden="true" className="w-4 h-4 text-ink-soft" />
+    </a>
+  );
+};
+
 export function ProfilePageClient({
   profile,
   email,
   totalCompleted,
   enrolledCount,
   rhythm,
+  planCard,
   isDemoAccess = false,
 }: ProfilePageClientProps) {
   const router = useRouter();
@@ -132,8 +161,8 @@ export function ProfilePageClient({
     : [];
 
   const stats = [
-    { label: 'פרקים הושלמו', value: totalCompleted, icon: Award, color: '#10b981' },
-    { label: 'מדריכים פעילים', value: enrolledCount, icon: BookOpen, color: '#14b8a6' },
+    { label: 'פרקים הושלמו', value: totalCompleted, icon: Award, color: '#047857' },
+    { label: 'מדריכים פעילים', value: enrolledCount, icon: BookOpen, color: '#047857' },
     { label: 'רצף ימים', value: profile?.streak_days ?? 0, icon: Flame, color: '#f97316' },
   ];
 
@@ -190,62 +219,31 @@ export function ProfilePageClient({
   };
 
   return (
-    <div className="min-h-full">
-      <div className="container-mobile py-6 pt-6 md:pt-16 pb-10 space-y-5">
-
-        <motion.div
-          dir="rtl"
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="crystal-header rounded-3xl px-5 py-5 relative overflow-hidden"
-        >
-          <div
-            className="absolute inset-0 opacity-30 pointer-events-none"
-            style={{
-              background: 'radial-gradient(circle at 80% 20%, rgba(255,255,255,0.35) 0%, transparent 55%)',
-            }}
-          />
-
-          <button
-            type="button"
-            onClick={() => setIsSettingsOpen(true)}
-            className="absolute inset-e-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-2xl text-white transition hover:scale-[1.03] active:scale-95"
-            style={{
-              background: 'rgba(255,255,255,0.12)',
-              border: '1px solid rgba(255,255,255,0.25)',
-              backdropFilter: 'blur(10px)',
-            }}
-            aria-label="הגדרות"
-          >
-            <Settings className="h-4 w-4" />
-          </button>
-
-          <div className="relative w-full pe-12">
-            <h1 className="text-2xl font-black text-white tracking-tight text-start w-full">
-              הפרופיל שלי
-            </h1>
-            <p className="mt-2 text-[15px] font-semibold leading-relaxed text-white/95 text-start w-full">
-              {profileSubtitle(profile?.gender ?? null, firstName)}
-            </p>
-          </div>
-
-          <div className="relative z-10 mt-4 flex justify-center px-1">
+    <>
+      <MemberPage>
+        <MemberPageHeader
+          title="הפרופיל שלי"
+          subtitle={profileSubtitle(profile?.gender ?? null, firstName)}
+          corner={
             <button
               type="button"
-              onClick={() => setIsChatOpen(true)}
-              className="inline-flex w-full max-w-[280px] items-center justify-center rounded-2xl px-4 py-3 text-sm font-bold text-white transition hover:scale-[1.01] active:scale-[0.99]"
-              style={{
-                background: 'rgba(255,255,255,0.14)',
-                border: '1px solid rgba(255,255,255,0.28)',
-                backdropFilter: 'blur(12px)',
-                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.2)',
-              }}
-              aria-label="עדכון פרופיל בשיחה עם אלמוג"
+              onClick={() => setIsSettingsOpen(true)}
+              className="hero-glass inline-flex size-11 shrink-0 items-center justify-center rounded-2xl transition active:scale-95"
+              aria-label="הגדרות"
             >
-              {profileChatCta(profile?.gender ?? null)}
+              <Settings className="h-5 w-5" />
             </button>
-          </div>
-        </motion.div>
+          }
+        >
+          <button
+            type="button"
+            onClick={() => setIsChatOpen(true)}
+            className="hero-glass mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-2xl px-4 text-sm font-bold transition active:scale-[0.99]"
+            aria-label="עדכון פרופיל בשיחה עם אלמוג"
+          >
+            {profileChatCta(profile?.gender ?? null)}
+          </button>
+        </MemberPageHeader>
 
         <OnboardingChat
           open={isChatOpen}
@@ -269,7 +267,7 @@ export function ProfilePageClient({
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.08 }}
-          className="crystal-surface rounded-3xl p-5"
+          className="crystal-surface rounded-[22px] p-5"
         >
           <div className="flex items-center gap-4">
             <button
@@ -284,67 +282,67 @@ export function ProfilePageClient({
                   src={avatarUrl}
                   alt={profile?.full_name ?? 'פרופיל'}
                   className="w-[72px] h-[72px] rounded-2xl object-cover shadow-lg"
-                  style={{ boxShadow: '0 8px 24px rgba(20,184,166,0.35)' }}
+                  style={{ boxShadow: '0 8px 24px rgba(11,51,38,0.3)' }}
                   onError={() => {
                     void refreshAvatar();
                   }}
                 />
               ) : (
                 <div
-                  className="w-[72px] h-[72px] rounded-2xl flex items-center justify-center text-2xl font-black text-white"
+                  className="w-[72px] h-[72px] rounded-2xl flex items-center justify-center text-2xl font-black text-on-dark"
                   style={{
-                    background: 'linear-gradient(135deg, #14b8a6, #10b981)',
-                    boxShadow: '0 8px 24px rgba(20,184,166,0.35)',
+                    background: 'linear-gradient(135deg, var(--color-header-from), var(--color-header-to))',
+                    boxShadow: '0 8px 24px rgba(11,51,38,0.3)',
                   }}
                 >
                   {initials}
                 </div>
               )}
-              <span className="absolute -bottom-1 -inset-e-1 flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-white shadow-md border-2 border-white group-hover:scale-110 transition">
+              <span className="absolute -bottom-1 -inset-e-1 flex h-7 w-7 items-center justify-center rounded-full bg-primary-600 text-on-dark shadow-md border-2 border-on-dark group-hover:scale-110 transition">
                 <Camera className="h-3.5 w-3.5" />
               </span>
             </button>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1">
-                <p className="text-lg font-black text-slate-900 line-clamp-1 flex-1">
+                <p className="text-lg font-black text-ink-900 line-clamp-1 flex-1">
                   {profile?.full_name || 'משתמש NuraWell'}
                 </p>
                 <button
                   type="button"
                   onClick={() => openEdit('name')}
-                  className="shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition"
+                  className="shrink-0 p-1.5 rounded-lg text-ink-soft hover:text-primary-600 hover:bg-primary-50 transition"
                   aria-label="ערוך שם"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <p className="text-sm text-slate-500 line-clamp-1">{email}</p>
+              <p className="text-sm text-ink-soft line-clamp-1">{email}</p>
               <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                <span className="text-[11px] font-semibold text-slate-500">דרגת משתמש:</span>
+                <span className="text-xs font-semibold text-ink-soft">דרגת משתמש:</span>
                 {isDemoAccess ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-accent-100 text-accent-900 border border-accent-200">
                     <Shield className="w-3 h-3" /> משתמש דמו
                   </span>
                 ) : profile?.role === 'admin' ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 border border-violet-200">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-iris-100 text-iris-800 border border-iris-200">
                     <Shield className="w-3 h-3" /> מנהל
                   </span>
                 ) : profile?.role === 'test' ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-secondary-100 text-secondary-800 border border-secondary-200">
                     <Shield className="w-3 h-3" /> בדיקות
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-primary-100 text-primary-800 border border-primary-200">
                     <Shield className="w-3 h-3" /> משתמש
                   </span>
                 )}
-                <span className="text-xs text-slate-500 flex items-center gap-1">
+                <span className="text-xs text-ink-soft flex items-center gap-1">
                   {memberSinceLabel(profile?.gender ?? null, memberSince)}
                   {genderLabel(profile?.gender ?? null) ? ` · ${genderLabel(profile?.gender ?? null)}` : ''}
                   <button
                     type="button"
                     onClick={() => openEdit('gender')}
-                    className="p-0.5 rounded text-slate-400 hover:text-emerald-600"
+                    className="p-0.5 rounded text-ink-soft hover:text-primary-600 relative after:absolute after:-inset-1.5 after:content-['']"
                     aria-label="ערוך מגדר"
                   >
                     <Pencil className="h-3 w-3" />
@@ -366,22 +364,34 @@ export function ProfilePageClient({
               <div
                 className="w-9 h-9 rounded-xl mx-auto mb-1.5 flex items-center justify-center"
                 style={{
-                  background: `linear-gradient(135deg, ${s.color}22, ${s.color}11)`,
-                  border: `1px solid ${s.color}44`,
+                  background: 'var(--color-background-soft)',
+                  border: '1px solid var(--color-hairline)',
                 }}
               >
                 <s.icon className="w-4 h-4" style={{ color: s.color }} strokeWidth={2.4} />
               </div>
-              <p className="text-xl font-black text-slate-900 tabular-nums">{s.value}</p>
-              <p className="text-[11px] text-slate-500 mt-0.5 leading-tight">{s.label}</p>
+              <p className="text-xl font-black text-ink-900 tabular-nums">{s.value}</p>
+              <p className="text-xs text-ink-soft mt-0.5 leading-tight">{s.label}</p>
             </div>
           ))}
         </motion.div>
 
+        <SectionTabs
+          label="אזורי הפרופיל"
+          tabs={[
+            {
+              id: 'details',
+              label: 'הנתונים שלי',
+              panel: (
+                <>
+        <section>
+        <h2 className="sr-only">הנתונים שלי</h2>
         <ProfileRhythmCard
           initial={rhythm}
           onSaved={() => startTransition(() => router.refresh())}
         />
+
+        {summaryRows.length > 0 ? <CardSeam /> : null}
 
         {summaryRows.length > 0 && (
           <motion.div
@@ -389,25 +399,25 @@ export function ProfilePageClient({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.18 }}
-            className="crystal-surface rounded-3xl overflow-hidden"
+            className="crystal-surface rounded-[22px] overflow-hidden"
           >
-            <div className="px-5 pt-4 pb-2 flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 flex items-center gap-2">
-                <User className="w-4 h-4 text-emerald-600" />
+            <div className="px-4 pt-4 pb-2 flex items-center justify-between">
+              <h3 className="font-display text-base font-black text-ink flex items-center gap-2">
+                <User className="w-4 h-4 text-primary-600" />
                 מה שאלמוג יודע עלייך
               </h3>
               <button
                 type="button"
                 onClick={() => setIsChatOpen(true)}
-                className="text-xs font-bold text-emerald-700 flex items-center gap-1 hover:underline"
+                className="text-xs font-bold text-primary-800 flex items-center gap-1 hover:underline relative after:absolute after:-inset-1.5 after:content-['']"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
                 עדכן
               </button>
             </div>
-            <div className="crystal-divider mx-5" />
-            <div className="px-5 py-3 space-y-1">
-              {summaryRows.map((row) => (
+            <div className="crystal-divider mx-4" />
+            <div className="px-4 py-3 space-y-1">
+              {summaryRows.slice(0, 4).map((row) => (
                 <EditableInfoRow
                   key={row.label}
                   label={row.label}
@@ -421,120 +431,151 @@ export function ProfilePageClient({
                   }
                 />
               ))}
+              <details className="group">
+                <summary className="member-well mt-2 flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold text-primary-900 [&::-webkit-details-marker]:hidden">
+                  <span className="group-open:hidden">כל הפרטים</span>
+                  <span className="hidden group-open:inline">להציג פחות</span>
+                  <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="space-y-1 pt-2">
+{summaryRows.slice(4).map((row) => (
+                    <EditableInfoRow
+                      key={row.label}
+                      label={row.label}
+                      value={row.value}
+                      onEdit={
+                        row.label === 'שם'
+                          ? () => openEdit('name')
+                          : row.label === 'מין'
+                            ? () => openEdit('gender')
+                            : () => setIsChatOpen(true)
+                      }
+                    />
+                  ))}
+                  {profile?.height_cm ? (
+                    <EditableInfoRow label="גובה" value={`${profile.height_cm} ס"מ`} onEdit={() => setIsChatOpen(true)} />
+                  ) : null}
+                  {profile?.activity_level ? (
+                    <EditableInfoRow
+                      label="רמת פעילות"
+                      value={activityLabels[profile.activity_level] ?? profile.activity_level}
+                      onEdit={() => setIsChatOpen(true)}
+                    />
+                  ) : null}
+                </div>
+              </details>
             </div>
           </motion.div>
         )}
-
-        {(profile?.height_cm || profile?.activity_level) && (
-          <motion.div
-            dir="rtl"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="crystal-surface rounded-3xl overflow-hidden"
-          >
-            <div className="px-5 pt-4 pb-2">
-              <h3 className="font-bold text-slate-900">מדדים נוספים</h3>
-            </div>
-            <div className="crystal-divider mx-5" />
-            <div className="px-5 py-3 space-y-1">
-              {profile?.height_cm ? (
-                <EditableInfoRow
-                  label="גובה"
-                  value={`${profile.height_cm} ס"מ`}
-                  onEdit={() => setIsChatOpen(true)}
-                />
-              ) : null}
-              {profile?.activity_level ? (
-                <EditableInfoRow
-                  label="רמת פעילות"
-                  value={activityLabels[profile.activity_level] ?? profile.activity_level}
-                  onEdit={() => setIsChatOpen(true)}
-                />
-              ) : null}
-            </div>
-          </motion.div>
-        )}
-
+        </section>
+                </>
+              ),
+            },
+            {
+              id: 'shortcuts',
+              label: 'קיצורי דרך',
+              panel: (
+                <>
+        <section>
+        <h2 className="sr-only">קיצורי דרך</h2>
         <motion.div
           dir="rtl"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.24 }}
-          className="crystal-surface rounded-3xl overflow-hidden"
+          className="crystal-surface rounded-[22px] overflow-hidden"
         >
-          <div className="px-5 pt-4 pb-2">
-            <h3 className="font-bold text-slate-900">ניווט מהיר</h3>
-          </div>
-          <div className="crystal-divider mx-5" />
           {navItems.map((item, idx, arr) => (
             <Link
               key={`${item.href}-${item.label}`}
               href={item.href}
               prefetch
-              className="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-emerald-50/60"
-              style={idx < arr.length - 1 ? { borderBottom: '1px solid rgba(6,78,59,0.06)' } : {}}
+              className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-primary-50/60"
+              style={idx < arr.length - 1 ? { borderBottom: '1px solid rgba(11,74,92,0.12)' } : {}}
             >
               <div className="crystal-pill w-9 h-9 rounded-xl flex items-center justify-center text-lg flex-shrink-0">
                 {item.emoji}
               </div>
-              <span className="flex-1 text-sm font-semibold text-slate-700 text-start">{item.label}</span>
-              <ChevronLeft className="w-4 h-4 text-slate-400" />
+              <span className="flex-1 text-sm font-semibold text-ink-700 text-start">{item.label}</span>
+              <ChevronLeft className="w-4 h-4 text-ink-soft" />
             </Link>
           ))}
+          <AccountLink />
           <Link
             href="/settings/almog"
-            className="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-emerald-50/60 border-t border-emerald-50"
+            className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-primary-50/60 border-t border-primary-950/10"
           >
             <div className="crystal-pill w-9 h-9 rounded-xl flex items-center justify-center text-lg">
               🔔
             </div>
-            <span className="flex-1 text-sm font-semibold text-slate-700 text-start">התראות מאלמוג</span>
-            <Bell className="w-4 h-4 text-slate-400" />
+            <span className="flex-1 text-sm font-semibold text-ink-700 text-start">התראות מאלמוג</span>
+            <Bell className="w-4 h-4 text-ink-soft" />
           </Link>
         </motion.div>
-
+        </section>
+                </>
+              ),
+            },
+            {
+              id: 'account',
+              label: 'החשבון שלי',
+              panel: (
+                <>
+        <section>
+        <h2 className="sr-only">החשבון שלי</h2>
+        <div>
+        {planCard}
+        <CardSeam />
+        <ParentAccountNotice />
+        <CardSeam />
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.28 }}>
           <button
             onClick={handleSignOut}
             disabled={isSigningOut}
-            className="w-full flex items-center justify-center gap-2 rounded-2xl p-4 font-bold text-red-700 transition-all active:scale-98"
+            className="w-full flex items-center justify-center gap-2 rounded-[22px] p-4 font-bold text-coral-800 transition-all active:scale-98"
             style={{
-              background: 'linear-gradient(135deg, rgba(254,226,226,0.95), rgba(254,202,202,0.88))',
+              background: 'var(--member-glass)',
               border: '1px solid rgba(248,113,113,0.35)',
             }}
           >
             {isSigningOut ? (
-              <div className="w-5 h-5 border-2 border-red-700/30 border-t-red-700 rounded-full animate-spin" />
+              <div className="w-5 h-5 border-2 border-coral-700/30 border-t-coral-700 rounded-full animate-spin" />
             ) : (
               <LogOut className="w-4 h-4" />
             )}
             התנתקות
           </button>
           {signOutError ? (
-            <p className="mt-2 text-center text-sm font-semibold text-red-600">{signOutError}</p>
+            <p className="mt-2 text-center text-sm font-semibold text-coral-600">{signOutError}</p>
           ) : null}
         </motion.div>
+        </div>
+        </section>
+                </>
+              ),
+            },
+          ]}
+        />
 
         <LegalLinksRow tone="light" className="pt-2 pb-1" />
-      </div>
+      </MemberPage>
 
       <AnimatedDialog
         open={editField !== null}
         onClose={() => setEditField(null)}
         zIndex={280}
         aria-label="עריכת פרופיל"
-        backdropClassName="absolute inset-0 bg-slate-900/45"
+        backdropClassName="absolute inset-0 bg-ink-900/45"
         panelClassName="crystal-surface max-w-md overflow-hidden rounded-2xl shadow-2xl"
       >
         <div className="crystal-header flex items-center justify-between px-4 py-3">
-          <h3 className="text-lg font-black text-white">
+          <h3 className="text-lg font-black text-on-dark">
             {editField === 'gender' ? 'עריכת מגדר' : 'עריכת שם'}
           </h3>
           <button
             type="button"
             onClick={() => setEditField(null)}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-white/90 hover:bg-background-card/15"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-on-dark/90 hover:bg-background-card/15"
             aria-label="סגור"
           >
             <X className="h-4 w-4" />
@@ -545,14 +586,14 @@ export function ProfilePageClient({
           <div className="space-y-3">
             {(editField === 'name' || editField === 'gender') && editField === 'name' ? (
               <div>
-                <label htmlFor="profile-edit-name" className="mb-1 block text-sm font-semibold text-slate-700 text-start">
+                <label htmlFor="profile-edit-name" className="mb-1 block text-sm font-semibold text-ink-700 text-start">
                   שם מלא
                 </label>
                 <input
                   id="profile-edit-name"
                   value={nameInput}
                   onChange={(e) => setNameInput(e.target.value)}
-                  className="crystal-pill w-full rounded-xl px-3 py-2 text-sm text-slate-900 outline-hidden focus:ring-2 focus:ring-emerald-400/40"
+                  className="crystal-pill w-full rounded-xl px-3 py-2 text-sm text-ink-900 outline-hidden focus:ring-2 focus:ring-primary-400/40"
                   placeholder="איך קוראים לך?"
                   dir="rtl"
                 />
@@ -561,14 +602,14 @@ export function ProfilePageClient({
 
             {editField === 'gender' ? (
               <div>
-                <label htmlFor="profile-edit-gender" className="mb-1 block text-sm font-semibold text-slate-700 text-start">
+                <label htmlFor="profile-edit-gender" className="mb-1 block text-sm font-semibold text-ink-700 text-start">
                   מגדר
                 </label>
                 <select
                   id="profile-edit-gender"
                   value={genderInput}
                   onChange={(e) => setGenderInput((e.target.value as 'male' | 'female' | '') ?? '')}
-                  className="crystal-pill w-full rounded-xl px-3 py-2 text-sm text-slate-900 outline-hidden focus:ring-2 focus:ring-emerald-400/40"
+                  className="crystal-pill w-full rounded-xl px-3 py-2 text-sm text-ink-900 outline-hidden focus:ring-2 focus:ring-primary-400/40"
                 >
                   <option value="">ללא בחירה</option>
                   <option value="male">גבר</option>
@@ -578,16 +619,16 @@ export function ProfilePageClient({
             ) : null}
           </div>
 
-          {saveError ? <p className="mt-3 text-sm font-semibold text-red-600">{saveError}</p> : null}
+          {saveError ? <p className="mt-3 text-sm font-semibold text-coral-600">{saveError}</p> : null}
 
           <button
             type="button"
             onClick={saveProfile}
             disabled={savingProfile || isPending}
-            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-500 disabled:opacity-60"
+            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary-600 px-4 py-3 text-sm font-bold text-on-dark transition hover:bg-primary-500 disabled:opacity-60"
           >
             {savingProfile ? (
-              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-on-dark/40 border-t-on-dark" />
             ) : (
               <Save className="h-4 w-4" />
             )}
@@ -595,7 +636,7 @@ export function ProfilePageClient({
           </button>
         </div>
       </AnimatedDialog>
-    </div>
+    </>
   );
 }
 
@@ -611,17 +652,17 @@ function EditableInfoRow({
   return (
     <div className="flex items-center justify-between py-2 group">
       <div className="flex items-center gap-1.5 min-w-0">
-        <span className="text-sm text-slate-500 shrink-0">{label}</span>
+        <span className="text-sm text-ink-soft shrink-0">{label}</span>
         <button
           type="button"
           onClick={onEdit}
-          className="p-1 rounded-md text-slate-300 opacity-60 group-hover:opacity-100 group-hover:text-emerald-600 transition"
+          className="p-1 rounded-md text-ink-soft opacity-60 group-hover:opacity-100 group-hover:text-primary-600 transition relative after:absolute after:-inset-1.5 after:content-['']"
           aria-label={`ערוך ${label}`}
         >
           <Pencil className="h-3 w-3" />
         </button>
       </div>
-      <span className="text-sm font-semibold text-slate-800 text-left line-clamp-1">{value}</span>
+      <span className="text-sm font-semibold text-ink-800 text-left line-clamp-1">{value}</span>
     </div>
   );
 }

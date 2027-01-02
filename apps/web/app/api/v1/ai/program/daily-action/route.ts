@@ -6,6 +6,7 @@
  *          הוא מה שה-heartbeat הבא מזהה כ-"Successful Intervention Cluster".
  */
 
+import { aiRouteGuard } from '@/lib/ai/ai-route-guard';
 import { NextResponse } from 'next/server';
 
 import { requireApiSession } from '../../../../../../lib/api/route-guards';
@@ -40,6 +41,8 @@ export async function POST(request: Request) {
   try {
     const auth = await requireApiSession(request);
     if (!auth.ok) return auth.response;
+    const guarded = await aiRouteGuard(auth.user, 'program_daily_action', { windows: [{ limit: 30, windowSeconds: 60 }, { limit: 300, windowSeconds: 86_400 }] });
+    if (guarded) return guarded;
 
     let body: { status?: unknown };
     try {

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { getIsraelNowMinutes } from './almog-time-context';
-import type { HabitCheckpointSlot } from '../workflows/almog-habit-checkpoint-payload';
+import type { HabitCheckpointSlot } from '@/lib/module-api/reminders/lib-workflows-almog-habit-checkpoint-payload';
 
 const SLOT_HE: Record<HabitCheckpointSlot, string> = {
   morning: 'בוקר',
@@ -94,7 +94,8 @@ export async function fetchTodayAlmogTouches(
     .eq('type', 'ai_message')
     .gte('created_at', dayStartIso)
     .order('created_at', { ascending: true })
-    .limit(MAX_TOUCHES_TODAY);
+    // non-Almog ai_message rows (Dolev, platform) are filtered below — read enough that they can't hide Almog's
+    .limit(MAX_TOUCHES_TODAY * 4);
 
   if (!Array.isArray(notifRows) || notifRows.length === 0) return [];
 

@@ -1,11 +1,12 @@
 'use client';
+import { AuthBackdrop } from './AuthBackdrop';
+import { PasswordInput } from '@/components/ui';
 
 import { PageBackButton } from '@/components/shared/PageBackButton';
-import { useMemo, useState, useTransition } from 'react';
+import { useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ChevronLeft, Loader2, Mail, Lock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Loader2, Mail, Lock } from 'lucide-react';
 import { completeOnboarding } from '@/lib/actions/complete-onboarding';
 import { useToast, ToastContainer } from '@/components/shared/Toast';
 import { MentorBubble } from './MentorBubble';
@@ -18,11 +19,11 @@ import { OnboardingSummaryStep } from './OnboardingSummaryStep';
 import {
   HealthDataConsentBlock,
   LegalConsentCheckbox,
-} from '@/components/legal/PrivacyConsentFields';
-import type { ConsentCollected } from '@/components/legal/ConsentEvidenceSheet';
-import { validateBirthDate } from '@/lib/privacy/age-validation';
+} from '@/lib/module-api/legal/components-legal-PrivacyConsentFields';
+import type { ConsentCollected } from '@/lib/module-api/legal/components-legal-ConsentEvidenceSheet';
+import { validateBirthDate } from '@/lib/module-api/privacy-retention/lib-privacy-age-validation';
 import { SCREENING_GUIDANCE } from '@/lib/onboarding/safety-screening';
-import { RetentionChoicePicker } from '@/components/privacy/RetentionChoicePicker';
+import { RetentionChoicePicker } from '@/lib/module-api/privacy-retention/components-privacy-RetentionChoicePicker';
 import type { RetentionChoice } from '@saas/billing';
 
 const TOTAL_STEPS = 6;
@@ -42,6 +43,7 @@ export function OnboardingFormClient() {
   const toast = useToast();
   const [step, setStep] = useState(1);
   const [pending, startTransition] = useTransition();
+  const submitLock = useRef(false);
 
   const [fullName, setFullName] = useState('');
   const [gender, setGender] = useState<OnboardingGender | ''>('');
@@ -64,11 +66,6 @@ export function OnboardingFormClient() {
   const [screen, setScreen] = useState({ ed_history: false, pregnancy: false, fluid_restriction: false, medical_followup: false });
   const [legalConsent, setLegalConsent] = useState(false);
   const [retentionChoice, setRetentionChoice] = useState<RetentionChoice | null>(null);
-
-  const ageInfo = useMemo(() => {
-    if (!birthDate.trim()) return null;
-    return validateBirthDate(birthDate);
-  }, [birthDate]);
 
   const name = address('', fullName);
   const gc = useMemo(() => genderCopy(gender), [gender]);
@@ -212,20 +209,26 @@ export function OnboardingFormClient() {
   );
 
   const submit = () => {
+    if (submitLock.current || pending) return;
+    submitLock.current = true;
     if (!retentionChoice) {
+      submitLock.current = false;
       toast.warning('שמירת מידע', 'יש לבחור מה יקרה למידע כשהמנוי יסתיים');
       return;
     }
     if (!legalConsent) {
+      submitLock.current = false;
       toast.warning('אישור משפטי', 'יש לאשר את תנאי השימוש ומדיניות הפרטיות');
       return;
     }
-    if (!email.trim() || !password || password.length < 10) {
-      toast.warning('חשבון', `${gc.fill} אימייל וסיסמה (לפחות 10 תווים, אותיות וספרה)`);
+    if (!email.trim() || !password || password.length < 12) {
+      submitLock.current = false;
+      toast.warning('חשבון', `${gc.fill} אימייל וסיסמה (לפחות 12 תווים, אותיות וספרה)`);
       return;
     }
     const metricsErr = validateBodyMetrics({ currentWeight, targetWeight, height });
     if (metricsErr) {
+      submitLock.current = false;
       bodyMetricsErrorToast(metricsErr);
       setStep(2);
       return;
@@ -270,18 +273,22 @@ export function OnboardingFormClient() {
     }
 
     startTransition(async () => {
-      const result = await completeOnboarding(null, fd);
-      if (result.ok) {
-        const sub = result.needsEmailVerification
-          ? 'שלחנו קישור לאימות — אחרי האישור דולב ישלח סיכום במייל.'
-          : 'מעבירים אותך לאפליקציה...';
-        toast.success(`${gc.welcome}, ${firstName(fullName)}!`, sub);
-        setTimeout(() => {
-          router.push(result.redirectTo);
-          router.refresh();
-        }, 900);
-      } else {
-        toast.error('לא הצלחנו', result.error);
+      try {
+        const result = await completeOnboarding(null, fd);
+        if (result.ok) {
+          const sub = result.needsEmailVerification
+            ? 'שלחנו קישור לאימות — אחרי האישור דולב ישלח סיכום במייל.'
+            : 'מעבירים אותך לאפליקציה...';
+          toast.success(`${gc.welcome}, ${firstName(fullName)}!`, sub);
+          setTimeout(() => {
+            router.push(result.redirectTo);
+            router.refresh();
+          }, 900);
+        } else {
+          toast.error('לא הצלחנו', result.error);
+        }
+      } finally {
+        submitLock.current = false;
       }
     });
   };
@@ -289,11 +296,12 @@ export function OnboardingFormClient() {
   return (
     <>
       <ToastContainer toasts={toast.toasts} onDismiss={toast.dismiss} />
-      <main id="main-content" className="onboarding-shell-dark px-4 py-6 pb-28">
+      <main id="main-content" className="onboarding-shell-dark relative px-4 pb-28 pt-[max(1.5rem,env(safe-area-inset-top))]">
+        <AuthBackdrop />
         <div className="onboarding-page-inner max-w-lg mx-auto w-full">
           <div className="flex items-center justify-between mb-4">
             <PageBackButton href="/register" />
-            <span className="text-xs font-bold text-emerald-300/90">
+            <span className="text-xs font-bold text-primary-300/90">
               שלב {step} מתוך {TOTAL_STEPS}
             </span>
           </div>
@@ -306,7 +314,7 @@ export function OnboardingFormClient() {
             aria-valuemax={100}
           >
             <motion.div
-              className="h-full bg-linear-to-l from-emerald-400 to-teal-300 rounded-full"
+              className="h-full bg-linear-to-l from-primary-400 to-secondary-300 rounded-full"
               animate={{ width: `${progress}%` }}
               transition={{ duration: 0.35 }}
             />
@@ -327,7 +335,7 @@ export function OnboardingFormClient() {
                     <p>שמח שבאת! לפני הכל — איך קוראים לך? אני דולב, ומכאן אדבר איתך בשם הפרטי 😊</p>
                   </MentorBubble>
                   <label htmlFor="onboarding-full-name" className="block mt-6">
-                    <span className="text-sm font-bold text-emerald-50 mb-2 block">השם שלך</span>
+                    <span className="text-sm font-bold text-primary-50 mb-2 block">השם שלך</span>
                     <input
                       id="onboarding-full-name"
                       name="full_name"
@@ -348,11 +356,11 @@ export function OnboardingFormClient() {
                 <>
                   <MentorBubble mentorId="dolev">
                     <p>
-                      נעים להכיר, <strong className="text-emerald-300 font-bold">{name}</strong>! עכשיו נכיר אותך קצת יותר — בלי לחץ.
+                      נעים להכיר, <strong className="text-primary-300 font-bold">{name}</strong>! עכשיו נכיר אותך קצת יותר — בלי לחץ.
                     </p>
                   </MentorBubble>
 
-                  <p className="text-sm font-bold text-emerald-100/85 mt-5 mb-2">מין (לפנייה נכונה)</p>
+                  <p className="text-sm font-bold text-primary-100/85 mt-5 mb-2">מין (לפנייה נכונה)</p>
                   <div className="grid grid-cols-2 gap-2 mb-4">
                     <GlassChoiceButton
                       selected={gender === 'female'}
@@ -368,7 +376,7 @@ export function OnboardingFormClient() {
                     />
                   </div>
 
-                  <p className="text-sm font-bold text-emerald-100/85 mb-2">
+                  <p className="text-sm font-bold text-primary-100/85 mb-2">
                     {gender ? `${gc.you}, מה המטרה העיקרית?` : 'מה המטרה העיקרית?'}
                   </p>
                   <div className="space-y-2 mb-4">
@@ -393,7 +401,7 @@ export function OnboardingFormClient() {
                   </div>
 
                   <label className="block mt-4">
-                    <span className="text-xs font-bold text-emerald-100/85">תאריך לידה</span>
+                    <span className="text-xs font-bold text-primary-100/85">תאריך לידה</span>
                     <input
                       type="date"
                       value={birthDate}
@@ -407,9 +415,9 @@ export function OnboardingFormClient() {
 
                   <HealthDataConsentBlock checked={healthConsent} onChange={setHealthConsent} gender={gender} onEvidence={setConsentEvidence} />
 
-                  <fieldset className={`mt-4 rounded-2xl border border-emerald-200/20 bg-white/5 p-3 ${healthConsent ? '' : 'opacity-50 pointer-events-none'}`}>
-                    <legend className="px-1 text-sm font-bold text-emerald-100/90">כדי להתאים את התוכנית בבטחה (לא חובה)</legend>
-                    <p className="mb-2 text-xs text-emerald-100/70">מה מהבאים נכון לגבי המצב שלך היום? התשובות נשמרות בהסכמה למידע בריאותי.</p>
+                  <fieldset className={`mt-4 rounded-2xl border border-primary-200/20 bg-on-dark/5 p-3 ${healthConsent ? '' : 'opacity-50 pointer-events-none'}`}>
+                    <legend className="px-1 text-sm font-bold text-primary-100/90">כדי להתאים את התוכנית בבטחה (לא חובה)</legend>
+                    <p className="mb-2 text-xs text-primary-100/70">מה מהבאים נכון לגבי המצב שלך היום? התשובות נשמרות בהסכמה למידע בריאותי.</p>
                     {(
                       [
                         ['ed_history', 'הפרעת אכילה עכשיו או בעבר'],
@@ -419,7 +427,7 @@ export function OnboardingFormClient() {
                       ] as const
                     ).map(([key, label]) => (
                       <div key={key} className="mb-2">
-                        <label className="flex items-start gap-2 text-sm text-emerald-50">
+                        <label className="flex items-start gap-2 text-sm text-primary-50">
                           <input
                             type="checkbox"
                             className="mt-1"
@@ -429,7 +437,7 @@ export function OnboardingFormClient() {
                           <span>{label}</span>
                         </label>
                         {screen[key] ? (
-                          <p role="note" className="mt-1 ms-6 rounded-xl bg-emerald-950/40 p-2 text-xs leading-relaxed text-emerald-100">
+                          <p role="note" className="mt-1 ms-6 rounded-xl bg-primary-950/40 p-2 text-xs leading-relaxed text-primary-100">
                             {SCREENING_GUIDANCE[key]}
                           </p>
                         ) : null}
@@ -440,10 +448,10 @@ export function OnboardingFormClient() {
                   <div className={healthConsent ? '' : 'opacity-50 pointer-events-none'}>
                   {noWeight ? null : (
                   <>
-                  <p className="mt-4 text-xs text-emerald-100/70">משקל — לא חובה. אפשר לדלג; NuraWell מתמקדת בהרגלים.</p>
+                  <p className="mt-4 text-xs text-primary-100/70">משקל — לא חובה. אפשר לדלג; NuraWell מתמקדת בהרגלים.</p>
                   <div className="grid grid-cols-[1fr_auto_1fr] gap-2 items-end mt-2">
                     <label>
-                      <span className="text-xs font-bold text-emerald-100/85">משקל נוכחי (ק״ג) — לא חובה</span>
+                      <span className="text-xs font-bold text-primary-100/85">משקל נוכחי (ק״ג) — לא חובה</span>
                       <input
                         type="number"
                         inputMode="decimal"
@@ -456,14 +464,14 @@ export function OnboardingFormClient() {
                       />
                     </label>
                     <span
-                      className="flex h-[46px] items-center justify-center text-emerald-300/90 pb-0.5"
+                      className="flex h-[46px] items-center justify-center text-primary-300/90 pb-0.5"
                       aria-hidden
                       title="ממשקל נוכחי ליעד"
                     >
                       <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
                     </span>
                     <label>
-                      <span className="text-xs font-bold text-emerald-100/85">משקל יעד (ק״ג) — לא חובה</span>
+                      <span className="text-xs font-bold text-primary-100/85">משקל יעד (ק״ג) — לא חובה</span>
                       <input
                         type="number"
                         inputMode="decimal"
@@ -477,7 +485,7 @@ export function OnboardingFormClient() {
                     </label>
                   </div>
                   <label className="block mt-3">
-                    <span className="text-xs font-bold text-emerald-100/85">גובה (ס״מ) — מומלץ</span>
+                    <span className="text-xs font-bold text-primary-100/85">גובה (ס״מ) — מומלץ</span>
                     <input
                       type="number"
                       inputMode="numeric"
@@ -506,7 +514,7 @@ export function OnboardingFormClient() {
                     </p>
                   </MentorBubble>
 
-                  <p className="text-sm font-bold text-emerald-100/85 mt-5 mb-2">
+                  <p className="text-sm font-bold text-primary-100/85 mt-5 mb-2">
                     {gender ? `מתי הכי קשה ל${gc.you} לשמור על תזונה?` : 'מתי הכי קשה לשמור על תזונה?'}
                   </p>
                   <div className="space-y-2 mb-5">
@@ -529,7 +537,7 @@ export function OnboardingFormClient() {
                     ))}
                   </div>
 
-                  <p className="text-sm font-bold text-emerald-100/85 mb-2">מה המכשול העיקרי בעבר?</p>
+                  <p className="text-sm font-bold text-primary-100/85 mb-2">מה המכשול העיקרי בעבר?</p>
                   <div className="space-y-2">
                     {(
                       [
@@ -572,10 +580,10 @@ export function OnboardingFormClient() {
                     </p>
                   </MentorBubble>
 
-                  <p className="text-sm font-bold text-emerald-100/90 mt-4 mb-1">
+                  <p className="text-sm font-bold text-primary-100/90 mt-4 mb-1">
                     כמה ארוחות עיקריות וגדולות ביום?
                   </p>
-                  <p className="text-xs text-emerald-200/75 mb-2 leading-relaxed">
+                  <p className="text-xs text-primary-200/75 mb-2 leading-relaxed">
                     ארוחות מלאות — לא נשנושים קטנים. המשימות במסע יסתנכרנו לפי הזמנים האלה.
                   </p>
                   <div className="grid grid-cols-2 gap-2 mb-4">
@@ -609,10 +617,10 @@ export function OnboardingFormClient() {
                         const slot = t ? classifyMealSlot(t) : null;
                         return (
                           <label key={i}>
-                            <span className="text-xs font-bold text-emerald-100/85">
+                            <span className="text-xs font-bold text-primary-100/85">
                               שעת ארוחה עיקרית {i + 1}
                               {slot ? (
-                                <span className="text-emerald-300/80 font-normal mr-1">
+                                <span className="text-primary-300/80 font-normal mr-1">
                                   · זוהה: {mealSlotLabel(slot)}
                                 </span>
                               ) : null}
@@ -633,10 +641,10 @@ export function OnboardingFormClient() {
                     </motion.div>
                   ) : null}
 
-                  <p className="text-sm font-bold text-emerald-100/90 mt-2 mb-2">שעות יום (תמיד)</p>
+                  <p className="text-sm font-bold text-primary-100/90 mt-2 mb-2">שעות יום (תמיד)</p>
                   <div className="grid grid-cols-2 gap-4">
                     <label>
-                      <span className="text-xs font-bold text-emerald-100/85">שעת השכמה</span>
+                      <span className="text-xs font-bold text-primary-100/85">שעת השכמה</span>
                       <input
                         type="time"
                         value={wakeUp}
@@ -645,7 +653,7 @@ export function OnboardingFormClient() {
                       />
                     </label>
                     <label>
-                      <span className="text-xs font-bold text-emerald-100/85">שעת שינה</span>
+                      <span className="text-xs font-bold text-primary-100/85">שעת שינה</span>
                       <input
                         type="time"
                         value={sleep}
@@ -676,8 +684,8 @@ export function OnboardingFormClient() {
                   </MentorBubble>
                   <div className="space-y-4 mt-6">
                     <label>
-                      <span className="text-sm font-bold text-emerald-50 flex items-center gap-2 mb-2">
-                        <Mail className="w-4 h-4 text-emerald-400" />
+                      <span className="text-sm font-bold text-primary-50 flex items-center gap-2 mb-2">
+                        <Mail className="w-4 h-4 text-primary-400" />
                         אימייל
                       </span>
                       <input
@@ -691,18 +699,17 @@ export function OnboardingFormClient() {
                       />
                     </label>
                     <label>
-                      <span className="text-sm font-bold text-emerald-50 flex items-center gap-2 mb-2">
-                        <Lock className="w-4 h-4 text-emerald-400" />
-                        סיסמה (לפחות 10 תווים, אותיות וספרה)
+                      <span className="text-sm font-bold text-primary-50 flex items-center gap-2 mb-2">
+                        <Lock className="w-4 h-4 text-primary-400" />
+                        סיסמה (לפחות 12 תווים, אותיות וספרה)
                       </span>
-                      <input
-                        type="password"
+                      <PasswordInput
                         autoComplete="new-password"
-                        minLength={10}
+                        minLength={12}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className="onboarding-input-dark w-full"
-                        dir="ltr"
+                        toggleClassName="text-primary-100/80 hover:text-on-dark"
                         required
                       />
                     </label>
@@ -722,14 +729,14 @@ export function OnboardingFormClient() {
           </AnimatePresence>
         </div>
 
-        <div className="fixed bottom-0 inset-x-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-linear-to-t from-slate-950 via-slate-950/95 to-transparent z-20">
+        <div className="fixed bottom-0 inset-x-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-linear-to-t from-ink-950 via-ink-950/95 to-transparent z-20">
           <div className="max-w-lg mx-auto flex gap-2">
             {step > 1 ? (
               <button
                 type="button"
                 onClick={() => setStep((s) => s - 1)}
                 disabled={pending}
-                className="min-h-[52px] px-5 rounded-2xl border border-white/20 text-white font-bold bg-background-card/10"
+                className="min-h-[52px] px-5 rounded-2xl border border-on-dark/20 text-on-dark font-bold bg-background-card/10"
               >
                 אחורה
               </button>
@@ -738,7 +745,7 @@ export function OnboardingFormClient() {
               <button
                 type="button"
                 onClick={goNext}
-                className="flex-1 min-h-[52px] rounded-2xl font-black text-white bg-linear-to-l from-emerald-600 to-teal-500 flex items-center justify-center gap-2"
+                className="flex-1 min-h-[52px] rounded-2xl font-black text-on-dark bg-(image:--brand-fill) flex items-center justify-center gap-2"
               >
                 המשך
                 <ArrowRight className="w-5 h-5 rotate-180" />
@@ -748,7 +755,7 @@ export function OnboardingFormClient() {
                 type="button"
                 onClick={submit}
                 disabled={pending}
-                className="flex-1 min-h-[52px] rounded-2xl font-black text-white bg-linear-to-l from-emerald-600 to-teal-500 flex items-center justify-center gap-2 disabled:opacity-60"
+                className="flex-1 min-h-[52px] rounded-2xl font-black text-on-dark bg-(image:--brand-fill) flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 {pending ? <Loader2 className="w-5 h-5 animate-spin" /> : 'סיום ושליחת אימות 🎉'}
               </button>

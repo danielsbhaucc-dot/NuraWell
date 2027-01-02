@@ -12,7 +12,7 @@ export default async function OpsJourneyPage() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const sb = supabase as any;
 
-  const [{ data: stations }, { data: steps }] = await Promise.all([
+  const [{ data: stations, error: stationsErr }, { data: steps, error: stepsErr }] = await Promise.all([
     sb.from('journey_stations').select('*').order('sort_order', { ascending: true }).order('title', { ascending: true }),
     sb
       .from('journey_steps')
@@ -36,6 +36,7 @@ export default async function OpsJourneyPage() {
         coverImageUrl: row.cover_image_key ? getPublicCdnImageUrl(row.cover_image_key) : null,
       }))}
       initialSteps={stepRows}
+      loadFailed={Boolean(stationsErr || stepsErr)}
     />
   );
 }

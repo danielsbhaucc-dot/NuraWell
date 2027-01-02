@@ -6,10 +6,10 @@
  * Bounded: max 300 rows scanned, max 40 LLM calls, plus the daily USD cap inside qcNotifyText.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { fetchNotifyUserProfile } from '@/lib/ai/notify-user-profile';
+import { fetchNotifyUserProfile } from '@/lib/module-api/agent/lib-ai-notify-user-profile';
 import { genderFromInstruction, lintNotifyHebrew } from '../notify-hebrew-lint';
 import { qcNotifyText } from '../notify-qc';
-import { applyAutoFixRules, learnStyleRules, loadActiveStyleRules, logNotifyQualityEvents, type LearnResult } from '../quality-learning';
+import { applyAutoFixRulesSafely, learnStyleRules, loadActiveStyleRules, logNotifyQualityEvents, type LearnResult } from '../quality-learning';
 
 export type NotifyQualitySweepResult = { scanned: number; lint_fixed: number; llm_checked: number; llm_fixed: number; learn?: LearnResult | { error: string } };
 
@@ -46,7 +46,7 @@ export async function runNotifyQualitySweep(admin: SupabaseClient, now = new Dat
     }
     // without a known first name we cannot mask it → never send to the editor
     const lint = lintNotifyHebrew(body, { firstName: prof.firstName || null, gender: prof.gender });
-    let next = applyAutoFixRules(lint.text, rules).text;
+    let next = applyAutoFixRulesSafely(lint.text, rules, { firstName: prof.firstName || null, gender: prof.gender }).text;
     if (lint.issues.length && prof.firstName && out.llm_checked < MAX_LLM) {
       out.llm_checked += 1;
       const qc = await qcNotifyText(next, { firstName: prof.firstName, gender: prof.gender, userId: row.user_id, admin });
@@ -57,7 +57,7 @@ export async function runNotifyQualitySweep(admin: SupabaseClient, now = new Dat
       if (qc.status === 'cap' || qc.status === 'disabled') break;
     }
     if (next !== body) {
-      const { error: upErr } = await admin.from('notifications').update({ body: next }).eq('id', row.id).eq('body', row.body!);
+      const { error: upErr } = await admin.from('notifications').update({ body: next }).eq('id', row.id);
       if (!upErr && lint.text !== body) out.lint_fixed += 1;
       if (!upErr && prof.firstName) {
         await logNotifyQualityEvents(

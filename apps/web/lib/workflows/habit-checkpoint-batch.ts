@@ -9,9 +9,9 @@ import type {
 import {
   fetchUserIdsWithChatToday,
   mergeHabitsDoneTodayFromRows,
-} from '../ai/almog-daily-context';
-import { isHabitDoneTodayFromTasks } from '../journey/habit-progress';
-import { parseJourneyTasksFull } from '../journey/journey-report-parse';
+} from '@/lib/module-api/agent/lib-ai-almog-daily-context';
+import { isHabitDoneTodayFromTasks } from '@/lib/module-api/journey/lib-journey-habit-progress';
+import { parseJourneyTasksFull } from '@/lib/module-api/journey/lib-journey-journey-report-parse';
 import {
   filterHabitsForSlot,
   jerusalemCalendarParts,
@@ -26,7 +26,7 @@ import {
   slotLabel as slotLabelHe,
   slotsForSchedule,
   type UserMealProfile,
-} from '../journey/task-schedule';
+} from '@/lib/module-api/journey/lib-journey-task-schedule';
 import type {
   JourneyTask,
   JourneyTaskSchedule,
@@ -36,7 +36,7 @@ import type {
 import {
   computeTaskLevelProgressSnapshot,
   recommendTaskLevelAdjustment,
-} from '../journey/task-level-progress';
+} from '@/lib/module-api/journey/lib-journey-task-level-progress';
 import {
   computeEngagementStatus,
   computeReengagementMove,
@@ -692,6 +692,15 @@ export function isUserRespondedRecently(
 const TRUE_ACTIVE_WINDOW_DAYS = 14;
 const TRUE_ACTIVE_LONG_WINDOW_DAYS = 45;
 
+/**
+ * Maps whose activity lookup hit a query error. A missing signal there means "unknown", not
+ * "inactive": callers must not mark anyone churned or send dormancy touches from such a map.
+ */
+const INCOMPLETE_ACTIVITY = new WeakSet<Map<string, string | null>>();
+export function isActivityLookupIncomplete(map: Map<string, string | null>): boolean {
+  return INCOMPLETE_ACTIVITY.has(map);
+}
+
 async function mergeTrueActivitySignals(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   admin: any,
@@ -742,6 +751,8 @@ async function mergeTrueActivitySignals(
     }
   };
 
+  if (chatRes?.error || execRes?.error || progressRes?.error) INCOMPLETE_ACTIVITY.add(result);
+
   if (Array.isArray(chatRes?.data)) {
     for (const row of chatRes.data as Array<{ user_id?: string; created_at?: string | null }>) {
       if (typeof row.user_id === 'string') upsertMax(row.user_id, row.created_at);
@@ -781,6 +792,7 @@ export async function fetchTrueLastActiveByUser(
     .select('id, created_at')
     .in('id', cappedIds);
 
+  if (profileRes?.error) INCOMPLETE_ACTIVITY.add(result);
   // רצפה: created_at. *לא* last_active_at — ראה הסבר ב-doc-comment למעלה.
   if (Array.isArray(profileRes?.data)) {
     for (const row of profileRes.data as Array<{ id?: string; created_at?: string | null }>) {

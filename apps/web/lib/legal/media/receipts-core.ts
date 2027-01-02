@@ -71,10 +71,12 @@ export function parseInvoiceRef(vendor: string, subject: string, text: string): 
   return null;
 }
 
-/** VAT line if the receipt states one (מע"מ / VAT / Tax). */
+/** VAT line if the receipt states one (מע"מ / VAT / Tax), including an explicit 0.
+ *  `\b` after Hebrew מע"מ is a no-op in JS (word boundaries are ASCII-only) and
+ *  would miss Google Play's "(כולל מע"מ בסך 0.00 ₪)". Keep `\b` after VAT/Tax. */
 export function parseVat(input: string): number | null {
   const t = normalizeReceiptText(input);
-  const m = /(?:מע"מ|VAT|Tax)\b[^\n\d]{0,30}?(?:₪|\$|€|£|USD|ILS|EUR)?\s?(\d{1,5}(?:[.,]\d{2})?)/i.exec(t);
+  const m = /(?:מע["״']?מ|VAT\b|Tax\b)[^\n\d]{0,40}?(?:₪|\$|€|£|USD|ILS|EUR|ש"ח)?\s?(\d{1,5}(?:[.,]\d{2})?)/i.exec(t);
   if (!m) return null;
   const n = Number(m[1]!.replace(',', '.'));
   return Number.isFinite(n) ? n : null;
@@ -126,8 +128,9 @@ export function receiptTextFromFile(name: string, bytes: Uint8Array): string | n
 
 export function parsePlan(vendor: VendorId, text: string): string | null {
   const t = text.slice(0, 20000);
-  const pats: RegExp[] = [/super\s*grok(?:\s*heavy)?/i, /x\s*premium\+?/i, /premium\+/i, /(?:suno\s*)?(?:pro|premier)\s*plan/i, /\b(?:pro|premier)\b(?= (?:plan|subscription|monthly|annual))/i,
-    /google\s*ai\s*(?:pro|ultra|premium)/i, /google\s*one\s*ai\s*premium/i, /chatgpt\s*(?:plus|pro|team)/i, /\b(?:creator|starter|independent publisher)\b(?= plan)/i];
+  const pats: RegExp[] = [/super\s*grok(?:\s*heavy)?/i, /x\s*premium\+?/i, /premium\+/i, /(?:suno\s*)?(?:pro|premier)\s*plan/i,
+    /google\s*ai\s*(?:pro|ultra|premium|plus)(?:\s*\(\s*\d+\s*TB\s*\))?/i, /google\s*one\s*ai\s*(?:premium|plus)/i, /chatgpt\s*(?:plus|pro|team)/i,
+    /\b(?:pro|premier)\b(?= (?:plan|subscription|monthly|annual))/i, /\b(?:creator|starter|independent publisher)\b(?= plan)/i];
   for (const re of pats) { const m = re.exec(t); if (m) return m[0].replace(/\s+/g, ' ').trim(); }
   return vendor === 'unknown' ? null : null;
 }
@@ -168,6 +171,42 @@ export function forwarderAllowed(envelopeFrom: string, headers: Record<string, s
   const cands = [envelopeFrom, headers['x-forwarded-for'] ?? '', headers['x-forwarded-to'] ?? '', headers['from'] ?? '']
     .flatMap((h) => h.match(/[\w.+-]+@[\w.-]+\.\w+/g) ?? []);
   return normalizeForwarder(envelopeFrom) !== '' && set.has(normalizeForwarder(envelopeFrom)) || cands.slice(1, 3).some((c) => set.has(normalizeForwarder(c)));
+}
+
+/** Mailbox providers where anyone can get a DKIM signature for the domain: DKIM alone never proves the forwarder there. */
+const SHARED_MAILBOX_DOMAINS = new Set(['gmail.com', 'googlemail.com', 'outlook.com', 'hotmail.com', 'live.com', 'yahoo.com', 'icloud.com', 'me.com', 'proton.me', 'protonmail.com']);
+
+export type ForwarderAuth = {
+  dkim: Array<{ domain: string; result: string }>;
+  /** SPF computed locally (only meaningful when the connecting IP was known). */
+  spf: string | null;
+  /** Newest ARC set, after the chain verified: who sealed it and what that hop saw for SPF. */
+  arc: { pass: boolean; sealer: string; spf: string | null; mailfrom: string | null } | null;
+};
+
+/** Sealers whose ARC-Authentication-Results we trust (the inbound MX, i.e. Cloudflare Email Routing). */
+export function trustedArcSealers(): string[] {
+  const env = (process.env.RECEIPTS_TRUSTED_ARC_SEALERS ?? '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+  return env.length ? env : ['cloudflare.net', 'cloudflare-email.net', 'cloudflare-email.com'];
+}
+
+/**
+ * The SMTP envelope sender is attacker-controlled, so an allowlisted forwarder only counts when it is authenticated:
+ * the envelope mailbox must be on the allowlist AND (SPF passed for it, locally or as recorded by a trusted ARC sealer,
+ * OR a DKIM signature aligned with its domain passed, except on shared mailbox domains). Headers never qualify alone.
+ */
+export function forwarderAuthenticated(envelopeFrom: string, allowed: string[], auth: ForwarderAuth, sealers: string[]): boolean {
+  const env = normalizeForwarder(envelopeFrom);
+  const set = new Set(allowed.map(normalizeForwarder).filter(Boolean));
+  if (!env || !env.includes('@') || !set.has(env)) return false;
+  const domain = env.split('@')[1] ?? '';
+  if (auth.spf === 'pass') return true;
+  const a = auth.arc;
+  const sealer = a?.sealer.toLowerCase() ?? '';
+  if (a?.pass && sealer && sealers.some((x) => sealer === x || sealer.endsWith(`.${x}`))
+    && a.spf === 'pass' && a.mailfrom && normalizeForwarder(a.mailfrom) === env) return true;
+  if (SHARED_MAILBOX_DOMAINS.has(domain)) return false;
+  return auth.dkim.some((d) => d.result === 'pass' && !!d.domain && (domain === d.domain.toLowerCase() || domain.endsWith(`.${d.domain.toLowerCase()}`)));
 }
 
 export function isGmailForwardingConfirmation(from: string, subject: string) {
@@ -216,3 +255,57 @@ export function coverageFor(generator: GeneratorId | null | undefined, createdOn
   if (!generator || !createdOn) return null;
   return receipts.find((r) => r.trust !== 'rejected' && r.period_start && r.period_end && (VENDORS[r.vendor].generators as readonly string[]).includes(generator) && createdOn >= r.period_start && createdOn <= r.period_end) ?? null;
 }
+
+// ---- receipt search without a plaintext column (000222/000224) ----
+/*
+ * Receipt search without a plaintext column (replaces the generated media_receipts.search_text, migrations
+ * 000222/000224). The searchable text is the same concatenation the old generated column used:
+ *   lower(vendor ' ' plan ' ' subject ' ' currency ' ' amount)
+ * built in the app from decrypted values (subject is enc:v2 at rest). The DB only stores `search_bidx`: truncated
+ * keyed-HMAC tokens (system blind-index key, never logged) of
+ *   g:<1..3 char n-grams of each space-separated chunk>   -> substring (ILIKE '%w%') candidates
+ *   t:<pg_trgm trigrams of each letter/digit word>         -> fuzzy (word_similarity) candidates
+ * Search = candidate prefilter on tokens (+ rows whose index is still NULL), then the exact legacy predicate on the
+ * decrypted text in the app; fuzzy scores come from public.legal_word_similarity (pg_trgm on values passed in, no
+ * table access), so results equal the old SQL. Tokens are 64-bit truncations: collisions only widen the candidate set.
+ */
+
+type Row = Record<string, unknown>;
+export const RECEIPT_SEARCH_SOURCES = ['vendor', 'plan', 'subject', 'currency', 'amount'] as const;
+export const TOKEN_HEX = 16;
+/** pg_trgm.word_similarity_threshold default (the old `p_q <% search_text`) */
+export const FUZZY_THRESHOLD = 0.6;
+
+const s = (v: unknown) => (v == null ? '' : String(v));
+/** Same text as the dropped generated column. */
+export function receiptSearchText(r: Row): string {
+  return `${s(r.vendor)} ${s(r.plan)} ${s(r.subject)} ${s(r.currency)} ${s(r.amount)}`.toLowerCase();
+}
+
+/** 1..3-grams of a space-free chunk */
+export function charGrams(chunk: string): string[] {
+  const c = [...chunk];
+  const out = new Set<string>();
+  for (let n = 1; n <= 3; n++) for (let i = 0; i + n <= c.length; i++) out.add(c.slice(i, i + n).join(''));
+  return [...out];
+}
+/** grams that every text containing `w` must have: w itself when short, else its 3-grams */
+export function queryGrams(w: string): string[] {
+  const c = [...w];
+  if (c.length <= 3) return [w];
+  const out = new Set<string>();
+  for (let i = 0; i + 3 <= c.length; i++) out.add(c.slice(i, i + 3).join(''));
+  return [...out];
+}
+/** pg_trgm show_trgm(): words = runs of letters/digits, lower-cased, padded '  w ' */
+export function pgTrigrams(text: string): string[] {
+  const out = new Set<string>();
+  for (const m of text.toLowerCase().matchAll(/[\p{L}\p{N}]+/gu)) {
+    const c = [' ', ' ', ...m[0], ' '];
+    for (let i = 0; i + 3 <= c.length; i++) out.add(c.slice(i, i + 3).join(''));
+  }
+  return [...out];
+}
+
+export const matchesAnyWord = (text: string, words: string[]) => words.some((w) => w && text.includes(w.toLowerCase()));
+

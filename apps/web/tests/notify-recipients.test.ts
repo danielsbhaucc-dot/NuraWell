@@ -100,9 +100,9 @@ describe('filterNotifyEligibleUserIds (due-user scoping)', () => {
     expect(await filterNotifyEligibleUserIds(client, [A, B])).toEqual([A]);
     expect(calls).toContain('id, role');
   });
-  it('fail-open on DB error (same behavior as before)', async () => {
+  it('fail-closed on DB error: nobody is treated as eligible (admins included)', async () => {
     const { client } = mockProfiles(rows, { fail: true });
-    expect(await filterNotifyEligibleUserIds(client, [A, B])).toEqual([A, B]);
+    expect(await filterNotifyEligibleUserIds(client, [A, B])).toEqual([]);
   });
   it('empty input → no query', async () => {
     const { client, calls } = mockProfiles(rows);

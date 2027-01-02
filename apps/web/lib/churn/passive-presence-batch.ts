@@ -50,7 +50,7 @@ const PASSIVE_TRIGGER_TEMPLATES: Record<PassiveTrigger, readonly string[]> = {
     'חודש חדש, דף חדש. אם זה הרגע להתחיל שוב בקטן — אני פה לצידך 🙂',
   ],
   monday: [
-    'יום ראשון של שבוע חדש — הזדמנות נקייה להתחיל מחדש. בלי לחץ, צעד אחד 🙂',
+    'שבוע חדש כבר בתנועה — הזדמנות נקייה להתחיל מחדש. בלי לחץ, צעד אחד 🙂',
     'תחילת שבוע. לא חייבים שבוע מושלם — רק להתחיל. אני כאן אם תרצה 🌿',
   ],
   post_holiday: [
@@ -138,7 +138,7 @@ export async function passivePresenceAllowed(
 ): Promise<boolean> {
   const weekAgo = new Date(now.getTime() - gateDays * DAY_MS).toISOString();
   try {
-    const { data } = await admin
+    const { data, error } = await admin
       .from('notifications')
       .select('metadata, created_at')
       .eq('user_id', userId)
@@ -146,7 +146,8 @@ export async function passivePresenceAllowed(
       .gte('created_at', weekAgo)
       .order('created_at', { ascending: false })
       .limit(50);
-    if (!Array.isArray(data)) return true;
+    // ספק → לא שולחים: supabase-js מחזיר error ולא זורק
+    if (error || !Array.isArray(data)) return false;
     for (const row of data as Array<{ metadata?: Record<string, unknown> | null }>) {
       const source = typeof row.metadata?.source === 'string' ? row.metadata.source : '';
       if (source === 'almog_passive_presence' || source === 'almog_habit_checkpoint') {

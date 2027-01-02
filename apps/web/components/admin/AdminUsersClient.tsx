@@ -1,6 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { hebrewError } from '@/lib/client/hebrew-error';
+import { OpsArea } from '@/components/admin/OpsArea';
+import { piiFetch } from '@/lib/platform/access/pii-fetch';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { UserQuickActions } from './UserQuickActions';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -8,7 +11,6 @@ import {
   AlertCircle,
   Bell,
   Brain,
-  CheckCircle2,
   Clock,
   DollarSign,
   Loader2,
@@ -29,19 +31,16 @@ import {
 import { AdminUserJourneyDetail } from '@/components/admin/AdminUserJourneyDetail';
 import { AlmogChatMemoryPanel } from '@/components/admin/AlmogChatMemoryPanel';
 import { AlmogCommitmentsPanel } from '@/components/admin/AlmogCommitmentsPanel';
-import { genderDisplayLabel } from '@/lib/profile/profile-field-ssot';
+import { genderDisplayLabel } from '@/lib/module-api/auth-signup/lib-profile-profile-field-ssot';
 import { AlmogMemoryPanel } from '@/components/admin/AlmogMemoryPanel';
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog';
+import { useStepUpRetry } from '@/components/admin/useStepUpRetry';
 import { OpsPageHeader } from '@/components/admin/OpsPageHeader';
-import { glassCardStyle, glassPanelStyle } from '@/components/media-manager/glass-styles';
 import { cn } from '@/lib/cn';
 import type { AdminUserJourneyReport } from '@/lib/admin/build-user-journey-report';
 
 type UserRow = {
   id: string;
-  full_name: string | null;
-  email: string | null;
-  email_confirmed: boolean;
   onboarding_completed: boolean | null;
   role: string | null;
   created_at: string | null;
@@ -61,6 +60,7 @@ type CostBreakdown = {
   backgroundUsd?: number;
   notificationsUsd: number;
   videoUsd: number;
+  sharedUsd?: number;
   totalUsd: number;
 };
 type UserCostResp = {
@@ -82,16 +82,24 @@ const COST_WINDOWS = [
   { days: 90, label: '90 יום' },
 ];
 
+/** First match wins, so a newer version comes before the general name. */
+const MODEL_NAMES: [RegExp, string][] = [
+  [/claude-sonnet-5\.5/i, 'Claude Sonnet 5.5'],
+  [/gpt-6\.1-terra/i, 'GPT-6.1 Terra'],
+  [/gpt-6-luna/i, 'GPT-6 Luna'],
+  [/grok-4\.7/i, 'Grok 4.7'],
+  [/claude-sonnet-5/i, 'Claude Sonnet 5'],
+  [/gpt-5\.6-terra/i, 'GPT-5.6 Terra'],
+  [/gpt-5\.6-luna/i, 'GPT-5.6 Luna'],
+  [/grok-4\.5/i, 'Grok 4.5'],
+  [/llama-4-maverick/i, 'Llama 4 Maverick'],
+  [/llama-4-scout/i, 'Llama 4 Scout'],
+  [/gpt-5-mini/i, 'GPT-5 mini'],
+];
+
 function shortModelName(model: string): string {
   const slug = model.split('/').pop() ?? model;
-  if (/claude-sonnet-5/i.test(slug)) return 'Claude Sonnet 5';
-  if (/gpt-5\.6-terra/i.test(slug)) return 'GPT-5.6 Terra';
-  if (/gpt-5\.6-luna/i.test(slug)) return 'GPT-5.6 Luna';
-  if (/grok-4\.5/i.test(slug)) return 'Grok 4.5';
-  if (/llama-4-maverick/i.test(slug)) return 'Llama 4 Maverick';
-  if (/llama-4-scout/i.test(slug)) return 'Llama 4 Scout';
-  if (/gpt-5-mini/i.test(slug)) return 'GPT-5 mini';
-  return slug;
+  return MODEL_NAMES.find(([match]) => match.test(slug))?.[1] ?? slug;
 }
 
 function usdFmt(n: number): string {
@@ -102,20 +110,20 @@ function usdFmt(n: number): string {
 }
 
 const GENDER_OPTIONS = [
-  { value: '', label: '— ללא —' },
+  { value: '', label: 'ללא' },
   { value: 'male', label: genderDisplayLabel('male') },
   { value: 'female', label: genderDisplayLabel('female') },
 ];
 
 const GOAL_OPTIONS = [
-  { value: '', label: '— ללא —' },
+  { value: '', label: 'ללא' },
   { value: 'weight_loss', label: 'ירידה במשקל' },
   { value: 'healthy_lifestyle', label: 'אורח חיים בריא' },
   { value: 'both', label: 'גם וגם' },
 ];
 
 const WEAKEST_OPTIONS = [
-  { value: '', label: '— ללא —' },
+  { value: '', label: 'ללא' },
   { value: 'morning', label: 'בוקר' },
   { value: 'noon', label: 'צהריים' },
   { value: 'afternoon', label: 'אחר הצהריים' },
@@ -123,7 +131,7 @@ const WEAKEST_OPTIONS = [
 ];
 
 const OBSTACLE_OPTIONS = [
-  { value: '', label: '— ללא —' },
+  { value: '', label: 'ללא' },
   { value: 'no_time', label: 'חוסר זמן' },
   { value: 'emotional_eating', label: 'אכילה רגשית' },
   { value: 'lack_of_consistency', label: 'קושי להתמיד' },
@@ -147,12 +155,12 @@ function initialsOf(name: string | null | undefined, fallback = '?'): string {
 
 /** ערכת צבע יציבה לפי מזהה — נותן מראה צבעוני ועקבי לאווטארים */
 const AVATAR_GRADIENTS = [
-  'from-emerald-400 to-teal-500',
-  'from-violet-400 to-fuchsia-500',
-  'from-sky-400 to-cyan-500',
-  'from-amber-400 to-orange-500',
-  'from-rose-400 to-pink-500',
-  'from-indigo-400 to-blue-500',
+  'from-primary-600 to-secondary-700',
+  'from-iris-500 to-iris-700',
+  'from-secondary-600 to-secondary-800',
+  'from-accent-700 to-accent-800',
+  'from-ink-600 to-ink-800',
+  'from-iris-600 to-secondary-700',
 ];
 
 function gradientFor(id: string): string {
@@ -166,7 +174,7 @@ function Avatar({ id, name, size = 'md' }: { id: string; name: string | null; si
   return (
     <div
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-2xl bg-linear-to-br font-display font-black text-gc shadow-md ring-1 ring-gc/50',
+        'flex shrink-0 items-center justify-center rounded-2xl bg-linear-to-br font-display font-black text-on-dark shadow-btn',
         gradientFor(id),
         dim,
       )}
@@ -181,6 +189,8 @@ export function AdminUsersClient() {
   const searchParams = useSearchParams();
   const [q, setQ] = useState('');
   const [list, setList] = useState<UserRow[]>([]);
+  const [canDelete, setCanDelete] = useState(false);
+  const { needsStepUp, dialog: deleteStepUpDialog } = useStepUpRetry('מחיקת חשבון לצמיתות');
   const [listLoading, setListLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<UserDetail | null>(null);
@@ -216,12 +226,14 @@ export function AdminUsersClient() {
       const params = new URLSearchParams();
       if (search.trim()) params.set('q', search.trim());
       const res = await fetch(`/api/v1/admin/users?${params}`, { cache: 'no-store' });
-      const data = (await res.json()) as { users?: UserRow[]; error?: string };
-      if (!res.ok) throw new Error(data.error ?? 'שגיאה');
+      const data = (await res.json()) as { users?: UserRow[]; canDelete?: boolean; error?: string };
+      if (!res.ok) throw new Error(data.error ?? 'הפעולה נכשלה. אפשר לנסות שוב.');
       setList(data.users ?? []);
+      setCanDelete(data.canDelete === true);
     } catch (e) {
-      setMessage({ kind: 'err', text: e instanceof Error ? e.message : 'שגיאת רשימה' });
+      setMessage({ kind: 'err', text: hebrewError(e, 'הרשימה לא נטענה. אפשר לנסות שוב.') });
       setList([]);
+      setCanDelete(false);
     } finally {
       setListLoading(false);
     }
@@ -231,9 +243,9 @@ export function AdminUsersClient() {
     setDetailLoading(true);
     setMessage(null);
     try {
-      const res = await fetch(`/api/v1/admin/users/${userId}`, { cache: 'no-store' });
+      const res = await piiFetch(`/api/v1/admin/users/${userId}`, { cache: 'no-store' });
       const data = (await res.json()) as UserDetail & { error?: string };
-      if (!res.ok) throw new Error(data.error ?? 'שגיאה');
+      if (!res.ok) throw new Error(data.error ?? 'הפעולה נכשלה. אפשר לנסות שוב.');
       setDetail(data);
       const p = data.profile;
       setForm({
@@ -252,7 +264,7 @@ export function AdminUsersClient() {
       });
     } catch (e) {
       setDetail(null);
-      setMessage({ kind: 'err', text: e instanceof Error ? e.message : 'שגיאת טעינה' });
+      setMessage({ kind: 'err', text: hebrewError(e, 'הטעינה נכשלה. אפשר לנסות שוב.') });
     } finally {
       setDetailLoading(false);
     }
@@ -270,7 +282,7 @@ export function AdminUsersClient() {
         cache: 'no-store',
       });
       const data = (await res.json()) as UserCostResp & { error?: string };
-      if (!res.ok) throw new Error(data.error ?? 'שגיאה');
+      if (!res.ok) throw new Error(data.error ?? 'הפעולה נכשלה. אפשר לנסות שוב.');
       setCost(data);
     } catch {
       setCost(null);
@@ -291,16 +303,16 @@ export function AdminUsersClient() {
   const urlTabRaw = searchParams.get('tab');
   const urlSessionId = searchParams.get('session');
 
+  // A link opens its user and tab once. Re-applying it on every change would undo tab clicks and closing the card.
+  const appliedLink = useRef<string | null>(null);
   useEffect(() => {
+    const link = urlUserId ? `${urlUserId}|${urlTabRaw ?? ''}` : null;
+    if (appliedLink.current === link) return;
+    appliedLink.current = link;
     if (!urlUserId) return;
     const validTabs: TabKey[] = ['details', 'journey', 'almog', 'memory', 'conversations', 'costs'];
-    const nextTab = validTabs.includes(urlTabRaw as TabKey) ? (urlTabRaw as TabKey) : 'details';
-    if (selectedId !== urlUserId || tab !== nextTab) {
-      setSelectedId(urlUserId);
-      setTab(nextTab);
-      void loadDetail(urlUserId);
-    }
-  }, [urlUserId, urlTabRaw, selectedId, tab, loadDetail]);
+    openUser(urlUserId, validTabs.includes(urlTabRaw as TabKey) ? (urlTabRaw as TabKey) : 'details');
+  }, [urlUserId, urlTabRaw, openUser]);
 
   const closeUser = useCallback(() => {
     setSelectedId(null);
@@ -332,14 +344,14 @@ export function AdminUsersClient() {
     setDeleteDialogOpen(true);
   };
 
-  const deleteUser = async () => {
-    if (!pendingDelete) return;
-    const targetId = pendingDelete.id;
+  const deleteUser = async (targetId = pendingDelete?.id) => {
+    if (!targetId || !canDelete) return;
     setDeleting(true);
     setDeleteDialogOpen(false);
     setMessage(null);
     try {
       const res = await fetch(`/api/v1/admin/users/${targetId}`, { method: 'DELETE' });
+      if (await needsStepUp(res, () => void deleteUser(targetId))) return;
       const data = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(data.error ?? 'מחיקה נכשלה');
       if (selectedId === targetId) closeUser();
@@ -347,7 +359,7 @@ export function AdminUsersClient() {
       setMessage({ kind: 'ok', text: 'המשתמש נמחק לצמיתות' });
       void loadList(q);
     } catch (e) {
-      setMessage({ kind: 'err', text: e instanceof Error ? e.message : 'שגיאת מחיקה' });
+      setMessage({ kind: 'err', text: hebrewError(e, 'המחיקה נכשלה. אפשר לנסות שוב.') });
     } finally {
       setDeleting(false);
     }
@@ -358,7 +370,7 @@ export function AdminUsersClient() {
     setSaving(true);
     setMessage(null);
     try {
-      const res = await fetch(`/api/v1/admin/users/${selectedId}`, {
+      const res = await piiFetch(`/api/v1/admin/users/${selectedId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -378,11 +390,11 @@ export function AdminUsersClient() {
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(data.error ?? 'שמירה נכשלה');
-      setMessage({ kind: 'ok', text: 'נשמר — אלמוג עודכן עם המידע החדש' });
+      setMessage({ kind: 'ok', text: 'נשמר. אלמוג עודכן במידע החדש.' });
       void loadDetail(selectedId);
       void loadList(q);
     } catch (e) {
-      setMessage({ kind: 'err', text: e instanceof Error ? e.message : 'שגיאה' });
+      setMessage({ kind: 'err', text: hebrewError(e, 'הפעולה נכשלה. אפשר לנסות שוב.') });
     } finally {
       setSaving(false);
     }
@@ -407,11 +419,12 @@ export function AdminUsersClient() {
 
   return (
     <div className="space-y-5">
+      {deleteStepUpDialog}
       <ConfirmDialog
         open={deleteDialogOpen}
         title="מחיקת משתמש לצמיתות"
         message={`למחוק לצמיתות את ${deleteLabel}? תתבצע מחיקה מלאה של החשבון, הפרופיל, המסע, ההתראות וכל הנתונים. לא ניתן לשחזר.`}
-        confirmLabel="מחק לצמיתות"
+        confirmLabel="מחיקה לצמיתות"
         cancelLabel="ביטול"
         danger
         busy={deleting}
@@ -426,34 +439,34 @@ export function AdminUsersClient() {
       {/* כותרת */}
       <OpsPageHeader
         icon={Users}
-        eyebrow="ניהול קהילה"
         title="משתמשים"
-        tone="emerald"
-        description="חיפוש, צפייה בפרופיל, עריכה ומחיקה — כל שינוי מסנכרן אוטומטית את הזיכרון של אלמוג."
+        description="הפרופיל, המסע והזיכרון של כל משתמש. שינוי כאן מתעדכן גם אצל אלמוג."
       />
 
+      <OpsArea title="כל המשתמשים" description={listLoading ? undefined : list.length === 1 ? 'משתמש אחד ברשימה' : `${list.length} ברשימה`}>
       {/* חיפוש + תוצאות */}
       <div className="relative">
-        <Search className="pointer-events-none absolute inset-s-4 top-1/2 h-5 w-5 -translate-y-1/2 text-emerald-600/70" />
+        <Search className="pointer-events-none absolute inset-s-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-ink-500" aria-hidden />
         <input
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="חיפוש לפי שם, אימייל או מזהה..."
+          placeholder="חיפוש לפי מזהה משתמש..."
+          aria-label="חיפוש משתמשים"
           dir="rtl"
-          className="w-full rounded-2xl border border-gc/60 bg-background-card/55 py-3.5 ps-12 pe-4 text-sm font-medium text-slate-900 shadow-[0_8px_28px_rgba(16,185,129,0.08)] outline-hidden backdrop-blur-xl transition placeholder:text-slate-400 focus:border-emerald-300/70 focus:ring-2 focus:ring-emerald-400/40"
+          className="min-h-12 w-full rounded-2xl bg-surface/85 py-3 ps-12 pe-4 text-[15px] font-medium text-ink ring-1 ring-hairline shadow-float outline-hidden transition-[box-shadow,background-color] duration-200 placeholder:text-ink-faint focus:bg-surface focus:ring-2 focus:ring-primary-600/45"
         />
       </div>
 
       {message ? (
         <p
-          className={cn(
-            'rounded-2xl border px-4 py-2.5 text-sm font-semibold backdrop-blur-md',
-            message.kind === 'ok'
-              ? 'border-emerald-300/60 bg-emerald-50/80 text-emerald-800'
-              : 'border-rose-300/60 bg-rose-50/80 text-rose-800',
-          )}
+          role={message.kind === 'ok' ? 'status' : 'alert'}
+          className="relative overflow-hidden rounded-2xl bg-surface/85 py-3 pe-4 ps-5 text-sm font-semibold text-ink ring-1 ring-hairline/70 shadow-float"
         >
+          <span
+            aria-hidden
+            className={cn('absolute inset-y-2.5 inset-s-0 w-[3px] rounded-full', message.kind === 'ok' ? 'bg-ok' : 'bg-coral-600')}
+          />
           {message.text}
         </p>
       ) : null}
@@ -461,78 +474,69 @@ export function AdminUsersClient() {
       {/* רשת כרטיסי משתמשים */}
       {listLoading ? (
         <div className="flex justify-center py-16">
-          <Loader2 className="h-7 w-7 animate-spin text-emerald-600" />
+          <Loader2 className="h-7 w-7 animate-spin text-primary-600" />
         </div>
       ) : list.length === 0 ? (
         <div
-          className="flex flex-col items-center justify-center gap-2 rounded-3xl py-16 text-center"
-          style={glassCardStyle}
+          className="flex flex-col items-center justify-center gap-2 rounded-3xl py-16 text-center bg-surface-sunken/60 ring-1 ring-hairline/70"
         >
-          <UserCircle className="h-10 w-10 text-slate-300" />
-          <p className="text-sm font-semibold text-slate-500">לא נמצאו משתמשים</p>
+          <UserCircle className="h-10 w-10 text-ink-500" />
+          <p className="text-sm font-semibold text-ink-faint">לא נמצאו משתמשים</p>
         </div>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {list.map((u) => {
-            const label = u.full_name || u.email || u.id;
-            return (
-              <li key={u.id}>
-                <div className="group flex items-stretch rounded-2xl border border-gc/60 bg-background-card/45 shadow-[0_8px_24px_rgba(99,102,241,0.07)] backdrop-blur-xl transition-all hover:border-emerald-300/70 hover:bg-background-card/70 hover:shadow-[0_12px_32px_rgba(16,185,129,0.16)]">
+        <section aria-label="רשימת משתמשים">
+          <ul className="overflow-hidden rounded-2xl bg-surface/85 ring-1 ring-hairline/70 shadow-float divide-y divide-hairline/70 md:grid md:grid-cols-2 md:divide-y-0 md:[&>li]:border-b md:[&>li]:border-hairline/70 md:[&>li:nth-child(odd)]:border-e md:[&>li:last-child]:border-b-0 md:[&>li:nth-last-child(2):nth-child(odd)]:border-b-0">
+            {list.map((u) => {
+              const label = u.id;
+              return (
+                <li key={u.id} className="group/user relative flex items-center">
                   <button
                     type="button"
                     onClick={() => openUser(u.id)}
-                    className="flex min-w-0 flex-1 items-center gap-3 p-3.5 text-start active:scale-[0.99]"
+                    className="flex min-h-18 min-w-0 flex-1 items-center gap-3 py-3 pe-2 ps-4 text-start transition-colors duration-200 hover:bg-forest-950/3 active:bg-forest-950/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-600"
                   >
-                    <Avatar id={u.id} name={u.full_name} />
+                    <Avatar id={u.id} name={null} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-display text-sm font-black text-slate-900">
-                        {u.full_name || 'ללא שם'}
+                      <p className="truncate text-[15px] font-bold text-ink">{'מידע אישי מוגן'}</p>
+                      <p className="truncate text-right text-[13px] text-ink-faint" dir="ltr">
+                        {u.id}
                       </p>
-                      <p className="truncate text-xs text-slate-500">{u.email ?? u.id}</p>
-                      <div className="mt-1.5 flex flex-wrap gap-1">
-                        <span
-                          className={cn(
-                            'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold',
-                            u.onboarding_completed
-                              ? 'bg-emerald-100/90 text-emerald-800'
-                              : 'bg-amber-100/90 text-amber-800',
-                          )}
-                        >
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] font-medium text-ink-soft">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span aria-hidden className={cn('size-1.5 rounded-full', u.onboarding_completed ? 'bg-ok' : 'bg-accent-600')} />
                           {u.onboarding_completed ? 'השלים הרשמה' : 'הרשמה חלקית'}
                         </span>
-                        {u.email_confirmed ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-sky-100/90 px-2 py-0.5 text-[10px] font-bold text-sky-800">
-                            <CheckCircle2 className="h-3 w-3" /> מאומת
-                          </span>
-                        ) : null}
                         {u.role && u.role !== 'user' ? (
-                          <span className="inline-flex items-center rounded-full bg-violet-100/90 px-2 py-0.5 text-[10px] font-bold text-violet-800">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-iris-800">
+                            <span aria-hidden className="size-1.5 rounded-full bg-iris-600" />
                             {u.role}
                           </span>
                         ) : null}
                       </div>
                     </div>
                   </button>
-                  <button
+                  {canDelete && u.role === 'user' ? <button
                     type="button"
                     onClick={() => requestDelete(u.id, label)}
                     disabled={deleting}
                     aria-label={`מחק את ${label}`}
                     title="מחיקת משתמש"
-                    className="m-2 shrink-0 self-center rounded-xl border border-rose-200/80 bg-rose-50/80 p-2 text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                    className="me-2 inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-ink-500 transition-colors duration-200 hover:bg-coral-500/10 hover:text-coral-700 focus-visible:text-coral-700 focus-visible:outline-2 focus-visible:outline-coral-700 disabled:opacity-50"
                   >
                     {deleting && pendingDelete?.id === u.id ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
                     ) : (
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4" aria-hidden />
                     )}
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                  </button> : null}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
+
+      </OpsArea>
 
       {/* פופאפ פרטי משתמש */}
       {selectedId ? (
@@ -545,29 +549,28 @@ export function AdminUsersClient() {
         >
           <button
             type="button"
-            aria-label="סגור"
+            aria-label="סגירה"
             onClick={() => !saving && !deleting && closeUser()}
-            className="absolute inset-0 cursor-default bg-emerald-950/35 backdrop-blur-[5px]"
+            className="absolute inset-0 cursor-default bg-primary-950/35"
           />
 
           <div
-            className="relative flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl shadow-[0_24px_70px_-12px_rgba(6,78,59,0.5)] sm:rounded-3xl"
-            style={glassPanelStyle}
+            className="relative flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl shadow-float sm:rounded-3xl bg-surface ring-1 ring-hairline/70"
           >
             <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-linear-to-r from-transparent via-background-card/80 to-transparent" />
 
             {detailLoading || !detail ? (
               <div className="flex min-h-[40vh] items-center justify-center p-10">
                 {detailLoading ? (
-                  <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
+                  <Loader2 className="h-8 w-8 animate-spin text-primary-600" />
                 ) : (
-                  <p className="text-sm text-slate-500">לא ניתן לטעון את פרטי המשתמש</p>
+                  <p className="text-sm text-ink-faint">לא ניתן לטעון את פרטי המשתמש</p>
                 )}
                 <button
                   type="button"
                   onClick={closeUser}
-                  className="absolute inset-e-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-gc/55 bg-background-card/45 text-slate-600 backdrop-blur-md hover:bg-background-card/70"
-                  aria-label="סגור"
+                  className="absolute inset-e-4 top-4 inline-flex size-11 items-center justify-center rounded-xl text-ink-soft hover:bg-surface-elevated"
+                  aria-label="סגירה"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -575,13 +578,13 @@ export function AdminUsersClient() {
             ) : (
               <>
                 {/* כותרת הפופאפ */}
-                <header className="relative shrink-0 border-b border-gc/40 bg-linear-to-l from-emerald-100/50 via-background-card/30 to-cyan-100/40 px-4 pb-3 pt-4 sm:px-6">
+                <header className="relative shrink-0 border-b border-hairline px-4 pb-3 pt-4 sm:px-6">
                   <button
                     type="button"
                     onClick={closeUser}
                     disabled={saving || deleting}
-                    className="absolute inset-e-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-gc/55 bg-background-card/45 text-slate-600 backdrop-blur-md transition hover:bg-background-card/70 disabled:opacity-50 sm:inset-e-4 sm:top-4"
-                    aria-label="סגור"
+                    className="absolute inset-e-3 top-3 inline-flex size-11 items-center justify-center rounded-xl text-ink-soft transition hover:bg-surface-elevated disabled:opacity-50 sm:inset-e-4 sm:top-4"
+                    aria-label="סגירה"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -589,19 +592,19 @@ export function AdminUsersClient() {
                   <div className="flex items-center gap-3 pe-10">
                     <Avatar id={selectedId} name={form.full_name} size="lg" />
                     <div className="min-w-0">
-                      <h2 className="truncate bg-linear-to-l from-emerald-700 via-teal-600 to-cyan-700 bg-clip-text font-display text-xl font-black text-transparent">
+                      <h2 className="truncate font-display text-xl font-black text-ink">
                         {form.full_name || 'משתמש'}
                       </h2>
-                      <p className="flex items-center gap-1.5 truncate text-xs text-slate-600">
+                      <p className="flex items-center gap-1.5 truncate text-xs text-ink-soft">
                         <Mail className="h-3.5 w-3.5 shrink-0 opacity-70" />
-                        {detail.auth.email ?? '—'}
+                        {detail.auth.email ?? 'אין מייל'}
                       </p>
                     </div>
                   </div>
 
                   {/* טאבים */}
                   <div
-                    className="mt-4 flex gap-1.5 overflow-x-auto overscroll-x-contain rounded-2xl border border-gc/50 bg-background-card/35 p-1 backdrop-blur-md [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden"
+                    className="mt-4 flex gap-1.5 overflow-x-auto overscroll-x-contain rounded-2xl bg-surface ring-1 ring-hairline/70 p-1 [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden"
                     style={{ WebkitOverflowScrolling: 'touch' }}
                   >
                     {(
@@ -621,8 +624,8 @@ export function AdminUsersClient() {
                         className={cn(
                           'flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all sm:text-sm',
                           tab === key
-                            ? 'bg-linear-to-br from-emerald-500 to-teal-600 text-gc shadow-md shadow-emerald-600/25'
-                            : 'text-slate-600 hover:bg-background-card/55 hover:text-slate-900',
+                            ? 'bg-primary-700 text-on-dark shadow-md'
+                            : 'text-ink-soft hover:bg-surface-elevated hover:text-ink',
                         )}
                         aria-pressed={tab === key}
                       >
@@ -746,7 +749,7 @@ export function AdminUsersClient() {
                           <StatChip key={c.label} label={c.label} value={c.value} tone={c.tone} />
                         ))}
                       </div>
-                      <div className="rounded-2xl border border-gc/45 bg-background-card/35 p-3 backdrop-blur-md">
+                      <div className="rounded-2xl bg-surface ring-1 ring-hairline/70 p-3">
                         <AdminUserJourneyDetail steps={detail.journeyReport.steps} />
                       </div>
                     </div>
@@ -754,7 +757,7 @@ export function AdminUsersClient() {
 
                   {tab === 'costs' ? (
                     <div className="space-y-4">
-                      <div className="flex gap-1 rounded-xl bg-background-card/40 p-1">
+                      <div className="flex gap-1 rounded-xl bg-surface p-1">
                         {COST_WINDOWS.map((w) => (
                           <button
                             key={w.days}
@@ -763,8 +766,8 @@ export function AdminUsersClient() {
                             className={cn(
                               'flex-1 rounded-lg py-1.5 text-xs font-bold transition',
                               costDays === w.days
-                                ? 'bg-emerald-600 text-gc shadow-xs'
-                                : 'text-slate-600 hover:bg-background-card/70',
+                                ? 'bg-primary-700 text-on-dark shadow-xs'
+                                : 'text-ink-soft hover:bg-surface-elevated',
                             )}
                           >
                             {w.label}
@@ -773,77 +776,77 @@ export function AdminUsersClient() {
                       </div>
                       {costLoading ? (
                         <div className="flex justify-center py-12">
-                          <Loader2 className="h-7 w-7 animate-spin text-emerald-600" />
+                          <Loader2 className="h-7 w-7 animate-spin text-primary-600" />
                         </div>
                       ) : cost ? (
                         <>
-                          <div className="rounded-2xl border border-emerald-200/60 bg-linear-to-br from-emerald-50/80 to-teal-50/60 p-4 text-center backdrop-blur-md">
-                            <p className="text-xs font-semibold text-emerald-800/85">
+                          <div className="rounded-2xl border border-primary-200/60 bg-linear-to-br from-primary-50/80 to-secondary-50/60 p-4 text-center">
+                            <p className="text-xs font-semibold text-primary-800/85">
                               סה״כ עלות · {costDays} יום
                             </p>
-                            <p className="mt-1 font-display text-4xl font-black tabular-nums text-emerald-800">
+                            <p className="mt-1 font-display text-4xl font-black tabular-nums text-primary-800">
                               {usdFmt(cost.breakdown.totalUsd)}
                             </p>
-                            <p className="mt-1 text-[11px] text-slate-500">
-                              מחירון OpenRouter נוכחי + חיוב ספק כשנשמר
+                            <p className="mt-1 text-xs text-ink-faint">
+                              מה שהספק חייב בפועל, כולל {usdFmt(cost.breakdown.sharedUsd ?? 0)} חלק במשימות משותפות
                             </p>
                           </div>
                           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2">
-                            <div className="rounded-2xl border border-emerald-200/70 bg-emerald-50/60 p-3">
-                              <p className="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
+                            <div className="rounded-2xl border border-hairline bg-surface/85 p-3">
+                              <p className="flex items-center gap-1.5 text-xs font-bold text-primary-800">
                                 <MessageSquare className="h-3.5 w-3.5" /> צ׳אט
                               </p>
-                              <p className="mt-1 font-display text-lg font-black tabular-nums text-slate-900">
+                              <p className="mt-1 font-display text-lg font-black tabular-nums text-ink">
                                 {usdFmt(cost.breakdown.chatUsd)}
                               </p>
-                              <p className="text-[11px] text-slate-500">{cost.counts.chatMessages} הודעות</p>
+                              <p className="text-xs text-ink-faint">{cost.counts.chatMessages} הודעות</p>
                             </div>
-                            <div className="rounded-2xl border border-amber-200/70 bg-amber-50/60 p-3">
-                              <p className="flex items-center gap-1.5 text-xs font-bold text-amber-800">
-                                <Sparkles className="h-3.5 w-3.5" /> נתב וקובץ חי
+                            <div className="rounded-2xl bg-accent-100 p-3">
+                              <p className="flex items-center gap-1.5 text-xs font-bold text-accent-800">
+                                <Sparkles className="h-3.5 w-3.5" /> עבודת רקע
                               </p>
-                              <p className="mt-1 font-display text-lg font-black tabular-nums text-slate-900">
+                              <p className="mt-1 font-display text-lg font-black tabular-nums text-ink">
                                 {usdFmt(cost.breakdown.backgroundUsd ?? 0)}
                               </p>
-                              <p className="text-[11px] text-slate-500">אומדן לכל תור</p>
+                              <p className="text-xs text-ink-faint">בחירת מודל, זיכרון וסיכומים</p>
                             </div>
-                            <div className="rounded-2xl border border-violet-200/70 bg-violet-50/60 p-3">
-                              <p className="flex items-center gap-1.5 text-xs font-bold text-violet-800">
+                            <div className="rounded-2xl border border-hairline bg-surface/85 p-3">
+                              <p className="flex items-center gap-1.5 text-xs font-bold text-iris-800">
                                 <Bell className="h-3.5 w-3.5" /> התראות
                               </p>
-                              <p className="mt-1 font-display text-lg font-black tabular-nums text-slate-900">
+                              <p className="mt-1 font-display text-lg font-black tabular-nums text-ink">
                                 {usdFmt(cost.breakdown.notificationsUsd)}
                               </p>
-                              <p className="text-[11px] text-slate-500">
+                              <p className="text-xs text-ink-faint">
                                 {cost.counts.notifications} התראות
                                 {cost.counts.notificationsEstimated > 0
                                   ? ` · ${cost.counts.notificationsEstimated} באומדן`
                                   : ''}
                               </p>
                             </div>
-                            <div className="rounded-2xl border border-sky-200/70 bg-sky-50/60 p-3">
-                              <p className="flex items-center gap-1.5 text-xs font-bold text-sky-800">
+                            <div className="rounded-2xl border border-hairline bg-surface/85 p-3">
+                              <p className="flex items-center gap-1.5 text-xs font-bold text-secondary-800">
                                 <Video className="h-3.5 w-3.5" /> וידאו
                               </p>
-                              <p className="mt-1 font-display text-lg font-black tabular-nums text-slate-900">
+                              <p className="mt-1 font-display text-lg font-black tabular-nums text-ink">
                                 {usdFmt(cost.breakdown.videoUsd)}
                               </p>
-                              <p className="text-[11px] text-slate-500">
+                              <p className="text-xs text-ink-faint">
                                 {cost.counts.videoViews} צפיות · {Math.round(cost.counts.videoSeconds / 60)} דק׳
                               </p>
                             </div>
                           </div>
                           {cost.byModel && cost.byModel.length > 0 ? (
-                            <div className="rounded-2xl border border-gc/45 bg-background-card/40 p-3">
-                              <p className="mb-2 text-xs font-bold text-slate-700">פירוק לפי מודל כותב</p>
+                            <div className="rounded-2xl bg-surface ring-1 ring-hairline/70 p-3">
+                              <p className="mb-2 text-xs font-bold text-ink-soft">פירוק לפי מודל כותב</p>
                               <ul className="space-y-1.5">
                                 {cost.byModel.map((m) => (
                                   <li
                                     key={m.model}
                                     className="flex items-center justify-between gap-2 text-xs"
                                   >
-                                    <span className="truncate text-slate-700">{shortModelName(m.model)}</span>
-                                    <span className="shrink-0 tabular-nums text-slate-900">
+                                    <span className="truncate text-ink-soft">{shortModelName(m.model)}</span>
+                                    <span className="shrink-0 tabular-nums text-ink">
                                       {usdFmt(m.usd)} · {m.messages}
                                     </span>
                                   </li>
@@ -853,7 +856,7 @@ export function AdminUsersClient() {
                           ) : null}
                         </>
                       ) : (
-                        <p className="py-12 text-center text-sm text-slate-500">
+                        <p className="py-12 text-center text-sm text-ink-faint">
                           לא הצלחנו לטעון עלויות למשתמש זה
                         </p>
                       )}
@@ -870,18 +873,18 @@ export function AdminUsersClient() {
                 </div>
 
                 {/* פעולות */}
-                <footer className="shrink-0 border-t border-gc/40 bg-background-card/25 px-4 py-3 backdrop-blur-md sm:px-6">
+                <footer className="shrink-0 border-t border-hairline bg-background-card/25 px-4 py-3 sm:px-6">
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => void save()}
                       disabled={saving || deleting}
-                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-emerald-600 to-teal-500 px-4 py-3 text-sm font-black text-gc shadow-lg shadow-emerald-500/25 transition active:scale-[0.99] disabled:opacity-60"
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-primary-700 px-4 py-3 text-sm font-black text-on-dark shadow-lg transition active:scale-[0.99] disabled:opacity-60"
                     >
                       {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                       שמירה ועדכון אלמוג
                     </button>
-                    <button
+                    {canDelete && detail.profile.role === 'user' ? <button
                       type="button"
                       onClick={() =>
                         requestDelete(
@@ -890,18 +893,18 @@ export function AdminUsersClient() {
                         )
                       }
                       disabled={saving || deleting}
-                      className="inline-flex items-center justify-center gap-2 rounded-2xl border border-rose-300/70 bg-rose-50/70 px-4 py-3 text-sm font-bold text-rose-700 backdrop-blur-md transition hover:bg-rose-100/80 disabled:opacity-60"
+                      className="inline-flex items-center justify-center gap-2 rounded-2xl border border-coral-600/35 bg-surface/85 px-4 py-3 text-sm font-bold text-coral-800 transition hover:bg-coral-100/80 disabled:opacity-60"
                       aria-label="מחיקה מלאה"
                     >
                       {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                       מחיקה
-                    </button>
+                    </button> : null}
                   </div>
                   {message ? (
                     <p
                       className={cn(
                         'mt-2 flex items-center gap-1.5 text-xs font-semibold',
-                        message.kind === 'ok' ? 'text-emerald-700' : 'text-rose-700',
+                        message.kind === 'ok' ? 'text-ok-ink' : 'text-coral-800',
                       )}
                     >
                       <Activity className="h-3.5 w-3.5" />
@@ -919,7 +922,7 @@ export function AdminUsersClient() {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-gc/60 bg-background-card/60 px-3 py-2.5 text-sm font-medium text-slate-900 outline-hidden backdrop-blur-sm transition focus:border-emerald-300/70 focus:ring-2 focus:ring-emerald-400/40';
+  'w-full rounded-xl bg-surface ring-1 ring-hairline/70 px-3 py-2.5 text-sm font-medium text-ink outline-hidden transition focus:border-primary-300/70 focus:ring-2 focus:ring-primary-400/40';
 
 function SelectInput({
   value,
@@ -932,7 +935,7 @@ function SelectInput({
 }) {
   return (
     <select
-      className={cn(inputClass, 'appearance-none bg-size-[1rem] bg-position-[left_0.75rem_center] bg-no-repeat pl-9')}
+      className={cn(inputClass, 'appearance-none bg-size-[1rem] bg-position-[left_0.75rem_center] bg-no-repeat pe-9')}
       style={{
         backgroundImage:
           "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='4 6 8 10 12 6'/%3E%3C/svg%3E\")",
@@ -950,10 +953,10 @@ function SelectInput({
 }
 
 const SECTION_TONES = {
-  emerald: 'from-emerald-500 to-teal-600 text-emerald-700',
-  sky: 'from-sky-500 to-cyan-600 text-sky-700',
-  violet: 'from-violet-500 to-fuchsia-600 text-violet-700',
-  amber: 'from-amber-500 to-orange-600 text-amber-700',
+  emerald: 'from-primary-500 to-secondary-600 text-primary-800',
+  sky: 'from-secondary-500 to-secondary-600 text-secondary-800',
+  violet: 'from-iris-500 to-iris-600 text-iris-700',
+  amber: 'from-accent-500 to-energy-600 text-accent-800',
 } as const;
 
 function Section({
@@ -968,17 +971,17 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-gc/45 bg-background-card/30 p-3.5 backdrop-blur-md sm:p-4">
+    <section className="rounded-2xl bg-surface ring-1 ring-hairline/70 p-3.5 sm:p-4">
       <div className="mb-3 flex items-center gap-2">
         <span
           className={cn(
-            'flex h-8 w-8 items-center justify-center rounded-xl bg-linear-to-br text-gc shadow-xs',
+            'flex h-8 w-8 items-center justify-center rounded-xl bg-linear-to-br text-on-dark shadow-xs',
             SECTION_TONES[tone].split(' ').slice(0, 2).join(' '),
           )}
         >
           <Icon className="h-4 w-4" aria-hidden />
         </span>
-        <h3 className="font-display text-sm font-black text-slate-800">{title}</h3>
+        <h3 className="font-display text-sm font-black text-ink">{title}</h3>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{children}</div>
     </section>
@@ -988,24 +991,24 @@ function Section({
 function Field({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
   return (
     <label className={cn('block', className)}>
-      <span className="mb-1 block text-xs font-bold text-slate-600">{label}</span>
+      <span className="mb-1 block text-xs font-bold text-ink-soft">{label}</span>
       {children}
     </label>
   );
 }
 
 const CHIP_TONES = {
-  slate: 'border-slate-200/70 bg-slate-50/70 text-slate-700',
-  emerald: 'border-emerald-200/70 bg-emerald-50/80 text-emerald-800',
-  sky: 'border-sky-200/70 bg-sky-50/80 text-sky-800',
-  violet: 'border-violet-200/70 bg-violet-50/80 text-violet-800',
+  slate: 'border-hairline/70 bg-surface-sunken/70 text-ink-soft',
+  emerald: 'border-hairline bg-surface/85 text-primary-800',
+  sky: 'border-hairline bg-surface/85 text-secondary-800',
+  violet: 'border-hairline bg-surface/85 text-iris-800',
 } as const;
 
 function StatChip({ label, value, tone }: { label: string; value: number; tone: keyof typeof CHIP_TONES }) {
   return (
-    <div className={cn('rounded-2xl border px-3 py-2.5 text-center backdrop-blur-md', CHIP_TONES[tone])}>
+    <div className={cn('rounded-2xl border px-3 py-2.5 text-center', CHIP_TONES[tone])}>
       <p className="font-display text-xl font-black tabular-nums">{value}</p>
-      <p className="mt-0.5 text-[11px] font-semibold opacity-80">{label}</p>
+      <p className="mt-0.5 text-xs font-semibold opacity-80">{label}</p>
     </div>
   );
 }
@@ -1039,25 +1042,25 @@ function NotifyTestToggle({
         body: JSON.stringify({ enabled: !enabled }),
       });
       const data = (await res.json()) as { notify_test_opt_in?: boolean; error?: string };
-      if (!res.ok) throw new Error(data.error ?? 'שגיאה');
+      if (!res.ok) throw new Error(data.error ?? 'הפעולה נכשלה. אפשר לנסות שוב.');
       setEnabled(data.notify_test_opt_in === true);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'שגיאה');
+      setErr(hebrewError(e, 'הפעולה נכשלה. אפשר לנסות שוב.'));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-gc px-4 py-3 shadow-xs">
+    <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface ring-1 ring-hairline/70 px-4 py-3 shadow-xs">
       <div className="min-w-0">
-        <p className="text-sm font-semibold text-slate-800">משתמש בדיקה להתראות</p>
-        <p className="text-xs text-slate-500">
+        <p className="text-sm font-semibold text-ink">משתמש בדיקה להתראות</p>
+        <p className="text-xs text-ink-faint">
           {isAdminAccount
-            ? 'חשבון אדמין — מקבל התראות אוטומטיות רק כשהמתג פעיל.'
+            ? 'חשבון ניהול. מקבל התראות אוטומטיות רק כשהמתג פעיל.'
             : 'משתמש רגיל מקבל התראות בכל מקרה; המתג מסמן אותו כחשבון בדיקה.'}
         </p>
-        {err ? <p className="mt-1 text-xs text-rose-600">{err}</p> : null}
+        {err ? <p className="mt-1 text-xs text-coral-800">{err}</p> : null}
       </div>
       <button
         type="button"
@@ -1067,7 +1070,7 @@ function NotifyTestToggle({
         disabled={busy}
         onClick={toggle}
         className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${
-          enabled ? 'bg-emerald-500' : 'bg-slate-300'
+          enabled ? 'bg-primary-500' : 'bg-ink-300'
         }`}
       >
         <span

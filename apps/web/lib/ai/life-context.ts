@@ -1,9 +1,12 @@
+import { fenceUserData } from '@/lib/ai/fence-user-data';
+import { genderFromInstruction } from '@/lib/module-api/notifications/lib-notifications-notify-hebrew-lint';
+import { withTouchBudgetScope } from '@/lib/module-api/notifications/lib-notifications-touch-budget-scope';
 import { withAiUser } from '@/lib/ai/usage-meter';
 /**
  * הקשר חיים מהצ'אט — זיהוי אירועים (לא רק חופשה/אשפוז), regex בלי LLM.
  */
 
-import { insertNotification } from '@/lib/notifications/deliver';
+import { insertNotification, israelDayKey } from '@/lib/module-api/notifications/lib-notifications-deliver';
 import { buildSlotDaypartPromptBlock } from './almog-notify-day-context';
 import { AI_MODELS } from './client';
 import { crisisCooldownUntilIso } from './avoid-push';
@@ -13,7 +16,7 @@ import type { AiUserContext } from './memory';
 import { updateAiContext } from './memory';
 import { fetchNotifyUserProfile } from './notify-user-profile';
 import { ALMOG_NOTIFY_MAX_OUTPUT_TOKENS, buildCompactAlmogNotifyPrompt } from './prompts';
-import { habitSlotFromCheckInTime } from '../workflows/personalized-check-in-journey';
+import { habitSlotFromCheckInTime } from '@/lib/module-api/reminders/lib-workflows-personalized-check-in-journey';
 
 const IL_TZ = 'Asia/Jerusalem';
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -334,7 +337,7 @@ export function isLifeContextualCheckDue(
 
 export function formatLifeContextNotifyBlock(lc: LifeContext): string {
   const place = lc.place ? ` (${lc.place})` : '';
-  const lines: string[] = [`אירוע/מצב: ${lc.summary}${place}.`];
+  const lines: string[] = [fenceUserData('אירוע/מצב שהמשתמש סיפר', `${lc.summary}${place}`) ?? ''];
 
   if (lc.push_level === 'minimal' || lc.profile === 'pause') {
     lines.push(
@@ -342,7 +345,7 @@ export function formatLifeContextNotifyBlock(lc: LifeContext): string {
     );
   } else {
     lines.push(
-      `מגע חברי קל על "${lc.summary}" — עניין אישי ("איך זה?", "יש קושי?"), לא תזכורות מסע.`
+      'מגע חברי קל על האירוע/המצב שבגדר — עניין אישי ("איך זה?", "יש קושי?"), לא תזכורות מסע.'
     );
   }
   return lines.join(' ');
@@ -385,15 +388,18 @@ export async function applyLifeContextFromUserMessage(
   return { stored: true, cleared: false };
 }
 
-export async function sendLifeContextTouch(
+/** a touch-budget unit taken by the gate is given back if this send ends without an insert */
+export const sendLifeContextTouch: typeof sendLifeContextTouchUnscoped = (...args) => withTouchBudgetScope(() => sendLifeContextTouchUnscoped(...args));
+
+async function sendLifeContextTouchUnscoped(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   admin: any,
   userId: string,
   lc: LifeContext,
   checkInTime?: string
 ): Promise<{ body: string; inserted: Record<string, unknown> | null } | null> {
-  const { gateAlmogUserFacingTouch } = await import('../notifications/almog-touch-send-gate');
-  const touchGate = await gateAlmogUserFacingTouch(admin, userId);
+  const { gateAlmogUserFacingTouch } = await import('@/lib/module-api/notifications/lib-notifications-almog-touch-send-gate');
+  const touchGate = await gateAlmogUserFacingTouch(admin, userId, { respectQuietHours: true });
   if (!touchGate.ok) return null;
 
   const time =
@@ -413,6 +419,10 @@ export async function sendLifeContextTouch(
   )}`;
 
   const body = await withAiUser(userId, 'notify:life-context', () => completeEmpathyNotifyBody({
+    // name + gender: wrong-name / gender lint, name masking and the QC editor need them
+    recipientFirstName: firstName && firstName !== 'שם' ? firstName : undefined,
+    recipientGender: genderFromInstruction(genderInstruction),
+    userId: userId,
     label: 'almog_life_context',
     temperature: 0.86,
     presencePenalty: 0.5,
@@ -430,7 +440,7 @@ export async function sendLifeContextTouch(
   const emoji = lc.profile === 'pause' ? '💙' : '🌴';
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: inserted, error } = await insertNotification(admin, {
+  const { data: inserted, error, deduped } = await insertNotification(admin, {
       user_id: userId,
       type: 'ai_message',
       title: `${firstName} ${emoji}`,
@@ -448,8 +458,14 @@ export async function sendLifeContextTouch(
         model: AI_MODELS.empathy,
         mentor: 'almog',
       },
-    }, { select: 'id, user_id, type, title, archived_at, is_read, is_sent, created_at', single: 'single' });
+    }, {
+      select: 'id, user_id, type, title, archived_at, is_read, is_sent, created_at',
+      single: 'single',
+      /** the LLM text differs per run, so without a key a workflow retry or an overlapping tick sent it twice */
+      idempotencyKey: `life_context:${israelDayKey()}:${checkInTime ?? 'any'}`,
+    });
 
+  if (deduped) return null;
   if (error) throw new Error(error.message);
   return { body, inserted: inserted as Record<string, unknown> | null };
 }

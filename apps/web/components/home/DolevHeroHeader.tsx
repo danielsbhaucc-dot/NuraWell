@@ -2,10 +2,11 @@
 
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
+import { Pressable } from '@/components/ui';
 import { useAlmogAvatarUrl } from '../../lib/client/useAlmogAvatarUrl';
-import { ALMOG_AVATAR_FALLBACK } from '../../lib/ai/almog-avatar';
-import { dispatchOpenAlmogChatWithPrefill, dispatchOpenAlmogChatWithTaskReport } from '../../lib/notifications/open-almog-chat';
-import type { TaskReportHint } from '../../lib/ai/task-report-hint';
+import { ALMOG_AVATAR_FALLBACK } from '@/lib/module-api/agent/lib-ai-almog-avatar';
+import { dispatchOpenAlmogChatWithPrefill, dispatchOpenAlmogChatWithTaskReport } from '@/lib/module-api/notifications/lib-notifications-open-almog-chat';
+import type { TaskReportHint } from '@/lib/module-api/agent/lib-ai-task-report-hint';
 import { usePersonalGreeting } from '../../lib/time/usePersonalGreeting';
 
 interface AlmogHeroHeaderProps {
@@ -46,11 +47,11 @@ function BubbleLoadingSkeleton() {
     <div className="space-y-2.5" aria-busy="true" aria-label="טוען את המשימות שלך">
       <div
         className="h-3.5 rounded-full animate-pulse"
-        style={{ width: '88%', background: 'rgba(255,255,255,0.22)' }}
+        style={{ width: '88%', background: 'rgba(246,242,233,0.22)' }}
       />
       <div
         className="h-3.5 rounded-full animate-pulse"
-        style={{ width: '62%', background: 'rgba(255,255,255,0.16)', animationDelay: '120ms' }}
+        style={{ width: '62%', background: 'rgba(246,242,233,0.16)', animationDelay: '120ms' }}
       />
     </div>
   );
@@ -79,21 +80,14 @@ export function AlmogHeroHeader({
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="mb-3 rounded-2xl px-4 py-3"
-        style={{
-          background:
-            'linear-gradient(145deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.16) 100%)',
-          border: '1px solid rgba(255,255,255,0.35)',
-          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.3), 0 2px 12px rgba(0,0,0,0.06)',
-          isolation: 'isolate',
-        }}
+        className="hero-glass mb-3.5 rounded-[22px] px-4 py-3.5"
       >
         <div
           style={{
             fontSize: '20px',
-            color: '#fff',
+            color: '#f6f2e9',
             fontWeight: 900,
-            fontFamily: "'Rubik','Heebo',sans-serif",
+            fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
             lineHeight: 1.15,
           }}
         >
@@ -108,12 +102,12 @@ export function AlmogHeroHeader({
                 greeting.tone === 'festive'
                   ? '#FFD97D'
                   : greeting.tone === 'solemn'
-                    ? 'rgba(248,251,246,0.78)'
-                    : 'rgba(248,251,246,0.92)',
+                    ? 'rgba(246,242,233,0.78)'
+                    : 'rgba(246,242,233,0.92)',
               fontWeight: greeting.tone === 'solemn' ? 600 : 700,
               fontStyle: greeting.tone === 'solemn' ? 'italic' : 'normal',
               letterSpacing: '0.2px',
-              fontFamily: "'Rubik','Heebo',sans-serif",
+              fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
@@ -175,7 +169,7 @@ export function AlmogHeroHeader({
                   width: '58px',
                   height: '58px',
                   borderRadius: '50%',
-                  background: 'rgba(236,253,245,0.95)',
+                  background: 'rgba(246,242,233,0.95)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -201,7 +195,7 @@ export function AlmogHeroHeader({
                   bottom: '0',
                   right: '2px',
                   background: '#14b8a6',
-                  border: '2px solid rgba(236,253,245,0.95)',
+                  border: '2px solid rgba(246,242,233,0.95)',
                   borderRadius: '20px',
                   padding: '3px 7px',
                   display: 'flex',
@@ -210,9 +204,9 @@ export function AlmogHeroHeader({
                   boxShadow: '0 2px 8px rgba(20,184,166,0.4)',
                 }}
               >
-                <span style={{ width: '3px', height: '3px', background: 'rgba(236,253,245,0.95)', borderRadius: '50%', display: 'inline-block' }} />
-                <span style={{ width: '3px', height: '3px', background: 'rgba(236,253,245,0.95)', borderRadius: '50%', display: 'inline-block' }} />
-                <span style={{ width: '3px', height: '3px', background: 'rgba(236,253,245,0.95)', borderRadius: '50%', display: 'inline-block' }} />
+                <span style={{ width: '3px', height: '3px', background: 'rgba(246,242,233,0.95)', borderRadius: '50%', display: 'inline-block' }} />
+                <span style={{ width: '3px', height: '3px', background: 'rgba(246,242,233,0.95)', borderRadius: '50%', display: 'inline-block' }} />
+                <span style={{ width: '3px', height: '3px', background: 'rgba(246,242,233,0.95)', borderRadius: '50%', display: 'inline-block' }} />
               </div>
             ) : null}
           </button>
@@ -221,38 +215,28 @@ export function AlmogHeroHeader({
             initial={{ opacity: 0, y: 8, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.35, ease: [0.34, 1.56, 0.64, 1] as const }}
-            className="min-w-0 flex-1"
-            style={{
-              padding: '11px 14px',
-              background:
-                'linear-gradient(145deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.12) 100%)',
-              border: '1px solid rgba(255,255,255,0.3)',
-              borderRadius: '6px 18px 18px 18px',
-              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.28), 0 4px 20px rgba(0,0,0,0.1)',
-              isolation: 'isolate',
-            }}
+            className="hero-glass min-w-0 flex-1 rounded-[22px] rounded-ss-md px-4 py-3"
           >
             <div
               style={{
-                fontSize: '10px',
-                color: '#A7F3D0',
+                fontSize: '12px',
+                color: 'var(--color-on-dark-soft)',
                 fontWeight: 700,
-                letterSpacing: '0.5px',
                 marginBottom: '4px',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
               }}
             >
-              <span>✦ אלמוג · המנטור שלך</span>
+              <span>אלמוג · המנטור שלך</span>
               {mentorTag && !contentLoading ? (
                 <span
                   style={{
-                    fontSize: '9px',
-                    fontWeight: 800,
-                    color: 'rgba(255,255,255,0.88)',
-                    background: 'rgba(255,255,255,0.14)',
-                    border: '1px solid rgba(255,255,255,0.22)',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    color: 'rgba(246,242,233,0.88)',
+                    background: 'rgba(246,242,233,0.14)',
+                    border: '1px solid rgba(246,242,233,0.22)',
                     borderRadius: '999px',
                     padding: '2px 7px',
                   }}
@@ -263,11 +247,11 @@ export function AlmogHeroHeader({
             </div>
             <div
               style={{
-                fontSize: '14px',
-                color: 'rgba(255,255,255,0.92)',
+                fontSize: '15px',
+                color: 'var(--color-on-dark)',
                 lineHeight: 1.55,
                 fontWeight: 400,
-                fontFamily: "'Heebo',sans-serif",
+                fontFamily: "var(--font-heebo),sans-serif",
               }}
             >
               {contentLoading ? <BubbleLoadingSkeleton /> : bubbleContent}
@@ -281,9 +265,9 @@ export function AlmogHeroHeader({
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
-                fontSize: '9px',
+                fontSize: '12px',
                 fontWeight: 700,
-                color: 'rgba(255,255,255,0.72)',
+                color: 'var(--color-on-dark)',
                 marginBottom: '4px',
               }}
             >
@@ -294,9 +278,9 @@ export function AlmogHeroHeader({
             </div>
             <div
               style={{
-                height: '5px',
+                height: '7px',
                 borderRadius: '999px',
-                background: 'rgba(255,255,255,0.16)',
+                background: 'rgba(4,50,60,0.4)',
                 overflow: 'hidden',
               }}
             >
@@ -314,8 +298,8 @@ export function AlmogHeroHeader({
           </div>
         ) : null}
         {chatCta && !contentLoading ? (
-          <button
-            type="button"
+          <Pressable
+            className="hero-glass"
             onClick={() => {
               if (chatCta.hint) {
                 dispatchOpenAlmogChatWithTaskReport(chatCta.prefill, chatCta.hint);
@@ -327,19 +311,18 @@ export function AlmogHeroHeader({
               marginTop: taskProgress && taskProgress.total > 0 ? '10px' : '12px',
               marginBottom: '6px',
               width: '100%',
-              border: '1px solid rgba(255,217,125,0.45)',
-              background: 'rgba(255,217,125,0.16)',
-              borderRadius: '12px',
+              minHeight: '44px',
+              borderRadius: '16px',
               padding: '7px 10px',
-              fontSize: '11px',
+              fontSize: '14px',
               fontWeight: 800,
               color: '#FFD97D',
-              fontFamily: "'Rubik','Heebo',sans-serif",
+              fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
               cursor: 'pointer',
             }}
           >
             {chatCta.label}
-          </button>
+          </Pressable>
         ) : null}
       </motion.div>
     </>
@@ -395,9 +378,8 @@ function TaskBadgeRow({
           gap: '8px',
           padding: '7px 10px',
           borderRadius: '12px',
-          background: 'linear-gradient(135deg, rgba(167,243,208,0.22), rgba(110,231,183,0.16))',
-          border: '1px solid rgba(167,243,208,0.4)',
-          fontFamily: "'Rubik','Heebo',sans-serif",
+          background: 'rgba(246,242,233,0.16)',
+          fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
         }}
       >
         <span style={{ fontSize: '14px' }} aria-hidden>
@@ -407,15 +389,15 @@ function TaskBadgeRow({
           style={{
             fontSize: '12px',
             fontWeight: 700,
-            color: '#ECFDF5',
+            color: '#f6f2e9',
             letterSpacing: '0.2px',
             flex: 1,
           }}
         >
-          המסע שלך מחכה, בלחיצה אתה שם
+          המסע שלך מחכה, במרחק לחיצה
         </span>
         {onClick ? (
-          <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.7)', fontWeight: 700 }}>
+          <span style={{ fontSize: '10px', color: 'rgba(246,242,233,0.7)', fontWeight: 700 }}>
             פתיחה ›
           </span>
         ) : null}
@@ -434,20 +416,20 @@ function TaskBadgeRow({
           padding: '7px 10px',
           borderRadius: '12px',
           background:
-            'linear-gradient(135deg, rgba(16,185,129,0.85), rgba(52,211,153,0.7))',
-          border: '1px solid rgba(255,255,255,0.4)',
+            'linear-gradient(135deg, var(--color-primary-700), var(--color-primary-800))',
+          border: '1px solid rgba(246,242,233,0.4)',
           boxShadow: '0 2px 10px rgba(4,120,87,0.25)',
-          fontFamily: "'Rubik','Heebo',sans-serif",
+          fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
         }}
       >
         <span style={{ fontSize: '14px' }} aria-hidden>
-          ✦
+          ✓
         </span>
         <span
           style={{
             fontSize: '12px',
             fontWeight: 800,
-            color: '#FFFFFF',
+            color: '#f6f2e9',
             letterSpacing: '0.2px',
             flex: 1,
           }}
@@ -455,7 +437,7 @@ function TaskBadgeRow({
           סגרת היום הכל, {done} מתוך {dueToday || accepted}
         </span>
         {onClick ? (
-          <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.85)', fontWeight: 700 }}>
+          <span style={{ fontSize: '10px', color: 'rgba(246,242,233,0.85)', fontWeight: 700 }}>
             פירוט ›
           </span>
         ) : null}
@@ -472,22 +454,20 @@ function TaskBadgeRow({
         gap: '8px',
         padding: '8px 10px',
         borderRadius: '12px',
-        background:
-          'linear-gradient(135deg, rgba(245,158,11,0.42), rgba(251,191,36,0.32))',
-        border: '1px solid rgba(253,224,71,0.55)',
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18)',
-        fontFamily: "'Rubik','Heebo',sans-serif",
+        background: 'linear-gradient(135deg, var(--color-accent-300), var(--color-accent-500))',
+        boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.55), 0 8px 18px -8px rgba(120,60,0,0.6)',
+        fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
       }}
     >
       <span style={{ fontSize: '14px', alignSelf: 'center' }} aria-hidden>
-        ⚡
+        🎯
       </span>
       <span
         style={{
-          fontSize: '12px',
+          fontSize: '14px',
           fontWeight: 800,
-          color: '#FEF3C7',
-          letterSpacing: '0.2px',
+          color: 'var(--color-forest-950)',
+          alignSelf: 'center',
           flex: 1,
           lineHeight: 1.35,
           minWidth: 0,
@@ -496,12 +476,12 @@ function TaskBadgeRow({
         {done > 0 && dueToday > 0 ? (
           <>
             {done}/{dueToday} בוצעו · עוד{' '}
-            <span style={{ color: '#FFFFFF', fontWeight: 900, fontSize: '14px' }}>{pending}</span>
+            <span style={{ fontWeight: 900, fontSize: '16px' }}>{pending}</span>
           </>
         ) : (
           <>
             יש לך{' '}
-            <span style={{ color: '#FFFFFF', fontWeight: 900, fontSize: '14px' }}>{pending}</span>{' '}
+            <span style={{ fontWeight: 900, fontSize: '16px' }}>{pending}</span>{' '}
             {pending === 1 ? 'משימה' : 'משימות'} לביצוע היום
           </>
         )}
@@ -514,8 +494,8 @@ function TaskBadgeRow({
               marginTop: '6px',
               padding: '6px 8px',
               borderRadius: '10px',
-              background: 'rgba(255,255,255,0.14)',
-              border: '1px solid rgba(255,255,255,0.22)',
+              background: 'rgba(246,242,233,0.14)',
+              border: '1px solid rgba(246,242,233,0.22)',
             }}
           >
             {previewEmoji ? (
@@ -529,7 +509,7 @@ function TaskBadgeRow({
                   display: 'block',
                   fontSize: '11px',
                   fontWeight: 800,
-                  color: '#FFFFFF',
+                  color: '#f6f2e9',
                   lineHeight: 1.35,
                   wordBreak: 'break-word',
                 }}
@@ -543,7 +523,7 @@ function TaskBadgeRow({
                     marginTop: '2px',
                     fontSize: '9px',
                     fontWeight: 700,
-                    color: 'rgba(255,255,255,0.82)',
+                    color: 'rgba(246,242,233,0.82)',
                     background: 'rgba(0,0,0,0.12)',
                     borderRadius: '999px',
                     padding: '1px 7px',
@@ -567,11 +547,9 @@ function TaskBadgeRow({
             width: '28px',
             height: '28px',
             borderRadius: '999px',
-            background: 'rgba(255,255,255,0.2)',
-            border: '1px solid rgba(255,255,255,0.35)',
-            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.25)',
-            fontSize: '14px',
-            color: '#FFFFFF',
+            background: 'rgba(4,20,14,0.14)',
+            fontSize: '16px',
+            color: 'var(--color-forest-950)',
             fontWeight: 900,
           }}
           aria-hidden

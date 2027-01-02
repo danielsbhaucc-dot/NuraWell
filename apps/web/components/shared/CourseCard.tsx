@@ -50,16 +50,16 @@ const ACCENTS: Accent[] = [
     header: 'linear-gradient(145deg, #0d9488 0%, #14b8a6 50%, #2dd4bf 100%)',
     bar: 'linear-gradient(90deg, #0d9488, #2dd4bf)',
     barDone: 'linear-gradient(90deg, #14b8a6, #5eead4)',
-    strong: '#0d9488',
-    chipText: '#0f766e',
+    strong: '#0f5f59',
+    chipText: '#0f5f59',
     chipBg: 'rgba(20,184,166,0.12)',
   },
   {
     header: 'linear-gradient(145deg, #ea580c 0%, #f97316 50%, #fb923c 100%)',
     bar: 'linear-gradient(90deg, #ea580c, #fb923c)',
     barDone: 'linear-gradient(90deg, #f97316, #fdba74)',
-    strong: '#ea580c',
-    chipText: '#c2410c',
+    strong: '#9a3412',
+    chipText: '#9a3412',
     chipBg: 'rgba(249,115,22,0.12)',
   },
   {
@@ -74,16 +74,16 @@ const ACCENTS: Accent[] = [
     header: 'linear-gradient(145deg, #e11d48 0%, #f43f5e 50%, #fb7185 100%)',
     bar: 'linear-gradient(90deg, #e11d48, #fb7185)',
     barDone: 'linear-gradient(90deg, #f43f5e, #fda4af)',
-    strong: '#e11d48',
-    chipText: '#be123c',
+    strong: '#9f1239',
+    chipText: '#9f1239',
     chipBg: 'rgba(244,63,94,0.12)',
   },
   {
     header: 'linear-gradient(145deg, #0284c7 0%, #0ea5e9 50%, #38bdf8 100%)',
     bar: 'linear-gradient(90deg, #0284c7, #38bdf8)',
     barDone: 'linear-gradient(90deg, #0ea5e9, #7dd3fc)',
-    strong: '#0284c7',
-    chipText: '#0369a1',
+    strong: '#075985',
+    chipText: '#075985',
     chipBg: 'rgba(14,165,233,0.12)',
   },
 ];
@@ -102,13 +102,14 @@ export function CourseCard({ course, progress, isEnrolled, accentIndex = 0 }: Co
 
   return (
     <motion.div
+      className="h-full"
       whileHover={{ y: -3, scale: 1.012 }}
       whileTap={{ scale: 0.975 }}
       transition={{ type: 'spring', stiffness: 380, damping: 26 }}
     >
       <Link
         href={`/guides/${course.id}`}
-        className="block overflow-hidden no-tap-highlight relative"
+        className="flex h-full flex-col overflow-hidden no-tap-highlight relative"
         style={{
           borderRadius: '22px',
           boxShadow: '0 4px 20px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04)',
@@ -126,7 +127,7 @@ export function CourseCard({ course, progress, isEnrolled, accentIndex = 0 }: Co
           {/* Shine sweep */}
           <div className="absolute pointer-events-none" style={{
             width: '60%', height: '100%', top: 0,
-            background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 50%, transparent 100%)',
+            background: 'linear-gradient(90deg, transparent 0%, rgba(246,242,233,0.08) 50%, transparent 100%)',
             transform: 'skewX(-12deg)',
             animation: 'shineSweep 4s ease-in-out infinite',
           }} />
@@ -134,8 +135,8 @@ export function CourseCard({ course, progress, isEnrolled, accentIndex = 0 }: Co
           {/* Icon wrap */}
           <div className="flex-shrink-0 flex items-center justify-center" style={{
             width: '48px', height: '48px',
-            background: 'rgba(255,255,255,0.15)',
-            border: '1px solid rgba(255,255,255,0.25)',
+            background: 'rgba(246,242,233,0.15)',
+            border: '1px solid rgba(246,242,233,0.25)',
             borderRadius: '15px',
             backdropFilter: 'blur(8px)',
           }}>
@@ -149,63 +150,62 @@ export function CourseCard({ course, progress, isEnrolled, accentIndex = 0 }: Co
                 style={{ borderRadius: '14px', width: '100%', height: '100%' }}
               />
             ) : (
-              <BookOpen className="w-6 h-6" style={{ color: 'rgba(255,255,255,0.9)' }} />
+              <BookOpen className="w-6 h-6" style={{ color: 'rgba(246,242,233,0.9)' }} />
             )}
           </div>
 
           {/* Info */}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.55)', fontWeight: 600, letterSpacing: '0.5px', marginBottom: '4px' }}>
+            <div style={{ fontSize: '12px', color: '#f6f2e9', fontWeight: 600, marginBottom: '4px' }}>
               {chaptersLabel} · {hebrewMinutesLabel(totalMinutes, { approx: true })}
             </div>
-            <div className="line-clamp-1" style={{ fontSize: '16px', fontWeight: 800, color: '#fff', fontFamily: "'Rubik','Heebo',sans-serif", lineHeight: 1.3 }}>
+            <div className="line-clamp-1" style={{ fontSize: '16px', fontWeight: 800, color: '#f6f2e9', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif", lineHeight: 1.3 }}>
               {course.title}
             </div>
+            {/* Badges sit in the text column so they never cover the play button */}
+            {(isCompleted || course.is_premium) && (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {isCompleted && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold"
+                    style={{ background: 'rgba(246,242,233,0.25)', backdropFilter: 'blur(6px)', color: '#f6f2e9' }}>
+                    <CheckCircle2 className="w-3 h-3" /> הושלם
+                  </span>
+                )}
+                {course.is_premium && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold"
+                    style={{ background: 'rgba(8,52,66,0.55)', color: '#f6f2e9' }}>
+                    <Crown className="w-3 h-3 text-accent-300" /> פרימיום
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Play / Lock button */}
           <div className="flex-shrink-0 flex items-center justify-center" style={{
             width: '42px', height: '42px',
-            background: isEnrolled ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.2)',
-            border: isEnrolled ? '1.5px solid rgba(255,255,255,0.35)' : '1.5px solid rgba(255,255,255,0.15)',
+            background: isEnrolled ? 'rgba(246,242,233,0.18)' : 'rgba(0,0,0,0.2)',
+            border: isEnrolled ? '1.5px solid rgba(246,242,233,0.35)' : '1.5px solid rgba(246,242,233,0.15)',
             borderRadius: '50%',
             backdropFilter: 'blur(8px)',
           }}>
             {isEnrolled ? (
-              <Play className=" text-white" style={{ marginRight: '-2px' }} fill="white" />
+              <Play className=" text-on-dark" style={{ marginRight: '-2px' }} fill="#f6f2e9" />
             ) : (
-              <Lock className="w-4 h-4 text-white/60" />
+              <Lock className="w-4 h-4 text-on-dark/60" />
             )}
           </div>
-
-          {/* Top-right badges */}
-          {(isCompleted || course.is_premium) && (
-            <div className="absolute top-2.5 inset-e-2.5 flex gap-1.5 z-10">
-              {isCompleted && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold"
-                  style={{ background: 'rgba(255,255,255,0.25)', backdropFilter: 'blur(6px)', color: '#ecfdf5' }}>
-                  <CheckCircle2 className="w-3 h-3" /> הושלם
-                </span>
-              )}
-              {course.is_premium && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold"
-                  style={{ background: 'rgba(245,166,35,0.7)', backdropFilter: 'blur(6px)', color: '#fff' }}>
-                  <Crown className="w-3 h-3" /> פרימיום
-                </span>
-              )}
-            </div>
-          )}
         </div>
 
         {/* ── White Footer ── */}
-        <div style={{
-          background: 'rgba(248,251,246,0.97)',
+        <div className="flex-1" style={{
+          background: 'var(--color-background-card)',
           padding: isEnrolled ? '10px 16px 14px' : '12px 16px',
           borderTop: '1px solid rgba(6,78,59,0.06)',
         }}>
           {/* Description line */}
           {course.description && (
-            <p className="line-clamp-1" style={{ fontSize: '13px', color: '#5A5880', marginBottom: '8px', fontFamily: "'Heebo',sans-serif" }}>
+            <p className="line-clamp-1" style={{ fontSize: '14px', color: 'var(--color-ink-soft)', marginBottom: '8px', fontFamily: "var(--font-heebo),sans-serif" }}>
               {course.description}
             </p>
           )}
@@ -217,13 +217,13 @@ export function CourseCard({ course, progress, isEnrolled, accentIndex = 0 }: Co
 
           {/* Meta + status row */}
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1" style={{ fontSize: '12px', color: '#9896B8' }}>
-              <Clock className="w-3.5 h-3.5" style={{ color: '#9896B8' }} />
+            <div className="flex items-center gap-1" style={{ fontSize: '12px', color: 'var(--color-ink-faint)' }}>
+              <Clock className="w-3.5 h-3.5" style={{ color: 'var(--color-ink-faint)' }} />
               <span style={{ color: accent.strong, fontWeight: 700 }}>{chaptersLabel}</span>
             </div>
             {isEnrolled && !isCompleted && (
               <div style={{
-                fontSize: '11px', fontWeight: 700,
+                fontSize: '12px', fontWeight: 700,
                 color: accent.chipText,
                 background: accent.chipBg,
                 padding: '4px 10px', borderRadius: '20px',
@@ -233,8 +233,8 @@ export function CourseCard({ course, progress, isEnrolled, accentIndex = 0 }: Co
             )}
             {isCompleted && (
               <div style={{
-                fontSize: '11px', fontWeight: 700,
-                color: '#059669',
+                fontSize: '12px', fontWeight: 700,
+                color: '#065f46',
                 background: 'rgba(5,150,105,0.1)',
                 padding: '4px 10px', borderRadius: '20px',
               }}>
@@ -243,8 +243,8 @@ export function CourseCard({ course, progress, isEnrolled, accentIndex = 0 }: Co
             )}
             {!isEnrolled && (
               <div style={{
-                fontSize: '11px', fontWeight: 700,
-                color: '#9896B8',
+                fontSize: '12px', fontWeight: 700,
+                color: 'var(--color-ink-faint)',
                 background: 'rgba(0,0,0,0.05)',
                 padding: '4px 10px', borderRadius: '20px',
               }}>
@@ -257,10 +257,10 @@ export function CourseCard({ course, progress, isEnrolled, accentIndex = 0 }: Co
           {isEnrolled && (
             <div style={{ marginTop: '10px' }}>
               <div className="flex justify-between items-center" style={{ marginBottom: '5px' }}>
-                <span style={{ fontSize: '11px', fontWeight: 500, color: '#9896B8' }}>התקדמות</span>
-                <span style={{ fontSize: '11px', fontWeight: 900, color: isCompleted ? '#059669' : accent.strong }}>{progress}%</span>
+                <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--color-ink-faint)' }}>התקדמות</span>
+                <span style={{ fontSize: '12px', fontWeight: 900, color: isCompleted ? '#059669' : accent.strong }}>{progress}%</span>
               </div>
-              <div style={{ height: '6px', borderRadius: '10px', background: 'rgba(0,0,0,0.06)', overflow: 'hidden' }}>
+              <div style={{ height: '6px', borderRadius: '10px', background: 'rgba(0,0,0,0.1)', overflow: 'hidden' }}>
                 <motion.div
                   style={{
                     height: '100%', borderRadius: '10px',

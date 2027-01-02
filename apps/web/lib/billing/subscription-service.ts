@@ -59,7 +59,7 @@ async function findSubscription(admin: SupabaseClient, by: { subscriptionId?: st
 /** Apply one state-machine event. Idempotency is upstream (webhook store / dunning dedupe); invalid transitions are no-ops. */
 export async function applyBillingEvent(
   admin: SupabaseClient,
-  p: { event: BillingEventKind; subscriptionId?: string; provider?: string; providerRef?: string; userId?: string; now?: Date; source: 'webhook' | 'dunning' | 'admin' }
+  p: { event: BillingEventKind; subscriptionId?: string; provider?: string; providerRef?: string; userId?: string; now?: Date; source: 'webhook' | 'dunning' | 'admin' | 'user' }
 ): Promise<ApplyResult> {
   const now = p.now ?? new Date();
   const sub = await findSubscription(admin, p);
@@ -82,8 +82,8 @@ type DunningDeps = {
 };
 
 async function defaultDunningDeps(): Promise<DunningDeps> {
-  const { insertNotification } = await import('@/lib/notifications/deliver');
-  const { isUserNotifyEligible } = await import('@/lib/notifications/notify-recipients');
+  const { insertNotification } = await import('@/lib/module-api/notifications/lib-notifications-deliver');
+  const { isUserNotifyEligible } = await import('@/lib/module-api/notifications/lib-notifications-notify-recipients');
   return {
     provider: null,
     notify: async (admin, userId, subscriptionId, attempt) => {

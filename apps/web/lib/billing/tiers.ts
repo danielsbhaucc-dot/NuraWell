@@ -1,64 +1,67 @@
 /**
- * SaaS tiers — single source of truth for plans, prices and features.
- * Prices are PLACEHOLDERS (ILS, VAT incl.) until the product owner confirms them.
+ * Legacy tiers (the `subscriptions.tier` column: free/premium/pro). Nothing is defined here: every tier is a
+ * view of a plan in `./catalog.ts` through LEGACY_TIER_PLAN (free → free, premium → basic, pro → whatsapp), so
+ * features, limits and prices can never disagree with the catalog. Members never see these names.
  */
+import { LEGACY_TIER_PLAN, catalogPlan, type PlanEntitlements } from './catalog';
+import { getPlan, TRIAL, type PlanId } from './plans';
+
 export type Tier = 'free' | 'premium' | 'pro';
 export type BillingInterval = 'monthly' | 'annual';
 export type Feature =
   | 'journey_all_stations' // free: first FREE_STATIONS stations only
   | 'guides' // guide library
   | 'almog_unlimited_chat' // free: FREE_DAILY_CHAT_MESSAGES / day
-  | 'sos' // "רגע, קשה לי עכשיו" — always free (safety)
+  | 'sos' // "רגע, קשה לי עכשיו" — always on (safety)
   | 'followup_tracks' // Almog auto-generated follow-up & seasonal tracks
-  | 'priority_models'; // pro: priority / larger models where available
+  | 'proactive_almog' // Almog reaches out on his own
+  | 'priority_models'; // priority / larger models where available
 
-export const FREE_STATIONS = 1;
-export const FREE_DAILY_CHAT_MESSAGES = 20;
-export const TRIAL_DAYS = 14;
+/** Feature flags implied by a plan's entitlements (for hasFeature / content gates). */
+export function featuresOf(e: PlanEntitlements): Feature[] {
+  const out: Feature[] = ['sos'];
+  if (e.journeyStations === 'all') out.push('journey_all_stations');
+  if (e.guides) out.push('guides');
+  if (e.dailyChatMessages == null) out.push('almog_unlimited_chat');
+  if (e.followupTracks) out.push('followup_tracks');
+  if (e.proactiveAlmog) out.push('proactive_almog');
+  if (e.priorityModels) out.push('priority_models');
+  return out;
+}
+
+const FREE = catalogPlan('free').entitlements;
+export const FREE_STATIONS = typeof FREE.journeyStations === 'number' ? FREE.journeyStations : Number.POSITIVE_INFINITY;
+export const FREE_DAILY_CHAT_MESSAGES = FREE.dailyChatMessages ?? Number.POSITIVE_INFINITY;
+/** Trial length comes from the single switch in plans.ts (TRIAL.days, 0 = off). */
+export const TRIAL_DAYS = TRIAL.days;
 export const TRIAL_TIER: Tier = 'premium';
 
-export type TierConfig = {
-  id: Tier;
-  name: string;
-  tagline: string;
-  priceIls: Record<BillingInterval, number>;
-  features: Feature[];
-  highlights: string[];
-};
+/** Which paid plan a legacy tier is priced as. `free` has no plan. */
+export const TIER_PLAN: Record<Tier, PlanId | null> = { free: null, premium: LEGACY_TIER_PLAN.premium, pro: LEGACY_TIER_PLAN.pro };
 
-export const TIERS: Record<Tier, TierConfig> = {
-  free: {
-    id: 'free',
-    name: 'חינם',
-    tagline: 'להתחיל את הדרך',
-    priceIls: { monthly: 0, annual: 0 },
-    features: ['sos'],
-    highlights: ['תחנת הבסיס במסע', `${FREE_DAILY_CHAT_MESSAGES} הודעות לאלמוג ביום`, 'כפתור "קשה לי עכשיו" תמיד פתוח'],
-  },
-  premium: {
-    id: 'premium',
-    name: 'פרימיום',
-    tagline: 'המסע המלא עם אלמוג',
-    priceIls: { monthly: 49, annual: 470 },
-    features: ['sos', 'journey_all_stations', 'guides', 'almog_unlimited_chat', 'followup_tracks'],
-    highlights: ['כל תחנות המסע', 'ספריית המדריכים', 'שיחה חופשית עם אלמוג', 'מסלולי המשך שאלמוג בונה בשבילך'],
-  },
-  pro: {
-    id: 'pro',
-    name: 'פרו',
-    tagline: 'ליווי מקסימלי',
-    priceIls: { monthly: 89, annual: 850 },
-    features: ['sos', 'journey_all_stations', 'guides', 'almog_unlimited_chat', 'followup_tracks', 'priority_models'],
-    highlights: ['כל מה שבפרימיום', 'מודלים מתקדמים בעדיפות', 'מסלולים עונתיים ראשונים'],
-  },
-};
+/** Full list price in ILS for a legacy tier, read from plans.ts. */
+export function tierPriceIls(tier: Tier, interval: BillingInterval): number {
+  const id = TIER_PLAN[tier];
+  if (!id) return 0;
+  const plan = getPlan(id);
+  return interval === 'annual' ? plan.annualIls : plan.monthlyIls;
+}
 
-export function monthlyEquivalentIls(tier: Tier, interval: BillingInterval): number {
-  const p = TIERS[tier].priceIls[interval];
-  return interval === 'annual' ? Math.round((p / 12) * 100) / 100 : p;
+/**
+ * The one switch for plan enforcement (stations, guides, daily chat messages, monthly AI spend cap):
+ *   unset / anything else → 'off'    (default: everyone keeps full access, no extra DB work)
+ *   BILLING_ENFORCE=shadow → 'shadow' (count and log "would block", never block)
+ *   BILLING_ENFORCE=1      → 'on'     (enforce)
+ */
+export type BillingEnforceMode = 'off' | 'shadow' | 'on';
+export function billingEnforceMode(env: Record<string, string | undefined> = process.env): BillingEnforceMode {
+  const v = env.BILLING_ENFORCE?.trim();
+  if (v === '1') return 'on';
+  if (v === 'shadow') return 'shadow';
+  return 'off';
 }
 
 /** Billing is enforced only when BILLING_ENFORCE=1 (until a provider is live, everyone keeps full access). */
 export function billingEnforced(): boolean {
-  return process.env.BILLING_ENFORCE === '1';
+  return billingEnforceMode() === 'on';
 }

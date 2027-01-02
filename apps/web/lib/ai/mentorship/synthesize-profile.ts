@@ -1,4 +1,5 @@
 import { createAiProvider } from '@/lib/ai/provider-factory';
+import { groqCompatFetch } from '@/lib/ai/groq-compat';
 /**
  * שכבת ה-LLM — Clinical Supervisor (generateObject + GPT-5 mini).
  */
@@ -9,7 +10,8 @@ import { generateObject } from 'ai';
 import { AI_MODELS } from '../client';
 import { MentorshipStrategySchema, type MentorshipStrategy } from './schema';
 
-const openrouterProvider = createAiProvider();
+/** groqCompatFetch: low reasoning + token headroom, so the thinking never eats the whole answer budget */
+const openrouterProvider = createAiProvider({ fetch: groqCompatFetch });
 
 const SYNTHESIS_SYSTEM = `אתה Clinical Supervisor ב-NuraWell. נתח תובנות גולמיות וסכם למצב נפשי/פיזי מאוחד — JSON קצר בעברית בלבד.
 

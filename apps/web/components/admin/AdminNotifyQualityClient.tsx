@@ -1,8 +1,13 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
+import { OpsArea } from '@/components/admin/OpsArea';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2, Sparkles, Trash2, Wand2 } from 'lucide-react';
 import { OpsPageHeader } from '@/components/admin/OpsPageHeader';
+import { opsGlassCardClass } from '@/components/admin/OpsPanel';
+import { cn } from '@/lib/cn';
+import { ErrorState } from '@/components/ui';
 
 type Rule = {
   id: number;
@@ -31,19 +36,10 @@ const pct = (n: number, d: number) => (d > 0 ? `${Math.round((n / d) * 100)}%` :
 
 function Toggle({ on, onChange, label, busy }: { on: boolean; onChange: (v: boolean) => void; label: string; busy?: boolean }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      disabled={busy}
-      onClick={() => onChange(!on)}
-      className={[
-        'relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-60',
-        on ? 'bg-emerald-500' : 'bg-slate-300/80',
-      ].join(' ')}
-    >
-      <span className={['absolute top-0.5 h-5 w-5 rounded-full bg-background-card shadow transition-all', on ? 'right-0.5' : 'right-5.5'].join(' ')} />
+    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={busy} onClick={() => onChange(!on)} className="grid h-11 w-12 shrink-0 place-items-center disabled:opacity-50">
+      <span className={cn('flex h-6 w-11 items-center rounded-full p-0.5 transition-colors', on ? 'justify-end bg-primary-700' : 'justify-start bg-ink-400')}>
+        <span className="size-5 rounded-full bg-surface shadow-sm" />
+      </span>
     </button>
   );
 }
@@ -62,7 +58,7 @@ export function AdminNotifyQualityClient() {
       setData(j as Data);
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'הטעינה נכשלה');
+      setError(hebrewError(e, 'הטעינה נכשלה'));
     }
   }, []);
 
@@ -83,7 +79,7 @@ export function AdminNotifyQualityClient() {
       if (!res.ok) throw new Error((await res.json()).error ?? 'השמירה נכשלה');
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'השמירה נכשלה');
+      setError(hebrewError(e, 'השמירה נכשלה'));
     } finally {
       setBusy(null);
     }
@@ -97,7 +93,7 @@ export function AdminNotifyQualityClient() {
       setConfirmDelete(null);
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'המחיקה נכשלה');
+      setError(hebrewError(e, 'המחיקה נכשלה'));
     } finally {
       setBusy(null);
     }
@@ -118,40 +114,41 @@ export function AdminNotifyQualityClient() {
   const maxBar = Math.max(1, ...(data?.daily ?? []).map((d) => d.lint_reject + d.qc_edit + d.lint_fix));
 
   return (
-    <div className="space-y-5" dir="rtl">
+    <div className="space-y-8" dir="rtl">
       <OpsPageHeader
         icon={Sparkles}
-        eyebrow="איכות ההתראות"
-        title="המערכת לומדת לנסח"
-        tone="emerald"
-        description="כל תיקון ופסילה נרשמים בלי פרטים מזהים. בכל לילה נבנית מהם רשימה קצרה של כללי ניסוח שנכנסת לכתיבת ההתראות."
+        title="לימוד ניסוח"
+        description="אלמוג לומד מהתראות שתוקנו או נפסלו, ובכל לילה בונה כללי ניסוח חדשים."
       />
 
-      {error ? <p className="rounded-xl border border-red-200/70 bg-red-50/70 px-3 py-2 text-sm font-medium text-red-800">{error}</p> : null}
+      {error && data ? <p role="alert" className="rounded-xl bg-coral-100 px-3 py-2 text-sm font-medium text-coral-800">{error}</p> : null}
 
-      {!data ? (
+      {!data && error ? (
+        <ErrorState title="הנתונים לא נטענו" description={error} onRetry={() => void load()} />
+      ) : !data ? (
         <p className="flex justify-center py-10">
-          <Loader2 className="h-7 w-7 animate-spin text-emerald-600" />
+          <Loader2 className="h-7 w-7 animate-spin text-primary-600" />
         </p>
       ) : (
         <>
-          <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <OpsArea title="השבוע האחרון">
+          <dl className={cn(opsGlassCardClass, 'grid grid-cols-2 gap-px bg-hairline/70 p-0 sm:p-0 lg:grid-cols-4')}>
             {[
               { label: 'פסילות ב-7 ימים', v: pct(totals.last.rej, totals.last.n), sub: `לעומת ${pct(totals.prev.rej, totals.prev.n)} בשבוע שלפני` },
               { label: 'עריכות ב-7 ימים', v: pct(totals.last.edit, totals.last.n), sub: `לעומת ${pct(totals.prev.edit, totals.prev.n)} בשבוע שלפני` },
               { label: 'התראות ב-7 ימים', v: String(totals.last.n), sub: 'נוצרו על ידי אלמוג' },
-              { label: 'גרסת הכללים', v: String(data.meta?.version ?? 0), sub: `${data.rules.filter((r) => r.active).length} כללים פעילים` },
+              { label: 'גרסת הכללים', v: String(data.meta?.version ?? 0), sub: data.rules.filter((r) => r.active).length === 1 ? 'כלל פעיל אחד' : `${data.rules.filter((r) => r.active).length} כללים פעילים` },
             ].map((c) => (
-              <div key={c.label} className="rounded-3xl border border-gc/60 bg-background-card/55 p-4 backdrop-blur-xl">
-                <p className="text-xs font-semibold text-slate-500">{c.label}</p>
-                <p className="mt-1 text-2xl font-extrabold text-slate-800">{c.v}</p>
-                <p className="mt-0.5 text-xs text-slate-500">{c.sub}</p>
+              <div key={c.label} className="bg-surface p-4">
+                <dt className="text-[13px] font-semibold text-ink-soft">{c.label}</dt>
+                <dd className="mt-1 text-2xl font-extrabold text-ink tabular-nums">{c.v}</dd>
+                <dd className="mt-0.5 text-[13px] text-ink-soft">{c.sub}</dd>
               </div>
             ))}
-          </section>
+          </dl>
 
-          <section className="rounded-3xl border border-gc/60 bg-background-card/55 p-4 backdrop-blur-xl">
-            <h2 className="text-sm font-bold text-slate-700">שיעור פסילות ועריכות לפי יום</h2>
+          <section className={opsGlassCardClass}>
+            <h2 className="text-lg font-extrabold text-ink">שיעור פסילות ועריכות לפי יום</h2>
             <div className="mt-3 flex h-32 items-end gap-1" aria-label="גרף פסילות ועריכות ב-30 הימים האחרונים">
               {data.daily.map((d) => {
                 const rej = d.lint_reject;
@@ -159,61 +156,59 @@ export function AdminNotifyQualityClient() {
                 return (
                   <div
                     key={d.day}
-                    className="flex flex-1 flex-col-reverse"
+                    className="flex h-full flex-1 flex-col-reverse"
                     title={`${d.day}: ${d.notifications} התראות, ${rej} פסילות (${pct(rej, d.notifications)}), ${ed} עריכות (${pct(ed, d.notifications)})`}
                   >
-                    <div className="rounded-t-sm bg-rose-400/80" style={{ height: `${(rej / maxBar) * 100}%` }} />
-                    <div className="bg-amber-400/80" style={{ height: `${(ed / maxBar) * 100}%` }} />
+                    <div className="rounded-t-sm bg-coral-400/80" style={{ height: `${(rej / maxBar) * 100}%` }} />
+                    <div className="bg-accent-400/80" style={{ height: `${(ed / maxBar) * 100}%` }} />
                   </div>
                 );
               })}
             </div>
-            <p className="mt-2 flex gap-4 text-xs text-slate-500">
-              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-rose-400" />פסילות</span>
-              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-amber-400" />עריכות</span>
+            <p className="mt-2 flex gap-4 text-xs text-ink-soft">
+              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-coral-400" />פסילות</span>
+              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-accent-400" />עריכות</span>
             </p>
           </section>
+          </OpsArea>
 
-          <section className="rounded-3xl border border-gc/60 bg-background-card/55 p-4 backdrop-blur-xl">
-            <h2 className="text-sm font-bold text-slate-700">כללי ניסוח שנלמדו</h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              רק טעויות שחזרו לפחות פעמיים. &quot;תיקון אוטומטי&quot; מחליף את הביטוי בכל התראה חדשה גם בלי בינה מלאכותית.
-            </p>
+          <OpsArea title="כללי ניסוח שנלמדו" description="כלל נוצר מטעות שחזרה לפחות פעמיים. תיקון אוטומטי מחליף את הביטוי בכל התראה חדשה.">
+          <section className={opsGlassCardClass}>
             {data.rules.length === 0 ? (
-              <p className="py-6 text-center text-sm text-slate-500">עדיין אין כללים. הם ייבנו בסריקת הלילה כשיצטברו טעויות חוזרות.</p>
+              <p className="py-6 text-center text-sm text-ink-soft">עדיין אין כללים. הם ייבנו בסריקת הלילה כשיצטברו טעויות חוזרות.</p>
             ) : (
-              <ul className="mt-3 divide-y divide-gc/50">
+              <ul className="mt-3 divide-y divide-hairline/60">
                 {data.rules.map((r) => (
-                  <li key={r.id} className={['flex flex-wrap items-center gap-3 py-3', r.active ? '' : 'opacity-60'].join(' ')}>
+                  <li key={r.id} className={['flex flex-wrap items-center gap-3 py-3', r.active ? '' : 'opacity-90'].join(' ')}>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm text-slate-800">
-                        <span className="text-rose-700 line-through decoration-rose-400/70">{r.avoid}</span>
-                        {r.prefer ? <> ← <span className="font-semibold text-emerald-700">{r.prefer}</span></> : null}
+                      <p className="text-sm text-ink">
+                        <span className="text-coral-800 line-through decoration-coral-400/70">{r.avoid}</span>
+                        {r.prefer ? <> ← <span className="font-semibold text-primary-800">{r.prefer}</span></> : null}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-ink-soft">
                         חזר {r.hits} פעמים · {r.category}
                         {!r.reviewed && r.auto_fix ? ' · הוצע לתיקון אוטומטי' : ''}
                       </p>
                     </div>
-                    <label className="flex items-center gap-2 text-xs text-slate-600">
+                    <label className="flex items-center gap-2 text-xs text-ink-soft">
                       פעיל
                       <Toggle on={r.active} busy={busy === r.id} label="הפעלת הכלל" onChange={(v) => void patch(r.id, { active: v })} />
                     </label>
-                    <label className="flex items-center gap-2 text-xs text-slate-600">
+                    <label className="flex items-center gap-2 text-xs text-ink-soft">
                       <Wand2 className="h-3.5 w-3.5" /> תיקון אוטומטי
                       <Toggle on={r.auto_fix} busy={busy === r.id || !r.prefer} label="תיקון אוטומטי" onChange={(v) => void patch(r.id, { auto_fix: v })} />
                     </label>
                     {confirmDelete === r.id ? (
                       <span className="flex items-center gap-1">
-                        <button type="button" onClick={() => void remove(r.id)} className="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-bold text-gc">
+                        <button type="button" onClick={() => void remove(r.id)} className="min-h-11 rounded-xl bg-coral-700 px-3 text-xs font-bold text-on-dark">
                           כן, למחוק
                         </button>
-                        <button type="button" onClick={() => setConfirmDelete(null)} className="rounded-xl px-3 py-1.5 text-xs text-slate-600">
+                        <button type="button" onClick={() => setConfirmDelete(null)} className="min-h-11 rounded-xl px-3 text-xs text-ink-soft">
                           ביטול
                         </button>
                       </span>
                     ) : (
-                      <button type="button" aria-label="מחיקת הכלל" onClick={() => setConfirmDelete(r.id)} className="rounded-xl p-2 text-slate-500 hover:bg-rose-50/60 hover:text-rose-600">
+                      <button type="button" aria-label="מחיקת הכלל" onClick={() => setConfirmDelete(r.id)} className="grid size-11 place-items-center rounded-xl text-ink-soft hover:bg-coral-500/10 hover:text-coral-700">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     )}
@@ -222,21 +217,23 @@ export function AdminNotifyQualityClient() {
               </ul>
             )}
           </section>
+          </OpsArea>
 
-          <section className="rounded-3xl border border-gc/60 bg-background-card/55 p-4 backdrop-blur-xl">
-            <h2 className="text-sm font-bold text-slate-700">דוגמאות אחרונות</h2>
-            <ul className="mt-3 space-y-2">
+          <OpsArea title="דוגמאות אחרונות" description="למעלה הנוסח המקורי, ומתחתיו התיקון.">
+          <section className={opsGlassCardClass}>
+            <ul className="space-y-3">
               {data.recent.map((e, i) => (
-                <li key={i} className="rounded-2xl border border-gc/40 bg-background-card/40 p-3 text-sm">
-                  <p className="text-xs font-semibold text-slate-500">
+                <li key={i} className="border-t border-hairline/60 pt-3 text-sm first:border-0 first:pt-0">
+                  <p className="text-xs font-semibold text-ink-soft">
                     {STAGE_HE[e.stage] ?? e.stage} · {e.category} · {new Date(e.created_at).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem' })}
                   </p>
-                  <p className="mt-1 text-slate-600">{e.before_text}</p>
-                  {e.after_text ? <p className="mt-1 font-medium text-emerald-800">{e.after_text}</p> : null}
+                  <p className="mt-1 text-ink-soft">{e.before_text}</p>
+                  {e.after_text ? <p className="mt-1 font-medium text-primary-800">{e.after_text}</p> : null}
                 </li>
               ))}
             </ul>
           </section>
+          </OpsArea>
         </>
       )}
     </div>

@@ -12,13 +12,14 @@ export type Daypart = 'morning' | 'midday' | 'evening' | 'night';
 export type BehaviourEvent = {
   /** ISO timestamp */
   at: string;
-  kind: 'done' | 'missed' | 'sos' | 'chat';
+  /** slip = the user told the chat they slipped ("נפלתי", "זללתי", "דילגתי") */
+  kind: 'done' | 'missed' | 'sos' | 'chat' | 'slip';
   label?: string | null;
 };
 
 export type PatternCandidate = {
   key: string;
-  kind: 'hard_weekday' | 'hard_daypart' | 'strong_weekday' | 'weekend_dip';
+  kind: 'hard_weekday' | 'hard_daypart' | 'hard_slot' | 'strong_weekday' | 'weekend_dip';
   weekday?: number; // 0=Sunday … 6=Saturday (Israel)
   daypart?: Daypart;
   /** Israel date keys (YYYY-MM-DD) of the supporting events */
@@ -58,9 +59,24 @@ const MIN_EVENTS = 3; // at least 3 struggle events in the slot
 const MIN_DISTINCT_DAYS = 2; // …on at least 2 different dates (one bad day is not a pattern)
 const MIN_SHARE = 0.4; // and the slot holds ≥40% of all struggle events
 
-/** Struggle = SOS press or missed task. Strength = done task. */
+/** The user telling the chat they slipped. First person, past tense; not a question about it. */
+const SLIP_RE =
+  /(?:נפלתי|זללתי|נשנשתי|התפרקתי|דפקתי את|הרסתי את|יצאתי מהתוכנית|אכלתי (?:את )?כל|אכלתי (?:המון|יותר מדי|בלי הפסקה|בלי שליטה)|פתחתי את המקרר|דילגתי|פספסתי|לא עשיתי|לא הצלחתי|ויתרתי|שברתי את)/u;
+
+// skipcq: JS-0067 -- ES module export, not a global
+export function isSlipMessage(text: string): boolean {
+  const trimmed = text.trim();
+  return trimmed.length >= 4 && SLIP_RE.test(trimmed) && !/^(?:מה|איך|למה|האם)[^.!]*\?$/u.test(trimmed);
+}
+
+const MIN_SLOT_EVENTS = 2; // weekday × daypart is narrow: 4 Mondays in 28 days
+const MIN_SLOT_SHARE = 0.25;
+
+/** Struggle = SOS press, missed task or a slip the user reported in chat. Strength = done task. */
+// skipcq: JS-0067 -- ES module export, not a global
+// skipcq: JS-R1005 -- one pass over events building three candidate families; kept together so the thresholds read side by side
 export function detectPatternCandidates(events: BehaviourEvent[]): PatternCandidate[] {
-  const struggle = events.filter((e) => e.kind === 'sos' || e.kind === 'missed').map((e) => ({ ...e, ...israelParts(e.at) }));
+  const struggle = events.filter((e) => e.kind === 'sos' || e.kind === 'missed' || e.kind === 'slip').map((e) => ({ ...e, ...israelParts(e.at) }));
   const done = events.filter((e) => e.kind === 'done').map((e) => ({ ...e, ...israelParts(e.at) }));
   const out: PatternCandidate[] = [];
 
@@ -84,6 +100,33 @@ export function detectPatternCandidates(events: BehaviourEvent[]): PatternCandid
       share,
       summaryHe: `ימי ${HEBREW_WEEKDAYS[wd]} קשים יותר: ${rows.length} רגעים קשים/משימות שהתפספסו ב-${dates.length} ימי ${HEBREW_WEEKDAYS[wd]} שונים`,
     }));
+  }
+
+  // exact slot: weekday × time of day ("Monday evenings"). When it explains most of that weekday, it replaces it.
+  for (let wd = 0; wd < 7; wd += 1) {
+    const dayRows = struggle.filter((r) => r.weekday === wd);
+    for (const dp of ['morning', 'midday', 'evening', 'night'] as Daypart[]) {
+      const rows = dayRows.filter((r) => daypartOf(r.hour) === dp);
+      const dates = [...new Set(rows.map((r) => r.dateKey))].sort();
+      const share = struggle.length ? rows.length / struggle.length : 0;
+      if (rows.length < MIN_SLOT_EVENTS || dates.length < MIN_DISTINCT_DAYS || share < MIN_SLOT_SHARE) continue;
+      if (rows.length >= dayRows.length * 0.7) {
+        const i = out.findIndex((c) => c.key === `hard_weekday_${wd}`);
+        if (i >= 0) out.splice(i, 1);
+      }
+      const hours = rows.map((r) => r.hour);
+      const fromHour = Math.min(...hours);
+      const toHour = Math.max(...hours) + 1;
+      out.push({
+        key: `hard_slot_${wd}_${dp}`,
+        kind: 'hard_slot',
+        weekday: wd,
+        daypart: dp,
+        evidenceDates: dates,
+        share: share + 0.15, // specific beats general when both qualify
+        summaryHe: `ימי ${HEBREW_WEEKDAYS[wd]} ${DAYPART_HE[dp]} (בערך ${fromHour}:00–${toHour}:00): ${rows.length} רגעים קשים/פספוסים ב-${dates.length} ימי ${HEBREW_WEEKDAYS[wd]} שונים`,
+      });
+    }
   }
 
   // weekend (Fri+Sat) dip — only if no single weekday already covers it

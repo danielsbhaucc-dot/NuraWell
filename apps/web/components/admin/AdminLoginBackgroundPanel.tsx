@@ -1,142 +1,32 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { ImageIcon, Loader2, Trash2, CheckCircle2, AlertTriangle } from 'lucide-react';
-import { useMediaManager } from '@/components/media-manager/MediaManagerProvider';
-import { applyLoginBackgroundFromAsset } from '@/lib/media-manager/apply-asset';
-import type { MediaAsset } from '@/components/media-manager/types';
-import { GlassConfirmDialog } from '@/components/media-manager/GlassConfirmDialog';
+import { BackgroundPanel } from '@/components/admin/BackgroundStage';
+import { LoginSprig } from '@/lib/module-api/auth-signup/components-onboarding-LoginScene';
+import { applyLoginBackgroundFromAsset } from '@/lib/module-api/site-content/lib-media-manager-apply-asset';
+
+/** What fills the hero of the login page: the picture, or the drawing when there is none. */
+function Scene({ url }: { url: string | null }) {
+  return url ? <img src={url} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_30%]" /> : <LoginSprig className="login-mini-sprig" />;
+}
+
+/** The login page itself, small: the picture is judged behind the greeting and next to the form, as visitors see it. */
+function LoginMini({ url }: { url: string | null }) {
+  return (
+    <div role="img" aria-label={url ? 'כך נראה דף הכניסה עכשיו, עם התמונה שנבחרה' : 'כך נראה דף הכניסה עכשיו, עם הציור המקורי'} className="ops-stage-frame login-mini aspect-video">
+      <div className={url ? 'login-mini-hero login-mini-shade' : 'login-mini-hero'}><Scene url={url} /></div>
+      <div aria-hidden className="login-mini-hello"><span /><p>טוב שחזרת</p></div>
+      <div aria-hidden className="login-mini-sheet"><p>כניסה לחשבון</p><i /><i /><b>כניסה</b></div>
+    </div>
+  );
+}
 
 export function AdminLoginBackgroundPanel() {
-  const { open } = useMediaManager();
-  const [coverUrl, setCoverUrl] = useState<string | null>(null);
-  const [applyBusy, setApplyBusy] = useState(false);
-  const [removeBusy, setRemoveBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const [confirmRemove, setConfirmRemove] = useState(false);
-
-  const loadCurrent = useCallback(async () => {
-    try {
-      const res = await fetch('/api/v1/admin/login-background', { credentials: 'include' });
-      const data = (await res.json()) as { cover_url?: string | null };
-      setCoverUrl(data.cover_url ?? null);
-    } catch {
-      setCoverUrl(null);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadCurrent();
-  }, [loadCurrent]);
-
-  const applyAsset = async (asset: MediaAsset) => {
-    if (!asset.object_key || applyBusy) return;
-    setApplyBusy(true);
-    setError(null);
-    setSuccess(null);
-    try {
-      const res = await applyLoginBackgroundFromAsset(asset);
-      const data = (await res.json()) as { ok?: boolean; cover_url?: string; error?: string };
-      if (!res.ok || !data.ok) {
-        setError(data.error || 'שמירה נכשלה');
-        return;
-      }
-      setCoverUrl(data.cover_url ?? asset.url ?? null);
-      setSuccess('רקע ההתחברות עודכן.');
-    } catch {
-      setError('שגיאת רשת');
-    } finally {
-      setApplyBusy(false);
-    }
-  };
-
-  const remove = async () => {
-    setRemoveBusy(true);
-    try {
-      const res = await fetch('/api/v1/admin/login-background', { method: 'DELETE', credentials: 'include' });
-      if (!res.ok) {
-        setError('הסרה נכשלה');
-        return;
-      }
-      setCoverUrl(null);
-      setSuccess('רקע ההתחברות הוסר.');
-    } catch {
-      setError('שגיאת רשת');
-    } finally {
-      setRemoveBusy(false);
-      setConfirmRemove(false);
-    }
-  };
-
   return (
-    <section className="rounded-3xl border border-gc/50 bg-background-card/45 p-4 backdrop-blur-xl sm:p-5" dir="rtl">
-      <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-sky-500 to-cyan-600 text-gc shadow-md shadow-sky-600/25">
-          <ImageIcon className="h-5 w-5" aria-hidden />
-        </span>
-        <div>
-          <h2 className="font-display text-lg font-black text-slate-800">רקע דף התחברות</h2>
-          <p className="text-sm text-slate-600">בחר תמונה ממנהל הקבצים (העלאה, Pixabay, Pexels).</p>
-        </div>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <div className="h-20 w-32 overflow-hidden rounded-xl border border-gc/60 bg-background-card/25">
-          {coverUrl ? (
-            <img src={coverUrl} alt="" aria-hidden className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full items-center justify-center">
-              <ImageIcon className="h-6 w-6 text-slate-400" />
-            </div>
-          )}
-        </div>
-        <button
-          type="button"
-          disabled={applyBusy}
-          onClick={() =>
-            open({
-              kind: 'image',
-              mode: 'pick',
-              title: 'רקע התחברות',
-              onSelect: (a) => void applyAsset(a),
-            })
-          }
-          className="rounded-xl bg-emerald-800/85 px-4 py-2 text-sm font-bold text-gc disabled:opacity-50"
-        >
-          {applyBusy ? <Loader2 className="inline h-4 w-4 animate-spin" /> : null} העלאת תמונה
-        </button>
-        {coverUrl ? (
-          <button
-            type="button"
-            onClick={() => setConfirmRemove(true)}
-            className="rounded-xl border border-red-300/60 bg-red-500/10 px-3 py-2 text-sm font-bold text-red-900"
-          >
-            הסר
-          </button>
-        ) : null}
-      </div>
-
-      {error ? (
-        <p className="mt-3 flex items-center gap-2 text-sm text-red-800">
-          <AlertTriangle className="h-4 w-4" /> {error}
-        </p>
-      ) : null}
-      {success ? (
-        <p className="mt-3 flex items-center gap-2 text-sm text-emerald-800">
-          <CheckCircle2 className="h-4 w-4" /> {success}
-        </p>
-      ) : null}
-
-      <GlassConfirmDialog
-        open={confirmRemove}
-        title="הסרת רקע"
-        message="להסיר את רקע דף ההתחברות?"
-        danger
-        busy={removeBusy}
-        onCancel={() => setConfirmRemove(false)}
-        onConfirm={() => void remove()}
-      />
-    </section>
+    <BackgroundPanel
+      api="/api/v1/admin/login-background" apply={applyLoginBackgroundFromAsset} title="רקע דף הכניסה"
+      original="הציור המקורי" originalDone="חזרנו לציור המקורי."
+      preview={(url) => <LoginMini url={url} />}
+      thumb={(url) => <div className="login-mini absolute inset-0"><Scene url={url} /></div>}
+    />
   );
 }

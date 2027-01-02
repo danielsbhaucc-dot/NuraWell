@@ -20,7 +20,8 @@ describe('pattern detection', () => {
   });
   it('finds hard Saturdays with dated evidence on ≥2 dates', () => {
     const c = detectPatternCandidates(events);
-    const satc = c.find((x) => x.key === 'hard_weekday_6');
+    // a weekday whose hard moments sit in one time of day comes back as the exact slot (2026-12-19)
+    const satc = c.find((x) => x.key === 'hard_weekday_6' || x.key.startsWith('hard_slot_6_'));
     expect(satc).toBeDefined();
     expect(satc!.evidenceDates).toEqual(['2026-09-19', '2026-09-26', '2026-10-03']);
     expect(satc!.summaryHe).toMatch(/שבת/);

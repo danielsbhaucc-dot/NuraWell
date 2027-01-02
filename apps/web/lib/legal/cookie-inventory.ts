@@ -1,7 +1,7 @@
 /**
  * Single source of truth for the public cookie notice, panel and /cookies page.
  * Names and durations mirror the code that sets them (proxy.ts, lib/challenge/gate-cookie.ts,
- * lib/demo-access/cookie.ts, lib/ops/device-trust.ts, lib/a11y/constants.ts, ...).
+ * lib/demo-access/cookie.ts, lib/central/parent-session.ts, app/api/v1/central/qr/route.ts, lib/ops/device-trust.ts, lib/a11y/kit.ts, ...).
  * Public copy: no vendor names, gender-neutral Hebrew.
  */
 export type CookieItem = { name: string; label: string; what: string; duration: string; why: string };
@@ -27,6 +27,8 @@ export const COOKIE_GROUPS: CookieGroup[] = [
       { name: 'sb-…-auth-token', label: 'עוגיית חיבור לחשבון', what: 'שומרת על החיבור לחשבון בצורה מאובטחת.', duration: 'עד התנתקות (מתחדשת)', why: 'בלעדיה צריך להתחבר מחדש בכל עמוד.' },
       { name: 'nw_la_at', label: 'עוגיית פעילות אחרונה', what: 'זוכרת מתי הייתה פעילות אחרונה, כדי לנתק אוטומטית אחרי חוסר פעילות.', duration: '30 יום', why: 'מגינה על החשבון אם שכחת להתנתק.' },
       { name: 'nw_cg', label: 'עוגיית אימות זהות', what: 'אישור קצר אחרי קוד או זיהוי ביומטרי, לפני פעולה רגישה.', duration: '3 דקות', why: 'מוודאת שזה באמת בעל החשבון.' },
+      { name: 'pl_parent_session', label: 'עוגיית כניסה דרך החשבון המרכזי', what: 'שומרת על חיבור שנפתח דרך החשבון המרכזי של החברה (כניסה אחת לכל המוצרים).', duration: '12 שעות, או עד התנתקות', why: 'בלעדיה צריך להתחבר שוב מהחשבון המרכזי.' },
+      { name: 'pl_qr_poll', label: 'עוגיית כניסה בקוד QR', what: 'מחכה לאישור כניסה שנסרק בטלפון.', duration: '2 דקות', why: 'משלימה כניסה בקוד QR בבטחה.' },
       { name: 'nw_demo', label: 'עוגיית קישור הדגמה', what: 'גישה לקישור הדגמה שהתקבל.', duration: 'לפי תוקף הקישור, ועוד 7 ימים לסגירה בטוחה', why: 'בלעדיה קישור ההדגמה לא ייפתח.' },
     ],
   },
@@ -47,7 +49,7 @@ export const COOKIE_GROUPS: CookieGroup[] = [
     short: 'נשמרות רק בדפדפן שלך (אחסון מקומי) ולא נשלחות אלינו.',
     kind: 'device',
     items: [
-      { name: 'nurawell-a11y-preferences', label: 'הגדרות נגישות', what: 'גודל טקסט, ניגודיות ושאר ההעדפות שנבחרו.', duration: 'עד מחיקה ידנית', why: 'ההגדרות נשמרות בין ביקורים.' },
+      { name: 'core-a11y:v1:nurawell', label: 'הגדרות נגישות', what: 'גודל טקסט, ניגודיות ושאר ההתאמות שנבחרו, ועותק של עיצוב ההתאמות כדי להציג אותן מיד בטעינה.', duration: 'עד מחיקה ידנית', why: 'ההגדרות נשמרות בין ביקורים.' },
       { name: 'nura-lesson-audio-muted', label: 'השתקת שמע', what: 'האם השמע בשיעורים ובשאלות הושתק.', duration: 'עד מחיקה ידנית', why: 'לא נפעיל שמע כשלא רצית.' },
       { name: 'nurawell_guide_view_mode', label: 'תצוגת מדריכים', what: 'תצוגת המדריכים המועדפת.', duration: 'עד מחיקה ידנית', why: 'המדריכים נפתחים כמו שאהבת.' },
       { name: 'nurawell-cookie-notice', label: 'הודעת העוגיות', what: 'זוכרת שההודעה הזו כבר נקראה.', duration: 'עד מחיקה ידנית', why: 'כדי לא להציג אותה שוב ושוב.' },

@@ -8,7 +8,7 @@ import {
   OPEN_ALMOG_CHAT_EVENT,
   stashPendingOpenAlmogChat,
   type OpenAlmogChatDetail,
-} from '../../lib/notifications/open-almog-chat';
+} from '@/lib/module-api/notifications/lib-notifications-open-almog-chat';
 import { runWhenIdle } from '../../lib/client/run-when-idle';
 
 type AIOverlaysClientProps = {
@@ -25,7 +25,7 @@ const AIChatWidgetLazy = dynamic(
 );
 
 const AlmogReplyModalLazy = dynamic(
-  () => import('../notifications/AlmogReplyModal').then((m) => m.AlmogReplyModal),
+  () => import('@/lib/module-api/notifications/components-notifications-AlmogReplyModal').then((m) => m.AlmogReplyModal),
   { ssr: false, loading: () => null }
 );
 
@@ -70,7 +70,7 @@ function ChatFabPlaceholder({ onOpen }: { onOpen: () => void }) {
       type="button"
       aria-label="שיחה עם אלמוג"
       onClick={onOpen}
-      className="fixed z-190 flex h-13 w-13 items-center justify-center rounded-full text-white shadow-lg md:h-14 md:w-14"
+      className="fixed z-190 flex h-13 w-13 items-center justify-center rounded-full text-on-dark shadow-lg md:h-14 md:w-14"
       style={{
         bottom: 'calc(7.25rem + env(safe-area-inset-bottom, 0px))',
         right: 'calc(1rem + env(safe-area-inset-right, 0px))',
@@ -78,7 +78,7 @@ function ChatFabPlaceholder({ onOpen }: { onOpen: () => void }) {
         opacity: fabHidden ? 0 : 1,
         pointerEvents: fabHidden ? 'none' : undefined,
         transition: 'transform 220ms ease, opacity 220ms ease',
-        background: 'linear-gradient(145deg, #047857, #10b981)',
+        background: 'var(--brand-fill)',
         boxShadow: '0 10px 28px rgba(16,185,129,0.35)',
       }}
     >

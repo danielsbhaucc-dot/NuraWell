@@ -13,8 +13,10 @@ const ilToday = (now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZon
 const PRI: Record<string, number> = { high: 0, normal: 1, low: 2 };
 
 /** Open tasks (snoozed ones re-open once their snooze passes). */
-export async function openOwnerTasks(db: SupabaseClient, now = new Date()): Promise<OwnerTask[]> {
-  const { data } = await db.from('ceo_owner_tasks').select(SEL).in('status', ['open', 'snoozed']).limit(50);
+/** `strict`: throw when the read fails, for screens and tools where an empty list would read as "no tasks". */
+export async function openOwnerTasks(db: SupabaseClient, now = new Date(), strict = false): Promise<OwnerTask[]> {
+  const { data, error } = await db.from('ceo_owner_tasks').select(SEL).in('status', ['open', 'snoozed']).limit(50);
+  if (error && strict) throw new Error(error.message);
   return ((data ?? []) as OwnerTask[])
     .filter((t) => t.status === 'open' || !t.snoozed_until || new Date(t.snoozed_until) <= now)
     .sort((a, b) => PRI[a.priority] - PRI[b.priority] || String(a.due_date ?? '9').localeCompare(String(b.due_date ?? '9')));

@@ -1,0 +1,8 @@
+{
+  "name": "@platform/content-engine",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Product-agnostic content engine: real studies from PubMed, evidence cards with verified quotes, a writer, two independent reviewers plus a judge, and a strict batch content audit that fails closed. Pure logic.",
+  "main": "src/index.ts",
+  "types": "src/index.ts"
+}

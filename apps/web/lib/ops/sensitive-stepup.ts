@@ -1,9 +1,10 @@
 import 'server-only';
-import { isFreshSession } from '@/lib/auth/passkeys';
 
 /**
  * Single step-up check for the most sensitive Ops actions (key backup).
- * Today: the session must have re-authenticated within 15 min (JWT amr).
+ * Only an explicit, single-use `ops.sensitive` grant counts (passkey / phone QR / TOTP via
+ * <StepUpDialog>). A "fresh session" no longer counts: every session here is minted server-side
+ * (magic-link handoff, ops-ingest, backup code), so the JWT amr time says nothing about the method.
  * The desktop-friendly step-up (cross-device QR approval / TOTP / backup codes) plugs in here:
  * add its verifier to `verifiers` and every caller gets it automatically.
  */
@@ -16,13 +17,13 @@ export const SENSITIVE_PURPOSE = 'ops.sensitive';
 /** Grant from <StepUpDialog purpose="ops.sensitive">: GET only peeks, every other method consumes it (single use). */
 const grantVerifier: Verifier = async (c) => {
   const { createAdminClient } = await import('@/lib/supabase/admin');
-  const { STEPUP_COOKIE, consumeGrant, peekGrant, readCookieFrom } = await import('@/lib/auth/stepup');
+  const { STEPUP_COOKIE, consumeGrant, peekGrant, readCookieFrom } = await import('@/lib/module-api/auth-signup/lib-auth-stepup');
   const db = createAdminClient();
   const ck = readCookieFrom(c.req, STEPUP_COOKIE);
   return c.req.method === 'GET' ? peekGrant(db, c.userId, SENSITIVE_PURPOSE, ck) : (await consumeGrant(db, c.userId, SENSITIVE_PURPOSE, ck)).ok;
 };
 
-const verifiers: Verifier[] = [(c) => isFreshSession(c.accessToken), grantVerifier];
+const verifiers: Verifier[] = [grantVerifier];
 
 export function registerStepUpVerifier(v: Verifier) {
   verifiers.push(v);

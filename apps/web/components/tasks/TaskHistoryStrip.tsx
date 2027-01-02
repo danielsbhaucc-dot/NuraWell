@@ -33,32 +33,32 @@ const STATUS_STYLE: Record<Status, { bg: string; ring: string; text: string }> =
   done: {
     bg: 'linear-gradient(155deg, rgba(110,231,183,0.95) 0%, rgba(16,185,129,0.92) 100%)',
     ring: 'rgba(16,185,129,0.5)',
-    text: 'text-emerald-50',
+    text: 'text-primary-50',
   },
   partial: {
     bg: 'linear-gradient(155deg, rgba(253,224,71,0.95) 0%, rgba(245,158,11,0.92) 100%)',
     ring: 'rgba(245,158,11,0.5)',
-    text: 'text-amber-950',
+    text: 'text-accent-950',
   },
   attempted: {
     bg: 'linear-gradient(155deg, rgba(196,181,253,0.95) 0%, rgba(139,92,246,0.9) 100%)',
     ring: 'rgba(139,92,246,0.5)',
-    text: 'text-violet-50',
+    text: 'text-iris-50',
   },
   open: {
     bg: 'linear-gradient(155deg, rgba(186,230,253,0.9) 0%, rgba(56,189,248,0.78) 100%)',
     ring: 'rgba(56,189,248,0.55)',
-    text: 'text-sky-950',
+    text: 'text-secondary-950',
   },
   missed: {
     bg: 'linear-gradient(155deg, rgba(254,205,211,0.8) 0%, rgba(251,113,133,0.55) 100%)',
     ring: 'rgba(251,113,133,0.4)',
-    text: 'text-rose-900/85',
+    text: 'text-coral-900/85',
   },
   off: {
     bg: 'linear-gradient(155deg, rgba(241,245,249,0.55) 0%, rgba(203,213,225,0.4) 100%)',
     ring: 'rgba(148,163,184,0.28)',
-    text: 'text-slate-400',
+    text: 'text-ink-500',
   },
 };
 
@@ -95,8 +95,8 @@ export function TaskHistoryStrip({ days, onSelect, todayKey, activeKey }: Props)
             aria-pressed={isActive}
           >
             <span
-              className={`text-[10px] font-black ${
-                isToday ? 'text-sky-700' : 'text-emerald-900/50'
+              className={`text-xs font-black ${
+                isToday ? 'text-secondary-800' : 'text-primary-900/50'
               }`}
             >
               {wd}
@@ -106,14 +106,14 @@ export function TaskHistoryStrip({ days, onSelect, todayKey, activeKey }: Props)
               style={{
                 background: style.bg,
                 boxShadow: isActive
-                  ? `0 0 0 2px ${style.ring}, 0 6px 16px rgba(6,78,59,0.18), inset 0 1px 0 rgba(255,255,255,0.45)`
+                  ? `0 0 0 2px ${style.ring}, 0 6px 16px rgba(6,78,59,0.18), inset 0 1px 0 rgba(246,242,233,0.45)`
                   : isToday
-                    ? `0 0 0 2px rgba(56,189,248,0.7), 0 4px 12px rgba(6,78,59,0.12), inset 0 1px 0 rgba(255,255,255,0.4)`
-                    : `0 3px 9px rgba(6,78,59,0.08), inset 0 1px 0 rgba(255,255,255,0.35)`,
-                border: '1px solid rgba(255,255,255,0.25)',
+                    ? `0 0 0 2px rgba(56,189,248,0.7), 0 4px 12px rgba(6,78,59,0.12), inset 0 1px 0 rgba(246,242,233,0.4)`
+                    : `0 3px 9px rgba(6,78,59,0.08), inset 0 1px 0 rgba(246,242,233,0.35)`,
+                border: '1px solid rgba(246,242,233,0.25)',
               }}
             >
-              <span className={`text-[11px] font-black tabular-nums ${style.text}`}>
+              <span className={`text-xs font-black tabular-nums ${style.text}`}>
                 {day.d.slice(8)}
               </span>
             </span>

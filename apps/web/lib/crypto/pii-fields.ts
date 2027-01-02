@@ -6,7 +6,7 @@ import { decryptJson, decryptString, encryptJson, encryptString, isEncrypted } f
 
 export const PROFILE_ENC_NUMERIC = ['current_weight_kg', 'goal_weight_kg', 'height_cm'] as const;
 export const PROFILE_ENC_JSON = ['health_conditions', 'dietary_preferences'] as const;
-export const PROFILE_ENC_TEXT = ['main_obstacle_detail', 'ai_system_prompt'] as const;
+export const PROFILE_ENC_TEXT = ['main_obstacle_detail', 'ai_system_prompt', 'date_of_birth', 'birth_date'] as const;
 
 export const MEASUREMENT_ENC_NUMERIC = ['weight_kg', 'height_cm', 'bmi'] as const;
 export const MEASUREMENT_ENC_TEXT = ['notes'] as const;
@@ -29,7 +29,7 @@ function decNumber(v: unknown, userId: string): number | null {
 }
 
 /** ערכי סמן טכניים (לא תוכן משתמש) שהקוד מסנן לפיהם ב-eq — נשארים גלויים. */
-export const PLAIN_SENTINELS: ReadonlySet<string> = new Set(['chat_card_confirm']);
+export const PLAIN_SENTINELS: ReadonlySet<string> = new Set(['chat_card_confirm', 'almog_agent']);
 
 /** האם ערך טקסט צריך הצפנה (לא ריק, לא מוצפן, לא סמן טכני). */
 export function needsTextEncryption(v: unknown): v is string {
@@ -215,6 +215,7 @@ export const AI_CONTEXT_ENC_KEYS = [
   'pending_focus',
   'active_pivot',
   'dashboard_brief',
+  'daily_step',
 ] as const;
 
 export function encryptAiContext<T>(ctx: T, userId: string): T {

@@ -1,8 +1,12 @@
 import 'server-only';
 
-import { openrouter } from '@/lib/ai/client';
+import { openrouter } from '@/lib/module-api/agent/lib-ai-client';
+import { withDefaultAiFeature } from '@/lib/module-api/agent/lib-ai-usage-meter';
+import { modelSlug } from '@/lib/module-api/agent/lib-ai-models';
+import { withHebrewRetry } from '@/lib/text/ai-hebrew';
 
-const ALT_MODEL = process.env.AI_ALT_TEXT_MODEL?.trim() || 'openai/gpt-4o-mini';
+/** Two tries must fit the route's 60s limit. */
+const TIMEOUT_MS = 25_000;
 
 export async function generateAltTextForImage(input: {
   imageUrl: string;
@@ -12,10 +16,17 @@ export async function generateAltTextForImage(input: {
   const titleHint = input.title?.trim() ? `כותרת הקובץ: ${input.title.trim()}.` : '';
   const contextHint = input.context?.trim() ? `הקשר: ${input.context.trim()}.` : '';
 
-  const completion = await openrouter.chat.completions.create({
-    model: ALT_MODEL,
+  return withHebrewRetry(
+    (hint) => askForAlt(input.imageUrl, `כתוב alt בעברית לתמונה זו. ${titleHint} ${contextHint}`.trim() + hint),
+    (alt) => alt
+  );
+}
+
+async function askForAlt(imageUrl: string, prompt: string): Promise<string> {
+  const completion = await withDefaultAiFeature('image_alt_text', () => openrouter.chat.completions.create({
+    model: modelSlug('altText'),
     temperature: 0.2,
-    max_tokens: 180,
+    max_tokens: 400,
     messages: [
       {
         role: 'system',
@@ -28,16 +39,16 @@ export async function generateAltTextForImage(input: {
         content: [
           {
             type: 'text',
-            text: `כתוב alt בעברית לתמונה זו. ${titleHint} ${contextHint}`.trim(),
+            text: prompt,
           },
           {
             type: 'image_url',
-            image_url: { url: input.imageUrl },
+            image_url: { url: imageUrl },
           },
         ],
       },
     ],
-  });
+  }, { timeout: TIMEOUT_MS, maxRetries: 0 }));
 
   const alt = completion.choices[0]?.message?.content?.trim();
   if (!alt) throw new Error('לא התקבל טקסט חלופי מהמודל');

@@ -4,7 +4,8 @@ import { redirect } from 'next/navigation';
 import { createClient } from '../../../lib/supabase/server';
 import { ProfilePageClient } from '../../../components/profile/ProfilePageClient';
 import { resolveDisplayWeightKg } from '../../../lib/profile/profile-field-ssot';
-import { CurrentPlanCard } from '../../../components/billing/CurrentPlanCard';
+import { splitGuideEnrollments, type GuideCourseRow, type GuideEnrollmentRow } from '@/lib/module-api/journey/lib-guides-access';
+import { CurrentPlanCard } from '@/lib/module-api/billing/components-billing-CurrentPlanCard';
 import { isDemoAccessActiveForUser } from '../../../lib/demo-access/server';
 
 export const metadata: Metadata = {
@@ -60,7 +61,7 @@ export default async function ProfilePage() {
         .eq('user_id', user.id),
       supabase
         .from('enrollments')
-        .select('course_id')
+        .select('course_id, is_active, access_type, trial_ends_at, course:courses(is_published, unlock_at)')
         .eq('user_id', user.id)
         .eq('is_active', true),
       supabase
@@ -74,7 +75,9 @@ export default async function ProfilePage() {
 
   const stats = rawStats as { lesson_id: string; is_completed: boolean }[] | null;
   const totalCompleted = (stats || []).filter(s => s.is_completed).length;
-  const enrolledCount = (rawEnrollments as { course_id: string }[] | null)?.length ?? 0;
+  const enrolledCount = splitGuideEnrollments<GuideCourseRow, GuideEnrollmentRow & { course: GuideCourseRow | GuideCourseRow[] | null }>(
+    rawEnrollments as (GuideEnrollmentRow & { course: GuideCourseRow | GuideCourseRow[] | null })[] | null
+  ).open.length;
 
   const latestKg =
     typeof (latestMeasurement as { weight_kg?: number } | null)?.weight_kg === 'number'
@@ -93,7 +96,6 @@ export default async function ProfilePage() {
   const isDemoAccess = await isDemoAccessActiveForUser(user.id);
 
   return (
-    <>
     <ProfilePageClient
       profile={profileForClient}
       email={user.email ?? ''}
@@ -106,8 +108,7 @@ export default async function ProfilePage() {
         meal_count: typeof profile?.meal_count === 'number' ? profile.meal_count : mealTimes.length,
         meal_times: mealTimes,
       }}
+      planCard={<CurrentPlanCard userId={user.id} appMetadata={user.app_metadata ?? null} />}
     />
-    <CurrentPlanCard plan={(rawProfile as { plan?: string } | null)?.plan} />
-    </>
   );
 }

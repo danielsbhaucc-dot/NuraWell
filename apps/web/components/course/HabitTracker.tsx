@@ -48,11 +48,11 @@ export function HabitTracker({ habits, habitProgress, lessonId, onHabitToggle }:
       <div className="flex items-center gap-2.5 mb-4">
         <div className="w-9 h-9 rounded-xl flex items-center justify-center"
           style={{ background: 'linear-gradient(145deg, #f59e0b, #f97316)', boxShadow: '0 4px 12px rgba(249,115,22,0.35)' }}>
-          <Flame className=" text-white" />
+          <Flame className=" text-on-dark" />
         </div>
         <div>
           <h3 className="font-black text-base leading-tight" style={{ color: '#1A1730' }}>מעקב הרגלים</h3>
-          <p className="text-xs" style={{ color: '#9896B8' }}>סמן כל יום שעמדת בו</p>
+          <p className="text-xs" style={{ color: 'var(--color-ink-faint)' }}>סמן כל יום שעמדת בו</p>
         </div>
       </div>
 
@@ -61,7 +61,7 @@ export function HabitTracker({ habits, habitProgress, lessonId, onHabitToggle }:
         <div /> {/* Habit name column */}
         {DAY_LABELS.map((d, i) => (
           <div key={i} className="text-center text-xs font-black py-1 rounded-lg"
-            style={{ color: i === todayIndex ? '#0d9488' : '#9896B8' }}>
+            style={{ color: i === todayIndex ? '#0d9488' : 'var(--color-ink-faint)' }}>
             {d}
           </div>
         ))}
@@ -112,7 +112,7 @@ export function HabitTracker({ habits, habitProgress, lessonId, onHabitToggle }:
                             exit={{ scale: 0 }}
                             transition={{ type: 'spring', stiffness: 500, damping: 20 }}
                           >
-                            <CheckCircle2 className="w-4 h-4 text-white" />
+                            <CheckCircle2 className="w-4 h-4 text-on-dark" />
                           </motion.span>
                         ) : (
                           <motion.div

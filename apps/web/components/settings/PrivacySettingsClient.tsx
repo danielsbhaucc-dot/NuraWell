@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { ParentAccountNotice } from '@/lib/module-api/legal/components-legal-ParentAccountNotice';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Download, Trash2, Shield, Loader2, Mail, Lock, CheckCircle2, XCircle } from 'lucide-react';
@@ -10,12 +11,15 @@ import { TranscriptAccessRequestDialog } from '@/components/settings/TranscriptA
 import {
   TranscriptAccessTransparencyPanel,
 } from '@/components/settings/TranscriptAccessTransparencyPanel';
-import type { TranscriptAccessGrant } from '@/lib/privacy/transcript-access-grants';
-import type { ProfileGender } from '@/lib/privacy/gender-hebrew';
+import type { TranscriptAccessGrant } from '@/lib/module-api/privacy-retention/lib-privacy-transcript-access-grants';
+import type { ProfileGender } from '@/lib/module-api/privacy-retention/lib-privacy-gender-hebrew';
 import { signOutClient } from '@/lib/auth/sign-out-client';
-import { LegalLinksRow } from '@/components/legal/LegalLinksRow';
+import { LegalLinksRow } from '@/lib/module-api/legal/components-legal-LegalLinksRow';
 import { HealthConsentSection } from '@/components/settings/HealthConsentSection';
 import { RetentionChoiceSection } from '@/components/settings/RetentionChoiceSection';
+import { MemberPage, MemberPageHeader } from '@/components/shared/MemberPage';
+import { CardSeam } from '@/components/shared/SectionTitle';
+import { SectionTabs } from '@/components/shared/SectionTabs';
 
 type PrivacySettingsClientProps = {
   email: string;
@@ -117,7 +121,7 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
       toast.success(
         granted ? 'הסכמה גלובלית אושרה' : 'הסכמה גלובלית בוטלה',
         granted
-          ? 'צוות NuraWell יכול לצפות בתמלילים — פרטים בטבלת השקיפות.'
+          ? 'צוות NuraWell יכול לצפות בתמלילים. פרטים בטבלת השקיפות.'
           : 'גישת הצוות הוגבלה מחדש.',
       );
       await reloadTranscriptState();
@@ -229,83 +233,109 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
   };
 
   return (
-    <div className="container-mobile py-6 pt-6 md:pt-16 pb-10 space-y-5" dir="rtl">
+    <MemberPage>
       <ToastContainer toasts={toast.toasts} onDismiss={toast.dismiss} />
-      <div className="crystal-surface rounded-2xl p-5">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="crystal-pill w-10 h-10 rounded-xl flex items-center justify-center">
-            <Shield className="w-5 h-5 text-emerald-700" />
-          </div>
-          <div>
-            <h1 className="text-xl font-black text-slate-900">פרטיות ונתונים</h1>
-            <p className="text-sm text-slate-600">מימוש זכויותיך לפי חוק הגנה הפרטיות (תיקון 13)</p>
-          </div>
-        </div>
-        <p className="text-sm text-slate-600 leading-relaxed mt-3">
-          כאן אפשר לייצא עותק של הנתונים השמורים עליך, או לבקש מחיקת חשבון. לשאלות נוספות:{' '}
-          <a href="mailto:privacy@nurawell.ai" className="font-semibold text-emerald-700 underline">
-            privacy@nurawell.ai
-          </a>
-        </p>
-      </div>
+      <MemberPageHeader
+        title="פרטיות ונתונים"
+        subtitle={
+          <>
+            כאן אפשר לייצא עותק של הנתונים השמורים עליך, או לבקש מחיקת חשבון, לפי חוק הגנת הפרטיות (תיקון 13). לשאלות נוספות:{' '}
+            <a href="mailto:privacy@nurawell.ai" className="font-bold underline">
+              privacy@nurawell.ai
+            </a>
+          </>
+        }
+        icon={<Shield className="h-6 w-6" />}
+        back={{ href: '/profile', label: 'לפרופיל', ariaLabel: 'חזרה לפרופיל' }}
+      />
 
-      <section className="crystal-surface rounded-2xl p-5 space-y-3">
-        <h2 className="font-bold text-slate-900 flex items-center gap-2">
-          <Download className="w-4 h-4 text-emerald-600" />
+        <SectionTabs
+          label="אזורי הפרטיות"
+          openTab={highlightedRequest ? 'sharing' : null}
+          tabs={[
+            {
+              id: 'my-data',
+              label: 'הנתונים שלי',
+              panel: (
+                <>
+      <section>
+        <h2 className="sr-only">הנתונים שלי</h2>
+      <section className="crystal-surface rounded-[22px] p-4 space-y-3">
+        <h3 className="font-display text-base font-black text-ink flex items-center gap-2">
+          <Download className="w-4 h-4 text-primary-600" />
           ייצוא נתונים (ניידות)
-        </h2>
-        <p className="text-sm text-slate-600">
+        </h3>
+        <p className="text-sm text-ink-soft">
           הורדת קובץ JSON עם הפרופיל, ההסכמות, ההתקדמות, השיחות והנתונים הקשורים לחשבונך.
         </p>
         <button
           type="button"
           onClick={() => void handleExport()}
           disabled={exporting}
-          className="w-full min-h-[48px] rounded-xl font-bold text-white bg-linear-to-l from-emerald-600 to-teal-500 disabled:opacity-60 flex items-center justify-center gap-2"
+          className="w-full min-h-[48px] rounded-xl font-bold text-on-dark bg-(image:--brand-fill) disabled:opacity-60 flex items-center justify-center gap-2"
         >
           {exporting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-4 h-4" />}
           הורד את הנתונים שלי
         </button>
-        {exportError ? <p className="text-sm font-semibold text-red-600">{exportError}</p> : null}
+        {exportError ? <p className="text-sm font-semibold text-coral-600">{exportError}</p> : null}
       </section>
+
+      <CardSeam />
 
       <HealthConsentSection
         gender={gender}
         onToast={(msg, kind) => (kind === 'success' ? toast.success(msg) : toast.error(msg))}
       />
 
+      <CardSeam />
+
+      <ParentAccountNotice />
+      </section>
+                </>
+              ),
+            },
+            {
+              id: 'sharing',
+              label: 'שמירה ושיתוף',
+              count: pendingRequests.length,
+              panel: (
+                <>
+      <section>
+        <h2 className="sr-only">שמירה ושיתוף</h2>
       <RetentionChoiceSection onToast={(msg, kind) => (kind === 'success' ? toast.success(msg) : toast.error(msg))} />
 
-      <section className="crystal-surface rounded-2xl p-5 space-y-3">
-        <h2 className="font-bold text-slate-900 flex items-center gap-2">
-          <Lock className="w-4 h-4 text-indigo-600" />
+      <CardSeam />
+
+      <section className="crystal-surface rounded-[22px] p-4 space-y-3">
+        <h3 className="font-display text-base font-black text-ink flex items-center gap-2">
+          <Lock className="w-4 h-4 text-iris-600" />
           גישת צוות לתמלילי שיחה
-        </h2>
-        <p className="text-sm text-slate-600 leading-relaxed">
+        </h3>
+        <p className="text-sm text-ink-soft leading-relaxed">
           כברירת מחדל, צוות התמיכה <strong>לא</strong> יכול לצפות בתמלילי השיחות שלך. ניתן לאשר גישה
           גלובלית (למקרי תמיכה), או לאשר/לדחות בקשות ספציפיות.
         </p>
         {transcriptLoading ? (
           <div className="flex justify-center py-4">
-            <Loader2 className="w-5 h-5 animate-spin text-slate-400" />
+            <Loader2 className="w-5 h-5 animate-spin text-ink-faint" />
           </div>
         ) : (
           <>
-            <label className="flex items-start gap-3 rounded-xl border border-[#E8D5B5] bg-glass-hi/80 p-3 cursor-pointer">
+            <label className="flex items-start gap-3 rounded-xl border border-hairline bg-glass-hi/80 p-3 cursor-pointer">
               <input
                 type="checkbox"
                 checked={transcriptConsent === true}
                 disabled={transcriptSaving}
                 onChange={(e) => void handleTranscriptConsentToggle(e.target.checked)}
-                className="mt-1 h-4 w-4 rounded border-[#D4C4A8]"
+                className="mt-1 h-4 w-4 rounded border-hairline"
               />
-              <span className="min-w-0 flex-1 text-sm text-slate-700">
-                <span className="font-bold text-slate-900 block mb-0.5">
+              <span className="min-w-0 flex-1 text-sm text-ink-soft">
+                <span className="font-bold text-ink block mb-0.5">
                   אישרתי לצוות NuraWell לצפות בתמלילי השיחות שלי
                 </span>
-                ניתן לבטל בכל עת — הצוות יקבל התראה על ביטול. כל גישה נרשמת ביומן audit פנימי.
+                ניתן לבטל בכל עת. הצוות יקבל התראה על ביטול. כל גישה נרשמת ביומן audit פנימי.
               </span>
-              <Lock className="mt-0.5 h-5 w-5 shrink-0 text-amber-800/70" aria-hidden />
+              <Lock className="mt-0.5 h-5 w-5 shrink-0 text-accent-800/70" aria-hidden />
             </label>
 
             {transcriptConsent ? (
@@ -313,7 +343,7 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
                 type="button"
                 disabled={transcriptSaving}
                 onClick={() => setRevokeConfirmOpen(true)}
-                className="w-full min-h-[44px] rounded-xl border border-rose-200 bg-glass-rose/80 px-4 py-2 text-sm font-bold text-rose-800 disabled:opacity-50"
+                className="w-full min-h-[44px] rounded-xl border border-coral-200 bg-glass-rose/80 px-4 py-2 text-sm font-bold text-coral-800 disabled:opacity-50"
               >
                 ביטול האישור לגישת צוות
               </button>
@@ -325,31 +355,31 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
 
             {pendingRequests.length > 0 ? (
               <div className="space-y-2">
-                <p className="text-sm font-bold text-amber-900">בקשות ממתינות לאישור</p>
+                <p className="text-sm font-bold text-accent-900">בקשות ממתינות לאישור</p>
                 {pendingRequests.map((req) => (
                   <div
                     key={req.id}
                     className={`flex items-start gap-3 rounded-xl border p-3 ${
                       highlightedRequest === req.id
-                        ? 'border-indigo-300 bg-[#F5F0FF]'
-                        : 'border-[#E8D5B5] bg-glass-hi/80'
+                        ? 'border-iris-300 bg-glass-hi'
+                        : 'border-hairline bg-glass-hi/80'
                     }`}
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs text-stone-500 mb-1">
+                      <p className="text-xs text-ink-500 mb-1">
                         נשלח {new Date(req.created_at).toLocaleString('he-IL')}
                       </p>
-                      <p className="text-sm text-stone-800 mb-2">{req.reason}</p>
+                      <p className="text-sm text-ink-800 mb-2">{req.reason}</p>
                       {denyDetailId === req.id ? (
                         <div className="mb-2 space-y-2">
-                          <label className="block text-xs font-semibold text-stone-700">
+                          <label className="block text-xs font-semibold text-ink-700">
                             הסבר לדחייה (אופציונלי)
                           </label>
                           <textarea
                             value={denyReason}
                             onChange={(e) => setDenyReason(e.target.value)}
                             rows={2}
-                            className="w-full rounded-lg border border-[#E8D5B5] bg-glass/80 px-2 py-1.5 text-sm text-stone-800"
+                            className="w-full rounded-lg border border-hairline bg-glass/80 px-2 py-1.5 text-sm text-ink-800"
                             placeholder="למשל: עדיף לי לא לשתף את השיחה הזו"
                           />
                           <div className="flex flex-wrap gap-2">
@@ -357,7 +387,7 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
                               type="button"
                               disabled={resolvingId === req.id}
                               onClick={() => void resolveRequest(req.id, false, denyReason)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-lg bg-coral-700 px-3 py-1.5 text-xs font-bold text-on-dark disabled:opacity-50"
                             >
                               שלח דחייה
                             </button>
@@ -367,7 +397,7 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
                                 setDenyDetailId(null);
                                 setDenyReason('');
                               }}
-                              className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-600"
+                              className="rounded-lg border border-ink-300 px-3 py-1.5 text-xs font-semibold text-ink-600"
                             >
                               ביטול
                             </button>
@@ -382,7 +412,7 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
                               setRequestDialogTarget(req);
                               setRequestDialogOpen(true);
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg bg-iris-600 px-3 py-1.5 text-xs font-bold text-on-dark disabled:opacity-50"
                           >
                             פרטים ואישור
                           </button>
@@ -390,7 +420,7 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
                             type="button"
                             disabled={resolvingId === req.id}
                             onClick={() => void resolveRequest(req.id, true)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg bg-primary-600 px-3 py-1.5 text-xs font-bold text-on-dark disabled:opacity-50"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             אשר
@@ -399,7 +429,7 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
                             type="button"
                             disabled={resolvingId === req.id}
                             onClick={() => void resolveRequest(req.id, false)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-glass/80 px-3 py-1.5 text-xs font-bold text-rose-700 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg border border-coral-300 bg-glass/80 px-3 py-1.5 text-xs font-bold text-coral-700 disabled:opacity-50"
                           >
                             <XCircle className="w-3.5 h-3.5" />
                             דחה
@@ -411,14 +441,14 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
                               setDenyDetailId(req.id);
                               setDenyReason('');
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-glass/80 px-3 py-1.5 text-xs font-bold text-stone-700 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg border border-ink-300 bg-glass/80 px-3 py-1.5 text-xs font-bold text-ink-700 disabled:opacity-50"
                           >
                             דחה עם הסבר
                           </button>
                         </div>
                       )}
                     </div>
-                    <Shield className="mt-0.5 h-5 w-5 shrink-0 text-amber-800/70" aria-hidden />
+                    <Shield className="mt-0.5 h-5 w-5 shrink-0 text-accent-800/70" aria-hidden />
                   </div>
                 ))}
               </div>
@@ -426,13 +456,23 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
           </>
         )}
       </section>
-
-      <section className="rounded-2xl p-5 border border-red-200/80 bg-red-50/60">
-        <h2 className="font-bold text-red-900 flex items-center gap-2">
+      </section>
+                </>
+              ),
+            },
+            {
+              id: 'delete-account',
+              label: 'מחיקת חשבון',
+              panel: (
+                <>
+      <section>
+        <h2 className="sr-only">סגירת החשבון</h2>
+      <section className="rounded-[22px] p-5 border border-coral-300/70 bg-coral-500/10">
+        <h3 className="font-bold text-coral-900 flex items-center gap-2">
           <Trash2 className="w-4 h-4" />
           מחיקת חשבון
-        </h2>
-        <p className="text-sm text-red-900/80 mt-2 leading-relaxed">
+        </h3>
+        <p className="text-sm text-coral-900/80 mt-2 leading-relaxed">
           פעולה זו <strong>בלתי הפיכה</strong>. יימחקו החשבון, הפרופיל, המסע, השיחות, ההתראות וכל
           הנתונים האישיים, למעט מה שאנו מחויבים לשמור על-פי דין. פרטים ב{' '}
           <Link href="/privacy" className="underline font-semibold">
@@ -447,11 +487,17 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
             setDeleteError(null);
             setDeleteOpen(true);
           }}
-          className="mt-4 w-full min-h-[48px] rounded-xl font-bold text-red-800 border border-red-300 bg-background-card hover:bg-red-50"
+          className="mt-4 w-full min-h-[48px] rounded-xl font-bold text-coral-800 border border-coral-300 bg-background-card hover:bg-coral-50"
         >
           מחיקת החשבון שלי
         </button>
       </section>
+      </section>
+                </>
+              ),
+            },
+          ]}
+        />
 
       <LegalLinksRow tone="light" />
 
@@ -476,13 +522,13 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
         aria-labelledby="revoke-transcript-title"
         variant="sheet"
         mobileChromePadding
-        backdropClassName="absolute inset-0 bg-slate-900/45"
+        backdropClassName="absolute inset-0 bg-ink-900/45"
         panelClassName="crystal-surface max-w-md rounded-2xl p-5 shadow-2xl sm:rounded-2xl"
       >
-        <h3 id="revoke-transcript-title" className="text-lg font-black text-slate-900">
+        <h3 id="revoke-transcript-title" className="text-lg font-black text-ink">
           לבטל את האישור?
         </h3>
-        <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+        <p className="mt-2 text-sm text-ink-soft leading-relaxed">
           צוות NuraWell לא יוכל לצפות בתמלילי השיחות שלך (אלא אם יינתן אישור מחדש). מנהלי המערכת יקבלו
           התראה על הביטול.
         </p>
@@ -491,7 +537,7 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
             type="button"
             onClick={() => void applyTranscriptConsent(false)}
             disabled={transcriptSaving}
-            className="flex-1 min-h-[44px] rounded-xl font-bold text-white bg-rose-600 disabled:opacity-50 flex items-center justify-center gap-2"
+            className="flex-1 min-h-[44px] rounded-xl font-bold text-on-dark bg-coral-700 disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {transcriptSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             כן, בטל אישור
@@ -500,7 +546,7 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
             type="button"
             onClick={() => setRevokeConfirmOpen(false)}
             disabled={transcriptSaving}
-            className="px-4 min-h-[44px] rounded-xl font-bold border border-slate-200 text-slate-700"
+            className="px-4 min-h-[44px] rounded-xl font-bold border border-hairline text-ink-soft"
           >
             השאר מאושר
           </button>
@@ -514,17 +560,23 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
         aria-labelledby="delete-account-title"
         variant="sheet"
         mobileChromePadding
-        backdropClassName="absolute inset-0 bg-slate-900/45"
+        backdropClassName="absolute inset-0 bg-ink-900/45"
         panelClassName="crystal-surface max-w-md rounded-2xl p-5 shadow-2xl sm:rounded-2xl"
       >
-            <h3 id="delete-account-title" className="text-lg font-black text-slate-900">
+            <h3 id="delete-account-title" className="text-lg font-black text-ink">
               מחיקת חשבון לצמיתות
             </h3>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-              לא ניתן לשחזר את החשבון. לאישור, יש להזין את כתובת האימייל שלך:
+            <p className="mt-2 text-sm text-ink-soft leading-relaxed">
+              כל הנתונים ב־<bdi className="font-semibold">NuraWell</bdi> יימחקו: פרופיל, מדדים, שיחות, יומנים והתקדמות. אי אפשר לשחזר אותם.
             </p>
+            <ul className="mt-2 list-disc ps-5 text-sm text-ink-soft leading-relaxed space-y-1">
+              <li>אם יש לך גישה למוצרים אחרים של חברת האם, החשבון המרכזי נשאר בשבילם.</li>
+              <li>אם לא, החשבון המרכזי יימחק אחרי 30 יום. עד אז אפשר לבטל את זה באזור האישי באתר חברת האם.</li>
+              <li>נשמרת רשומה משפטית מינימלית ומוצפנת (פרטי זיהוי בסיסיים, קבלות, אישורי תנאים והסכמות ומועדי המחיקה), ל־7 שנים ולא לשיווק.</li>
+            </ul>
+            <p className="mt-2 text-sm text-ink-soft leading-relaxed">לאישור, יש להזין את כתובת האימייל שלך:</p>
             <label className="block mt-4">
-              <span className="text-xs font-bold text-slate-600 flex items-center gap-1 mb-1">
+              <span className="text-xs font-bold text-ink-soft flex items-center gap-1 mb-1">
                 <Mail className="w-3 h-3" />
                 {email}
               </span>
@@ -532,20 +584,20 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
                 type="email"
                 value={confirmEmail}
                 onChange={(e) => setConfirmEmail(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-hairline px-3 py-2 text-sm"
                 dir="ltr"
                 autoComplete="email"
                 placeholder={email}
                 disabled={deleting}
               />
             </label>
-            {deleteError ? <p className="mt-2 text-sm font-semibold text-red-600">{deleteError}</p> : null}
+            {deleteError ? <p className="mt-2 text-sm font-semibold text-coral-600">{deleteError}</p> : null}
             <div className="mt-5 flex gap-2">
               <button
                 type="button"
                 onClick={() => void handleDelete()}
                 disabled={deleting || !confirmEmail.trim()}
-                className="flex-1 min-h-[44px] rounded-xl font-bold text-white bg-red-600 disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex-1 min-h-[44px] rounded-xl font-bold text-on-dark bg-coral-700 disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                 {deleting ? 'מוחק…' : 'מחק לצמיתות'}
@@ -554,12 +606,12 @@ export function PrivacySettingsClient({ email }: PrivacySettingsClientProps) {
                 type="button"
                 onClick={() => !deleting && setDeleteOpen(false)}
                 disabled={deleting}
-                className="px-4 min-h-[44px] rounded-xl font-bold border border-slate-200 text-slate-700"
+                className="px-4 min-h-[44px] rounded-xl font-bold border border-hairline text-ink-soft"
               >
                 ביטול
               </button>
             </div>
       </AnimatedDialog>
-    </div>
+    </MemberPage>
   );
 }

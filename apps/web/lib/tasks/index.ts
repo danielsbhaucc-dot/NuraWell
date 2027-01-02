@@ -27,6 +27,8 @@ export type TaskAssignment = {
   original_level: number;
   accepted_at: string | null;
   last_level_change_at: string | null;
+  /** per-user note (e.g. why a guide was offered); encrypted */
+  reason?: string | null;
   definition: TaskDefinition;
 };
 
@@ -39,6 +41,8 @@ export type PlanTask = TaskAssignment & {
   successDaysAtLevel: number;
   canStepDown: boolean;
   canStepUp: boolean;
+  /** done/partial date keys of the last 7 days (newest first) */
+  recentDoneDays?: string[];
   history: { kind: string; date_key: string | null; from_level: number | null; to_level: number | null; reason: string | null; occurred_at: string; source?: string | null }[];
 };
 
@@ -51,13 +55,20 @@ const DEF_COLS = 'id, stable_key, source, step_id, habit_key, title, description
 export async function listAssignments(admin: SupabaseClient, userId: string, statuses: TaskAssignment['status'][] = ['accepted']) {
   const { data, error } = await admin
     .from('user_task_assignments')
-    .select(`id, user_id, definition_id, status, is_main, current_level, original_level, accepted_at, last_level_change_at, definition:task_definitions(${DEF_COLS})`)
+    .select(`id, user_id, definition_id, status, is_main, current_level, original_level, accepted_at, last_level_change_at, reason, definition:task_definitions(${DEF_COLS})`)
     .eq('user_id', userId)
     .in('status', statuses)
     .order('is_main', { ascending: false })
     .order('accepted_at', { ascending: true });
   if (error) throw new Error(`[tasks] list: ${error.message}`);
-  return (data ?? []) as unknown as TaskAssignment[];
+  return ((data ?? []) as unknown as TaskAssignment[]).map(withUserDescription);
+}
+
+/** Guide rows are shared: the description shown is the user's own reason, never a shared-row text. */
+export function withUserDescription(a: TaskAssignment): TaskAssignment {
+  if (!a.definition) return a;
+  if (a.definition.source === 'guide') return { ...a, definition: { ...a.definition, description: a.reason ?? null } };
+  return a;
 }
 
 const SOURCE_RANK: Record<string, number> = { step: 0, guide: 1, almog: 2, ai_daily: 3 };
@@ -85,6 +96,7 @@ export async function getPlan(admin: SupabaseClient, userId: string, now = new D
   if (!assignments.length) return [];
   const today = israelDateKey(now);
   const since = israelDateKey(new Date(now.getTime() - 60 * 86_400_000));
+  const weekAgo = israelDateKey(new Date(now.getTime() - 7 * 86_400_000));
   const { data: events } = await admin
     .from('task_events')
     .select('assignment_id, kind, date_key, from_level, to_level, reason, occurred_at, source')
@@ -116,6 +128,7 @@ export async function getPlan(admin: SupabaseClient, userId: string, now = new D
       ),
       canStepDown: stepDown(a.definition, a.current_level).ok,
       canStepUp: stepUp(a.definition, a.current_level).ok,
+      recentDoneDays: [...new Set(ev.filter((e) => e.kind === 'done' || e.kind === 'partial').map((e) => e.date_key as string))].filter((d) => d >= weekAgo),
       history: ev
         .filter((e) => e.kind === 'level_change' || e.kind === 'accepted' || e.kind === 'merged')
         .map((e) => ({ kind: e.kind as string, date_key: e.date_key as string | null, from_level: e.from_level as number | null, to_level: e.to_level as number | null, reason: e.reason as string | null, occurred_at: e.occurred_at as string, source: (e as { source?: string | null }).source ?? null })),
@@ -265,6 +278,28 @@ export async function runLadderMonitor(admin: SupabaseClient, userId: string, no
   return changed;
 }
 
+/**
+ * A task completed through its almog_assignments row counts in the unified plan too (streak, "missed" signals,
+ * the daily step). Before this the two tables disagreed and Almog treated finished tasks as slipping.
+ */
+export async function recordMirroredDone(admin: SupabaseClient, userId: string, almogAssignmentIds: string[]): Promise<void> {
+  const { data } = await admin
+    .from('user_task_assignments')
+    .select('id')
+    .eq('user_id', userId)
+    .in('legacy_ref', almogAssignmentIds);
+  for (const row of (data ?? []) as Array<{ id: string }>) {
+    const { data: existing } = await admin
+      .from('task_events')
+      .select('id')
+      .eq('assignment_id', row.id)
+      .eq('date_key', israelDateKey())
+      .eq('kind', 'done')
+      .limit(1);
+    if (!existing?.length) await recordTaskEvent(admin, { userId, assignmentId: row.id, kind: 'done', source: 'almog' });
+  }
+}
+
 /** Compact Hebrew summary for AI prompts (Almog sees the same plan the user sees). */
 export function planForPrompt(plan: PlanTask[]): string {
   if (!plan.length) return 'אין משימות פעילות.';
@@ -295,7 +330,8 @@ export async function offerGuideTask(
         source_ref: params.courseId,
         habit_key: key,
         title: `לעבור על המדריך "${params.courseTitle}" — שיעור אחד ביום`,
-        description: params.reason ?? null,
+        // Shared row (one per course, all users): never per-user text here. The user's reason goes on their
+        // own assignment (user_task_assignments.reason, encrypted).
         emoji: '📘',
         times_per_day: 1,
         ladder: [
@@ -318,10 +354,14 @@ export async function offerGuideTask(
     .eq('user_id', params.userId)
     .eq('definition_id', def.id)
     .maybeSingle();
-  if (existing) return existing.id as string;
+  const reason = params.reason?.trim() ? params.reason.trim().slice(0, 500) : null;
+  if (existing) {
+    if (reason) await admin.from('user_task_assignments').update({ reason }).eq('id', existing.id).eq('user_id', params.userId);
+    return existing.id as string;
+  }
   const { data: asg } = await admin
     .from('user_task_assignments')
-    .insert({ user_id: params.userId, definition_id: def.id, status: 'offered', is_main: false })
+    .insert({ user_id: params.userId, definition_id: def.id, status: 'offered', is_main: false, reason })
     .select('id')
     .single();
   return (asg?.id as string) ?? null;

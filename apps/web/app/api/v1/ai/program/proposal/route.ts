@@ -7,6 +7,7 @@
  * ה-UI לא "חושב": הוא רק שולח את ה-decision ואת proposal_id, והשרת מכריע.
  */
 
+import { aiRouteGuard } from '@/lib/ai/ai-route-guard';
 import { NextResponse } from 'next/server';
 
 import { requireApiSession } from '../../../../../../lib/api/route-guards';
@@ -22,7 +23,7 @@ import {
   claimPendingProposal,
   isProposalExpired,
 } from '../../../../../../lib/ai/orchestrator/pivot-lifecycle';
-import { persistRecoveryInsight } from '../../../../../../lib/ai/almog-commitments/persist-recovery-insight';
+import { persistRecoveryInsight } from '@/lib/module-api/reminders/lib-ai-almog-commitments-persist-recovery-insight';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -57,6 +58,8 @@ export async function POST(request: Request) {
   try {
     const auth = await requireApiSession(request);
     if (!auth.ok) return auth.response;
+    const guarded = await aiRouteGuard(auth.user, 'program_proposal', { windows: [{ limit: 30, windowSeconds: 60 }, { limit: 300, windowSeconds: 86_400 }] });
+    if (guarded) return guarded;
 
     let body: { proposal_id?: unknown; decision?: unknown };
     try {

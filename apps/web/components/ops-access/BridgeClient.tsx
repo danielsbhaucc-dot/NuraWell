@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
-import { PublicAiPresence } from '@/components/ai/PublicAiPresence';
+import { PublicAiPresence } from '@/lib/module-api/agent/components-ai-PublicAiPresence';
 
 /**
  * Internal Ops on the main site: admin role + trusted device are enforced server-side on /ops and its APIs
@@ -15,8 +15,8 @@ export function BridgeClient() {
 
   return (
     <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 px-4" dir="rtl">
-      <Loader2 className="h-10 w-10 animate-spin text-teal-600" aria-hidden />
-      <p className="text-slate-700">רגע…</p>
+      <Loader2 className="h-10 w-10 animate-spin text-secondary-600" aria-hidden />
+      <p className="text-ink-soft">רגע…</p>
       <PublicAiPresence compact />
     </div>
   );

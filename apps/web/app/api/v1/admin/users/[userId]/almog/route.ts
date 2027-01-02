@@ -1,3 +1,4 @@
+import { requirePiiGrant } from '@/lib/platform/access/pii-access';
 import { NextResponse } from 'next/server';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -25,6 +26,8 @@ export async function GET(request: Request, context: RouteContext) {
   if (!rl.ok) return rateLimitResponse(rl);
 
   const { userId } = await context.params;
+  const piiDenied = await requirePiiGrant((await import('@/lib/supabase/admin')).createAdminClient(), request, { productId: 'nurawell', actorId: auth.user.id, subjectId: userId, resource: 'admin.user.almog' });
+  if (piiDenied) return piiDenied;
   const admin = createAdminClient();
 
   const [assignmentsRes, remindersRes, focusRes, blockersRes] = await Promise.all([
@@ -58,13 +61,15 @@ export async function GET(request: Request, context: RouteContext) {
       .limit(25),
   ]);
 
-  // code 42P01 = relation missing → המיגרציה לא רצה עדיין.
-  const tablesReady = !(
-    assignmentsRes.error?.code === '42P01' ||
-    remindersRes.error?.code === '42P01' ||
-    focusRes.error?.code === '42P01' ||
-    blockersRes.error?.code === '42P01'
-  );
+  // The table does not exist yet: 42P01 from Postgres, PGRST205 from the API's schema cache.
+  const isMissingTable = (code?: string) => code === '42P01' || code === 'PGRST205';
+  const errors = [assignmentsRes.error, remindersRes.error, focusRes.error, blockersRes.error].filter((e) => e !== null);
+  const failed = errors.find((e) => !isMissingTable(e.code));
+  if (failed) {
+    console.error('[admin/users/almog]', failed.message);
+    return NextResponse.json({ error: 'טעינת הנתונים של אלמוג נכשלה. אפשר לנסות שוב.' }, { status: 500 });
+  }
+  const tablesReady = errors.length === 0;
 
   const pendingReminders = (remindersRes.data ?? []).filter(
     (r: { status: string }) => r.status === 'pending'

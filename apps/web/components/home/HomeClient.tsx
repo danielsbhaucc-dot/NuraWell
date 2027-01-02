@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
   ChevronLeft,
@@ -12,30 +13,31 @@ import { AlmogHeroHeader } from './DolevHeroHeader';
 import { DashboardBriefCard } from './DashboardBriefCard';
 import { ProgramOrchestratorGate } from './ProgramOrchestratorGate';
 import { QuickAccessGrid } from './QuickAccessGrid';
+import { DailyStepCard } from './DailyStepCard';
 import { HomeSectionDivider } from './HomeSectionDivider';
 import { TodayTasksPopup } from './TodayTasksPopup';
-import { SosButton } from '../ai/SosButton';
-import { SosMemoryCard, type SosContextPayload } from '../ai/SosMemoryCard';
-import { buildAlmogGreeting, type GreetingTaskState } from '../../lib/ai/almog-greeting';
+import { SosButton } from '@/lib/module-api/agent/components-ai-SosButton';
+import { SosMemoryCard, type SosContextPayload } from '@/lib/module-api/agent/components-ai-SosMemoryCard';
+import { buildAlmogGreeting, type GreetingTaskState } from '@/lib/module-api/agent/lib-ai-almog-greeting';
 import {
   type PendingTaskTodayRow,
-} from '../../lib/journey/journey-report-parse';
-import { dispatchOpenAlmogChatWithPrefill, dispatchOpenAlmogChatWithTaskReport } from '../../lib/notifications/open-almog-chat';
-import { buildTaskReportHintFromPendingRow } from '../../lib/ai/task-report-hint';
-import { useProgressReport } from '../progress-report/ProgressReportProvider';
-import { useActionHub } from '../action-hub/ActionHubProvider';
+} from '@/lib/module-api/journey/lib-journey-journey-report-parse';
+import { dispatchOpenAlmogChatWithPrefill, dispatchOpenAlmogChatWithTaskReport } from '@/lib/module-api/notifications/lib-notifications-open-almog-chat';
+import { buildTaskReportHintFromPendingRow } from '@/lib/module-api/agent/lib-ai-task-report-hint';
+import { useProgressReport } from '@/lib/module-api/journey/components-progress-report-ProgressReportProvider';
+import { useActionHub } from '@/lib/module-api/journey/components-action-hub-ActionHubProvider';
 import {
   pickNextTaskForNow,
   type UserScheduleProfile,
-} from '../../lib/journey/pick-next-task-for-now';
-import { fetchUserTaskSnapshot } from '../../lib/client/user-task-snapshot';
+} from '@/lib/module-api/journey/lib-journey-pick-next-task-for-now';
+import type { DailyStepView } from '@/lib/module-api/agent/lib-ai-daily-step-core';
+import { fetchUserTaskSnapshot, invalidateUserTaskSnapshotCache } from '../../lib/client/user-task-snapshot';
 import {
   hasAnyTakenTasks,
   type AlmogTodayRow,
   type UserTaskSnapshotCounts,
-} from '../../lib/tasks/user-task-ssot';
+} from '@/lib/module-api/journey/lib-tasks-user-task-ssot';
 
-import type { OnboardingGender } from '../../lib/onboarding/types';
 import { hebrewActiveGuidesLabel } from '../../lib/text/hebrew-plural';
 
 export type HomeStats = {
@@ -46,11 +48,14 @@ export type HomeStats = {
 
 interface HomeClientProps {
   firstName: string;
-  gender?: OnboardingGender | '';
   stats: HomeStats;
   simplifiedDashboard?: boolean;
-  /** RSC — DynamicMentorWidget מוזרק מ-home/page (שליפה יחידה). */
-  mentorWidget?: React.ReactNode;
+  /** 0 = Sunday, Israel time */
+  weekday: number;
+  /** "צעד קטן להיום", chosen on the server from the live plan */
+  dailyStep?: DailyStepView | null;
+  /** RSC: "אלמוג שם לב" */
+  insights?: React.ReactNode;
   /** RSC — SOS memory fetched server-side with the page (no client round-trip). */
   sosInitial?: SosContextPayload | null;
 }
@@ -66,12 +71,14 @@ const item = {
 
 export function HomeClient({
   firstName,
-  gender = '',
   stats,
   simplifiedDashboard = false,
-  mentorWidget,
+  weekday,
+  dailyStep = null,
+  insights,
   sosInitial = null,
 }: HomeClientProps) {
+  const router = useRouter();
   const progressReport = useProgressReport();
   const actionHub = useActionHub();
   const [taskLoading, setTaskLoading] = useState(true);
@@ -122,6 +129,26 @@ export function HomeClient({
     void refreshTasks();
   }, [refreshTasks]);
 
+  /** after any completion: fresh counts (not the 4s cache) and a fresh daily step from the server */
+  const refreshAll = useCallback(() => {
+    invalidateUserTaskSnapshotCache();
+    void refreshTasks();
+    router.refresh();
+  }, [refreshTasks, router]);
+
+  const focusTasks = useMemo(
+    () =>
+      todayTasks
+        .filter((t) => !t.done)
+        .map((t) => ({ id: t.id, title: t.title, emoji: t.emoji, stepTitle: t.stepTitle, stepId: t.stepId, pendingSlots: t.pendingSlots })),
+    [todayTasks]
+  );
+  const stepTarget = dailyStep?.target;
+  const stepSlot =
+    stepTarget?.type === 'journey'
+      ? focusTasks.find((t) => t.id === stepTarget.taskId && t.stepId === stepTarget.stepId)?.pendingSlots[0]
+      : undefined;
+
   const nextTask = useMemo(
     () => pickNextTaskForNow(todayTasks, userSchedule ?? {}),
     [todayTasks, userSchedule]
@@ -147,10 +174,12 @@ export function HomeClient({
         ]
       : [
           ...todayTasks.filter((t) => !t.done).map((t) => ({ title: t.title, emoji: t.emoji })),
-          ...almogOpen.map((t) => ({ title: t.title, emoji: '✨' })),
+          ...almogOpen.map((t) => ({ title: t.title, emoji: '🌿' })),
         ];
 
     return buildAlmogGreeting({
+      // the step card already tells the streak when it is about one
+      topStreak: dailyStep?.kind === 'streak' ? 0 : dailyStep?.topStreak,
       firstName,
       taskState,
       pendingCount: taskCounts.pending,
@@ -158,7 +187,7 @@ export function HomeClient({
       dueToday: taskCounts.dueToday,
       pendingTasks,
     });
-  }, [taskCounts, taskLoading, firstName, todayTasks, nextTask, almogOpen, snapshotCounts]);
+  }, [taskCounts, taskLoading, firstName, todayTasks, nextTask, almogOpen, snapshotCounts, dailyStep]);
 
   const bubbleContent = useMemo(() => {
     return (
@@ -181,7 +210,7 @@ export function HomeClient({
                 marginBottom: '4px',
                 fontSize: '13px',
                 fontWeight: 600,
-                color: 'rgba(255,255,255,0.88)',
+                color: 'rgba(246,242,233,0.88)',
                 lineHeight: 1.5,
               }}
             >
@@ -230,12 +259,13 @@ export function HomeClient({
       data-ssot-unified-active={snapshotCounts?.unified.active ?? ''}
       data-ssot-unified-rejected={snapshotCounts?.unified.rejected ?? ''}
     >
+      <h1 className="sr-only">בית</h1>
       <div
         className="-mt-16 relative overflow-hidden pt-16"
         style={{
           background:
-            'linear-gradient(155deg, #034d3a 0%, #059669 35%, #0d9488 65%, #10b981 85%, #34d399 100%)',
-          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.2)',
+            'linear-gradient(155deg, #0b4a5c 0%, #0a7177 32%, #0d9488 64%, #10a583 86%, #2fc492 100%)',
+          boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.2)',
           isolation: 'isolate',
         }}
       >
@@ -243,13 +273,13 @@ export function HomeClient({
           aria-hidden
           className="pointer-events-none absolute inset-x-0 top-0 h-2/3"
           style={{
-            background: 'linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 100%)',
+            background: 'linear-gradient(180deg, rgba(246,242,233,0.22) 0%, rgba(246,242,233,0) 100%)',
           }}
         />
         <span
           aria-hidden
           className="pointer-events-none absolute -inset-s-16 -top-12 h-48 w-48 rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.28), transparent 68%)' }}
+          style={{ background: 'radial-gradient(circle, rgba(246,242,233,0.28), transparent 68%)' }}
         />
         <span
           aria-hidden
@@ -281,25 +311,22 @@ export function HomeClient({
       </div>
 
       <div
-        className="relative z-3 -mt-7 min-h-[55vh] rounded-t-[28px] border-t border-white/50 px-4 pb-6 pt-6"
-        style={{
-          background: 'linear-gradient(180deg, #f8fdfb 0%, #edf5f0 45%, #e8f2ec 100%)',
-          boxShadow: '0 -16px 48px rgba(6,78,59,0.12)',
-        }}
+        className="home-sheet relative z-3 -mt-7 min-h-[55vh] rounded-t-[28px] border-t border-on-dark/50 px-4 pb-6 pt-6"
       >
         <motion.div variants={container} initial="hidden" animate="show" className="mx-auto max-w-lg space-y-3">
-          <ProgramOrchestratorGate onAccepted={() => void refreshTasks()} />
+          <ProgramOrchestratorGate onAccepted={refreshAll} />
 
+          <div className="space-y-3">
           <HomeSectionDivider title="היום שלך" subtitle="משימות ומה שמחכה לך היום" />
 
-          {mentorWidget ? (
-            <motion.div variants={item}>
-              {mentorWidget}
+          {dailyStep ? (
+            <motion.div variants={item} className="home-part">
+              <DailyStepCard step={dailyStep} weekday={weekday} pendingSlot={stepSlot} onChanged={refreshAll} />
             </motion.div>
           ) : null}
 
           {/* משימות */}
-          <motion.div variants={item}>
+          <motion.div variants={item} className="home-part">
             <button
               type="button"
               onClick={() => setTasksPopupOpen(true)}
@@ -315,15 +342,15 @@ export function HomeClient({
                   style={{
                     width: '58px',
                     height: '58px',
-                    background: 'linear-gradient(145deg, #047857, #10b981)',
+                    background: 'var(--brand-fill)',
                     borderRadius: '18px',
                     boxShadow: '0 4px 12px rgba(4,120,87,0.2)',
                   }}
                 >
-                  <span style={{ fontSize: '22px', fontWeight: 900, color: '#fff', lineHeight: 1 }}>
+                  <span style={{ fontSize: '22px', fontWeight: 900, color: '#f6f2e9', lineHeight: 1 }}>
                     {taskLoading ? '…' : taskCounts.done}
                   </span>
-                  <span style={{ fontSize: '9px', color: 'rgba(255,255,255,0.75)', fontWeight: 600 }}>
+                  <span style={{ fontSize: '12px', color: 'var(--color-on-dark)', fontWeight: 600 }}>
                     מתוך{' '}
                     {taskLoading
                       ? '…'
@@ -340,25 +367,25 @@ export function HomeClient({
                       fontSize: '15px',
                       fontWeight: 800,
                       color: '#022c22',
-                      fontFamily: "'Rubik','Heebo',sans-serif",
+                      fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
                     }}
                   >
                     המשימות שלי
                   </p>
-                  <p style={{ fontSize: '12px', color: '#065f46', margin: '2px 0 8px', opacity: 0.85 }}>
+                  <p style={{ fontSize: '14px', color: 'var(--color-ink-soft)', margin: '2px 0 8px' }}>
                     {taskLoading
                       ? 'רגע, טוען…'
                       : taskLoadError
-                        ? 'לא הצלחנו לטעון משימות — נסו שוב בעוד רגע'
+                        ? 'לא הצלחנו לטעון משימות, נסו שוב בעוד רגע'
                         : !(snapshotCounts && hasAnyTakenTasks(snapshotCounts))
-                          ? 'עוד לא לקחנו משימות — בוא נתחיל ביחד'
+                          ? 'עוד לא לקחנו משימות, בואו נתחיל ביחד'
                           : taskCounts.dueToday === 0
-                            ? 'אין משימה פתוחה להיום — מחר נמשיך 🌱'
+                            ? 'אין משימה פתוחה להיום, מחר נמשיך 🌱'
                             : taskCounts.pending === 1
                               ? 'משימה אחת מחכה לך היום'
                               : taskCounts.pending > 0
                               ? `${taskCounts.pending} משימות מחכות לך היום`
-                              : 'סיימת את כל מה שלהיום! גאה בך ✦'}
+                              : 'סיימת את כל מה שלהיום! גאה בך'}
                   </p>
                   {(taskCounts.dueToday > 0 || taskCounts.accepted > 0) && (
                     <div className="flex gap-1">
@@ -381,52 +408,47 @@ export function HomeClient({
                     </div>
                   )}
                 </div>
-                <ChevronLeft className="relative w-5 h-5 text-emerald-800/45 shrink-0" aria-hidden />
+                <ChevronLeft className="relative w-5 h-5 text-primary-800/45 shrink-0" aria-hidden />
               </motion.div>
             </button>
           </motion.div>
 
+          {insights ? <motion.div variants={item} className="home-part">{insights}</motion.div> : null}
+
           {!simplifiedDashboard && (
-            <motion.div variants={item}>
-              <DashboardBriefCard onOpenTasks={() => actionHub.open()} firstName={firstName} />
+            <motion.div variants={item} className="home-part">
+              <DashboardBriefCard onOpenTasks={() => actionHub.open()} />
             </motion.div>
           )}
 
-          <motion.div variants={item}>
-            <HomeSectionDivider title="רגע קשה?" subtitle="אלמוג כאן — בלי שיפוט" />
+          </div>
+
+          <div className="space-y-3">
+          <HomeSectionDivider title="רגע קשה?" subtitle="אלמוג כאן, בלי שיפוט" />
+          <motion.div variants={item} className="home-part">
             <SosButton
               firstName={firstName}
-              gender={gender}
-              focusTasks={todayTasks
-                .filter((t) => !t.done)
-                .map((t) => ({
-                  id: t.id,
-                  title: t.title,
-                  emoji: t.emoji,
-                  stepTitle: t.stepTitle,
-                  stepId: t.stepId,
-                  pendingSlots: t.pendingSlots,
-                }))}
+              focusTasks={focusTasks}
+              onChanged={refreshAll}
             />
           </motion.div>
 
-          <motion.div variants={item}>
+          <motion.div variants={item} className="home-part">
             <SosMemoryCard initial={sosInitial} />
           </motion.div>
+          </div>
 
+          <div className="space-y-3">
           <HomeSectionDivider title="עוד בשבילך" subtitle="מדריכים וקיצורי דרך" />
 
           {/* מדריכים — מוסתר במצב רגשי רגיש (מטריקות מורכבות) */}
           {!simplifiedDashboard && stats.activeCoursesCount > 0 && (
-            <motion.div variants={item}>
+            <motion.div variants={item} className="home-part">
               <Link href="/guides" prefetch className="block">
                 <div
                   className="glass-surface flex gap-3.5 items-center p-4"
                   style={{
-                    borderRadius: '20px',
-                    border: '1px solid rgba(245,166,35,0.35)',
-                    boxShadow:
-                      '0 8px 24px rgba(245,166,35,0.14), inset 0 1px 0 rgba(248,251,246,0.55), inset 0 -1px 0 rgba(255,255,255,0.10)',
+                    borderRadius: '22px',
                   }}
                 >
                   <div
@@ -439,7 +461,7 @@ export function HomeClient({
                       boxShadow: '0 4px 14px rgba(245,166,35,0.45)',
                     }}
                   >
-                    <span style={{ fontSize: '18px', fontWeight: 900, color: 'white', lineHeight: 1 }}>
+                    <span style={{ fontSize: '18px', fontWeight: 900, color: '#f6f2e9', lineHeight: 1 }}>
                       {stats.avgProgress}%
                     </span>
                   </div>
@@ -449,27 +471,28 @@ export function HomeClient({
                         fontSize: '14px',
                         fontWeight: 800,
                         color: '#78350F',
-                        fontFamily: "'Rubik','Heebo',sans-serif",
+                        fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif",
                       }}
                     >
                       {hebrewActiveGuidesLabel(stats.activeCoursesCount)}
                     </p>
-                    <p style={{ fontSize: '12px', color: '#B45309', marginTop: '2px' }}>
-                      כבר סיימת {stats.totalLessonsCompleted} פרקים — בוא נמשיך
+                    <p style={{ fontSize: '14px', color: 'var(--color-accent-800)', marginTop: '2px' }}>
+                      כבר סיימת {stats.totalLessonsCompleted} פרקים, ממשיכים?
                     </p>
                   </div>
-                  <ChevronLeft className="w-5 h-5 text-amber-800/35 shrink-0 ms-auto" aria-hidden />
+                  <ChevronLeft className="w-5 h-5 text-accent-800/35 shrink-0 ms-auto" aria-hidden />
                 </div>
               </Link>
             </motion.div>
           )}
 
-          <motion.div variants={item}>
+          <motion.div variants={item} className="home-part">
             <QuickAccessGrid
               simplifiedDashboard={simplifiedDashboard}
               onOpenTasks={() => setTasksPopupOpen(true)}
             />
           </motion.div>
+          </div>
 
           {stats.activeCoursesCount === 0 && (
             <motion.div variants={item} className="text-center py-10">
@@ -477,27 +500,27 @@ export function HomeClient({
                 <div
                   className="absolute inset-0 rounded-3xl"
                   style={{
-                    background: 'linear-gradient(145deg, #047857, #10b981)',
+                    background: 'var(--brand-fill)',
                     boxShadow: '0 8px 32px rgba(4,120,87,0.25)',
                   }}
                 />
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <GraduationCap className="w-9 h-9 text-white" />
+                  <GraduationCap className="w-9 h-9 text-on-dark" />
                 </div>
               </div>
               <h3
                 className="text-xl font-black mb-2"
-                style={{ color: '#1A1730', fontFamily: "'Rubik','Heebo',sans-serif" }}
+                style={{ color: '#1A1730', fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
               >
-                בוא נתחיל את המסע
+                בואו נתחיל את המסע
               </h3>
-              <p className="text-sm max-w-[240px] mx-auto leading-relaxed mb-4" style={{ color: '#9896B8' }}>
-                תקפוץ למסע שלך, ואני אפתח לך את המדריכים ברגע שהם מוכנים בשבילך
+              <p className="text-sm max-w-[240px] mx-auto leading-relaxed mb-4" style={{ color: 'var(--color-ink-faint)' }}>
+                קופצים למסע, ואני אפתח לך את המדריכים ברגע שהם מוכנים בשבילך
               </p>
               <Link
                 href="/journey"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white"
-                style={{ background: 'linear-gradient(145deg, #047857, #10b981)' }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-on-dark"
+                style={{ background: 'var(--brand-fill)' }}
               >
                 <Sparkles className="w-4 h-4" />
                 למסע שלי
@@ -521,9 +544,7 @@ export function HomeClient({
             setTasksPopupOpen(false);
             progressReport.open('task_execution');
           }}
-          onAlmogMarked={() => {
-            void refreshTasks();
-          }}
+          onAlmogMarked={refreshAll}
           onOpenChat={(prefill, hint) => {
             if (hint) dispatchOpenAlmogChatWithTaskReport(prefill, hint);
             else dispatchOpenAlmogChatWithPrefill(prefill);
@@ -553,9 +574,9 @@ export function FeaturedTaskChip({
         marginTop: '8px',
         padding: '8px 10px',
         borderRadius: '12px',
-        background: 'linear-gradient(135deg, rgba(255,217,125,0.22), rgba(255,255,255,0.1))',
+        background: 'linear-gradient(135deg, rgba(255,217,125,0.22), rgba(246,242,233,0.1))',
         border: '1px solid rgba(255,217,125,0.35)',
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.2)',
+        boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.2)',
       }}
     >
       {emoji ? (
@@ -569,7 +590,7 @@ export function FeaturedTaskChip({
             display: 'block',
             fontSize: '13px',
             fontWeight: 800,
-            color: '#FFF7ED',
+            color: '#f6f2e9',
             lineHeight: 1.4,
             wordBreak: 'break-word',
           }}
@@ -583,8 +604,8 @@ export function FeaturedTaskChip({
               marginTop: '3px',
               fontSize: '10px',
               fontWeight: 700,
-              color: 'rgba(255,255,255,0.78)',
-              background: 'rgba(255,255,255,0.12)',
+              color: 'rgba(246,242,233,0.78)',
+              background: 'rgba(246,242,233,0.12)',
               borderRadius: '999px',
               padding: '2px 8px',
             }}

@@ -54,9 +54,9 @@ export function groqLaneApiKey(): string {
   );
 }
 
-/** gpt-5 / gpt-5-mini / gpt-5-nano reason by default; `gpt-5-chat` does not. */
+/** gpt-5 / mini / nano, every gpt-6+ tier and the `~openai/gpt-…-latest` aliases reason by default; `-chat` does not. */
 export function isGpt5ReasoningModel(model: unknown): boolean {
-  return typeof model === 'string' && /(^|\/)gpt-5(\.\d+)?(-mini|-nano)?$/i.test(model);
+  return typeof model === 'string' && /(^|\/)gpt-(5(\.\d+)?(-mini|-nano)?|([6-9]|\d{2})(\.\d+)?(-(?!chat)[a-z]+)*|(astra|sol|terra|luna|mini)-latest)$/i.test(model);
 }
 
 /**

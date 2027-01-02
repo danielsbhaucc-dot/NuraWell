@@ -1,16 +1,17 @@
 import type OpenAI from 'openai';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { AI_MODELS } from '@/lib/ai/client';
+import { AI_MODELS } from '@/lib/module-api/agent/lib-ai-client';
 import type { CeoButton } from './channel';
 import { approvalCardFor, audit, proposeAction } from './actions';
 import { detectDemoIntent } from './intents';
-import { CEO_CHAT_MODEL, CEO_CONTENT_MODEL, CEO_STRONG_MODEL, complete } from './llm';
+import { CALL_TIMEOUT_MS, CEO_CHAT_MODEL, CEO_CONTENT_MODEL, CEO_STRONG_MODEL, complete } from './llm';
 import { capabilityManifest, TOOL_BY_NAME, toolSpecs } from './tools';
 import { commandsManifest } from './commands';
 import { israelTimeContext } from './time-context';
 import { openOwnerTasks } from './owner-tasks';
 import { describePref, listPrefs } from './prefs';
 import { fmtIl, quietState, type OwnerPref } from './quiet';
+import { reportError } from '@/lib/monitoring/report-error';
 
 export const CEO_NAME = 'גדעון';
 type Msg = OpenAI.Chat.Completions.ChatCompletionMessageParam;
@@ -20,6 +21,7 @@ export const CEO_SYSTEM_PROMPT = `אתה ${CEO_NAME}, מנכ"ל ה-AI של NuraW
 
 ## סגנון
 - בלי ברכות גנריות, בלי "שאלה מצוינת", בלי הקדמות. אם דניאל מברך, ענה בקצרה וטבעית לפי השעה והיום האמיתיים (מופיעים בהקשר), והמשך ישר לעניין: מה חשוב עכשיו. לעולם אל תחזור על ברכה שלא מתאימה לשעה ("בוקר טוב" בצהריים → "צהריים טובים").
+- איכות אלמוג: צטט רק דוגמאות, ציטוטים ושמות שמופיעים בפלט הכלי, וציין לכל טענה את ה-id או ה-N שלה. sampleSize.total=0 או note → כתוב 'אין נתונים להערכה' בלי דוגמאות.
 - תמיד התבסס על "תמונת מצב חיה" ועל הכלים. אם המידע בתמונת המצב מספיק, אל תקרא לכלים מיותרים.
 - זכור את השיחה: הודעות קודמות וסיכום השיחה מופיעים בהקשר. אל תשאל שוב על משהו שכבר נאמר.
 - התייחס לזמן: "היום", "הבוקר", שבת וחגים לפי ההקשר.
@@ -99,9 +101,10 @@ const CONTENT_TOOL = {
   },
 };
 
-async function draftLessonContent(args: { topic?: string; station?: string; notes?: string }) {
+async function draftLessonContent(args: { topic?: string; station?: string; notes?: string }, timeoutMs: number) {
   const r = await complete({
     model: CEO_CONTENT_MODEL,
+    timeoutMs,
     messages: [
       { role: 'system', content: 'אתה כותב תוכן מקצועי לתוכנית שינוי הרגלים NuraWell (לא דיאטה, לא ירידה במשקל). עברית טבעית, חמה ומדויקת, מבוססת מחקר. המנטור אלמוג מדבר בלשון זכר. בלי לוכסנים מגדריים.' },
       { role: 'user', content: `כתוב טיוטת שיעור.\nנושא: ${args.topic}\nתחנה: ${args.station ?? '-'}\nהערות: ${args.notes ?? '-'}\nמבנה: כותרת; תיאור קצר; טקסט השיעור (400-700 מילים); סיכום (3 שורות); 2-4 משימות, לכל אחת סולם 3 רמות (קלה/בינונית/מלאה); תסריט סרטון HeyGen לאלמוג (60-90 שניות, משפטים קצרים לדיבור, עם הנחיות בסוגריים).` },
@@ -127,8 +130,16 @@ export async function liveSnapshot(db: SupabaseClient): Promise<string> {
 
 export type TurnResult = { text: string; buttons: CeoButton[][]; cards?: { text: string; buttons: CeoButton[][] }[]; model?: string };
 
-export async function runCeoTurn(db: SupabaseClient, chatKey: string, userText: string, deps: { complete?: typeof complete } = {}): Promise<TurnResult> {
+/** All model rounds of one turn. The Telegram route has 120s in total, so the reply and the memory still fit. */
+export const TURN_BUDGET_MS = 95_000;
+/** Less than this left → stop asking the model and answer with what we have. */
+const MIN_ROUND_MS = 5_000;
+const MEMORY_TIMEOUT_MS = 10_000;
+export const TURN_TIMEOUT_TEXT = 'זה לקח יותר מדי זמן ועצרתי באמצע. אפשר לשלוח שוב, רצוי בבקשה קצרה יותר.';
+
+export async function runCeoTurn(db: SupabaseClient, chatKey: string, userText: string, deps: { complete?: typeof complete; budgetMs?: number } = {}): Promise<TurnResult> {
   const llm = deps.complete ?? complete;
+  const deadline = Date.now() + (deps.budgetMs ?? TURN_BUDGET_MS);
   const { data: conv } = await db.from('ceo_conversations').select('summary, turns').eq('chat_key', chatKey).maybeSingle();
   const turns: { role: 'user' | 'assistant'; content: string }[] = (conv?.turns as never) ?? [];
 
@@ -158,9 +169,23 @@ export async function runCeoTurn(db: SupabaseClient, chatKey: string, userText: 
   const prefSaves: { ok: boolean; description?: string }[] = [];
   /** tools that actually ran OK this turn (reads, saved prefs, approval proposals) → evidence for any promise */
   const succeeded: string[] = [];
+  let timedOut = false;
 
   for (let i = 0; i < 7; i++) {
-    const { message } = await llm({ messages, tools, model });
+    const left = deadline - Date.now();
+    if (left < MIN_ROUND_MS) {
+      timedOut = true;
+      break;
+    }
+    let message: Awaited<ReturnType<typeof complete>>['message'];
+    try {
+      ({ message } = await llm({ messages, tools, model, timeoutMs: Math.min(CALL_TIMEOUT_MS, left) }));
+    } catch (e) {
+      // Drafts waiting for approval or a saved instruction must still reach Daniel; with nothing done, the caller replies.
+      if (!cards.length && !prefSaves.some((p) => p.ok)) throw e;
+      await reportError(e, { source: 'ceo-agent' }).catch(() => {});
+      break;
+    }
     messages.push(message as Msg);
     const calls = message.tool_calls ?? [];
     if (!calls.length) {
@@ -179,7 +204,7 @@ export async function runCeoTurn(db: SupabaseClient, chatKey: string, userText: 
       try {
         const args = JSON.parse(c.function.arguments || '{}');
         if (c.function.name === CONTENT_TOOL.function.name) {
-          out = await draftLessonContent(args);
+          out = await draftLessonContent(args, Math.max(1_000, Math.min(70_000, deadline - Date.now() - 2 * MIN_ROUND_MS)));
         } else {
           const t = TOOL_BY_NAME.get(c.function.name);
           if (!t) throw new Error('unknown tool');
@@ -207,7 +232,7 @@ export async function runCeoTurn(db: SupabaseClient, chatKey: string, userText: 
       messages.push({ role: 'tool', tool_call_id: c.id, content: JSON.stringify(out).slice(0, 12_000) });
     }
   }
-  if (!text) text = cards.length ? 'הכנתי לך טיוטה לאישור 👇' : 'לא הצלחתי להשלים, נסה לנסח שוב.';
+  if (!text) text = cards.length ? 'הכנתי לך טיוטה לאישור 👇' : timedOut ? TURN_TIMEOUT_TEXT : 'לא הצלחתי להשלים, נסה לנסח שוב.';
   text = guardPromise(userText, text, prefSaves);
   if (!prefSaves.length) {
     const g = await guardCapability(db, userText, text, succeeded);
@@ -310,6 +335,7 @@ export async function saveMemory(db: SupabaseClient, chatKey: string, summary: s
     try {
       const r = await llm({
         model: AI_MODELS.background_groq,
+        timeoutMs: MEMORY_TIMEOUT_MS,
         messages: [{ role: 'user', content: `עדכן סיכום שיחה (עד 600 תווים, עובדות והחלטות בלבד).\nסיכום קיים: ${s || '-'}\nתורות חדשות:\n${old.map((x) => `${x.role}: ${x.content}`).join('\n')}` }],
       });
       s = (r.message.content ?? s).slice(0, 600);

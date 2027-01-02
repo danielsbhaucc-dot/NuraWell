@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
 import { readJsonBody } from '@/lib/api/json-request';
-import { syncGuideToAlmogKnowledge } from '@/lib/guides/sync-knowledge';
+import { syncGuideToAlmogKnowledge } from '@/lib/module-api/journey/lib-guides-sync-knowledge';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -14,7 +14,7 @@ const createGuideSchema = z.object({
   is_published: z.boolean().optional(),
   is_premium: z.boolean().optional(),
   visibility: z.enum(['hidden', 'discoverable']).optional(),
-  unlock_at: z.string().datetime().nullable().optional(),
+  unlock_at: z.string().datetime({ offset: true }).nullable().optional(),
   sort_order: z.number().int().optional(),
 });
 

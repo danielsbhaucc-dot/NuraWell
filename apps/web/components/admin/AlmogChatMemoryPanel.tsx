@@ -1,5 +1,6 @@
 'use client';
 
+import { piiFetch } from '@/lib/platform/access/pii-fetch';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Loader2,
@@ -22,9 +23,8 @@ import {
   XCircle,
   Ban,
 } from 'lucide-react';
-import { glassCardStyle, glassPanelStyle } from '@/components/media-manager/glass-styles';
-import { buildChatSessionListTitle } from '@/lib/ai/chat-sessions/session-list-title';
-import { formatTranscriptForLlm } from '@/lib/ai/chat-sessions/format-transcript';
+import { buildChatSessionListTitle } from '@/lib/module-api/agent/lib-ai-chat-sessions-session-list-title';
+import { formatTranscriptForLlm } from '@/lib/module-api/agent/lib-ai-chat-sessions-format-transcript';
 import type {
   TranscriptAccessInsight,
   TranscriptAccessTimelineStep,
@@ -32,6 +32,7 @@ import type {
 import { TranscriptAccessStatusPanel } from '@/components/admin/TranscriptAccessStatusPanel';
 import { TranscriptAccessCountdown } from '@/components/admin/TranscriptAccessCountdown';
 import { ConfirmDialog, type ConfirmDialogTone } from '@/components/admin/ConfirmDialog';
+import { ErrorState } from '@/components/ui';
 
 type TranscriptAccessStatus =
   | 'granted_global'
@@ -96,6 +97,26 @@ const ACCESS_LABELS: Record<TranscriptAccessStatus, string> = {
   none: 'לא מאושר',
 };
 
+const API_ERRORS: Record<string, string> = {
+  already_granted: 'כבר יש אישור לצפות בשיחה הזאת.',
+  already_pending: 'כבר נשלחה בקשה, והיא מחכה לתשובת המשתמש.',
+  cooldown: 'כבר נשלחה בקשה לשיחה הזאת לאחרונה. אפשר לנסות שוב מאוחר יותר.',
+  notification_failed: 'הבקשה נוצרה, אבל ההתראה למשתמש לא נשלחה.',
+  no_pending_request: 'אין בקשה פתוחה לביטול.',
+  transcript_access_denied: 'אין עדיין אישור מהמשתמש לצפות בשיחה.',
+  reason_required: 'צריך לכתוב סיבה, לפחות 8 תווים.',
+  reason_too_short: 'צריך לכתוב סיבה, לפחות 8 תווים.',
+  profile_update_read_only: 'זו שיחת עדכון פרופיל, ואי אפשר לשנות אותה.',
+  not_found: 'השיחה לא נמצאה. ייתכן שכבר נמחקה.',
+};
+
+/** Server codes and English errors become plain Hebrew; a Hebrew message from the server passes through. */
+function failure(body: { error?: string; message?: string } | null, fallback: string): Error {
+  const known = body?.error ? API_ERRORS[body.error] : undefined;
+  return new Error(known ?? [body?.message, body?.error].find((t) => t && /[א-ת]/.test(t)) ?? fallback);
+}
+const errorText = (e: unknown, fallback: string) => (e instanceof Error && /[א-ת]/.test(e.message) ? e.message : fallback);
+
 function fmt(iso: string | null): string {
   if (!iso) return '—';
   try {
@@ -127,13 +148,13 @@ function accessBadgeClass(status: TranscriptAccessStatus | undefined): string {
   switch (status) {
     case 'granted_global':
     case 'granted_session':
-      return 'bg-emerald-100 text-emerald-800';
+      return 'bg-primary-100 text-primary-800';
     case 'pending':
-      return 'bg-amber-100 text-amber-800';
+      return 'bg-accent-100 text-accent-800';
     case 'denied':
-      return 'bg-rose-100 text-rose-800';
+      return 'bg-coral-100 text-coral-800';
     default:
-      return 'bg-slate-100 text-slate-600';
+      return 'bg-surface text-ink-soft';
   }
 }
 
@@ -172,21 +193,25 @@ export function AlmogChatMemoryPanel({
     tone: ConfirmDialogTone;
   } | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  /** `silent` refreshes behind the open screen: no spinner, and a failure leaves what is already shown. */
+  const load = useCallback(async ({ silent = false }: { silent?: boolean } = {}) => {
+    if (!silent) {
+      setLoading(true);
+      setError(null);
+    }
     try {
-      const res = await fetch(`/api/v1/admin/users/${userId}/chat-memory`, {
+      const res = await piiFetch(`/api/v1/admin/users/${userId}/chat-memory`, {
         credentials: 'include',
         cache: 'no-store',
       });
       const body = (await res.json()) as ChatMemoryResp & { error?: string };
-      if (!res.ok) throw new Error(body.error ?? 'שגיאת טעינה');
+      if (!res.ok) throw failure(body, 'טעינת השיחות נכשלה.');
       setData(body);
+      setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'שגיאה');
+      if (!silent) setError(errorText(e, 'טעינת השיחות נכשלה.'));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [userId]);
 
@@ -200,7 +225,7 @@ export function AlmogChatMemoryPanel({
     if (session?.transcript_access !== 'pending') return;
     const interval = setInterval(() => {
       // perf: לא שולפים כשהטאב מוסתר
-      if (document.visibilityState === 'visible') load().catch(() => undefined);
+      if (document.visibilityState === 'visible') void load({ silent: true });
     }, 20_000);
     return () => clearInterval(interval);
   }, [expandedSession, data?.sessions, load]);
@@ -239,7 +264,7 @@ export function AlmogChatMemoryPanel({
           sessionId,
           reason,
         });
-        const res = await fetch(
+        const res = await piiFetch(
           `/api/v1/admin/users/${userId}/chat-memory?${params.toString()}`,
           { credentials: 'include', cache: 'no-store' },
         );
@@ -250,11 +275,11 @@ export function AlmogChatMemoryPanel({
           access_status?: TranscriptAccessStatus;
         };
         if (!res.ok) {
-          throw new Error(body.message ?? body.error ?? 'שגיאת תמליל');
+          throw failure(body, 'טעינת התמליל נכשלה.');
         }
         setTranscript(body.messages ?? []);
       } catch (e) {
-        setTranscriptError(e instanceof Error ? e.message : 'שגיאה');
+        setTranscriptError(errorText(e, 'טעינת התמליל נכשלה.'));
         setTranscript([]);
       } finally {
         setTranscriptLoading(false);
@@ -302,7 +327,7 @@ export function AlmogChatMemoryPanel({
     setActingId(sessionId);
     setTranscriptError(null);
     try {
-      const res = await fetch(`/api/v1/admin/users/${userId}/chat-memory`, {
+      const res = await piiFetch(`/api/v1/admin/users/${userId}/chat-memory`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -318,9 +343,9 @@ export function AlmogChatMemoryPanel({
         access_timeline?: TranscriptAccessTimelineStep[];
         access_insight?: TranscriptAccessInsight | null;
       };
-      if (!res.ok) throw new Error(body.error ?? 'הבקשה נכשלה');
+      if (!res.ok) throw failure(body, 'הבקשה לא נשלחה. אפשר לנסות שוב.');
       const okMessage =
-        body.message ?? 'הבקשה נשלחה בהצלחה! התראה נשלחה למשתמש — הסטטוס יתעדכן כאן אוטומטית.';
+        body.message ?? 'הבקשה נשלחה למשתמש. התשובה תופיע כאן.';
       setSuccessSessionId(sessionId);
       setSuccessMessage(okMessage);
       setActionMsg(null);
@@ -330,12 +355,12 @@ export function AlmogChatMemoryPanel({
         message: okMessage,
         tone: 'success',
       });
-      await load();
+      await load({ silent: true });
       setTimeout(() => {
         setSuccessSessionId((current) => (current === sessionId ? null : current));
       }, 12_000);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'שגיאה';
+      const msg = errorText(e, 'הבקשה לא נשלחה. אפשר לנסות שוב.');
       setTranscriptError(msg);
       setFeedbackPopup({ title: 'שליחת הבקשה נכשלה', message: msg, tone: 'danger' });
     } finally {
@@ -352,7 +377,7 @@ export function AlmogChatMemoryPanel({
     setActingId(sessionId);
     setTranscriptError(null);
     try {
-      const res = await fetch(`/api/v1/admin/users/${userId}/chat-memory`, {
+      const res = await piiFetch(`/api/v1/admin/users/${userId}/chat-memory`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -362,14 +387,14 @@ export function AlmogChatMemoryPanel({
         }),
       });
       const body = (await res.json()) as { error?: string; message?: string };
-      if (!res.ok) throw new Error(body.error ?? 'ביטול נכשל');
+      if (!res.ok) throw failure(body, 'הבקשה לא בוטלה. אפשר לנסות שוב.');
       const okMessage = body.message ?? 'הבקשה בוטלה וההתראה נמחקה אצל המשתמש.';
       setSuccessSessionId(null);
       setActionMsg(okMessage);
       setFeedbackPopup({ title: 'הבקשה בוטלה', message: okMessage, tone: 'info' });
-      await load();
+      await load({ silent: true });
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'שגיאה';
+      const msg = errorText(e, 'הבקשה לא בוטלה. אפשר לנסות שוב.');
       setTranscriptError(msg);
       setFeedbackPopup({ title: 'ביטול הבקשה נכשל', message: msg, tone: 'danger' });
     } finally {
@@ -383,17 +408,19 @@ export function AlmogChatMemoryPanel({
       setReasonModalSession(sessionId);
       return;
     }
-    const params = new URLSearchParams({ sessionId, reason, format });
-    const res = await fetch(
-      `/api/v1/admin/users/${userId}/chat-memory?${params.toString()}`,
-      { credentials: 'include', cache: 'no-store' },
-    );
-    if (!res.ok) {
-      const body = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
-      setTranscriptError(body.message ?? body.error ?? 'ייצוא נכשל');
+    let blob: Blob;
+    try {
+      const params = new URLSearchParams({ sessionId, reason, format });
+      const res = await piiFetch(
+        `/api/v1/admin/users/${userId}/chat-memory?${params.toString()}`,
+        { credentials: 'include', cache: 'no-store' },
+      );
+      if (!res.ok) throw failure(await res.json().catch(() => null), 'הקובץ לא ירד. אפשר לנסות שוב.');
+      blob = await res.blob();
+    } catch (e) {
+      setFeedbackPopup({ title: 'הייצוא נכשל', message: errorText(e, 'הקובץ לא ירד. אפשר לנסות שוב.'), tone: 'danger' });
       return;
     }
-    const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -424,7 +451,7 @@ export function AlmogChatMemoryPanel({
     }
     setActingId(sessionId);
     try {
-      const res = await fetch(`/api/v1/admin/users/${userId}/chat-memory`, {
+      const res = await piiFetch(`/api/v1/admin/users/${userId}/chat-memory`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -435,10 +462,10 @@ export function AlmogChatMemoryPanel({
         }),
       });
       const body = (await res.json()) as { error?: string };
-      if (!res.ok) throw new Error(body.error ?? 'שליחה נכשלה');
+      if (!res.ok) throw failure(body, 'השיחה לא נשלחה. אפשר לנסות שוב.');
       setActionMsg('נשלח קישור לשיחה למשתמש');
     } catch (e) {
-      setTranscriptError(e instanceof Error ? e.message : 'שגיאה');
+      setFeedbackPopup({ title: 'השליחה נכשלה', message: errorText(e, 'השיחה לא נשלחה. אפשר לנסות שוב.'), tone: 'danger' });
     } finally {
       setActingId(null);
     }
@@ -474,7 +501,7 @@ export function AlmogChatMemoryPanel({
     setConfirmPopup(null);
     setActingId(sessionId);
     try {
-      const res = await fetch(`/api/v1/admin/users/${userId}/chat-memory`, {
+      const res = await piiFetch(`/api/v1/admin/users/${userId}/chat-memory`, {
         method: action === 'delete' ? 'DELETE' : 'PATCH',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -482,14 +509,14 @@ export function AlmogChatMemoryPanel({
           action === 'delete' ? { sessionId } : { sessionId, action },
         ),
       });
-      if (!res.ok) throw new Error('הפעולה נכשלה');
+      if (!res.ok) throw failure(await res.json().catch(() => null), 'הפעולה נכשלה. אפשר לנסות שוב.');
       if (action === 'delete' && expandedSession === sessionId) {
         setExpandedSession(null);
         setTranscript(null);
       }
-      await load();
+      await load({ silent: true });
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'שגיאה');
+      setFeedbackPopup({ title: 'הפעולה נכשלה', message: errorText(e, 'אפשר לנסות שוב.'), tone: 'danger' });
     } finally {
       setActingId(null);
     }
@@ -497,7 +524,7 @@ export function AlmogChatMemoryPanel({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-16 text-slate-500">
+      <div className="flex items-center justify-center py-16 text-ink-faint">
         <Loader2 className="h-6 w-6 animate-spin" />
       </div>
     );
@@ -505,62 +532,60 @@ export function AlmogChatMemoryPanel({
 
   if (error || !data) {
     return (
-      <div className="rounded-xl border border-rose-200 bg-rose-50/80 p-4 text-rose-800">
-        {error ?? 'לא נטען'}
-      </div>
+      <ErrorState title={error ?? 'טעינת השיחות נכשלה.'} description="אפשר לנסות שוב בעוד רגע." onRetry={() => void load()} />
     );
   }
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-indigo-200/80 bg-indigo-50/60 p-4">
+      <section className="rounded-2xl border border-hairline bg-surface/85 p-4">
         <div className="flex items-start gap-2">
-          <Shield className="mt-0.5 h-4 w-4 shrink-0 text-indigo-700" />
-          <div className="text-xs leading-relaxed text-indigo-900">
+          <Shield className="mt-0.5 h-4 w-4 shrink-0 text-iris-700" />
+          <div className="text-xs leading-relaxed text-iris-900">
             <p className="font-semibold">הגנה רב-שכבתית על תמלילים</p>
-            <p className="mt-1 text-indigo-800/90">
+            <p className="mt-1 text-iris-800/90">
               צפייה בתמליל דורשת אישור משתמש, סיבת גישה (נרשמת ב-audit log), והרשאת Ops.
               {data.transcript_global_consent
                 ? ' למשתמש זה יש הסכמה גלובלית פעילה.'
-                : ' למשתמש זה אין הסכמה גלובלית — יש לבקש אישור לכל שיחה.'}
+                : ' למשתמש זה אין הסכמה כללית. צריך לבקש אישור לכל שיחה.'}
             </p>
           </div>
         </div>
       </section>
 
       {data.rollup ? (
-        <section className="rounded-2xl p-4" style={glassCardStyle}>
-          <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-800">
+        <section className="rounded-2xl p-4 bg-surface-sunken/60 ring-1 ring-hairline/70">
+          <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink">
             <MessageSquare className="h-4 w-4" />
             סיכום cross-session
           </h3>
-          <pre className="whitespace-pre-wrap text-xs leading-relaxed text-slate-700">{data.rollup}</pre>
+          <pre className="whitespace-pre-wrap text-xs leading-relaxed text-ink-soft">{data.rollup}</pre>
         </section>
       ) : null}
 
-      <section className="rounded-2xl p-4" style={glassPanelStyle}>
-        <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-800">
+      <section className="rounded-2xl p-4 bg-surface ring-1 ring-hairline/70">
+        <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
           <Calendar className="h-4 w-4" />
           סיכומים תקופתיים ({data.periodic_summaries.length})
         </h3>
         {data.periodic_summaries.length === 0 ? (
-          <p className="text-sm text-slate-500">אין עדיין</p>
+          <p className="text-sm text-ink-faint">אין עדיין</p>
         ) : (
           <ul className="space-y-3">
             {data.periodic_summaries.map((p) => (
-              <li key={`${p.type}-${p.period_key}`} className="rounded-xl border border-slate-200/80 bg-background-card/60 p-3">
-                <div className="mb-1 text-xs font-medium text-indigo-700">
+              <li key={`${p.type}-${p.period_key}`} className="rounded-xl bg-surface ring-1 ring-hairline/70 p-3">
+                <div className="mb-1 text-xs font-medium text-iris-700">
                   {TYPE_LABELS[p.type] ?? p.type} · {p.period_key} · {p.session_count} שיחות · {fmt(p.updated_at)}
                 </div>
-                <p className="text-sm text-slate-700">{p.ai_insight}</p>
+                <p className="text-sm text-ink-soft">{p.ai_insight}</p>
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      <section className="rounded-2xl p-4" style={glassPanelStyle}>
-        <h3 className="mb-3 text-sm font-semibold text-slate-800">
+      <section className="rounded-2xl p-4 bg-surface ring-1 ring-hairline/70">
+        <h3 className="mb-3 text-sm font-semibold text-ink">
           שיחות ({data.sessions.length})
         </h3>
         <ul className="space-y-2">
@@ -572,14 +597,14 @@ export function AlmogChatMemoryPanel({
             const hasAccess = canViewTranscript(access);
 
             return (
-              <li key={s.id} className="rounded-xl border border-slate-200/80 bg-background-card/60">
+              <li key={s.id} className="rounded-xl bg-surface ring-1 ring-hairline/70">
                 <button
                   type="button"
                   className="flex w-full flex-col gap-1 px-3 py-2 text-start text-sm"
                   onClick={() => toggleSession(s)}
                 >
                   <span
-                    className="line-clamp-2 font-medium leading-snug text-slate-800"
+                    className="line-clamp-2 font-medium leading-snug text-ink"
                     title={fullTitle}
                   >
                     {fullTitle}
@@ -588,30 +613,30 @@ export function AlmogChatMemoryPanel({
                     <span
                       className={
                         s.status === 'open'
-                          ? 'rounded-full bg-emerald-100 px-2 py-0.5 text-emerald-800'
-                          : 'rounded-full bg-slate-100 px-2 py-0.5 text-slate-600'
+                          ? 'rounded-full bg-primary-100 px-2 py-0.5 text-primary-800'
+                          : 'rounded-full bg-surface px-2 py-0.5 text-ink-soft'
                       }
                     >
-                      {s.status === 'open' ? 'פתוח' : 'סגור'}
+                      {s.status === 'open' ? 'פתוח' : 'סגירה'}
                     </span>
                     <span className={`rounded-full px-2 py-0.5 ${accessBadgeClass(access)}`}>
                       {ACCESS_LABELS[access]}
                     </span>
                     {typeof s.message_count === 'number' ? (
-                      <span className="text-slate-500">{s.message_count} הודעות</span>
+                      <span className="text-ink-faint">{s.message_count} הודעות</span>
                     ) : null}
-                    <span className="ms-auto text-slate-500">{fmt(s.updated_at)}</span>
+                    <span className="ms-auto text-ink-faint">{fmt(s.updated_at)}</span>
                   </div>
                 </button>
                 {open ? (
-                  <div className="space-y-3 border-t border-slate-100 px-3 py-3 text-xs">
+                  <div className="space-y-3 border-t border-hairline/60 px-3 py-3 text-xs">
                     <div className="flex flex-wrap gap-2">
                       {s.status === 'open' ? (
                         <button
                           type="button"
                           disabled={busy}
                           onClick={() => void runAction(s.id, 'close')}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-background-card px-2 py-1 font-medium text-slate-700 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-lg bg-surface ring-1 ring-hairline/70 px-2 py-1 font-medium text-ink-soft disabled:opacity-50"
                         >
                           <Lock className="h-3.5 w-3.5" />
                           סגירה
@@ -621,7 +646,7 @@ export function AlmogChatMemoryPanel({
                           type="button"
                           disabled={busy}
                           onClick={() => void runAction(s.id, 'reopen')}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-background-card px-2 py-1 font-medium text-slate-700 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-lg bg-surface ring-1 ring-hairline/70 px-2 py-1 font-medium text-ink-soft disabled:opacity-50"
                         >
                           <Unlock className="h-3.5 w-3.5" />
                           פתיחה מחדש
@@ -631,16 +656,16 @@ export function AlmogChatMemoryPanel({
                         type="button"
                         disabled={busy}
                         onClick={() => void runAction(s.id, 'delete')}
-                        className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 font-medium text-rose-700 disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-coral-600/35 bg-surface/85 px-2 py-1 font-medium text-coral-800 disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         מחיקה
                       </button>
-                      {busy ? <Loader2 className="h-4 w-4 animate-spin text-slate-400" /> : null}
+                      {busy ? <Loader2 className="h-4 w-4 animate-spin text-ink-faint" /> : null}
                     </div>
 
                     {actionMsg ? (
-                      <p className="flex items-center gap-1 text-emerald-700">
+                      <p className="flex items-center gap-1 text-primary-800">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         {actionMsg}
                       </p>
@@ -648,24 +673,24 @@ export function AlmogChatMemoryPanel({
 
                     {s.summary ? (
                       <div>
-                        <div className="mb-1 font-medium text-slate-700">סיכום סגירה</div>
-                        <p className="whitespace-pre-wrap text-slate-600">{s.summary}</p>
+                        <div className="mb-1 font-medium text-ink-soft">סיכום סגירה</div>
+                        <p className="whitespace-pre-wrap text-ink-soft">{s.summary}</p>
                       </div>
                     ) : null}
 
                     {s.live_conversation_file ? (
                       <div>
-                        <div className="mb-1 font-medium text-slate-700">קובץ שיחה חי</div>
-                        <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-2 text-slate-600">
+                        <div className="mb-1 font-medium text-ink-soft">קובץ שיחה חי</div>
+                        <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-surface-sunken p-2 text-ink-soft">
                           {s.live_conversation_file}
                         </pre>
                       </div>
                     ) : null}
 
                     {!hasAccess ? (
-                      <div className="flex items-start gap-3 rounded-xl border border-[#E8D5B5] bg-glass-hi/80 p-3">
+                      <div className="flex items-start gap-3 rounded-xl border border-hairline bg-glass-hi/80 p-3">
                         <div className="min-w-0 flex-1">
-                        <div className="mb-2 flex items-center gap-2 font-medium text-amber-900">
+                        <div className="mb-2 flex items-center gap-2 font-medium text-accent-900">
                           {access === 'pending' ? (
                             <Clock className="h-4 w-4 shrink-0" />
                           ) : (
@@ -679,26 +704,26 @@ export function AlmogChatMemoryPanel({
                         </div>
                         {access !== 'pending' ? (
                           <>
-                            <label className="mb-1 block text-amber-900/90">סיבת הבקשה (נשלחת למשתמש)</label>
+                            <label className="mb-1 block text-accent-900/90">סיבת הבקשה (נשלחת למשתמש)</label>
                             <textarea
                               value={requestReason}
                               onChange={(e) => setRequestReason(e.target.value)}
                               rows={2}
-                              className="mb-2 w-full rounded-lg border border-[#E8D5B5] bg-glass/80 px-2 py-1 text-slate-800"
-                              placeholder="למשל: בקשת תמיכה #1234 — בדיקת תקלה בשיחה"
+                              className="mb-2 w-full rounded-lg border border-hairline bg-glass/80 px-2 py-1 text-ink"
+                              placeholder="למשל: פנייה 1234, בדיקת תקלה בשיחה"
                             />
                             <button
                               type="button"
                               disabled={busy}
                               onClick={() => void requestAccess(s.id)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-amber-700 px-3 py-1.5 font-medium text-[#FFFBF5] disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-lg bg-accent-700 px-3 py-1.5 font-medium text-on-dark disabled:opacity-50"
                             >
                               <Send className="h-3.5 w-3.5" />
-                              שלח בקשת אישור למשתמש
+                              שליחת בקשת אישור למשתמש
                             </button>
                           </>
                         ) : (
-                          <p className="mb-2 text-amber-900/90">
+                          <p className="mb-2 text-accent-900/90">
                             נשלחה התראה למשתמש. הסטטוס מתעדכן אוטומטית כל 20 שניות.
                           </p>
                         )}
@@ -707,10 +732,10 @@ export function AlmogChatMemoryPanel({
                             type="button"
                             disabled={busy}
                             onClick={() => void cancelAccessRequest(s.id)}
-                            className="mb-2 inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-glass/80 px-3 py-1.5 text-xs font-bold text-rose-700 disabled:opacity-50"
+                            className="mb-2 inline-flex items-center gap-1 rounded-lg border border-coral-300 bg-glass/80 px-3 py-1.5 text-xs font-bold text-coral-800 disabled:opacity-50"
                           >
                             <Ban className="h-3.5 w-3.5" />
-                            בטל בקשה (מחק התראה מהמשתמש)
+                            ביטול הבקשה וההתראה שנשלחה
                           </button>
                         ) : null}
                         {(successSessionId === s.id ||
@@ -727,7 +752,7 @@ export function AlmogChatMemoryPanel({
                           </div>
                         ) : null}
                         </div>
-                        <Shield className="mt-0.5 h-5 w-5 shrink-0 text-amber-800/70" aria-hidden />
+                        <Shield className="mt-0.5 h-5 w-5 shrink-0 text-accent-800/70" aria-hidden />
                       </div>
                     ) : (
                       <>
@@ -738,7 +763,7 @@ export function AlmogChatMemoryPanel({
                           <button
                             type="button"
                             onClick={() => void exportTranscript(s.id, 'txt')}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-background-card px-2 py-1 font-medium text-slate-700"
+                            className="inline-flex items-center gap-1 rounded-lg bg-surface ring-1 ring-hairline/70 px-2 py-1 font-medium text-ink-soft"
                           >
                             <FileText className="h-3.5 w-3.5" />
                             ייצוא TXT
@@ -746,7 +771,7 @@ export function AlmogChatMemoryPanel({
                           <button
                             type="button"
                             onClick={() => void exportTranscript(s.id, 'json')}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-background-card px-2 py-1 font-medium text-slate-700"
+                            className="inline-flex items-center gap-1 rounded-lg bg-surface ring-1 ring-hairline/70 px-2 py-1 font-medium text-ink-soft"
                           >
                             <FileJson className="h-3.5 w-3.5" />
                             ייצוא JSON
@@ -755,16 +780,16 @@ export function AlmogChatMemoryPanel({
                             type="button"
                             disabled={!transcript?.length}
                             onClick={() => void copyTranscript()}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-background-card px-2 py-1 font-medium text-slate-700 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg bg-surface ring-1 ring-hairline/70 px-2 py-1 font-medium text-ink-soft disabled:opacity-50"
                           >
                             <Copy className="h-3.5 w-3.5" />
-                            העתק
+                            העתקה
                           </button>
                           <button
                             type="button"
                             disabled={!transcript?.length}
                             onClick={printTranscript}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-background-card px-2 py-1 font-medium text-slate-700 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg bg-surface ring-1 ring-hairline/70 px-2 py-1 font-medium text-ink-soft disabled:opacity-50"
                           >
                             <Printer className="h-3.5 w-3.5" />
                             הדפס
@@ -773,46 +798,46 @@ export function AlmogChatMemoryPanel({
                             type="button"
                             disabled={busy}
                             onClick={() => void sendToUser(s.id)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-1 font-medium text-indigo-800 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg border border-iris-600/35 bg-surface/85 px-2 py-1 font-medium text-iris-800 disabled:opacity-50"
                           >
                             <Download className="h-3.5 w-3.5" />
-                            שלח קישור למשתמש
+                            שליחת קישור למשתמש
                           </button>
                         </div>
 
                         <div className="relative">
-                          <Search className="pointer-events-none absolute inset-s-2 top-2 h-3.5 w-3.5 text-slate-400" />
+                          <Search className="pointer-events-none absolute inset-s-2 top-2 h-3.5 w-3.5 text-ink-faint" />
                           <input
                             type="search"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="חיפוש בתמליל..."
-                            className="w-full rounded-lg border border-slate-200 bg-background-card py-1.5 ps-8 pe-2 text-slate-800"
+                            className="w-full rounded-lg bg-surface ring-1 ring-hairline/70 py-1.5 ps-8 pe-2 text-ink"
                           />
                         </div>
 
                         <div>
-                          <div className="mb-1 font-medium text-slate-700">תמליל</div>
+                          <div className="mb-1 font-medium text-ink-soft">תמליל</div>
                           {transcriptLoading ? (
-                            <Loader2 className="h-4 w-4 animate-spin text-slate-400" />
+                            <Loader2 className="h-4 w-4 animate-spin text-ink-faint" />
                           ) : transcriptError ? (
-                            <p className="text-rose-600">{transcriptError}</p>
+                            <p className="text-coral-800">{transcriptError}</p>
                           ) : filteredTranscript && filteredTranscript.length > 0 ? (
-                            <ul className="max-h-80 space-y-2 overflow-auto rounded-lg bg-slate-50 p-2">
+                            <ul className="max-h-80 space-y-2 overflow-auto rounded-lg bg-surface-sunken p-2">
                               {filteredTranscript.map((t, i) => (
                                 <li key={`${t.created_at}-${i}`}>
-                                  <span className="font-semibold text-slate-700">
+                                  <span className="font-semibold text-ink-soft">
                                     {t.role === 'user' ? 'משתמש' : 'אלמוג'}
                                   </span>
-                                  <span className="text-slate-400"> · {fmt(t.created_at)}</span>
-                                  <p className="whitespace-pre-wrap text-slate-600">{t.content}</p>
+                                  <span className="text-ink-faint"> · {fmt(t.created_at)}</span>
+                                  <p className="whitespace-pre-wrap text-ink-soft">{t.content}</p>
                                 </li>
                               ))}
                             </ul>
                           ) : transcript && transcript.length > 0 ? (
-                            <p className="text-slate-400">אין תוצאות לחיפוש</p>
+                            <p className="text-ink-faint">אין תוצאות לחיפוש</p>
                           ) : (
-                            <p className="text-slate-400">
+                            <p className="text-ink-faint">
                               {transcript === null
                                 ? 'יש לאשר סיבת גישה כדי לטעון את התמליל'
                                 : 'אין הודעות בשיחה זו'}
@@ -822,7 +847,7 @@ export function AlmogChatMemoryPanel({
                       </>
                     )}
 
-                    <div className="text-slate-400">
+                    <div className="text-ink-faint">
                       נוצר {fmt(s.created_at)}
                       {s.closed_at ? ` · נסגר ${fmt(s.closed_at)}` : null}
                     </div>
@@ -835,35 +860,35 @@ export function AlmogChatMemoryPanel({
       </section>
 
       {reasonModalSession ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-forest-950/40 p-4">
           <div className="w-full max-w-md rounded-2xl bg-background-card p-5 shadow-xl" dir="rtl">
-            <h4 className="mb-2 flex items-center gap-2 font-bold text-slate-900">
-              <Shield className="h-4 w-4 text-indigo-600" />
+            <h4 className="mb-2 flex items-center gap-2 font-bold text-ink">
+              <Shield className="h-4 w-4 text-iris-600" />
               אישור גישה לתמליל
             </h4>
-            <p className="mb-3 text-sm text-slate-600">
+            <p className="mb-3 text-sm text-ink-soft">
               יש להזין סיבת גישה (לפחות 8 תווים). הפעולה נרשמת ב-audit log ואינה ניתנת לביטול.
             </p>
             <textarea
               value={accessReason}
               onChange={(e) => setAccessReason(e.target.value)}
               rows={3}
-              className="mb-4 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              placeholder="סיבת הגישה — למשל: טיפול בפנייה #456"
+              className="mb-4 w-full rounded-xl border border-hairline px-3 py-2 text-sm"
+              placeholder="סיבת הגישה, למשל: טיפול בפנייה 456"
             />
             <div className="flex gap-2">
               <button
                 type="button"
                 disabled={accessReason.trim().length < 8}
                 onClick={confirmViewTranscript}
-                className="flex-1 rounded-xl bg-indigo-600 py-2 font-bold text-gc disabled:opacity-50"
+                className="flex-1 rounded-xl bg-iris-600 py-2 font-bold text-on-dark disabled:opacity-50"
               >
-                אשר וטען תמליל
+                אישור וטעינת התמליל
               </button>
               <button
                 type="button"
                 onClick={() => setReasonModalSession(null)}
-                className="rounded-xl border border-slate-200 px-4 py-2 font-medium text-slate-700"
+                className="rounded-xl border border-hairline px-4 py-2 font-medium text-ink-soft"
               >
                 ביטול
               </button>
@@ -876,7 +901,7 @@ export function AlmogChatMemoryPanel({
         open={confirmPopup?.kind === 'cancel'}
         title="לבטל את הבקשה?"
         message="ההתראה תימחק אצל המשתמש. לוג פנימי יישמר."
-        confirmLabel="בטל בקשה"
+        confirmLabel="ביטול בקשה"
         cancelLabel="השאר בקשה"
         tone="warning"
         danger
@@ -890,7 +915,7 @@ export function AlmogChatMemoryPanel({
         open={confirmPopup?.kind === 'delete'}
         title="למחוק את השיחה?"
         message="השיחה והתמליל יימחקו לצמיתות. לא ניתן לשחזר."
-        confirmLabel="מחק"
+        confirmLabel="מחיקה"
         cancelLabel="ביטול"
         danger
         busy={actingId === confirmPopup?.sessionId}

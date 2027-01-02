@@ -1,10 +1,11 @@
+import { requirePiiGrant } from '@/lib/platform/access/pii-access';
 import { sealTableRow } from '@/lib/crypto/pii-seal';
 import { decProfileResult, decTableResult } from '@/lib/crypto/pii-fields';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { closeChatSession } from '@/lib/ai/chat-sessions/close-session';
-import { deleteChatSession } from '@/lib/ai/chat-sessions/delete-session';
-import { fetchChatSessionTranscript } from '@/lib/ai/chat-sessions/fetch-transcript';
+import { closeChatSession } from '@/lib/module-api/agent/lib-ai-chat-sessions-close-session';
+import { deleteChatSession } from '@/lib/module-api/agent/lib-ai-chat-sessions-delete-session';
+import { fetchChatSessionTranscript } from '@/lib/module-api/agent/lib-ai-chat-sessions-fetch-transcript';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { readJsonBody } from '@/lib/api/json-request';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
@@ -140,6 +141,11 @@ export async function GET(request: Request, context: RouteContext) {
   if (!auth.ok) return auth.response;
 
   const rl = await rateLimitAdmin(auth.user.id);
+  {
+    const { userId: piiSubject } = await context.params;
+    const piiDenied = await requirePiiGrant((await import('@/lib/supabase/admin')).createAdminClient(), request, { productId: 'nurawell', actorId: auth.user.id, subjectId: piiSubject, resource: 'admin.user.chat_memory' });
+    if (piiDenied) return piiDenied;
+  }
   if (!rl.ok) return rateLimitResponse(rl);
 
   const { userId } = await context.params;
@@ -607,7 +613,7 @@ export async function DELETE(request: Request, context: RouteContext) {
       adminUserId: auth.user.id,
       targetUserId: userId,
       sessionId: parsed.data.sessionId,
-      action: 'view_transcript',
+      action: 'delete_session',
       summary: 'שיחה ותמליל נמחקו על ידי אדמין',
     });
 

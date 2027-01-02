@@ -11,6 +11,7 @@
  * Returns a cleaned string or a rejection reason, so callers can retry / fall back.
  */
 import { truncateAtWordBoundary } from '../text/truncate-graphemes';
+import { FOREIGN_SCRIPT } from '../text/hebrew-guard';
 import { lintNotifyHebrew, type NotifyGender } from './notify-hebrew-lint';
 
 export type NotifyValidation =
@@ -30,7 +31,6 @@ export type NotifyValidateOptions = {
 
 const HEBREW = /[\u0590-\u05FF]/g;
 const LATIN_WORD = /[A-Za-z]{2,}/g;
-const FOREIGN_SCRIPT = /[\u0400-\u04FF\u0600-\u06FF\u0E00-\u0E7F\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/;
 /** allowed Latin tokens inside Hebrew text (brand / common chat words) */
 const LATIN_ALLOW = new Set(['nurawell', 'ok', 'app', 'ai', 'sos', 'pdf', 'wow', 'ok!']);
 /** feminine first-person self-reference by Almog (he is male) */

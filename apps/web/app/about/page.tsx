@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Heart, Leaf, Route, Sparkles, Users } from 'lucide-react';
-import { LegalShell } from '@/components/legal/LegalShell';
-import { LegalCard, LegalSection, LegalCallout } from '@/components/legal/LegalParts';
+import { LegalShell } from '@/lib/module-api/legal/components-legal-LegalShell';
+import { LegalCard, LegalSection, LegalCallout } from '@/lib/module-api/legal/components-legal-LegalParts';
 
 const UPDATED_AT = '3 באוקטובר 2026';
 
@@ -54,15 +54,15 @@ export default function AboutPage() {
         <LegalSection num="3" title="העקרונות שלנו">
           <ul>
             <li>
-              <Heart className="inline w-4 h-4 me-1 text-emerald-600" aria-hidden />
+              <Heart className="inline w-4 h-4 me-1 text-primary-600" aria-hidden />
               בלי דיאטה קיצונית, בלי הרעבה, בלי שיפוטיות.
             </li>
             <li>
-              <Users className="inline w-4 h-4 me-1 text-emerald-600" aria-hidden />
+              <Users className="inline w-4 h-4 me-1 text-primary-600" aria-hidden />
               ליווי שמרגיש כמו חבר אכפתי — לא כמו מאמן שצועק.
             </li>
             <li>
-              <Route className="inline w-4 h-4 me-1 text-emerald-600" aria-hidden />
+              <Route className="inline w-4 h-4 me-1 text-primary-600" aria-hidden />
               צעדים קטנים שמתחברים לחיים, לא ל״שבוע הבא״.
             </li>
           </ul>
@@ -71,23 +71,23 @@ export default function AboutPage() {
         <LegalSection num="4" title="רוצים להתחיל או לדבר איתנו">
           <p>
             אפשר{' '}
-            <Link href="/register" className="font-semibold text-emerald-700 underline">
+            <Link href="/register" className="font-semibold text-primary-800 underline">
               להירשם בחינם
             </Link>
             , או{' '}
-            <Link href="/contact" className="font-semibold text-emerald-700 underline">
+            <Link href="/contact" className="font-semibold text-primary-800 underline">
               ליצור קשר
             </Link>
             . לשאלות משפטיות ובטיחות ראו גם את{' '}
-            <Link href="/terms" className="font-semibold text-emerald-700 underline">
+            <Link href="/terms" className="font-semibold text-primary-800 underline">
               תנאי השימוש
             </Link>
             ,{' '}
-            <Link href="/privacy" className="font-semibold text-emerald-700 underline">
+            <Link href="/privacy" className="font-semibold text-primary-800 underline">
               מדיניות הפרטיות
             </Link>{' '}
             ו־
-            <Link href="/safety" className="font-semibold text-emerald-700 underline">
+            <Link href="/safety" className="font-semibold text-primary-800 underline">
               מרכז הבטיחות
             </Link>
             .

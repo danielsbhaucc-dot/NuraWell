@@ -1,16 +1,18 @@
+import { addsForeignScript } from '../foreign-script-source';
 import { normalizeFactTextForDedupe } from '../memory-fact-dedupe';
 import {
   classifyMemoryReconcileWithLlm,
   type ClassifyMemoryReconcileFn,
   type LlmMemoryReconcileDecision,
 } from './classify-memory-reconcile-llm';
+import { modelSlug } from '@/lib/ai/models';
 
 /**
  * תצורת LLM ייעודית ל-reconcile זיכרון ברקע (סגירת סשן בלבד).
  * מבודדת מהמודל הראשי של צ'אט אלמוג — ללא משתני סביבה.
  */
 export const MEMORY_RECONCILE_LLM_CONFIG = {
-  model: 'openai/gpt-4o-mini',
+  model: modelSlug('memoryReconcile'),
   temperature: 0.05,
   maxTokens: 280,
 } as const;
@@ -60,16 +62,19 @@ export function mapLlmDecisionToReconcileAction(params: {
   const { decision, newText, bestCandidate } = params;
   const cleanNew = newText.replace(/\s+/g, ' ').trim();
   const reasoning = decision.reasoning;
+  // A rewrite with a foreign word is not saved: keep both lines (merge) or the user's fact as is (supersede).
+  const badRewrite = addsForeignScript(decision.updated_text ?? '', `${newText}\n${bestCandidate.text}`);
 
   switch (decision.action) {
     case 'exact':
       return { type: 'exact_refresh', target: bestCandidate, reasoning };
     case 'merge': {
+      if (badRewrite) return { type: 'insert', reasoning };
       const mergedText = (decision.updated_text ?? cleanNew).replace(/\s+/g, ' ').trim();
       return { type: 'merge', target: bestCandidate, mergedText, reasoning };
     }
     case 'supersede': {
-      const updatedText = (decision.updated_text ?? cleanNew).replace(/\s+/g, ' ').trim();
+      const updatedText = ((badRewrite ? null : decision.updated_text) ?? cleanNew).replace(/\s+/g, ' ').trim();
       return {
         type: 'supersede',
         targets: [bestCandidate],

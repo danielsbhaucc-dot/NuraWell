@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Ban, Lock, Smartphone } from 'lucide-react';
 import '../legal-v2.css';
-import { LegalDoc, LegalDataTable, type LegalDocSection } from '@/components/legal/v2/LegalDoc';
-import { LEGAL_THEME } from '@/components/legal/v2/theme';
-import { LEGAL_PRIVACY_EMAIL } from '@/lib/legal/contact';
-import { COOKIE_GROUPS } from '@/lib/legal/cookie-inventory';
-import { CookieWink, OpenCookiePanelButton } from '@/components/legal/cookies/CookieNotice';
+import { LegalDoc, LegalDataTable, type LegalDocSection } from '@/lib/module-api/legal/components-legal-v2-LegalDoc';
+import { LEGAL_THEME } from '@/lib/module-api/legal/components-legal-v2-theme';
+import { LEGAL_PRIVACY_EMAIL } from '@/lib/module-api/legal/lib-legal-contact';
+import { COOKIE_GROUPS } from '@/lib/module-api/legal/lib-legal-cookie-inventory';
+import { CookieWink, OpenCookiePanelButton } from '@/lib/module-api/legal/components-legal-cookies-CookieNotice';
 
 export const metadata: Metadata = {
   title: 'מדיניות עוגיות',
@@ -105,7 +105,7 @@ export default function CookiesPage() {
       lead="כל מה שנשמר במכשיר בזמן השימוש ב־NuraWell: מה, למה ולכמה זמן. בלי מעקב, בלי פרסום."
       leadExtra={<CookieWink className="ld-wink" />}
       stat={{ big: '0', label: 'עוגיות פרסום או מעקב', text: 'רק מה שחיוני כדי שהאתר יעבוד ויהיה מאובטח.' }}
-      updatedAt="20 באוקטובר 2026"
+      updatedAt="9 בנובמבר 2026"
       version="1.0"
       summary={[
         { icon: <Lock className="w-5 h-5" />, title: 'רק חיוניות', text: 'חיבור לחשבון ואבטחה. בלעדיהן האתר לא עובד.' },

@@ -1,3 +1,4 @@
+import { hasForeignScript } from '@/lib/text/hebrew-guard';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { sealRow } from '@/lib/security/field-crypto';
 import { rowKeyFor } from '@/lib/security/field-registry';
@@ -13,8 +14,9 @@ import {
   loadJourneyAccessContext,
   pickNextJourneyStep,
   type PickNextJourneyStepResult,
-} from '../journey/journey-access';
-import type { MainObstacle, WeakestTimeOfDay } from '../onboarding/types';
+} from '@/lib/module-api/journey/lib-journey-journey-access';
+import type { MainObstacle, WeakestTimeOfDay } from '@/lib/module-api/auth-signup/lib-onboarding-types';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 export type AdaptiveNextStep = {
   step_id: string | null;
@@ -34,7 +36,7 @@ export type AdaptiveNextStepResult = {
   model: string | null;
 };
 
-const ADAPTIVE_MODEL = 'openai/gpt-5-mini';
+const ADAPTIVE_MODEL = MODEL_DEFAULTS.cheapCard.slug;
 
 const ADAPTIVE_SYSTEM_PROMPT = `${ALMOG_NUTRITION_SAFETY_RULES}
 
@@ -66,9 +68,9 @@ export function buildFallback(
       step_id: null,
       step_number: null,
       step_title: null,
-      headline: 'סיימת את כל מה שפתוח 🎯',
-      why: 'עברת את כל הצעדים הזמינים — זה הישג אמיתי. נמשיך כשייפתחו צעדים חדשים.',
-      nudge: 'בינתיים, בוא נשמור על ההרגלים שכבר בנית.',
+      headline: 'סיימת את כל מה שפתוח',
+      why: 'עברת את כל הצעדים הזמינים, זה הישג אמיתי. נמשיך כשייפתחו צעדים חדשים.',
+      nudge: 'בינתיים שומרים על ההרגלים שכבר בנית.',
       commitment_suggestion: null,
       pace: 'complete',
       phase: pick.phase,
@@ -81,15 +83,15 @@ export function buildFallback(
     step_title: step.title,
     headline:
       pace === 'return'
-        ? 'בוא נחזור בעדינות'
+        ? 'חוזרים בעדינות, בקצב שלך'
         : pick.phase === 'foundation'
           ? `הצעד הבא: ${step.title}`
           : `נבחר עבורך: ${step.title}`,
     why:
       pace === 'start' && pick.phase === 'foundation'
-        ? 'זה הצעד הראשון שלך במסע — קטן וברור, בלי לחץ.'
+        ? 'זה הצעד הראשון שלך במסע, קטן וברור, בלי לחץ.'
         : pick.phase === 'adaptive'
-          ? 'בחרתי את השיעור הזה כי הוא מתאים למה שכבר למדתי עליך — בקצב שלך.'
+          ? 'בחרתי את השיעור הזה כי הוא מתאים למה שכבר למדתי עליך, בקצב שלך.'
           : 'זה הצעד הבא שמחכה לך. צעד אחד קדימה, בקצב שלך.',
     nudge: 'בא לך לפתוח אותו עכשיו? אני איתך.',
     commitment_suggestion: null,
@@ -208,7 +210,7 @@ export async function buildAdaptiveNextStep(params: {
 
     const headline = typeof parsed.headline === 'string' ? parsed.headline.trim() : '';
     const why = typeof parsed.why === 'string' ? parsed.why.trim() : '';
-    if (!headline || !why) {
+    if (!headline || !why || hasForeignScript(JSON.stringify(parsed))) {
       return { recommendation: fallback, used_fallback: true, model: ADAPTIVE_MODEL };
     }
 

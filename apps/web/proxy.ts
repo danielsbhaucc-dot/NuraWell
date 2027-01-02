@@ -15,21 +15,35 @@ import {
   APP_HOME_PATH,
   MARKETING_PATHS_REDIRECT_WHEN_AUTHED,
 } from './lib/navigation/app-home-path';
-import { handleChallengeMiddleware } from './lib/challenge/middleware-challenge';
+import { handleChallengeMiddleware } from '@/lib/module-api/journey/lib-challenge-middleware-challenge';
 import { isDeviceCheckPath, opsDeviceGate } from './lib/ops/device-gate';
 import { consumeRateLimit } from './lib/api/rate-limit';
-import { DEVICE_COOKIE } from './lib/ops/device-trust';
+import { DEVICE_COOKIE, liveDeviceCookie } from './lib/ops/device-trust';
+import { adminHostOnly, enrollOnly, exemptFromDeviceGate } from './lib/ops/enroll-gate';
 import { DEMO_ACCESS_COOKIE, clearDemoAccessCookieOptions, parseDemoAccessCookie } from './lib/demo-access/cookie';
 import { killDeadDemoAuthSessions } from './lib/demo-access/active-session';
 import { hasActiveDemoAccessSession } from './lib/demo-access/active-session';
+import { countFunnelStepLater, funnelStepForRequest } from './lib/monitoring/funnel';
 
 // ── CSP nonce ──────────────────────────────────────────────────────────────
 // Each request gets a unique cryptographic nonce, replacing 'unsafe-inline'
-// for script-src.  Next.js reads the 'x-nonce' response header automatically
-// and applies it to its bootstrap inline scripts.
+// for script-src.  Next.js and our pages read it from the forwarded *request*
+// headers (headers().get('x-nonce')); it is never echoed in the response.
 // See: https://nextjs.org/docs/app/building-your-application/configuring/content-security-policy
 
 const IS_DEV = process.env.NODE_ENV === 'development';
+/** Browser calls the configured auth server directly. A loopback http URL is the local lab only. */
+function localAuthOrigin(): string | null {
+  try {
+    const url = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '');
+    if (url.protocol !== 'http:') return null;
+    if (url.hostname !== '127.0.0.1' && url.hostname !== 'localhost') return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+const LOCAL_AUTH_ORIGIN = localAuthOrigin();
 
 const CSP_DIRECTIVES: Record<string, string[]> = {
   'default-src': ["'self'"],
@@ -66,9 +80,7 @@ const CSP_DIRECTIVES: Record<string, string[]> = {
     "'self'",
     'https://*.supabase.co',
     'wss://*.supabase.co',
-    'https://openrouter.ai',
-    'https://api.openrouter.ai',
-    'https://*.upstash.io',
+    ...(LOCAL_AUTH_ORIGIN ? [LOCAL_AUTH_ORIGIN] : []),
     // Bunny Pull Zone + CDN — hls.js fetches .m3u8 manifests and .ts segments via
     // XHR/fetch (not <video src>), so these must appear in connect-src, not only media-src.
     'https://video.nurawell.ai',
@@ -94,6 +106,9 @@ const CSP_DIRECTIVES: Record<string, string[]> = {
   'worker-src': ["'self'", 'blob:'],
   'form-action': ["'self'"],
   'base-uri': ["'self'"],
+  // No plugins, and framing only by our own origin (matches X-Frame-Options: SAMEORIGIN).
+  'object-src': ["'none'"],
+  'frame-ancestors': ["'self'"],
 };
 
 function buildCspWithNonce(nonce: string): string {
@@ -166,6 +181,9 @@ const signedInRedirectTarget = (
   origin: string,
 ): string | null => {
   if (pathname === '/login') {
+    // A GoTrue session without a parent grant must stay on this screen. Sending it home loops.
+    const restart = searchParams.get('e');
+    if (restart === 'parent_session' || restart === 'parent_restart') return null;
     const rawRedirect = searchParams.get('redirect');
     if (rawRedirect && isOpsLoginRedirectUrl(rawRedirect)) {
       const bridge = new URL('/auth/bridge-to-ops', origin);
@@ -198,6 +216,12 @@ export async function proxy(request: NextRequest) {
   const effectiveOpsHost = isOpsHost || isPreviewOpsHost;
   const isLocal = incomingHost === 'localhost' || incomingHost === '127.0.0.1';
 
+  // Anonymous first-party funnel counter (no cookie, IP, user agent or user id stored): real page loads of / and /register.
+  if (!effectiveOpsHost) {
+    const funnelStep = funnelStepForRequest(request, pathname);
+    if (funnelStep) countFunnelStepLater(funnelStep);
+  }
+
   // ── CSP nonce ──────────────────────────────────────────────────────
   // Generate once per request; attach to every response AND to the
   // forwarded request headers. Next.js reads the nonce from the request's
@@ -210,7 +234,6 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set('Content-Security-Policy', cspHeader);
   function applySecurityHeaders(res: NextResponse): NextResponse {
     res.headers.set('Content-Security-Policy', cspHeader);
-    res.headers.set('x-nonce', nonce);
     res.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
     res.headers.set('Cross-Origin-Resource-Policy', 'same-site');
     res.headers.set('X-Permitted-Cross-Domain-Policies', 'none');
@@ -239,6 +262,19 @@ export async function proxy(request: NextRequest) {
   const isOpsDeviceCheck = isDeviceCheckPath(pathname);
   if (effectiveOpsHost && (pathname === '/login' || isOpsDeviceCheck)) return stealthNotFound();
 
+  /** Hidden admin (OPS_ENROLL_ONLY=on): no enrolled-device cookie → the same 404 as any missing page, before any login. */
+  const adminSurface = effectiveOpsHost || (isAppHostOpsFallback(incomingHost) && (pathname === '/ops' || pathname.startsWith('/ops/') || pathname === '/device-check'));
+  if (enrollOnly() && adminSurface && !exemptFromDeviceGate(pathname)) {
+    const { createAdminClient } = await import('./lib/supabase/admin');
+    const adb = createAdminClient();
+    if (!(await liveDeviceCookie(adb, request.cookies.get(DEVICE_COOKIE)?.value).catch(() => false))) {
+      const { clientIp, ipHash, country } = await import('./lib/platform/access/request-facts');
+      await adb.rpc('ops_probe_hit', { p_ip_hash: ipHash(clientIp(request.headers)) || 'unknown', p_country: country(request.headers) || null }).then(() => null, () => null);
+      return stealthNotFound();
+    }
+  }
+  if (adminHostOnly() && !effectiveOpsHost && isAppHostOpsFallback(incomingHost) && (pathname === '/ops' || pathname.startsWith('/ops/'))) return stealthNotFound();
+
   /** דומיין Ops משרת רק את הפאנל (+ /login משלו); /guides וכו׳ → דף הבית של הפאנל */
   /** Old Ops URLs → their merged pages, as one server redirect (no client double-load, no `/ops/...` leak). */
   const OPS_ALIASES: Record<string, string> = { '/almog': '/mentors', '/journey-hub': '/journey' };
@@ -249,7 +285,7 @@ export async function proxy(request: NextRequest) {
   if (effectiveOpsHost) {
     const skipPanelGate =
       pathname.startsWith('/api') || pathname.startsWith('/_next') ||
-      pathname === '/gideon' || pathname.startsWith('/gideon/'); // passkey step-up pages (Telegram Mini App biometrics; host-independent)
+      pathname === '/gideon' || pathname.startsWith('/gideon/') || pathname.startsWith('/k/'); // passkey step-up pages (Telegram Mini App biometrics; host-independent)
     if (!skipPanelGate && !isOpsPanelBrowserPath(pathname)) {
       return stealthNotFound();
     }
@@ -261,6 +297,30 @@ export async function proxy(request: NextRequest) {
    * round-trip רשת מיותר על כל קריאת API. אין שינוי אבטחתי — ההחלטות כאן לא
    * השתמשו ב-user עבור /api/*.
    */
+  // ── Module gate (WordPress-style): a module turned off in central is off for users too: its APIs → 404,
+  // its crons/webhooks → 200 "skipped", its pages → the normal 404. Core/essential modules are never looked up or blocked;
+  // central outage → nothing blocked. Ops-host pages are judged by their /ops/* path with the admin view (license lock applies).
+  {
+    const [{ ownerFor, isGateable, blockedResponse }, { MODULES }] = await Promise.all([import('@platform/iam'), import('./lib/platform/catalog')]);
+    const isServerPath = pathname.startsWith('/api/') || pathname.startsWith('/auth/') || pathname.startsWith('/.well-known/') || pathname === '/landing-v2';
+    const kind = isServerPath ? 'server' as const : 'page' as const;
+    const opsPage = !isServerPath && effectiveOpsHost && !pathname.startsWith('/_next') && !pathname.startsWith('/k/');
+    const gatePath = opsPage ? (pathname === '/' || pathname === '' ? '/ops' : pathname.startsWith('/ops') ? pathname : `/ops${pathname}`) : pathname;
+    if (isServerPath || !effectiveOpsHost || opsPage) {
+      const owner = ownerFor(gatePath, kind, MODULES);
+      if (owner && owner.surface !== 'admin' && isGateable(owner.module)) {
+        const d = await (await import('./lib/platform/authorize')).moduleGate.gateRequest(gatePath, kind, opsPage ? 'admin' : 'user');
+        if (d.blocked) {
+          if (kind === 'server') {
+            const r = blockedResponse(d);
+            return applySecurityHeaders(new NextResponse(r.body, { status: r.status, headers: r.headers }));
+          }
+          return applySecurityHeaders(NextResponse.rewrite(new URL('/__nf', request.url), { status: 404, request: { headers: requestHeaders } }));
+        }
+      }
+    }
+  }
+
   if (pathname.startsWith('/api/')) {
     return applySecurityHeaders(NextResponse.next({ request: { headers: requestHeaders } }));
   }
@@ -341,7 +401,7 @@ export async function proxy(request: NextRequest) {
   const isGideonStepup = pathname === '/gideon' || pathname.startsWith('/gideon/');
 
   const needsOpsGate =
-    !isGideonStepup &&
+    !isGideonStepup && !pathname.startsWith('/k/') &&
     (devOpsPath ||
       (effectiveOpsHost && !pathname.startsWith('/api') && !pathname.startsWith('/_next')));
 
@@ -391,10 +451,10 @@ export async function proxy(request: NextRequest) {
     {
       const { createAdminClient } = await import('./lib/supabase/admin');
       const { data: sess } = await supabase.auth.getSession();
-      const gate = await opsDeviceGate(createAdminClient(), user.id, request.cookies.get(DEVICE_COOKIE)?.value, sess.session?.access_token, request.headers.get('user-agent'), { allowBootstrap: true });
+      const gate = await opsDeviceGate(createAdminClient(), user.id, request.cookies.get(DEVICE_COOKIE)?.value, sess.session?.access_token, request.headers.get('user-agent'), { allowBootstrap: !enrollOnly() });
       // Internal Ops (app host): role already verified as admin → send to new-device approval; Ops host stays a plain 404.
       if (!gate.ok) {
-        if (appHostOpsPath) return applySecurityHeaders(NextResponse.redirect(new URL('/device-check', request.url)));
+        if (appHostOpsPath && !enrollOnly()) return applySecurityHeaders(NextResponse.redirect(new URL('/device-check', request.url)));
         return stealthNotFound();
       }
       if (gate.setCookie) {
@@ -408,7 +468,7 @@ export async function proxy(request: NextRequest) {
   }
 
   /** Rewrite: ops.nurawell.ai/ → /ops, ops.nurawell.ai/journey → /ops/journey */
-  if (effectiveOpsHost && !isGideonStepup && !pathname.startsWith('/api') && !pathname.startsWith('/_next')) {
+  if (effectiveOpsHost && !isGideonStepup && !pathname.startsWith('/api') && !pathname.startsWith('/_next') && !pathname.startsWith('/k/')) {
     const url = request.nextUrl.clone();
     if (pathname === '/' || pathname === '') {
       url.pathname = '/ops';
@@ -529,6 +589,7 @@ export async function proxy(request: NextRequest) {
       response,
     );
     if (challengeRedirect) {
+      await slideParentSession(request, challengeRedirect, supabase, user);
       if (shouldTouchLastActive) {
         challengeRedirect.cookies.set(LAST_ACTIVE_COOKIE, String(nowMs), lastActiveCookieOpts);
       }
@@ -552,11 +613,24 @@ export async function proxy(request: NextRequest) {
    */
   if (pathname === '/' && !effectiveOpsHost && (incomingHost.endsWith('.vercel.app') || isLocal)) {
     const rw = NextResponse.rewrite(new URL('/landing-v2', request.url), { request: { headers: requestHeaders } });
+    await slideParentSession(request, response, supabase, user);
     copyCookies(response, rw);
     return applySecurityHeaders(rw);
   }
 
+  await slideParentSession(request, response, supabase, user);
   return applySecurityHeaders(response);
+}
+
+async function slideParentSession(
+  request: NextRequest,
+  target: { cookies: { set: (name: string, value: string, options: { httpOnly: boolean; secure: boolean; sameSite: 'lax'; path: string; maxAge: number }) => unknown } },
+  supabase: { auth: { getSession: () => Promise<{ data: { session: { access_token?: string } | null } }> } },
+  user: { id: string; user_metadata?: Record<string, unknown> | null; app_metadata?: Record<string, unknown> | null } | null,
+): Promise<void> {
+  if (!user) return;
+  const { rememberParentSession } = await import('@/lib/central/parent-data-plane');
+  await rememberParentSession(request, target, supabase, user);
 }
 
 export const config = {

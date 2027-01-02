@@ -1,0 +1,178 @@
+{
+  "topic": "חלבון בארוחה הראשונה של היום",
+  "habitKey": "protein-breakfast",
+  "askFirst": [
+    "מחלת כליות",
+    "הנחיות תזונה שקיבלתם מרופא או מדיאטן"
+  ],
+  "sources": [
+    {
+      "id": "pmid-32768415",
+      "design": "review",
+      "title": "Effect of short- and long-term protein consumption on appetite and appetite-regulating gastrointestinal hormones, a systematic review and meta-analysis of randomized controlled trials.",
+      "by": "Kohanmoo, Faghih, Akhlaghi",
+      "year": "2020",
+      "journal": "Physiol Behav",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32768415/",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "pmid-25889354",
+      "design": "trial",
+      "title": "A randomized, controlled, crossover trial to assess the acute appetitive and metabolic effects of sausage and egg-based convenience breakfast meals in overweight premenopausal women.",
+      "by": "Rains, Leidy, Sanoshy et al.",
+      "year": "2015",
+      "journal": "Nutr J",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25889354/",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "pmid-23446906",
+      "design": "trial",
+      "title": "Beneficial effects of a higher-protein breakfast on the appetitive, hormonal, and neural signals controlling energy intake regulation in overweight/obese, \"breakfast-skipping,\" late-adolescent girls.",
+      "by": "Leidy, Ortinau, Douglas et al.",
+      "year": "2013",
+      "journal": "Am J Clin Nutr",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23446906/",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "pmid-30700403",
+      "design": "review",
+      "title": "Effect of breakfast on weight and energy intake: systematic review and meta-analysis of randomised controlled trials.",
+      "by": "Sievert, Hussain, Page et al.",
+      "year": "2019",
+      "journal": "BMJ",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30700403/",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "nhs-eatwell",
+      "design": "official",
+      "title": "The Eatwell Guide",
+      "by": "NHS",
+      "year": "2022",
+      "url": "https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/the-eatwell-guide/",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "niddk-ckd",
+      "design": "official",
+      "title": "Healthy Eating for Adults with Chronic Kidney Disease",
+      "by": "NIDDK",
+      "year": "2025",
+      "url": "https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/healthy-eating-adults-chronic-kidney-disease",
+      "readAt": "2026-12-29"
+    }
+  ],
+  "claims": [
+    {
+      "id": "full",
+      "text": "בעשרות מחקרים קצרים, מבוגרים בריאים הרגישו פחות רעבים ויותר שבעים אחרי ארוחה עם יותר חלבון",
+      "strength": "strong",
+      "evidence": [
+        {
+          "sourceId": "pmid-32768415",
+          "quote": "In acute interventions, protein decreased hunger"
+        },
+        {
+          "sourceId": "pmid-32768415",
+          "quote": "and increased fullness"
+        },
+        {
+          "sourceId": "pmid-32768415",
+          "quote": "49 publications for acute and 19 articles for long-term effect of protein were included"
+        },
+        {
+          "sourceId": "pmid-32768415",
+          "quote": "Trials were included if participants were healthy adults"
+        }
+      ]
+    },
+    {
+      "id": "lunch",
+      "text": "אחרי ארוחת בוקר עשירה מאוד בחלבון, נשים אכלו פחות בצהריים מאשר אחרי ארוחת בוקר דלה בחלבון",
+      "strength": "moderate",
+      "caveat": "מחקר קטן, 35 נשים, ארוחות מוכנות ויום בדיקה אחד לכל ארוחה",
+      "evidence": [
+        {
+          "sourceId": "pmid-25889354",
+          "quote": "reduced subsequent intake at lunch relative to a low-protein control, or no breakfast"
+        },
+        {
+          "sourceId": "pmid-25889354",
+          "quote": "were examined in premenopausal women (N = 35"
+        }
+      ]
+    },
+    {
+      "id": "evening",
+      "text": "צעירות שאכלו ארוחת בוקר עשירה בחלבון נשנשו בערב פחות מאכלים שומניים מאשר בימים שדילגו על ארוחת הבוקר",
+      "strength": "moderate",
+      "caveat": "20 צעירות, שבוע אחד, וסך האוכל ביום לא השתנה",
+      "evidence": [
+        {
+          "sourceId": "pmid-23446906",
+          "quote": "HP, but not NP, reduced evening snacking of high-fat foods compared with BS"
+        },
+        {
+          "sourceId": "pmid-23446906",
+          "quote": "although no differences in daily energy intake were observed"
+        }
+      ]
+    },
+    {
+      "id": "optional",
+      "text": "להוסיף ארוחת בוקר למי שלא אוכל אותה כנראה לא עוזר לרדת במשקל",
+      "strength": "moderate",
+      "caveat": "איכות המחקרים ברובה נמוכה והם היו קצרים",
+      "evidence": [
+        {
+          "sourceId": "pmid-30700403",
+          "quote": "the addition of breakfast might not be a good strategy for weight loss, regardless of established breakfast habit"
+        }
+      ]
+    },
+    {
+      "id": "longterm",
+      "text": "לא ברור אם ההשפעה של חלבון על הרעב נשמרת לאורך זמן",
+      "strength": "strong",
+      "evidence": [
+        {
+          "sourceId": "pmid-32768415",
+          "quote": "Results of long-term trials are inconclusive"
+        }
+      ]
+    },
+    {
+      "id": "foods",
+      "text": "ביצים, דגים, קטניות, גבינה ויוגורט הם מקורות טובים לחלבון",
+      "strength": "strong",
+      "evidence": [
+        {
+          "sourceId": "nhs-eatwell",
+          "quote": "Pulses, such as beans, peas and lentils, are good alternatives to meat because they're low in fat and they're a good source of fibre and protein"
+        },
+        {
+          "sourceId": "nhs-eatwell",
+          "quote": "Milk, cheese, yoghurt and fromage frais are good sources of protein"
+        },
+        {
+          "sourceId": "nhs-eatwell",
+          "quote": "Eat some beans, pulses, fish, eggs, meat and other protein foods"
+        }
+      ]
+    },
+    {
+      "id": "kidney",
+      "text": "אנשים עם מחלת כליות צריכים לפעמים להתאים את כמות החלבון, יחד עם איש מקצוע",
+      "strength": "strong",
+      "evidence": [
+        {
+          "sourceId": "niddk-ckd",
+          "quote": "You may need to adjust the amount of protein in your diet"
+        }
+      ]
+    }
+  ]
+}

@@ -1,18 +1,19 @@
+import { selectRotatingWindow } from '@/lib/notifications/rotating-window';
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 import { NextResponse } from 'next/server';
 import { authorizeCronRequest } from '@/lib/api/authorize-cron';
 import { maybeReturnCronIdleSkip } from '@/lib/api/cron-idle-guard';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { isAvoidPushActive } from '@/lib/ai/avoid-push';
-import { isPassivePresenceEnabled } from '@/lib/churn/feature-flags';
-import { daysBetween, fetchTrueLastActiveByUser } from '@/lib/workflows/habit-checkpoint-batch';
+import { isAvoidPushActive } from '@/lib/module-api/agent/lib-ai-avoid-push';
+import { isPassivePresenceEnabled } from '@/lib/module-api/reminders/lib-churn-feature-flags';
+import { daysBetween, fetchTrueLastActiveByUser, isActivityLookupIncomplete } from '@/lib/module-api/reminders/lib-workflows-habit-checkpoint-batch';
 import {
   passivePresenceAllowed,
   passivePresenceGateDays,
   planPassiveTouchForUser,
-} from '@/lib/churn/passive-presence-batch';
-import { patchPassiveTouch } from '@/lib/churn/patch-reengagement-context';
-import { sendPassivePresenceNotification } from '@/lib/churn/send-passive-presence-notification';
+} from '@/lib/module-api/reminders/lib-churn-passive-presence-batch';
+import { patchPassiveTouch } from '@/lib/module-api/reminders/lib-churn-patch-reengagement-context';
+import { sendPassivePresenceNotification } from '@/lib/module-api/reminders/lib-churn-send-passive-presence-notification';
 import { afterAlmogInAppNotification } from '@/lib/notifications/after-almog-insert';
 
 
@@ -45,11 +46,19 @@ async function runPassivePresenceCron(request: Request) {
 
   /** churned בלבד (14+ ימים). אינדקס idx_profiles_engagement_status תומך בשאילתה. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: rows, error } = await admin
-    .from('profiles')
-    .select('id, ai_context')
-    .eq('engagement_status', 'churned')
-    .limit(2000).then(decProfileResult());
+  // a rotating window, not the same arbitrary 2000 every run (past 2000 churned users the rest never got a touch)
+  const { data: rows, error } = await selectRotatingWindow<{ id: string; ai_context?: Record<string, unknown> | null }>(
+    ({ op, pivot, limit }) =>
+      admin
+        .from('profiles')
+        .select('id, ai_context')
+        .eq('engagement_status', 'churned')
+        [op]('id', pivot)
+        .order('id', { ascending: true })
+        .limit(limit)
+        .then(decProfileResult()),
+    2000
+  );
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -66,6 +75,10 @@ async function runPassivePresenceCron(request: Request) {
     profiles.map((p) => p.id),
     now
   );
+
+  if (isActivityLookupIncomplete(lastActiveMap)) {
+    return NextResponse.json({ ok: false, error: 'activity lookup incomplete: no passive touches this run' }, { status: 503 });
+  }
 
   let sent = 0;
   let skippedGate = 0;
@@ -126,7 +139,7 @@ async function runPassivePresenceCron(request: Request) {
 
       await patchPassiveTouch(admin, userId, plan.kind, now);
       const title = typeof inserted.title === 'string' ? inserted.title : `${userId} 🌿`;
-      afterAlmogInAppNotification(userId, title, body);
+      afterAlmogInAppNotification(userId, title, body, { notificationId: typeof inserted.id === 'string' ? inserted.id : null });
       sent++;
     } catch (e) {
       errors.push(`${userId}: ${e instanceof Error ? e.message : String(e)}`);
@@ -134,7 +147,8 @@ async function runPassivePresenceCron(request: Request) {
   }
 
   const summary = {
-    ok: true,
+    // errors with nothing sent → ok:false, so the heartbeat flags it instead of a quiet green run
+    ok: errors.length === 0 || sent > 0,
     mode: isDryRun ? 'dry_run' : 'live',
     churned_candidates: profiles.length,
     sent,
@@ -152,11 +166,11 @@ async function runPassivePresenceCron(request: Request) {
   return NextResponse.json({ ...summary, errors: errors.length ? errors : undefined });
 }
 
-export async function handleGet() {
-  return NextResponse.json(
-    { error: 'Method Not Allowed — POST only' },
-    { status: 405, headers: { Allow: 'POST' } }
-  );
+export async function handleGet(request: Request) {
+  /** GET runs the same job behind the same cron auth (handlePost → authorizeCronRequest): some
+   *  Upstash schedules are plain URL calls (GET), and a 405 here meant the job silently never ran.
+   *  An unauthenticated prefetch/monitor GET is still rejected by the auth check. */
+  return handlePost(request);
 }
 
 export async function handlePost(request: Request) {

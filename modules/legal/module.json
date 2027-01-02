@@ -1,0 +1,27 @@
+{
+  "$schema": "../area.schema.json",
+  "id": "legal",
+  "name": "משפטי",
+  "kind": "area",
+  "distribution": "shareable",
+  "category": "privacy",
+  "core": false,
+  "toggleable": false,
+  "alwaysOn": [
+    "terms-acceptance",
+    "legal-evidence"
+  ],
+  "owns": [
+    "apps/web/app/api/v1/legal/",
+    "apps/web/app/api/v1/ops/legal/",
+    "apps/web/app/safety/",
+    "apps/web/app/terms/",
+    "apps/web/components/legal/",
+    "apps/web/lib/legal/",
+    "apps/web/lib/module-api/legal/"
+  ],
+  "description": "Terms, legal evidence and anchoring.",
+  "api": [
+    "apps/web/lib/module-api/legal/"
+  ]
+}

@@ -10,13 +10,17 @@
   "git": {
     "deploymentEnabled": {
       "main": true,
-      "*": false
+      "**": false
     }
   },
   "crons": [
     {
       "path": "/api/v1/ai/cron/field-backfill",
       "schedule": "40 11 * * *"
+    },
+    {
+      "path": "/api/v1/ai/cron/session-trail-seal",
+      "schedule": "55 11 * * *"
     },
     {
       "path": "/api/v1/legal/anchor",

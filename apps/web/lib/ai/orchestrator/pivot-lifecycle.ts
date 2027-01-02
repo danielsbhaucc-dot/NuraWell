@@ -13,7 +13,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { decProfileResult } from '@/lib/crypto/pii-fields';
 
-import { normalizeTitleKey, titlesAreSimilar } from '../almog-commitments/title-similarity';
+import { normalizeTitleKey, titlesAreSimilar } from '@/lib/module-api/reminders/lib-ai-almog-commitments-title-similarity';
 import { updateAiContext } from '../memory';
 import { israelDateKey } from '../onboarding-check-in-time';
 import type { ProgramProposal } from './program-state';
@@ -40,15 +40,18 @@ export function pivotDedupeKey(proposalId: string): string {
  * requests (double tap) gets it back; the other gets null and must not act.
  */
 export async function claimPendingProposal(admin: Admin, userId: string, proposalId: string): Promise<ProgramProposal | null> {
-  const { data: row } = await admin.from('profiles').select('pending_ai_proposal').eq('id', userId).maybeSingle();
+  const { data: row } = await admin.from('profiles').select('pending_ai_proposal, updated_at').eq('id', userId).maybeSingle();
   const proposal = (row?.pending_ai_proposal ?? null) as ProgramProposal | null;
   if (!proposal || proposal.id !== proposalId) return null;
-  const { data: cleared, error } = await admin
-    .from('profiles')
-    .update({ pending_ai_proposal: null })
-    .eq('id', userId)
-    .eq('pending_ai_proposal->>id', proposalId)
-    .select('id');
+  /**
+   * Compare-and-clear on the plain updated_at (bumped by update_profiles_updated_at on every write).
+   * pending_ai_proposal is sealed (enc:v2), so the old `.eq('pending_ai_proposal->>id', …)` never matched in
+   * production and every accept was silently dropped.
+   */
+  const stamp = (row as { updated_at?: string | null } | null)?.updated_at ?? null;
+  let q = admin.from('profiles').update({ pending_ai_proposal: null }).eq('id', userId);
+  q = stamp ? q.eq('updated_at', stamp) : q.is('updated_at', null);
+  const { data: cleared, error } = await q.select('id');
   if (error || !cleared?.length) return null;
   return proposal;
 }
@@ -63,7 +66,7 @@ async function mirrorToPlan(admin: Admin, userId: string, a: { id: string; title
   const { data: def } = await admin
     .from('task_definitions')
     .upsert(
-      { stable_key: key, source: 'almog', source_ref: a.id, habit_key: key, title: a.title, description: a.detail ?? null, schedule: a.schedule, created_by: 'almog', updated_at: new Date().toISOString() },
+      { stable_key: key, source: 'almog', source_ref: a.id, owner_user_id: userId, habit_key: key, title: a.title, description: a.detail ?? null, schedule: a.schedule, created_by: 'almog', updated_at: new Date().toISOString() },
       { onConflict: 'stable_key' }
     )
     .select('id')

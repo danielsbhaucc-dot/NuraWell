@@ -15,6 +15,11 @@ describe('resolveModelPricing', () => {
     expect(p.cacheWrite).toBe(4);
   });
 
+  it('knows the cache-read prices of Sonnet 5.5 and Grok 4.7', () => {
+    expect(resolveModelPricing('anthropic/claude-sonnet-5.5')).toMatchObject({ input: 2, output: 10, cachedInput: 0.1 });
+    expect(resolveModelPricing('x-ai/grok-4.7')).toMatchObject({ input: 2, output: 6, cachedInput: 0.5 });
+  });
+
   it('keeps older Sonnet on the 4.x table', () => {
     const p = resolveModelPricing('anthropic/claude-sonnet-4.6');
     expect(p.input).toBe(3);
@@ -23,8 +28,8 @@ describe('resolveModelPricing', () => {
 
   it('prices GPT-5.6 Terra at OpenRouter list', () => {
     const p = resolveModelPricing('openai/gpt-5.6-terra');
-    expect(p.input).toBe(2.5);
-    expect(p.output).toBe(15);
+    expect(p.input).toBe(2);
+    expect(p.output).toBe(12);
   });
 
   it('prices Llama 4 Maverick above Groq Scout', () => {
@@ -59,7 +64,7 @@ describe('computeChatCostUsd', () => {
       inputTokens: 80,
       outputTokens: 20,
     });
-    expect(usd).toBeCloseTo((80 * 2.5 + 20 * 15) / 1_000_000, 10);
+    expect(usd).toBeCloseTo((80 * 2 + 20 * 12) / 1_000_000, 10);
   });
 });
 

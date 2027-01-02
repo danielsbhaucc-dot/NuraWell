@@ -2,16 +2,17 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireApiSession } from '../../../../lib/api/route-guards';
 import { createAdminClient } from '../../../../lib/supabase/admin';
-import type { AssignmentHistoryEntry } from '../../../../lib/ai/almog-commitments/types';
+import type { AssignmentHistoryEntry } from '@/lib/module-api/reminders/lib-ai-almog-commitments-types';
 import {
   evaluateRecoveryGraduation,
   MICRO_SUCCESS_DAYS_BEFORE_REACTIVATE,
   scheduleRecoveryEncouragement,
   type StepDifficultyRating,
-} from '../../../../lib/ai/almog-commitments/recovery-plan-engine';
+} from '@/lib/module-api/reminders/lib-ai-almog-commitments-recovery-plan-engine';
 import { undoPivotOnDrop } from '../../../../lib/ai/orchestrator/pivot-lifecycle';
-import { persistRecoveryInsight } from '../../../../lib/ai/almog-commitments/persist-recovery-insight';
+import { persistRecoveryInsight } from '@/lib/module-api/reminders/lib-ai-almog-commitments-persist-recovery-insight';
 import { decTableResult } from '@/lib/crypto/pii-fields';
+import { recordMirroredDone } from '@/lib/module-api/journey/lib-tasks';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -519,6 +520,10 @@ export async function POST(request: Request) {
       },
       nowIso,
     });
+
+    await recordMirroredDone(admin, user.id, [row.id, ...siblingIds]).catch((e) =>
+      console.warn('[almog-assignments] plan mirror failed', e instanceof Error ? e.message : 'unknown')
+    );
 
     const needsRating = row.relation === 'eases' || row.parent_assignment_id !== null;
 

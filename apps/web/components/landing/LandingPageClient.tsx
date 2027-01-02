@@ -5,9 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   AnimatePresence,
-  animate,
   motion,
-  useInView,
   useScroll,
   useSpring,
   useTransform,
@@ -46,13 +44,11 @@ import {
   Star,
   Sun,
   Sunrise,
-  Trophy,
-  Users,
   Utensils,
   Zap,
 } from 'lucide-react';
 import { NuraWellLogo } from '@/components/shared/NuraWellLogo';
-import { MentorBubble } from '@/components/onboarding/MentorBubble';
+import { MentorBubble } from '@/lib/module-api/auth-signup/components-onboarding-MentorBubble';
 
 const HERO_IMAGE =
   'https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=1400&q=90&auto=format&fit=crop';
@@ -71,43 +67,6 @@ function SectionEyebrow({ children, light }: { children: React.ReactNode; light?
       {children}
     </span>
   );
-}
-
-/** Animated count-up for stat values. Skips non-numeric prefixes/suffixes (e.g. "+", "%", "★"). */
-function CountUp({ value, duration = 1.1 }: { value: string; duration?: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: '-30px' });
-  const [display, setDisplay] = useState(value);
-
-  useEffect(() => {
-    if (!inView) return;
-    const match = value.match(/^([^\d]*)(\d[\d,.]*)(.*)$/);
-    if (!match) {
-      setDisplay(value);
-      return;
-    }
-    const prefix = match[1];
-    const numericRaw = match[2];
-    const suffix = match[3];
-    const hasComma = numericRaw.includes(',');
-    const target = parseFloat(numericRaw.replace(/,/g, ''));
-    if (Number.isNaN(target)) {
-      setDisplay(value);
-      return;
-    }
-    const controls = animate(0, target, {
-      duration,
-      ease: [0.22, 1, 0.36, 1] as const,
-      onUpdate(latest) {
-        const v = Math.round(latest);
-        const formatted = hasComma ? v.toLocaleString('he-IL') : String(v);
-        setDisplay(`${prefix}${formatted}${suffix}`);
-      },
-    });
-    return () => controls.stop();
-  }, [inView, value, duration]);
-
-  return <span ref={ref}>{display}</span>;
 }
 
 /** Floating particles for dark sections (pure CSS animation, no JS cost). */
@@ -257,7 +216,7 @@ export function LandingPageClient() {
             transition={{ duration: 0.4, delay: 0.18, ease }}
           >
             <Sparkles className="w-4 h-4" aria-hidden />
-            NuraWell · אורח חיים מלווה ב-AI
+            NuraWell · אורח חיים מלווה ב־AI
           </motion.span>
 
           <div className="landing-hero-title-wrap">
@@ -306,60 +265,6 @@ export function LandingPageClient() {
       </section>
 
       <main id="main-content">
-        {/* ─── סטטיסטיקות / SOCIAL PROOF ─── */}
-        <section className="landing-stats-strip" aria-label="נתוני אמון">
-          <div className="landing-wrap">
-            <ul className="landing-stats-grid">
-              {[
-                {
-                  icon: Users,
-                  value: '+1,200',
-                  label: 'משתמשים בדרך',
-                  tone: 'emerald',
-                },
-                {
-                  icon: Flame,
-                  value: '94%',
-                  label: 'מרגישים שינוי בשבוע הראשון',
-                  tone: 'mint',
-                },
-                {
-                  icon: Trophy,
-                  value: '4.9★',
-                  label: 'דירוג ממוצע',
-                  tone: 'sky',
-                },
-                {
-                  icon: Heart,
-                  value: '100%',
-                  label: 'אורח חיים — לא דיאטה',
-                  tone: 'rose',
-                },
-              ].map((s, i) => (
-                <motion.li
-                  key={s.label}
-                  initial={{ opacity: 0, y: 18, scale: 0.96 }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  viewport={{ once: true, margin: '-40px' }}
-                  transition={{ delay: i * 0.04, duration: 0.32, ease }}
-                  whileHover={{ y: -4, scale: 1.02 }}
-                  className={`landing-stat landing-stat-${s.tone}`}
-                >
-                  <span className="landing-stat-icon">
-                    <s.icon aria-hidden />
-                  </span>
-                  <div className="landing-stat-text">
-                    <strong className="landing-stat-value">
-                      <CountUp value={s.value} />
-                    </strong>
-                    <span className="landing-stat-label">{s.label}</span>
-                  </div>
-                </motion.li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
         {/* ─── MANIFESTO — Way of Life (WOW) ─── */}
         <section className="landing-section landing-manifesto landing-fade-bottom" aria-labelledby="manifesto-heading">
           <FloatingParticles count={12} />
@@ -674,7 +579,7 @@ export function LandingPageClient() {
                   {['תחנות ושלבים מסודרים', 'משימות יומיות חכמות', 'מעקב בלי מספרים מעיקים'].map(
                     (t) => (
                       <li key={t}>
-                        <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" aria-hidden />
+                        <CheckCircle2 className="w-5 h-5 text-primary-600 shrink-0" aria-hidden />
                         {t}
                       </li>
                     ),
@@ -946,7 +851,7 @@ export function LandingPageClient() {
                 <ul className="landing-checklist">
                   {['אנרגיה לאורך כל היום', 'שינה איכותית באמת', 'תנועה בכיף, לא כעונש', 'יחס בריא לאוכל'].map((t) => (
                     <li key={t}>
-                      <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" aria-hidden />
+                      <CheckCircle2 className="w-5 h-5 text-primary-600 shrink-0" aria-hidden />
                       {t}
                     </li>
                   ))}
@@ -1002,7 +907,7 @@ export function LandingPageClient() {
               >
                 <MentorBubble mentorId="dolev" theme="dark">
                   <p>
-                    אני <strong className="text-emerald-300">דולב</strong> — מקבל אתכם בהרשמה,
+                    אני <strong className="text-primary-300">דולב</strong> — מקבל אתכם בהרשמה,
                     שואל רק מה שחשוב, ומעביר אתכם לאלמוג כשמוכנים להתחיל.
                   </p>
                 </MentorBubble>
@@ -1017,7 +922,7 @@ export function LandingPageClient() {
               >
                 <MentorBubble mentorId="almog" theme="dark">
                   <p>
-                    אני <strong className="text-emerald-300">אלמוג</strong> — המנטור שלכם בקורסים,
+                    אני <strong className="text-primary-300">אלמוג</strong> — המנטור שלכם בקורסים,
                     משימות והרגלים. לומד את הקצב ונותן עידוד כשצריך.
                   </p>
                 </MentorBubble>
@@ -1296,7 +1201,7 @@ export function LandingPageClient() {
               </h2>
               <p className="landing-cta-text">
                 כמה דקות להירשם — עם פס התקדמות ברור. גישה מלאה למסע, לקורסים ולמנטור AI שלכם.
-                <strong className="block mt-2 text-white">בלי דיאטה. בלי איסורים. בלי שיפוטיות.</strong>
+                <strong className="block mt-2 text-on-dark">בלי דיאטה. בלי איסורים. בלי שיפוטיות.</strong>
               </p>
               <div className="landing-cta-actions">
                 <Link href="/register" className="landing-btn-primary landing-btn-primary-lg">

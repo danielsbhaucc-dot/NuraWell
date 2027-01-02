@@ -1,0 +1,8 @@
+{
+  "name": "@platform/media-rights",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Commercial-use proof for images: licence policy for CC0, approved stock and approved AI models, a full rights record written inside the file as XMP, and a keyless CC0 search. Pure logic.",
+  "main": "src/index.ts",
+  "types": "src/index.ts"
+}

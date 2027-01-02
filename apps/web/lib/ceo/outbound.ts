@@ -112,7 +112,7 @@ export async function flushOutbox(
   db: SupabaseClient,
   send: (chatId: string, text: string, buttons?: CeoButton[][]) => Promise<void>,
   opts: { now?: Date; force?: boolean } = {},
-): Promise<{ sent: number; messages: number; quietUntil?: string; skipped?: string }> {
+): Promise<{ sent: number; messages: number; failed?: number; quietUntil?: string; skipped?: string }> {
   const now = opts.now ?? new Date();
   if (!opts.force) {
     let prefs: OwnerPref[];
@@ -127,10 +127,12 @@ export async function flushOutbox(
   const stamp = { status: 'sending', claimed_at: now.toISOString() };
   const fresh = await db.from('gideon_outbox').update(stamp).eq('status', 'held').select('*');
   const stale = await db.from('gideon_outbox').update(stamp).eq('status', 'sending').lt('claimed_at', new Date(now.getTime() - 10 * 60_000).toISOString()).select('*');
+  if (fresh.error) return { sent: 0, messages: 0, skipped: 'outbox_unavailable' };
   const rows = [...((fresh.data ?? []) as OutRow[]), ...((stale.data ?? []) as OutRow[])];
   const byChat = new Map<string, OutRow[]>();
   for (const r of rows) byChat.set(r.chat_id, [...(byChat.get(r.chat_id) ?? []), r]);
   let sent = 0;
+  let failed = 0; // messages that went back to the queue
   for (const [chat, list] of byChat) {
     const ids = list.map((r) => r.id);
     try {
@@ -139,17 +141,18 @@ export async function flushOutbox(
       await db.from('gideon_outbox').delete().in('id', ids);
       sent++;
     } catch {
+      failed += list.length;
       await db.from('gideon_outbox').update({ status: 'held', claimed_at: null }).in('id', ids);
     }
   }
   if (rows.length) await auditRow(db, 'outbox_flushed', { chats: sent, messages: rows.length, force: Boolean(opts.force) });
-  return { sent, messages: rows.length };
+  return { sent, messages: rows.length, ...(failed ? { failed } : {}) };
 }
 
 /** Delayed QStash call to one of our cron routes (deduplicated). */
 export async function publishDelayed(path: string, notBefore: number, dedupeId: string, retries = 1): Promise<{ ok: boolean; reason?: string }> {
   const token = process.env.QSTASH_TOKEN?.trim();
-  const { workflowPublicBaseUrl } = await import('@/lib/workflows/resolve-workflow-public-url');
+  const { workflowPublicBaseUrl } = await import('@/lib/module-api/reminders/lib-workflows-resolve-workflow-public-url');
   const base = workflowPublicBaseUrl();
   if (!token || !base) return { ok: false, reason: 'qstash_or_base_missing' };
   const api = (process.env.QSTASH_URL?.trim() || 'https://qstash.upstash.io').replace(/\/$/, '');

@@ -1,3 +1,4 @@
+import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 import { withFieldDecryption } from '@/lib/security/field-fetch';
 
@@ -29,3 +30,5 @@ export function createRawAdminClient() {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 }
+
+// The central control plane is reached only through lib/central/central-link.ts (signed product-link, no service key).

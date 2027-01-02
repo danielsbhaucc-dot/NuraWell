@@ -45,6 +45,7 @@ playwright/.cache/
 logs/
 !apps/web/lib/logs/
 !apps/web/app/api/v1/ops/legal/logs/
+!apps/web/app/api/v1/admin/logs/
 
 # Misc
 *.tmp
@@ -59,3 +60,7 @@ logs/
 # Local audit artifacts
 apps/web/.lighthouse-landing.json
 .env*
+
+# lab isolated Next dist (NURA_NEXT_DIST_DIR) — never overwrite active .next
+.next-isolated-lab/
+apps/web/.next-isolated-lab/

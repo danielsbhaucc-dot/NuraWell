@@ -1,13 +1,13 @@
 'use client';
 
+import { ProductSwitcher } from './ProductSwitcher';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Accessibility,
   ArrowLeft,
-  ChevronDown,
   DollarSign,
   TrendingUp,
   AlertTriangle,
@@ -16,7 +16,6 @@ import {
   LayoutDashboard,
   BookOpen,
   Layers,
-  ListTree,
   Map,
   Menu,
   Music,
@@ -27,13 +26,22 @@ import {
   UserCircle,
   X,
   Bot,
-  ShieldCheck, Scale } from 'lucide-react';
+  BellRing,
+  BookMarked,
+  BrainCircuit,
+  SearchCheck,
+  ShieldCheck,
+  Scale,
+  Boxes,
+  Lock,
+  type LucideIcon,
+} from 'lucide-react';
 import { cn } from '../../lib/cn';
+import { NuraWellLogo } from '@/components/shared/NuraWellLogo';
 import { OpsSessionGuard } from './OpsSessionGuard';
-import { AdminAiAssistantCard } from './AdminAiAssistantCard';
 import { AdminNotificationsBell } from './AdminNotificationsBell';
-import { MediaManagerProvider } from '@/components/media-manager/MediaManagerProvider';
-import { AdminMediaManagerLauncher } from '@/components/media-manager/AdminMediaManagerLauncher';
+import { MediaManagerProvider } from '@/lib/module-api/site-content/components-media-manager-MediaManagerProvider';
+import { AdminMediaManagerLauncher } from '@/lib/module-api/site-content/components-media-manager-AdminMediaManagerLauncher';
 
 const SIDEBAR_COLLAPSED_KEY = 'nura-admin-sidebar-collapsed';
 
@@ -57,6 +65,98 @@ function normalizeOpsPathname(pathname: string): string {
   return `/ops${p}`;
 }
 
+type NavItem = {
+  /** Path under the Ops root ('' = home). */
+  path: string;
+  label: string;
+  icon: LucideIcon;
+  /** Longer name for the tooltip and the top bar. */
+  title?: string;
+  /** Active test on the normalized `/ops/...` pathname. */
+  match: (np: string) => boolean;
+};
+type NavSection = { id: string; label: string; items: NavItem[] };
+
+const under = (base: string) => (np: string) => np === base || np.startsWith(`${base}/`);
+
+/**
+ * The whole console in six sections. Every destination of the previous menu is here (same href); the
+ * Almog fold-out and the boxed "settings" block became plain sections so nothing hides below the fold.
+ */
+const NAV: NavSection[] = [
+  {
+    id: 'overview',
+    label: 'סקירה',
+    items: [
+      { path: '', label: 'ראשי', icon: LayoutDashboard, title: 'לוח בקרה', match: (np) => np === '/ops' },
+      { path: '/business', label: 'מדדים עסקיים', icon: TrendingUp, match: under('/ops/business') },
+      { path: '/costs', label: 'עלויות', icon: DollarSign, match: under('/ops/costs') },
+      { path: '/errors', label: 'יומנים ושגיאות', icon: AlertTriangle, match: under('/ops/errors') },
+    ],
+  },
+  {
+    id: 'content',
+    label: 'תוכן',
+    items: [
+      { path: '/journey/content', label: 'מרכז התוכן', icon: Layers, title: 'תוכן: איפה ממלאים שיעורים, מדריכים ועוד', match: (np) => np === '/ops/journey/content' },
+      {
+        path: '/journey',
+        label: 'מסע וצעדים',
+        icon: Map,
+        match: (np) =>
+          (np.startsWith('/ops/journey') && np !== '/ops/journey/content') || np === '/ops/journey-hub' || np.startsWith('/ops/steps'),
+      },
+      { path: '/guides', label: 'מדריכים', icon: BookOpen, match: under('/ops/guides') },
+      { path: '/challenge', label: 'אתגר', icon: Trophy, title: 'אתגר 14 יום', match: under('/ops/challenge') },
+      { path: '/audio', label: 'מוזיקת רקע', icon: Music, match: under('/ops/audio') },
+    ],
+  },
+  {
+    id: 'people',
+    label: 'אנשים',
+    items: [
+      { path: '/users', label: 'משתמשים', icon: UserCircle, match: under('/ops/users') },
+      { path: '/demo-access', label: 'קישורי דמו', icon: FlaskConical, match: under('/ops/demo-access') },
+      {
+        path: '/mentors',
+        label: 'אלמוג ומנטורים',
+        icon: Sparkles,
+        title: 'תמונות של אלמוג ודולב',
+        match: (np) => np === '/ops/mentors' || np === '/ops/almog',
+      },
+    ],
+  },
+  {
+    id: 'ai',
+    label: 'בינה מלאכותית',
+    items: [
+      { path: '/ceo', label: 'גדעון', icon: BrainCircuit, title: 'גדעון, המנכ״ל הדיגיטלי', match: under('/ops/ceo') },
+      { path: '/system-rag-ingest', label: 'הידע של אלמוג', icon: BookMarked, match: (np) => np === '/ops/system-rag-ingest' },
+      { path: '/debug-rag', label: 'בדיקת זיכרון', icon: SearchCheck, match: (np) => np === '/ops/debug-rag' },
+      { path: '/ai-testers', label: 'סוכני בדיקה', icon: Bot, title: 'סוכני AI שמשחקים לקוחות ומדווחים', match: under('/ops/ai-testers') },
+      { path: '/notify-quality', label: 'איכות התראות', icon: BellRing, match: (np) => np === '/ops/notify-quality' },
+    ],
+  },
+  {
+    id: 'system',
+    label: 'מערכת',
+    items: [
+      { path: '/products', label: 'כל המוצרים', icon: Boxes, match: (np) => np === '/ops/products' },
+      { path: '/qc', label: 'בקרת איכות', icon: ShieldCheck, match: (np) => np === '/ops/qc' },
+      { path: '/site-settings', label: 'הגדרות אתר', icon: Globe, match: (np) => np === '/ops/site-settings' },
+    ],
+  },
+  {
+    id: 'policy',
+    label: 'מדיניות',
+    items: [
+      { path: '/accessibility', label: 'נגישות', icon: Accessibility, title: 'כלי נגישות', match: (np) => np === '/ops/accessibility' },
+      { path: '/privacy', label: 'פרטיות', icon: Lock, match: (np) => np === '/ops/privacy' },
+      { path: '/legal', label: 'משפטי', icon: Scale, match: (np) => np === '/ops/legal' },
+    ],
+  },
+];
+
 export function AdminShell({
   children,
   adminFirstName,
@@ -71,40 +171,22 @@ export function AdminShell({
     return pathname.startsWith('/ops') ? `/ops${suffix}` : suffix;
   };
   const homeHref = pathname.startsWith('/ops') ? '/ops' : '/';
+  const hrefFor = (p: string) => (p === '' ? homeHref : opsHref(p));
   const coursesHref = mainAppBase ? `${mainAppBase}/home` : '/home';
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [sidebarCollapseReady, setSidebarCollapseReady] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
 
   const isHome = np === '/ops';
   const isUsers = np === '/ops/users' || np.startsWith('/ops/users/');
-  const isCosts = np === '/ops/costs';
-  const isNotifyQuality = np === '/ops/notify-quality';
-  const isAlmogSettings = np === '/ops/almog' || np === '/ops/mentors';
-  const isSiteSettings = np === '/ops/site-settings';
-  const isAccessibility = np === '/ops/accessibility';
-  const isPrivacy = np === '/ops/privacy';
-  const isLegal = np === '/ops/legal';
-  const isSystemRagIngest = np === '/ops/system-rag-ingest';
-  const isAlmogNavSection = isAlmogSettings || isSystemRagIngest;
-  const isJourneyHub = np === '/ops/journey' || np === '/ops/journey-hub' || np.startsWith('/ops/steps');
-  const isAudio = np === '/ops/audio' || np.startsWith('/ops/audio/');
-  const isGuides = np === '/ops/guides' || np.startsWith('/ops/guides/');
-  const isChallenge = np === '/ops/challenge' || np.startsWith('/ops/challenge/');
   const isDemoAccess = np === '/ops/demo-access' || np.startsWith('/ops/demo-access/');
+  const isAlmogSettings = np === '/ops/almog' || np === '/ops/mentors';
   const isJourneyManage =
-    np.startsWith('/ops/journey') || np.startsWith('/ops/steps') || isJourneyHub || isAudio;
+    np.startsWith('/ops/journey') || np.startsWith('/ops/steps') || np === '/ops/journey-hub' || np.startsWith('/ops/audio');
 
-  const [journeySettingsOpen, setJourneySettingsOpen] = useState(isJourneyManage);
-  const [almogNavOpen, setAlmogNavOpen] = useState(isAlmogNavSection);
-
-  useEffect(() => {
-    if (isJourneyManage) setJourneySettingsOpen(true);
-  }, [isJourneyManage]);
-
-  useEffect(() => {
-    if (isAlmogNavSection) setAlmogNavOpen(true);
-  }, [isAlmogNavSection]);
+  const activeItem = NAV.flatMap((s) => s.items).find((i) => i.match(np));
+  const activeSection = NAV.find((s) => s.items.includes(activeItem as NavItem));
 
   useEffect(() => {
     try {
@@ -128,10 +210,27 @@ export function AdminShell({
     if (!sidebarOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSidebarOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = prev;
+      document.removeEventListener('keydown', onKey);
     };
   }, [sidebarOpen]);
+
+  // The rail scrolls on short screens: keep the current page's row in view.
+  useEffect(() => {
+    const el = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    el?.scrollIntoView({ block: 'nearest' });
+  }, [np]);
+
+  // Lets global CSS place shared overlays (the a11y launcher) around the rail.
+  useEffect(() => {
+    document.documentElement.setAttribute('data-ops-shell', '');
+    return () => document.documentElement.removeAttribute('data-ops-shell');
+  }, []);
 
   const greetingName = adminFirstName.trim();
   // Same on server (UTC) and client — avoids a hydration mismatch (React #418) on every Ops page.
@@ -139,358 +238,150 @@ export function AdminShell({
   const dayPart = hour < 12 ? 'בוקר טוב' : hour < 17 ? 'צהריים טובים' : hour < 21 ? 'ערב טוב' : 'לילה טוב';
 
   const showNavLabels = !sidebarCollapsed;
-  const mainPadLg = sidebarCollapsed ? 'lg:pr-19' : 'lg:pr-64';
 
-  const navBtn = (active: boolean, color: 'emerald' | 'violet' | 'sky' | 'amber') =>
+  const navLinkClass = (active: boolean) =>
     cn(
-      'flex min-h-11 w-full items-center gap-3 rounded-2xl px-3 py-3 text-[15px] transition-all duration-200 active:scale-[0.99] sm:text-base',
-      showNavLabels ? 'px-4' : 'justify-center px-2',
+      'group/nav relative flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-[15px] transition-[background-color,color] duration-200 ease-(--ease-spring) lg:min-h-10',
+      'focus-visible:outline-2 focus-visible:outline-offset-2',
+      !showNavLabels && 'lg:justify-center lg:px-0',
       active
-        ? {
-            emerald:
-              'bg-emerald-500/12 font-bold text-emerald-900',
-            violet:
-              'bg-violet-500/12 font-bold text-violet-900',
-            sky: 'bg-sky-500/12 font-bold text-sky-950',
-            amber:
-              'bg-amber-400/15 font-bold text-amber-950',
-          }[color]
-        : 'text-slate-700 hover:bg-black/4 hover:text-slate-900',
+        ? 'ops-here font-bold'
+        : 'text-on-dark-soft hover:bg-on-dark/10 hover:text-on-dark',
     );
 
   const bottomNavClass = (active: boolean) =>
     cn(
-      'flex min-h-13 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-2 text-[10px] font-semibold transition-colors sm:text-[11px]',
-      active ? 'text-emerald-800' : 'text-slate-500',
+      'relative flex min-h-13 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-2 text-xs font-semibold transition-colors',
+      active ? 'text-glow' : 'text-on-dark-soft',
     );
+
+  const topTitle = isHome ? null : activeItem?.label ?? 'פאנל ניהול';
 
   return (
     <MediaManagerProvider>
     <div
-      className="min-h-dvh bg-gc-canvas font-sans text-slate-900 antialiased touch-manipulation"
+      className="ops-canvas min-h-dvh font-sans text-ink antialiased touch-manipulation"
+      data-rail={sidebarCollapsed ? 'slim' : undefined}
       dir="rtl"
     >
       <OpsSessionGuard />
+      <div className="ops-window">
 
       <aside
         className={cn(
-          'fixed top-0 inset-s-0 z-40 h-dvh max-h-dvh transition-[transform,width] duration-300 ease-in-out',
-          'w-[min(18.5rem,calc(100vw-1.25rem))]',
-          sidebarCollapsed ? 'lg:w-19' : 'lg:w-64',
+          'ops-rail fixed inset-y-0 inset-s-0 z-40 w-[min(18rem,calc(100vw-2.5rem))] transition-[transform,width] duration-300 ease-(--ease-spring) motion-reduce:transition-none lg:relative lg:inset-auto lg:z-auto lg:shrink-0',
           sidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0',
         )}
+        aria-label="תפריט פאנל הניהול"
       >
         <div
           className={cn(
-            'flex h-full min-h-0 flex-col overscroll-contain border-e border-black/5 bg-gc/95 px-3 py-5 shadow-[0_0_24px_rgba(0,0,0,0.04)] backdrop-blur-xl sm:px-4 sm:py-6',
-            sidebarCollapsed && 'lg:px-2 lg:py-5',
+            'sticky top-0 flex h-dvh min-h-0 flex-col overscroll-contain px-3 pb-4 pt-[max(1rem,env(safe-area-inset-top))]',
+            sidebarCollapsed && 'lg:px-2',
           )}
         >
           <div
             className={cn(
-              'mb-6 flex items-center justify-between gap-2 sm:mb-8',
-              sidebarCollapsed && 'lg:mb-6 lg:flex-col lg:gap-3',
+              'mb-3 flex min-h-12 items-center justify-between gap-2',
+              sidebarCollapsed && 'lg:flex-col lg:gap-3',
             )}
           >
-            <Link prefetch={false}
-              href="/"
-              className={cn(
-                'flex min-w-0 items-center gap-2.5 sm:gap-3',
-                sidebarCollapsed && 'lg:w-full lg:justify-center',
-              )}
+            <Link
+              prefetch={false}
+              href={homeHref}
+              className={cn('flex min-w-0 items-center gap-2.5 rounded-xl px-1 py-1', sidebarCollapsed && 'lg:justify-center lg:px-0')}
               onClick={() => setSidebarOpen(false)}
-              title="NuraAdmin"
+              title="NuraWell · פאנל ניהול"
             >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-emerald-500 to-teal-600 text-lg font-black text-gc shadow-lg shadow-emerald-600/35">
-                N
-              </div>
-              <span
-                className={cn(
-                  'min-w-0 truncate font-display text-xl font-black tracking-tight text-slate-900',
-                  sidebarCollapsed && 'lg:hidden',
-                )}
-              >
-                NuraAdmin
+              <span className={cn('hidden size-10 shrink-0 items-center justify-center rounded-xl bg-on-dark-soft shadow-btn', sidebarCollapsed && 'lg:flex')}>
+                <img src="/brand/nurawell-symbol.svg" alt="NuraWell" width={26} height={26} className="size-6.5" draggable={false} />
+              </span>
+              <span className={cn('flex min-w-0 flex-col gap-0.5', sidebarCollapsed && 'lg:hidden')}>
+                <NuraWellLogo tone="light" size="sm" accessibleLabel="NuraWell" />
+                <span className="text-[13px] font-semibold text-on-dark-soft">לוח הניהול</span>
               </span>
             </Link>
             <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
                 onClick={() => setSidebarCollapsed((c) => !c)}
-                className="hidden min-h-10 min-w-10 items-center justify-center rounded-xl border border-gc/50 bg-background-card/40 text-slate-700 shadow-xs backdrop-blur-md transition-colors hover:bg-background-card/70 lg:inline-flex"
+                className="hidden size-10 items-center justify-center rounded-xl text-on-dark-soft transition-colors hover:bg-on-dark/8 hover:text-on-dark focus-visible:outline-2 lg:inline-flex"
                 aria-expanded={!sidebarCollapsed}
                 aria-label={sidebarCollapsed ? 'הרחב תפריט צד' : 'כווץ תפריט צד'}
                 title={sidebarCollapsed ? 'הרחב תפריט' : 'כווץ תפריט'}
               >
-                {sidebarCollapsed ? <PanelRightOpen size={20} /> : <PanelRightClose size={20} />}
+                {sidebarCollapsed ? <PanelRightOpen size={19} /> : <PanelRightClose size={19} />}
               </button>
               <button
                 type="button"
                 onClick={() => setSidebarOpen(false)}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-slate-600 hover:bg-background-card/60 active:bg-background-card/80 lg:hidden"
-                aria-label="סגור תפריט"
+                className="inline-flex size-11 items-center justify-center rounded-xl text-on-dark-soft hover:bg-on-dark/8 active:bg-on-dark/12 lg:hidden"
+                aria-label="סגירת תפריט"
               >
-                <X size={24} />
+                <X size={22} />
               </button>
             </div>
           </div>
 
-          <nav className="min-h-0 flex-1 space-y-2 overflow-y-auto ps-0.5" aria-label="ניווט פאנל ניהול">
-            <Link prefetch={false}
-              href={homeHref}
-              onClick={() => setSidebarOpen(false)}
-              className={navBtn(isHome, 'emerald')}
-              title="ראשי"
-            >
-              <LayoutDashboard size={20} className={cn('shrink-0', isHome && 'text-emerald-600')} />
-              <span className={cn('truncate', !showNavLabels && 'lg:sr-only')}>ראשי</span>
-              {isHome && showNavLabels && (
-                <span className="ms-auto hidden h-2 w-2 rounded-full bg-emerald-500 lg:inline-block" aria-hidden />
-              )}
-            </Link>
-
-            <Link prefetch={false}
-              href={opsHref('/users')}
-              onClick={() => setSidebarOpen(false)}
-              className={navBtn(isUsers, 'emerald')}
-              title="משתמשים"
-            >
-              <UserCircle size={20} className={cn('shrink-0', isUsers && 'text-emerald-600')} />
-              <span className={cn('truncate', !showNavLabels && 'lg:sr-only')}>משתמשים</span>
-            </Link>
-
-            <Link prefetch={false}
-              href={opsHref('/costs')}
-              onClick={() => setSidebarOpen(false)}
-              className={navBtn(isCosts, 'emerald')}
-              title="עלויות"
-            >
-              <DollarSign size={20} className={cn('shrink-0', isCosts && 'text-emerald-600')} />
-              <span className={cn('truncate', !showNavLabels && 'lg:sr-only')}>עלויות</span>
-            </Link>
-
-            <Link prefetch={false}
-              href={opsHref('/notify-quality')}
-              onClick={() => setSidebarOpen(false)}
-              className={navBtn(isNotifyQuality, 'emerald')}
-              title="איכות התראות"
-            >
-              <Sparkles size={20} className={cn('shrink-0', isNotifyQuality && 'text-emerald-600')} />
-              <span className={cn('truncate', !showNavLabels && 'lg:sr-only')}>איכות התראות</span>
-            </Link>
-
-            <Link prefetch={false}
-              href={opsHref('/business')}
-              onClick={() => setSidebarOpen(false)}
-              className={navBtn(np === '/ops/business', 'emerald')}
-              title="מדדים עסקיים"
-            >
-              <TrendingUp size={20} className={cn('shrink-0', np === '/ops/business' && 'text-emerald-600')} />
-              <span className={cn('truncate', !showNavLabels && 'lg:sr-only')}>מדדים עסקיים</span>
-            </Link>
-
-            <Link prefetch={false}
-              href={opsHref('/ceo')}
-              onClick={() => setSidebarOpen(false)}
-              className={navBtn(np === '/ops/ceo', 'emerald')}
-              title="מנכ״ל AI"
-            >
-              <Bot size={20} className={cn('shrink-0', np === '/ops/ceo' && 'text-emerald-600')} />
-              <span className={cn('truncate', !showNavLabels && 'lg:sr-only')}>מנכ״ל AI</span>
-            </Link>
-
-            <Link prefetch={false}
-              href={opsHref('/errors')}
-              onClick={() => setSidebarOpen(false)}
-              className={navBtn(np === '/ops/errors', 'emerald')}
-              title="יומנים"
-            >
-              <AlertTriangle size={20} className={cn('shrink-0', np === '/ops/errors' && 'text-emerald-600')} />
-              <span className={cn('truncate', !showNavLabels && 'lg:sr-only')}>יומנים ושגיאות</span>
-            </Link>
-
-            <Link prefetch={false}
-              href={opsHref('/guides')}
-              onClick={() => setSidebarOpen(false)}
-              className={navBtn(isGuides, 'emerald')}
-              title="מדריכים"
-            >
-              <BookOpen size={20} className={cn('shrink-0', isGuides && 'text-emerald-600')} />
-              <span className={cn('truncate', !showNavLabels && 'lg:sr-only')}>מדריכים</span>
-            </Link>
-
-            <Link prefetch={false}
-              href={opsHref('/challenge')}
-              onClick={() => setSidebarOpen(false)}
-              className={navBtn(isChallenge, 'violet')}
-              title="אתגר 14 יום"
-            >
-              <Trophy size={20} className={cn('shrink-0', isChallenge && 'text-violet-600')} />
-              <span className={cn('truncate', !showNavLabels && 'lg:sr-only')}>אתגר</span>
-            </Link>
-
-            <Link prefetch={false}
-              href={opsHref('/demo-access')}
-              onClick={() => setSidebarOpen(false)}
-              className={navBtn(isDemoAccess, 'amber')}
-              title="קישורי דמו"
-            >
-              <FlaskConical size={20} className={cn('shrink-0', isDemoAccess && 'text-amber-600')} />
-              <span className={cn('truncate', !showNavLabels && 'lg:sr-only')}>קישורי דמו</span>
-            </Link>
-
-            {sidebarCollapsed ? (
-              <Link prefetch={false}
-                href={opsHref('/mentors')}
-                onClick={() => setSidebarOpen(false)}
-                className={navBtn(isAlmogNavSection, 'violet')}
-                title="אלמוג — הגדרות ואימון"
-              >
-                <Sparkles size={20} className={cn('shrink-0', isAlmogNavSection && 'text-violet-600')} />
-                <span className={cn('truncate', !showNavLabels && 'lg:sr-only')}>אלמוג</span>
-              </Link>
-            ) : (
-              <div className="rounded-2xl border border-gc/50 bg-background-card/35 backdrop-blur-md">
-                <button
-                  type="button"
-                  onClick={() => setAlmogNavOpen((o) => !o)}
+          <nav
+            ref={navRef}
+            className="ops-rail-scroll -mx-1 min-h-0 flex-1 overflow-y-auto px-1 py-2"
+            aria-label="ניווט פאנל ניהול"
+          >
+            {NAV.map((section, si) => (
+              <div key={section.id} className={cn(si > 0 && 'mt-4')}>
+                <p
                   className={cn(
-                    'flex min-h-11 w-full items-center justify-between gap-2 rounded-2xl px-4 py-3 text-start text-[15px] transition-all duration-200 active:scale-[0.99] sm:text-base',
-                    isAlmogNavSection && !isHome && !isJourneyManage
-                      ? 'bg-violet-500/15 font-semibold text-violet-950'
-                      : 'text-slate-600 hover:bg-background-card/50 hover:text-slate-900',
+                    'mb-1 flex items-center gap-2 px-2 text-[13px] font-semibold text-on-dark-soft after:h-px after:flex-1 after:bg-on-dark/15',
+                    !showNavLabels && 'lg:sr-only',
                   )}
-                  aria-expanded={almogNavOpen}
                 >
-                  <span className="flex min-w-0 items-center gap-3">
-                    <Sparkles size={20} className={cn('shrink-0', isAlmogNavSection && 'text-violet-600')} />
-                    <span className="truncate">אלמוג</span>
-                  </span>
-                  <ChevronDown
-                    size={18}
-                    className={cn('shrink-0 text-slate-400 transition-transform', almogNavOpen && '-rotate-180')}
-                  />
-                </button>
-
-                {almogNavOpen && (
-                  <ul className="ms-2 mt-1 space-y-1 border-s border-violet-400/35 ps-3 pb-2">
-                    <li>
-                      <Link prefetch={false}
-                        href={opsHref('/mentors')}
-                        onClick={() => setSidebarOpen(false)}
-                        className={cn(
-                          'flex min-h-11 items-center gap-2 rounded-xl px-3 py-2.5 text-sm transition-colors active:bg-violet-400/20 sm:text-[15px]',
-                          isAlmogSettings
-                            ? 'bg-violet-400/20 font-bold text-violet-950'
-                            : 'text-slate-600 hover:bg-background-card/50 hover:text-slate-900',
-                        )}
-                      >
-                        <UserCircle size={17} className="shrink-0 opacity-90" />
-                        הגדרות מנטורים
-                      </Link>
-                    </li>
-                                        <li>
-                      <Link prefetch={false}
-                        href={opsHref('/journey')}
-                        onClick={() => setSidebarOpen(false)}
-                        className={cn(
-                          'flex min-h-11 items-center gap-2 rounded-xl px-3 py-2.5 text-sm transition-colors active:bg-amber-400/25 sm:text-[15px]',
-                          (np === '/ops/journey' || np.startsWith('/ops/steps')) && !isJourneyHub
-                            ? 'bg-amber-400/25 font-bold text-amber-950'
-                            : 'text-slate-600 hover:bg-background-card/50 hover:text-slate-900',
-                        )}
-                      >
-                        <ListTree size={17} className="shrink-0 opacity-90" />
-                        רשימת צעדים
-                      </Link>
-                    </li>
-                    <li>
-                      <Link prefetch={false}
-                        href={opsHref('/audio')}
-                        onClick={() => setSidebarOpen(false)}
-                        className={cn(
-                          'flex min-h-11 items-center gap-2 rounded-xl px-3 py-2.5 text-sm transition-colors active:bg-amber-400/25 sm:text-[15px]',
-                          isAudio
-                            ? 'bg-amber-400/25 font-bold text-amber-950'
-                            : 'text-slate-600 hover:bg-background-card/50 hover:text-slate-900',
-                        )}
-                      >
-                        <Music size={17} className="shrink-0 opacity-90" />
-                        מוזיקת רקע
-                      </Link>
-                    </li>
-                  </ul>
-                )}
+                  {section.label}
+                </p>
+                {!showNavLabels && si > 0 ? <span aria-hidden className="mx-auto mb-2 hidden h-px w-8 bg-on-dark/12 lg:block" /> : null}
+                <ul className="space-y-0.5">
+                  {section.items.map((item) => {
+                    const active = item === activeItem;
+                    const Icon = item.icon;
+                    return (
+                      <li key={item.path || 'home'}>
+                        <Link
+                          prefetch={false}
+                          href={hrefFor(item.path)}
+                          onClick={() => setSidebarOpen(false)}
+                          className={navLinkClass(active)}
+                          aria-current={active ? 'page' : undefined}
+                          title={item.title ?? item.label}
+                        >
+                          <span aria-hidden className="grid size-7 shrink-0 place-items-center">
+                            <Icon size={18} />
+                          </span>
+                          <span className={cn('truncate', !showNavLabels && 'lg:sr-only')}>{item.label}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
-            )}
+            ))}
           </nav>
 
-          <div className={cn('shrink-0 space-y-2 border-t border-gc/45 pt-5', sidebarCollapsed && 'lg:pt-4')}>
+          <div className="mt-2 shrink-0 space-y-0.5 border-t border-on-dark/15 pt-3">
             <AdminMediaManagerLauncher
-              className={navBtn(false, 'emerald')}
+              className={navLinkClass(false)}
               label="ספריית מדיה"
-              iconSize={20}
+              iconSize={19}
               labelClassName={cn('truncate', !showNavLabels && 'lg:sr-only')}
             />
-            <Link prefetch={false}
-              href={opsHref('/site-settings')}
-              onClick={() => setSidebarOpen(false)}
-              className={cn(
-                navBtn(isSiteSettings, 'sky'),
-                'border border-gc/40 bg-background-card/30 shadow-xs',
-              )}
-              title="הגדרות אתר"
-            >
-              <Globe size={20} className={cn('shrink-0', isSiteSettings && 'text-sky-600')} />
-              <span className={cn('truncate', !showNavLabels && 'lg:sr-only')}>הגדרות אתר</span>
-            </Link>
-            <Link prefetch={false}
-              href={opsHref('/accessibility')}
-              onClick={() => setSidebarOpen(false)}
-              className={cn(
-                navBtn(isAccessibility, 'emerald'),
-                'border border-gc/40 bg-background-card/30 shadow-xs',
-              )}
-              title="כלי נגישות"
-            >
-              <Accessibility size={20} className={cn('shrink-0', isAccessibility && 'text-emerald-600')} />
-              <span className={cn('truncate', !showNavLabels && 'lg:sr-only')}>נגישות</span>
-            </Link>
-            <Link prefetch={false}
-              href={opsHref('/privacy')}
-              onClick={() => setSidebarOpen(false)}
-              className={cn(
-                navBtn(isPrivacy, 'emerald'),
-                'border border-gc/40 bg-background-card/30 shadow-xs',
-              )}
-              title="פרטיות"
-            >
-              <ShieldCheck size={20} className={cn('shrink-0', isPrivacy && 'text-emerald-600')} />
-              <span className={cn('truncate', !showNavLabels && 'lg:sr-only')}>פרטיות</span>
-            </Link>
-            <Link prefetch={false}
-              href={opsHref('/legal')}
-              onClick={() => setSidebarOpen(false)}
-              className={cn(
-                navBtn(isLegal, 'emerald'),
-                'border border-gc/40 bg-background-card/30 shadow-xs',
-              )}
-              title="משפטי"
-            >
-              <Scale size={20} className={cn('shrink-0', isLegal && 'text-emerald-600')} />
-              <span className={cn('truncate', !showNavLabels && 'lg:sr-only')}>משפטי</span>
-            </Link>
-            <Link prefetch={false}
+            <Link
+              prefetch={false}
               href={coursesHref}
-              className={cn(
-                'flex min-h-11 items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-500 transition-colors hover:bg-background-card/55 hover:text-slate-800 active:bg-background-card/70',
-                sidebarCollapsed && 'lg:justify-center lg:px-2',
-              )}
+              className={navLinkClass(false)}
               onClick={() => setSidebarOpen(false)}
               title="חזרה לאפליקציה"
             >
-              <ArrowLeft size={18} className="shrink-0" />
-              <span className={cn(!showNavLabels && 'lg:sr-only')}>חזרה לאפליקציה</span>
+              <ArrowLeft size={19} className="shrink-0 text-on-dark-soft/70" aria-hidden />
+              <span className={cn('truncate', !showNavLabels && 'lg:sr-only')}>חזרה לאפליקציה</span>
             </Link>
           </div>
         </div>
@@ -499,80 +390,75 @@ export function AdminShell({
       {sidebarOpen && (
         <button
           type="button"
-          className="fixed inset-0 z-30 touch-none bg-slate-900/25 backdrop-blur-xs lg:hidden"
-          aria-label="סגור תפריט"
+          className="fixed inset-0 z-30 touch-none bg-forest-950/45 lg:hidden"
+          aria-label="סגירת תפריט"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <main
         className={cn(
-          'relative z-10 flex min-h-dvh flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-safe-bottom',
-          mainPadLg,
+          // no z-index here: it would trap every dialog of the page under the rail and the phone tab bar
+          'ops-main relative flex min-h-dvh flex-col pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:min-h-0 lg:pb-safe-bottom',
         )}
       >
-        <header className="safe-area-top sticky top-0 z-20 border-b border-black/5 bg-gc-canvas/85 backdrop-blur-xl">
-          <div className="relative flex min-h-15 items-center gap-2.5 px-3 py-2.5 sm:min-h-16 sm:gap-3 sm:px-4 sm:py-3">
-            <div className="flex shrink-0 items-center gap-2 sm:gap-2.5 lg:hidden">
-              <button
-                type="button"
-                onClick={() => setSidebarOpen(true)}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-gc text-slate-800 shadow-[0_1px_3px_rgba(0,0,0,0.08)] active:scale-[0.98]"
-                aria-label="פתח תפריט"
-              >
-                <Menu size={22} />
-              </button>
+        <header className="ops-topbar safe-area-top sticky top-0 z-20">
+          <div className="mx-auto flex min-h-15 w-full max-w-6xl items-center gap-2.5 px-3 py-2 sm:gap-3 sm:px-4 md:px-6">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-on-dark/10 text-on-dark ring-1 ring-on-dark/20 active:scale-[0.97] motion-reduce:active:scale-100 lg:hidden"
+              aria-label="פתיחת תפריט"
+              aria-expanded={sidebarOpen}
+            >
+              <Menu size={21} />
+            </button>
+
+            <div className="min-w-0 flex-1">
+              {topTitle ? (
+                <>
+                  {/* One line: the page's own heading right below carries the title. */}
+                  <p className="truncate text-sm text-on-dark-soft">
+                    {activeSection ? (
+                      <>
+                        {activeSection.label}
+                        <span aria-hidden className="mx-1.5 opacity-60">/</span>
+                      </>
+                    ) : null}
+                    <span className="font-semibold text-on-dark">{topTitle}</span>
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="truncate font-display text-base font-bold leading-tight text-on-dark" suppressHydrationWarning>
+                    {greetingName ? `${dayPart}, ${greetingName}` : dayPart}
+                  </p>
+                </>
+              )}
             </div>
 
-            <div className="flex min-w-0 flex-1 items-center gap-2.5">
-              <span
-                className="hidden h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.18)] sm:block"
-                aria-hidden
-              />
-              <div className="min-w-0">
-                <p className="truncate text-[11px] font-medium text-slate-500 sm:text-xs">
-                  {dayPart} <span aria-hidden>·</span> פאנל ניהול NuraWell
-                </p>
-                <h2 className="flex min-w-0 items-center gap-1.5 truncate font-display text-base font-black leading-tight tracking-tight sm:text-lg md:text-xl">
-                  <span className="text-slate-900">
-                    {greetingName ? `שלום, ${greetingName}` : 'שלום'}
-                  </span>
-                  <span className="onboarding-wave-hand shrink-0" aria-hidden>
-                    👋
-                  </span>
-                </h2>
-              </div>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <ProductSwitcher />
               <AdminNotificationsBell opsHref={opsHref} />
 
-              <div className="flex items-center gap-2.5 rounded-full bg-gc py-1 pe-1 ps-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] sm:ps-3">
-                <div className="hidden min-w-0 flex-col items-end leading-tight sm:flex">
-                  <span className="max-w-40 truncate text-sm font-bold text-emerald-950">
-                    {adminDisplayName}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700/85">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden />
-                    מנהל מערכת
-                  </span>
-                </div>
-                <div
-                  className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-linear-to-br from-violet-300 via-emerald-200 to-cyan-200 p-[2px] shadow-md ring-1 ring-gc/70 sm:h-10 sm:w-10"
-                  title={adminDisplayName}
-                >
-                  <div className="relative h-full w-full overflow-hidden rounded-full bg-background-card">
+              <div
+                className="flex items-center gap-2 rounded-full sm:bg-on-dark/8 sm:py-1 sm:pe-1 sm:ps-3 sm:ring-1 sm:ring-on-dark/20"
+                title={adminDisplayName}
+              >
+                <span className="hidden max-w-36 truncate text-[13px] font-semibold text-on-dark sm:block">{adminDisplayName}</span>
+                <div className="relative size-9 shrink-0 overflow-hidden rounded-full bg-linear-to-br from-glow to-glow-teal p-[2px] shadow-btn">
+                  <div className="relative h-full w-full overflow-hidden rounded-full bg-forest-800">
                     {adminAvatarUrl && adminAvatarUrl.startsWith('http') ? (
                       <Image
                         src={adminAvatarUrl}
                         alt={adminDisplayName}
                         fill
                         className="object-cover"
-                        sizes="40px"
+                        sizes="36px"
                         unoptimized
                       />
                     ) : (
-                      <span className="flex h-full w-full items-center justify-center bg-linear-to-br from-emerald-100 to-violet-100 font-display text-sm font-black text-emerald-800">
+                      <span className="flex h-full w-full items-center justify-center font-display text-sm font-black text-on-dark">
                         {adminDisplayName.charAt(0)}
                       </span>
                     )}
@@ -585,38 +471,38 @@ export function AdminShell({
 
         <div
           id="main-content"
-          className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-3 py-5 sm:space-y-8 sm:px-4 sm:py-6 md:px-6 md:py-8 safe-area-bottom"
+          className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 pb-8 pt-(--ops-pad) sm:space-y-8 md:px-6 safe-area-bottom"
         >
-          {isHome ? <AdminAiAssistantCard opsHref={opsHref} /> : null}
           {children}
         </div>
       </main>
 
       <nav
-        className="fixed bottom-0 inset-e-0 inset-s-0 z-30 flex border-t border-black/8 bg-gc/90 px-1 py-1.5 backdrop-blur-xl safe-area-bottom lg:hidden"
+        className="fixed bottom-0 inset-e-0 inset-s-0 z-30 ops-tabbar flex px-1 py-1.5 safe-area-bottom lg:hidden"
         aria-label="ניווט מהיר"
       >
-        <Link prefetch={false} href={homeHref} onClick={() => setSidebarOpen(false)} className={bottomNavClass(isHome)}>
-          <LayoutDashboard className={cn('h-5 w-5', isHome ? 'text-emerald-600' : '')} />
-          ראשי
-        </Link>
-        <Link prefetch={false} href={opsHref('/users')} onClick={() => setSidebarOpen(false)} className={bottomNavClass(isUsers)}>
-          <UserCircle className={cn('h-5 w-5', isUsers ? 'text-emerald-600' : '')} />
-          משתמשים
-        </Link>
-        <Link prefetch={false} href={opsHref('/demo-access')} onClick={() => setSidebarOpen(false)} className={bottomNavClass(isDemoAccess)}>
-          <FlaskConical className={cn('h-5 w-5', isDemoAccess ? 'text-amber-600' : '')} />
-          דמו
-        </Link>
-        <Link prefetch={false} href={opsHref('/mentors')} onClick={() => setSidebarOpen(false)} className={bottomNavClass(isAlmogSettings)}>
-          <Sparkles className={cn('h-5 w-5', isAlmogSettings ? 'text-violet-600' : '')} />
-          אלמוג
-        </Link>
-        <Link prefetch={false} href={opsHref('/journey')} onClick={() => setSidebarOpen(false)} className={bottomNavClass(isJourneyManage)}>
-          <Map className={cn('h-5 w-5', isJourneyManage ? 'text-amber-600' : '')} />
-          מסע
-        </Link>
+        {[
+          { href: homeHref, label: 'ראשי', icon: LayoutDashboard, active: isHome },
+          { href: opsHref('/users'), label: 'משתמשים', icon: UserCircle, active: isUsers },
+          { href: opsHref('/demo-access'), label: 'דמו', icon: FlaskConical, active: isDemoAccess },
+          { href: opsHref('/mentors'), label: 'אלמוג', icon: Sparkles, active: isAlmogSettings },
+          { href: opsHref('/journey'), label: 'מסע', icon: Map, active: isJourneyManage },
+        ].map(({ href, label, icon: Icon, active }) => (
+          <Link
+            key={label}
+            prefetch={false}
+            href={href}
+            onClick={() => setSidebarOpen(false)}
+            className={bottomNavClass(active)}
+            aria-current={active ? 'page' : undefined}
+          >
+            {active ? <span aria-hidden className="absolute top-0 h-[3px] w-7 rounded-full bg-glow" /> : null}
+            <Icon className="size-5" aria-hidden />
+            {label}
+          </Link>
+        ))}
       </nav>
+      </div>
     </div>
     </MediaManagerProvider>
   );

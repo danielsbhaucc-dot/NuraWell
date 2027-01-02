@@ -24,15 +24,31 @@ import { updateSessionLiveConversationFile } from '../../../../../lib/ai/chat-me
 import { insertAiInteraction } from '../../../../../lib/ai/insert-ai-interaction';
 import {
   chatWriterFleet,
-  chatWriterFallbackSlugs,
   isChatWriterKey,
-  isGpt5FamilySlug,
   openRouterSlugForWriter,
-  resolveChatSafetyNetModel,
   type ChatWriterKey,
 } from '../../../../../lib/ai/chat-writer-fleet';
+import {
+  normalizeLine,
+  uiMessageRole,
+  uiMessageText,
+} from '../../../../../lib/ai/chat-pipeline/config';
+import {
+  CHAT_SAFETY_NET_MODEL,
+  WriterAbortedError,
+  createOpenRouterCheapTextResponse,
+  createOpenRouterTextStreamResponse,
+  type StreamFinishPayload,
+  type TextChatMessage,
+} from '../../../../../lib/ai/chat-pipeline/writer-stream';
+import {
+  createTurnFinisher,
+  isInterruptedFinish,
+  persistAssistantTurn,
+} from '../../../../../lib/ai/chat-pipeline/persist-turn';
+import { CRISIS_SAFETY_SYSTEM_PROMPT, buildCrisisTurnPrompt } from '../../../../../lib/ai/chat-pipeline/crisis-prompt';
 import { chatTrivialWriterSlug } from '../../../../../lib/ai/chat-writer-fleet';
-import { takeProposalForCard } from '../../../../../lib/ai/chat-ui/task-proposals';
+import { markProposalShown, takeProposalForCard } from '../../../../../lib/ai/chat-ui/task-proposals';
 import {
   applyStickyWriterStance,
   parseChatWriterStance,
@@ -40,7 +56,6 @@ import {
 import {
   analyzeWriterIntent,
   mergeWriterDecisions,
-  writerRouterInstructions,
   writerStancePrompt,
   type WriterScores,
 } from '../../../../../lib/ai/chat-intent-router';
@@ -49,14 +64,8 @@ import {
   conversationFileSystemInstructions,
   formatConversationFilePromptBlock,
 } from '../../../../../lib/ai/chat-conversation-file';
-import {
-  looksLikeBracketOnlyReply,
-  looksLikeLeakedThinking,
-  preferSanitizedWriterOutput,
-  shouldHoldStreamForThinking,
-} from '../../../../../lib/ai/sanitize-writer-output';
+import { preferSanitizedWriterOutput } from '../../../../../lib/ai/sanitize-writer-output';
 import { parseLlmJsonObject } from '../../../../../lib/ai/parse-llm-json';
-import { extractOpenRouterDeltaText } from '../../../../../lib/ai/openrouter-delta-text';
 import { embedTextForRag } from '../../../../../lib/ai/openrouter-embeddings';
 import { buildRelevantMemoriesPromptBlock } from '../../../../../lib/ai/user-memories/retrieve-relevant-memories';
 import {
@@ -69,8 +78,21 @@ import {
   NURAWELL_CHAT_SYSTEM_PROMPT_LEAN,
 } from '../../../../../lib/ai/prompts';
 import { buildCoachingStylePromptBlock } from '../../../../../lib/ai/almog-coaching-style';
-import { stitchModelTextUntilComplete, looksLikeCompleteHebrewMessage } from '../../../../../lib/ai/almog-message-complete';
-import { routeV3, routingV3Enabled, dailySoftCapUsd } from '../../../../../lib/ai/routing-v3';
+import { dailySoftCapUsd } from '../../../../../lib/ai/routing-v3';
+import {
+  ALMOG_LANES,
+  countRepeats,
+  fallbackLane,
+  isCrisisWording,
+  laneClassifierInstructions,
+  laneFromClassifierJson,
+  laneStancePrompt,
+  voiceForLane,
+  looksLikeSpam,
+  routeForLane,
+  salvageLane,
+  type AlmogLane,
+} from '../../../../../lib/ai/almog-lanes';
 import { testAccountWriterOverride } from '../../../../../lib/ai/test-account-writer';
 import {
   formatAiWorkingMemoryPromptBlock,
@@ -87,16 +109,19 @@ import {
   queryAlmogSystemKnowledgeForUser,
 } from '../../../../../lib/ai/almog-system-rag';
 import { isSystemKnowledgeVectorConfigured } from '../../../../../lib/ai/system-knowledge-vector';
-import { fetchChallengeAlmogContextBlock } from '../../../../../lib/challenge/almog-context';
-import { scanChallengeSuccessFromChat } from '../../../../../lib/challenge/scan-chat-success';
+import { fetchChallengeAlmogContextBlock } from '@/lib/module-api/journey/lib-challenge-almog-context';
+import { scanChallengeSuccessFromChat } from '@/lib/module-api/journey/lib-challenge-scan-chat-success';
 import { fetchUserEnrolledCourseIds } from '../../../../../lib/api/rag-chat-access';
 import { isUpstashVectorConfigured } from '../../../../../lib/ai/upstash-vector-rest';
-import { createPiiShield, type PiiShield } from '../../../../../lib/ai/privacy/pii-shield';
+import { createPiiShield } from '../../../../../lib/ai/privacy/pii-shield';
+import { condenseContextSections, contextCondenserEnabled } from '../../../../../lib/ai/chat-memory/context-condenser';
+import { keepVerbatimTailWhenSummarized } from '../../../../../lib/ai/chat-memory/summary-backed-history';
 import { fetchUserMemoryDossier } from '../../../../../lib/ai/memory-dossier/fetch-dossier';
 import { formatUserMemoryDossierPromptBlock } from '../../../../../lib/ai/memory-dossier/format-dossier-prompt';
 import { ingestChatTurnIntoMemoryDossier } from '../../../../../lib/ai/memory-dossier/ingest-chat-turn';
 import { createMemoryRecallStreamResponse } from '../../../../../lib/ai/memory-recall/stream-with-tools';
 import { shouldAttemptMemoryRecall } from '../../../../../lib/ai/memory-recall/eligibility';
+import { agentChatToolsEnabled, hasAgentActionIntent, isAnswerToAlmogOffer } from '../../../../../lib/ai/agent/chat-tools';
 import { decideEmojiReaction } from '../../../../../lib/ai/emoji-reaction/decide-emoji-reaction';
 import {
   encodeEmojiReactionMarker,
@@ -117,26 +142,25 @@ import {
   formatChatTurnForPendingLog,
 } from '../../../../../lib/ai/memory-consolidation/enqueue-pending-log';
 import { getActiveContext } from '../../../../../lib/ai/mentorship/get-active-context';
-import { getMentorContext } from '../../../../../lib/ai/insights/get-mentor-context';
+import { getMentorContext, getNotableChangesBlock } from '../../../../../lib/ai/insights/get-mentor-context';
 import {
   fetchAlmogCommitmentContext,
   EMPTY_ALMOG_COMMITMENT_CONTEXT,
   formatAlmogCommitmentBlocks,
-} from '../../../../../lib/ai/almog-commitments/chat-context';
+} from '@/lib/module-api/reminders/lib-ai-almog-commitments-chat-context';
 import {
   shouldAttemptCommitmentExtraction,
   detectExplicitReminderPromise,
   mentionsReminderKeyword,
-} from '../../../../../lib/ai/almog-commitments/extract-commitments';
-import { enqueueAlmogCommitmentJob } from '../../../../../lib/ai/almog-commitments/enqueue-commitment-job';
-import { processPendingAlmogCommitmentJobs } from '../../../../../lib/ai/almog-commitments/process-pending-commitment-jobs';
+} from '@/lib/module-api/reminders/lib-ai-almog-commitments-extract-commitments';
+import { enqueueAlmogCommitmentJob } from '@/lib/module-api/reminders/lib-ai-almog-commitments-enqueue-commitment-job';
+import { processPendingAlmogCommitmentJobs } from '@/lib/module-api/reminders/lib-ai-almog-commitments-process-pending-commitment-jobs';
 import { applyChatSignalsFromUserMessage, detectChatSignals } from '../../../../../lib/ai/chat-signals';
 import {
   applyHabitIntentFromUserMessage,
   detectHabitIntent,
 } from '../../../../../lib/ai/chat-habit-intent';
 import {
-  classifyResponse,
   isReportingCategory,
 } from '../../../../../lib/ai/response-classifier';
 import {
@@ -184,20 +208,20 @@ import {
 } from '../../../../../lib/ai/journey-follow-up-promise';
 import { sendTaskCompletionCelebration } from '../../../../../lib/ai/send-task-completion-celebration';
 import { applyGuideAccessFromSignals } from '../../../../../lib/ai/chat-guide-access';
-import { fetchUserGuideSummaries } from '../../../../../lib/guides/fetch-user-guides';
-import { formatGuidesStateForAi, formatGuideCompanionForAi } from '../../../../../lib/guides/progress';
+import { fetchUserGuideSummaries } from '@/lib/module-api/journey/lib-guides-fetch-user-guides';
+import { formatGuidesStateForAi, formatGuideCompanionForAi } from '@/lib/module-api/journey/lib-guides-progress';
 import { createAdminClient } from '../../../../../lib/supabase/admin';
-import { healthConsentStatus } from '../../../../../lib/privacy/health-consent';
-import { detectConsentChangeIntent } from '../../../../../lib/legal/consent-chat-intent';
-import { respondWithConsentOffer } from '../../../../../lib/legal/consent-chat-offer';
+import { healthConsentStatus } from '@/lib/module-api/privacy-retention/lib-privacy-health-consent';
+import { detectConsentChangeIntent } from '@/lib/module-api/legal/lib-legal-consent-chat-intent';
+import { respondWithConsentOffer } from '@/lib/module-api/legal/lib-legal-consent-chat-offer';
 import {
   HEALTH_CONSENT_OFF_PROMPT,
   REDACTED_CONTENT,
   isHealthChatMessage,
   respondWithHealthRedaction,
   sanitizeIncomingMessages,
-} from '../../../../../lib/privacy/health-chat-redaction';
-import { formatGuideRulesForAi, readGuideRules } from '../../../../../lib/guides/guide-rules';
+} from '@/lib/module-api/privacy-retention/lib-privacy-health-chat-redaction';
+import { formatGuideRulesForAi, readGuideRules } from '@/lib/module-api/journey/lib-guides-guide-rules';
 import {
   fetchTodayChatTurns,
   formatDailyShortTermBlock,
@@ -218,16 +242,18 @@ import {
 import { buildAdminUserJourneyReport } from '../../../../../lib/admin/build-user-journey-report';
 import { formatUserProgressForAi } from '../../../../../lib/ai/format-user-progress-for-ai';
 import { readJsonBody } from '../../../../../lib/api/json-request';
-import { formatNotificationReplyContextBlock } from '../../../../../lib/notifications/notification-chat-context';
-import { extractSource } from '../../../../../lib/notifications/replyable';
+import { fenceUserData } from '../../../../../lib/ai/fence-user-data';
+import { formatNotificationReplyContextBlock } from '@/lib/module-api/notifications/lib-notifications-notification-chat-context';
+import { extractSource } from '@/lib/module-api/notifications/lib-notifications-replyable';
 import {
-  consumeMultiRateLimits,
+  consumeMultiRateLimitsParallel,
   rateLimitResponse,
 } from '../../../../../lib/api/rate-limit';
 import { requireApiSession } from '../../../../../lib/api/route-guards';
 import { createSupabaseForApiRoute } from '../../../../../lib/supabase/api-route-client';
 import { publicAppUrlForAiReferer } from '../../../../../lib/public-app-url';
 import { openRouterChatFetch, warmOpenRouterPath } from '../../../../../lib/ai/openrouter-relay';
+import { MODEL_DEFAULTS, modelSlug } from '@/lib/ai/models';
 
 /**
  * Node (Fluid) rather than Edge: the turn fires many parallel subrequests (Supabase, RAG,
@@ -248,9 +274,14 @@ export const dynamic = 'force-dynamic';
  */
 export const preferredRegion = 'fra1'; // next to Supabase (Frankfurt, eu-central-1)
 
+/** Abuse / cost caps: one oversized turn would otherwise fan out to router + embeddings + writer + QC. */
+const CHAT_MAX_MESSAGES = 200;
+const CHAT_MAX_USER_CHARS = 4000;
+const CHAT_MAX_BODY_BYTES = 512 * 1024;
+
 const chatBodySchema = z.object({
   /** `useChat` sends UI messages (with parts). Keep it flexible. */
-  messages: z.array(z.unknown()),
+  messages: z.array(z.unknown()).max(CHAT_MAX_MESSAGES),
   session_id: z.string().uuid().optional(),
   user_id: z.string().uuid().optional(),
   /** מזהה התראה — מזריק הקשר כשהמשתמש עונה מהתראה */
@@ -308,25 +339,6 @@ function chatRateLimitWindows() {
 
 const BASE_SYSTEM_PROMPT = NURAWELL_CHAT_SYSTEM_PROMPT;
 
-const MIN_STREAM_PREFIX_CHARS = 4;
-
-/**
- * seed אקראי לכל בקשה. למה: חלק מספקי ה-Llama ב-OpenRouter דוגמים עם seed קבוע
- * (ברירת מחדל) — מה שגורם לאותו קלט ("היי מה קורה") להחזיר *בדיוק* אותה תשובה
- * בכל שיחה, גם בטמפרטורה גבוהה. seed אקראי שובר את הדטרמיניזם ומחזיר דינמיות.
- * (seed משפיע רק על הדגימה, לא על מפתח ה-prompt-cache — אז אין פגיעה בקאש.)
- */
-function randomSamplingSeed(): number {
-  return Math.floor(Math.random() * 2_000_000_000);
-}
-
-function isStubModelReply(text: string): boolean {
-  const t = normalizeLine(text);
-  if (!t) return false;
-  // תופס תקלות כמו "ווא" / "או" שהמודל עצר עליהן; תשובה אמיתית לא אמורה להיות כה קצרה.
-  return t.length <= 4 && !/[.!?؟…]$/.test(t);
-}
-
 /**
  * תקרת פלט מקסימלית.
  * 480 הסתבר כצר מדי. 768 גרם ל"לחץ קיצוץ" שכפה תשובות תסריטיות.
@@ -353,27 +365,20 @@ const CHAT_TEMPERATURE = (() => {
   return Number.isFinite(n) && n >= 0.2 && n <= 1.3 ? n : 0.95;
 })();
 /**
- * נתב + סיכום קובץ שיחה: Llama 4 Maverick דרך OpenRouter עם ספק Groq בלבד.
+ * Lane classifier (lib/ai/almog-lanes.ts): Llama 3.3 70B on Groq via OpenRouter, provider pinned (no silent
+ * hop to a slow host). If Groq errors or runs out of its time slice, one try on the fallback model, then regex.
  */
-/**
- * נתב Llama. נעילת Groq הישנה הפילה את הנתב ב-400/timeout — ואז הכל נשמע אותו כותב.
- * אופציונלי: AI_CHAT_ROUTER_PROVIDER_ONLY=Groq
- */
-const CHAT_ROUTER_MODEL =
-  process.env.AI_CHAT_ROUTER_MODEL?.trim() || 'meta-llama/llama-4-maverick';
-const CHAT_SAFETY_NET_MODEL = resolveChatSafetyNetModel();
-const CHAT_ROUTER_PROVIDER_ONLY = (() => {
-  const raw = process.env.AI_CHAT_ROUTER_PROVIDER_ONLY?.trim();
-  if (!raw) return [] as string[];
-  return raw.split(',').map((s) => s.trim()).filter(Boolean);
+const CHAT_ROUTER_MODEL = modelSlug('chatLaneClassifier');
+const CHAT_ROUTER_FALLBACK_MODEL = modelSlug('chatLaneFallback');
+/** provider to pin for Llama (AI_CHAT_LANE_PROVIDER=off → OpenRouter picks) */
+const CHAT_ROUTER_PROVIDER = (() => {
+  const raw = process.env.AI_CHAT_LANE_PROVIDER?.trim();
+  if (raw?.toLowerCase() === 'off') return null;
+  return raw || 'Groq';
 })();
-/**
- * perf: מיון ספקים ב-OpenRouter לנתב — אותו מודל בדיוק, רק בוחרים את הספק המהיר
- * מבין אלה שמארחים אותו (allow_fallbacks נשאר פעיל → אם הספק המהיר נופל, OpenRouter
- * עובר לבא בתור). הערה: Groq כבר לא מארח את llama-4-maverick ב-OpenRouter — זו
- * הסיבה ש-AI_CHAT_ROUTER_PROVIDER_ONLY=Groq הפיל את הנתב ב-400/timeout בעבר.
- * ערכים: latency (ברירת מחדל) | throughput | price | off.
- */
+/** the primary gets this much of the budget, so a hung Groq call still leaves time for the fallback */
+const CHAT_ROUTER_PRIMARY_MS = 1300;
+
 /**
  * לוג זמנים לפי שלב — שורה אחת לכל הודעה צ'אט, בלי תוכן/PII (רק מספרים + מזהי debug/writer).
  * כיבוי: AI_CHAT_PERF_LOG=off.
@@ -414,33 +419,12 @@ function withChatPerfTiming(
   return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers });
 }
 
-const CHAT_ROUTER_PROVIDER_SORT = (() => {
-  const raw = (process.env.AI_CHAT_ROUTER_PROVIDER_SORT?.trim() || 'latency').toLowerCase();
-  return raw === 'latency' || raw === 'throughput' || raw === 'price' ? raw : null;
-})();
-
-const CHAT_ROUTER_PROVIDER_ORDER = (() => {
-  const raw = process.env.AI_CHAT_ROUTER_PROVIDER_ORDER?.trim();
-  if (raw === 'off') return [] as string[];
-  return (raw || 'Parasail,Novita').split(',').map((x) => x.trim()).filter(Boolean);
-})();
-
-function chatRouterProviderPrefs(pinned: boolean): Record<string, unknown> {
-  if (pinned && CHAT_ROUTER_PROVIDER_ONLY.length) {
-    return { provider: { only: [...CHAT_ROUTER_PROVIDER_ONLY] } };
+// skipcq: JS-0067 -- ES module export, not a global
+function chatRouterProviderPrefs(model: string): Record<string, unknown> {
+  if (CHAT_ROUTER_PROVIDER && /llama/i.test(model)) {
+    return { provider: { only: [CHAT_ROUTER_PROVIDER], allow_fallbacks: false } };
   }
-  /**
-   * perf: same model (Llama 4 Maverick), pinned provider order. Benchmark 2026-10-12 on real
-   * router prompts (median / max): Parasail 2.1s / 3.2s, Novita 4.5s / 7.9s,
-   * DigitalOcean 9.4s / 12.4s, Google Vertex failing. `sort: latency` sometimes picked
-   * DigitalOcean and the router hit its timeout. allow_fallbacks keeps the others as backup.
-   */
-  if (CHAT_ROUTER_PROVIDER_ORDER.length) {
-    return { provider: { order: [...CHAT_ROUTER_PROVIDER_ORDER], allow_fallbacks: true } };
-  }
-  return CHAT_ROUTER_PROVIDER_SORT
-    ? { provider: { sort: CHAT_ROUTER_PROVIDER_SORT, allow_fallbacks: true } }
-    : {};
+  return {};
 }
 
 /**
@@ -500,29 +484,12 @@ const CHAT_REASONING_SCOPE = (() => {
   return raw === 'heavy' || raw === 'off' ? raw : 'always';
 })();
 /**
- * העדפת ניתוב ספק ב-OpenRouter (אופציונלי) — 'throughput' בוחר את הספק המהיר
- * ביותר עבור המודל, מה שמקצר TTFB בלי לשנות את המודל עצמו. ברירת מחדל: לא מוגדר
- * (התנהגות OpenRouter הרגילה). הגדרה: `AI_CHAT_PROVIDER_SORT=throughput`.
- */
-const CHAT_PROVIDER_SORT = (() => {
-  const raw = process.env.AI_CHAT_PROVIDER_SORT?.trim().toLowerCase();
-  return raw === 'throughput' || raw === 'latency' || raw === 'price' ? raw : null;
-})();
-/**
  * בונה את שדה `reasoning` של OpenRouter (או null אם כבוי/לא רלוונטי).
  * `exclude: true` → המודל חושב פנימית אך לא מחזיר את טוקני החשיבה — אנחנו
  * ממילא לא מציגים אותם, וזה חוסך רוחב-פס ומונע הדלפת "מחשבות" ללקוח.
  * מקבל `useReasoning` פר-מודל (הבורר יכול להריץ מודל חושב או לא-חושב).
+ * (provider sort / prompt-cache TTL / writer stream: lib/ai/chat-pipeline/)
  */
-function isClaudeSonnet5(slug: string): boolean {
-  const s = slug.toLowerCase();
-  return s.includes('claude-sonnet-5') || s.includes('claude-5-sonnet');
-}
-
-type OpenRouterReasoning =
-  | { max_tokens: number; exclude: boolean }
-  | { effort: 'none' | 'low' | 'medium' | 'high'; exclude?: boolean };
-
 function buildReasoningParam(useReasoning: boolean): { max_tokens: number; exclude: boolean } | null {
   if (!useReasoning) return null;
   return { max_tokens: CHAT_REASONING_MAX_TOKENS, exclude: true };
@@ -551,9 +518,8 @@ function buildReasoningParam(useReasoning: boolean): { max_tokens: number; exclu
  * חימום קר אחד — זניח מול החיסכון המצטבר.
  * ⚠️ הקאש משפיע *רק* על חיוב/מהירות — קלוד מקבל בדיוק אותם טוקנים, אפס
  * השפעה על איכות.
- * Override: `AI_CHAT_PROMPT_CACHE_TTL` (למשל '5m' לתנועה דלילה מאוד).
+ * Override: `AI_CHAT_PROMPT_CACHE_TTL` (למשל '5m' לתנועה דלילה מאוד) — lib/ai/chat-pipeline/config.ts.
  */
-const CHAT_PROMPT_CACHE_TTL = process.env.AI_CHAT_PROMPT_CACHE_TTL?.trim() || '1h';
 /**
  * עוקף-כותב להודעות טריוויאליות: על אישור/תודה/דיווח-ביצוע חיובי קצר —
  * Llama דרך OpenRouter כותב את התשובה (כמעט $0) במקום קלוד, כי שם אין הבדל איכותי. סימון
@@ -608,571 +574,6 @@ function resolveChatModelRuntime(writer: ChatWriterKey, slugOverride?: string | 
     mainWriterSystemPrompt: useLeanPrompt ? NURAWELL_CHAT_SYSTEM_PROMPT_LEAN : v2 ? NURAWELL_CHAT_SYSTEM_PROMPT_V2 : BASE_SYSTEM_PROMPT,
     finalGuardrails: useLeanPrompt ? ALMOG_CHAT_FINAL_GUARDRAILS_LEAN : claudeGuard,
   };
-}
-
-const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
-type StreamFinishPayload = {
-  text: string;
-  usage?: {
-    inputTokens?: number;
-    outputTokens?: number;
-    totalTokens?: number;
-    cacheReadInputTokens?: number;
-    cacheCreationInputTokens?: number;
-    costUsd?: number;
-  };
-  finishReason?: string;
-};
-
-type TextChatMessage = {
-  role: 'user' | 'assistant';
-  content: string;
-};
-
-function readTokenDetail(raw: unknown, keys: string[]): number | undefined {
-  if (!raw || typeof raw !== 'object') return undefined;
-  const row = raw as Record<string, unknown>;
-  for (const key of keys) {
-    const value = row[key];
-    if (typeof value === 'number' && Number.isFinite(value)) return value;
-  }
-  return undefined;
-}
-
-function normalizeOpenRouterUsage(raw: unknown): StreamFinishPayload['usage'] {
-  if (!raw || typeof raw !== 'object') return undefined;
-  const row = raw as Record<string, unknown>;
-  const promptTokens = typeof row.prompt_tokens === 'number' ? row.prompt_tokens : undefined;
-  const completionTokens =
-    typeof row.completion_tokens === 'number' ? row.completion_tokens : undefined;
-  const totalTokens = typeof row.total_tokens === 'number' ? row.total_tokens : undefined;
-  const details = row.prompt_tokens_details ?? row.input_token_details;
-  const costRaw = row.cost ?? row.total_cost;
-  const costUsd = typeof costRaw === 'number' && Number.isFinite(costRaw) && costRaw > 0 ? costRaw : undefined;
-
-  return {
-    inputTokens: promptTokens,
-    outputTokens: completionTokens,
-    totalTokens,
-    cacheReadInputTokens:
-      readTokenDetail(details, ['cached_tokens', 'cache_read', 'cache_read_input_tokens']) ??
-      readTokenDetail(row, ['cache_read_input_tokens', 'cached_tokens']),
-    cacheCreationInputTokens:
-      readTokenDetail(details, ['cache_creation', 'cache_creation_input_tokens']) ??
-      readTokenDetail(row, ['cache_creation_input_tokens', 'cache_creation']),
-    costUsd,
-  };
-}
-
-function openRouterMessagesWithCachedSystem(
-  staticSystemPrompt: string,
-  dynamicSystemPrompt: string,
-  recentMessages: TextChatMessage[],
-  supportsPromptCache: boolean,
-  cacheTtlSupported = true
-) {
-  /**
-   * הודעת מערכת *אחת*. שתי הודעות system גורמות ל-GPT-5/Grok לקחת רק אחת —
-   * ואז נעלמים Voice DNA או ההקשר האישי.
-   */
-  if (supportsPromptCache) {
-    return [
-      {
-        role: 'system',
-        content: [
-          {
-            type: 'text',
-            text: staticSystemPrompt,
-            cache_control: staticSystemPrompt && cacheTtlSupported
-              ? { type: 'ephemeral', ttl: CHAT_PROMPT_CACHE_TTL }
-              : { type: 'ephemeral' },
-          },
-          { type: 'text', text: dynamicSystemPrompt },
-        ],
-      },
-      ...recentMessages,
-    ];
-  }
-
-  return [
-    { role: 'system', content: `${staticSystemPrompt}\n\n${dynamicSystemPrompt}` },
-    ...recentMessages,
-  ];
-}
-
-function looksLikeCompleteReply(text: string): boolean {
-  const t = text.replace(/⟦[^⟧]*⟧/g, '').trim();
-  return looksLikeCompleteHebrewMessage(t) || /\p{Extended_Pictographic}\uFE0F?$/u.test(t);
-}
-
-async function continueTruncatedReply(requestBody: string, partial: string, apiKey: string, referer: string): Promise<string> {
-  const body = JSON.parse(requestBody) as Record<string, unknown> & { messages: unknown[] };
-  const res = await openRouterChatFetch(
-    JSON.stringify({
-      ...body,
-      stream: false,
-      stream_options: undefined,
-      max_tokens: 800,
-      messages: [...body.messages, { role: 'assistant', content: partial }, { role: 'user', content: 'המשך בדיוק מהנקודה שנעצרת, בלי לחזור על מה שנכתב. סיים את המחשבה בקצרה.' }],
-    }),
-    { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}`, 'HTTP-Referer': referer, 'X-Title': 'NuraWell' }
-  );
-  if (!res.ok) return '';
-  const j = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
-  return (j.choices?.[0]?.message?.content ?? '').trim();
-}
-
-async function createOpenRouterTextStreamResponse({
-  apiKey,
-  referer,
-  model,
-  staticSystemPrompt,
-  dynamicSystemPrompt,
-  recentMessages,
-  maxOutputTokens,
-  temperature,
-  headers,
-  onFinish,
-  onEmptyRetry,
-  piiShield,
-  reasoning,
-  supportsPromptCache,
-  providerOnly,
-  cacheConvId,
-}: {
-  apiKey: string;
-  referer: string;
-  model: string;
-  staticSystemPrompt: string;
-  dynamicSystemPrompt: string;
-  recentMessages: TextChatMessage[];
-  maxOutputTokens: number;
-  temperature: number;
-  headers: HeadersInit;
-  onFinish: (payload: StreamFinishPayload) => Promise<void>;
-  onEmptyRetry?: () => Promise<string>;
-  piiShield?: PiiShield | null;
-  reasoning: OpenRouterReasoning | null;
-  supportsPromptCache: boolean;
-  providerOnly?: readonly string[];
-  /** Stable per-conversation id → x-grok-conv-id (sticky xAI server = prefix cache hits, ~-69% cost in probe). */
-  cacheConvId?: string | null;
-}) {
-  const perfT0 = Date.now();
-  let perfGenId: string | null = null;
-  const tokenizedStatic = staticSystemPrompt;
-  const tokenizedDynamic = piiShield ? piiShield.tokenizeText(dynamicSystemPrompt) : dynamicSystemPrompt;
-  const tokenizedMessages = piiShield
-    ? piiShield.tokenizeMessages(recentMessages)
-    : recentMessages;
-
-  const claude5 = isClaudeSonnet5(model);
-  /** Haiku 5.5 etc. think by default too; thinking ate ~75% of a 700 budget in the blind test → cut mid-sentence. */
-  const claudeLike = /anthropic\/claude/i.test(model);
-  const gpt5 = isGpt5FamilySlug(model);
-  const llamaLike = /llama/i.test(model);
-  /**
-   * GPT-5.6 / Claude 5 חושבים כברירת מחדל. בלי effort:none כל הטוקנים הולכים
-   * לחשיבה, content ריק, והמשתמש רואה הודעת גיבוי במקום אלמוג.
-   */
-  /** Grok 4.5 can't disable thinking; effort low cuts its first token from ~8s to ~3s with the same voice. */
-  const grokLike = /x-ai\/grok/i.test(model);
-  const effectiveReasoning: OpenRouterReasoning | null =
-    gpt5 || claudeLike ? { effort: 'none' } : grokLike ? ({ effort: 'low' } as OpenRouterReasoning) : reasoning;
-  const reasoningBudget =
-    effectiveReasoning && 'max_tokens' in effectiveReasoning ? effectiveReasoning.max_tokens : 0;
-  /** Grok can't turn thinking off and its reasoning tokens count against max_tokens → headroom. */
-  const effectiveMaxTokens = claudeLike
-    ? Math.max(maxOutputTokens, 2500)
-    : grokLike
-      ? maxOutputTokens + 2048
-      : reasoningBudget
-      ? maxOutputTokens + reasoningBudget
-      : maxOutputTokens;
-
-  const sampling = gpt5
-    ? { temperature: 1 }
-    : claude5
-      ? {}
-      : {
-          temperature,
-          top_p: 0.95,
-          ...(llamaLike ? { seed: randomSamplingSeed() } : {}),
-        };
-
-  const lockWriterLane = /(?:x-ai\/grok|anthropic\/claude-sonnet-5)/i.test(model);
-  const fallbackModels = lockWriterLane ? [] : chatWriterFallbackSlugs(model);
-  const buildBody = (includeReasoning: boolean, lockProvider: boolean) =>
-    JSON.stringify({
-      model,
-      ...(fallbackModels.length ? { models: fallbackModels } : {}),
-      ...sampling,
-      max_tokens: effectiveMaxTokens,
-      ...(includeReasoning && effectiveReasoning ? { reasoning: effectiveReasoning } : {}),
-      ...(CHAT_PROVIDER_SORT || (lockProvider && providerOnly?.length)
-        ? {
-            provider: {
-              ...(CHAT_PROVIDER_SORT ? { sort: CHAT_PROVIDER_SORT } : {}),
-              ...(lockProvider && providerOnly?.length ? { only: [...providerOnly] } : {}),
-            },
-          }
-        : {}),
-      stream: true,
-      stream_options: { include_usage: true },
-      usage: { include: true },
-      messages: openRouterMessagesWithCachedSystem(
-        tokenizedStatic,
-        tokenizedDynamic,
-        tokenizedMessages,
-        supportsPromptCache,
-        model.startsWith('anthropic/')
-      ),
-    });
-
-  let requestBody = buildBody(true, Boolean(providerOnly?.length));
-  if (piiShield) {
-    piiShield.assertNoRawPii(`${tokenizedDynamic}\n${JSON.stringify(tokenizedMessages)}`);
-  }
-
-  const perfPrepMs = Date.now() - perfT0;
-  let upstream: Response | null = null;
-  let lastErrorText = '';
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
-    const perfFetchAt = Date.now();
-    upstream = await openRouterChatFetch(requestBody, {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-      'HTTP-Referer': referer,
-      'X-Title': 'NuraWell',
-      'X-OpenRouter-Cache': 'false',
-      ...(grokLike && cacheConvId ? { 'x-grok-conv-id': `nw-${cacheConvId}` } : {}),
-    });
-    console.info('[ai/chat]', { stage: 'writer_upstream_open', model, attempt, status: upstream.status, prep_ms: perfPrepMs, fetch_ms: Date.now() - perfFetchAt, body_chars: requestBody.length });
-    if (upstream.ok) break;
-
-    lastErrorText = await upstream.text().catch(() => '');
-    const invalidReasoning =
-      Boolean(effectiveReasoning) && (upstream.status === 400 || upstream.status === 422);
-    if (invalidReasoning && attempt === 1 && !(gpt5 || claude5)) {
-      requestBody = buildBody(false, Boolean(providerOnly?.length));
-      continue;
-    }
-    const retriable = upstream.status === 429 || upstream.status >= 500;
-    if (!retriable || attempt === 3) break;
-    await sleep(300 * attempt);
-  }
-
-  if (!upstream?.ok) {
-    throw new Error(
-      `OpenRouter chat failed (${upstream?.status ?? 'no_response'}): ${lastErrorText.slice(0, 500) || upstream?.statusText || 'unknown'}`
-    );
-  }
-  if (!upstream.body) {
-    throw new Error('OpenRouter chat failed: empty response body');
-  }
-
-  const decoder = new TextDecoder();
-  const encoder = new TextEncoder();
-  let buffer = '';
-  let accumulated = '';
-  let visibleTextBuffer = '';
-  let emittedVisibleLength = 0;
-  let streamStarted = false;
-  let finishReason = 'stop';
-  let usage: StreamFinishPayload['usage'];
-  const streamDetokenizer = piiShield?.createStreamDetokenizer();
-
-  const emitSanitizedVisibleDelta = (
-    controller: ReadableStreamDefaultController<Uint8Array>
-  ) => {
-    if (shouldHoldStreamForThinking(visibleTextBuffer)) return;
-
-    const cleaned = preferSanitizedWriterOutput(visibleTextBuffer);
-    if (!cleaned) return;
-
-    if (!streamStarted && normalizeLine(cleaned).length < MIN_STREAM_PREFIX_CHARS) return;
-
-    const delta = cleaned.slice(emittedVisibleLength);
-    if (!delta) return;
-
-    streamStarted = true;
-    emittedVisibleLength = cleaned.length;
-    controller.enqueue(encoder.encode(delta));
-  };
-
-  const enqueueModelText = (
-    content: string,
-    controller: ReadableStreamDefaultController<Uint8Array>
-  ) => {
-    if (!content) return;
-    const clientText = streamDetokenizer ? streamDetokenizer.push(content) : content;
-    if (!clientText) return;
-
-    visibleTextBuffer += clientText;
-    emitSanitizedVisibleDelta(controller);
-  };
-
-  const flushModelText = (controller: ReadableStreamDefaultController<Uint8Array>) => {
-    emitSanitizedVisibleDelta(controller);
-  };
-
-  const processDataLine = (
-    data: string,
-    controller: ReadableStreamDefaultController<Uint8Array>
-  ) => {
-    if (!data || data === '[DONE]') return;
-    try {
-      const parsed = JSON.parse(data) as {
-        choices?: Array<{
-          delta?: {
-            content?: string | Array<{ type?: string; text?: string }>;
-            text?: string;
-          };
-          message?: { content?: string };
-          finish_reason?: string | null;
-        }>;
-        usage?: unknown;
-      };
-      if (!perfGenId && typeof (parsed as { id?: unknown }).id === 'string') {
-        perfGenId = (parsed as { id: string }).id;
-        console.info('[ai/chat]', { stage: 'writer_gen', gen: perfGenId, since_prep_ms: Date.now() - perfT0 });
-      }
-      const choice = parsed.choices?.[0];
-      const content = extractOpenRouterDeltaText(choice);
-      if (content.length > 0) {
-        accumulated += content;
-        enqueueModelText(content, controller);
-      }
-      if (typeof choice?.finish_reason === 'string') {
-        finishReason = choice.finish_reason;
-      }
-      if (parsed.usage) {
-        usage = normalizeOpenRouterUsage(parsed.usage);
-      }
-    } catch {
-      /* שורת SSE לא תקינה — ממשיכים כדי לא להפיל את כל הזרם */
-    }
-  };
-
-  const stream = new ReadableStream<Uint8Array>({
-    async start(controller) {
-      const reader = upstream.body!.getReader();
-      try {
-        let perfFirstChunkLogged = false;
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          if (!perfFirstChunkLogged && accumulated) {
-            perfFirstChunkLogged = true;
-            console.info('[ai/chat]', { stage: 'writer_first_content', model, since_prep_ms: Date.now() - perfT0 });
-          }
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split(/\r?\n/);
-          buffer = lines.pop() ?? '';
-          for (const line of lines) {
-            if (!line.startsWith('data:')) continue;
-            processDataLine(line.slice(5).trim(), controller);
-          }
-        }
-
-        buffer += decoder.decode();
-        for (const line of buffer.split(/\r?\n/)) {
-          if (!line.startsWith('data:')) continue;
-          processDataLine(line.slice(5).trim(), controller);
-        }
-
-        accumulated = preferSanitizedWriterOutput(accumulated);
-        const accumulatedTrimmed = accumulated.trim();
-        if (
-          !accumulatedTrimmed ||
-          isStubModelReply(accumulatedTrimmed) ||
-          looksLikeBracketOnlyReply(accumulatedTrimmed) ||
-          looksLikeLeakedThinking(accumulatedTrimmed)
-        ) {
-          let retryText = onEmptyRetry ? (await onEmptyRetry()).trim() : '';
-          if (retryText && piiShield) retryText = piiShield.detokenizeText(retryText);
-          retryText = preferSanitizedWriterOutput(retryText);
-          if (retryText) {
-            accumulated = retryText;
-            finishReason = 'stop';
-            visibleTextBuffer = retryText;
-            emittedVisibleLength = 0;
-            streamStarted = false;
-            emitSanitizedVisibleDelta(controller);
-          }
-        }
-
-        /** Haiku once stopped mid-sentence in the blind test → one non-streamed continuation, streamed on. */
-        if (/claude-haiku/i.test(model) && accumulated.trim() && (finishReason !== 'stop' || !looksLikeCompleteReply(accumulated))) {
-          const piece = await continueTruncatedReply(requestBody, accumulated, apiKey, referer).catch(() => '');
-          console.info('[ai/chat]', { stage: 'writer_truncation_guard', model, finish: finishReason, added_chars: piece.length });
-          if (piece) {
-            const glued = /\s$/.test(accumulated) ? piece : ` ${piece}`;
-            accumulated += glued;
-            enqueueModelText(glued, controller);
-          }
-        }
-
-        if (streamDetokenizer) {
-          const tail = streamDetokenizer.flush();
-          if (tail) {
-            visibleTextBuffer += tail;
-            emitSanitizedVisibleDelta(controller);
-          }
-        }
-
-        if (!streamStarted) {
-          flushModelText(controller);
-        }
-
-        const finalText = piiShield ? piiShield.detokenizeText(accumulated) : accumulated;
-
-        /**
-         * סוגרים את ה-stream מיד — onFinish (persist/after/continuation ל-DB)
-         * ממשיך ברקע. הטקסט שכבר הוזרם לא משתנה; continuation של length
-         * נשמר ל-DB כמו קודם ולא נדחף מחדש ללקוח.
-         */
-        void Promise.resolve(
-          onFinish({
-            text: finalText,
-            usage,
-            finishReason,
-          })
-        ).catch((finishErr) => {
-          console.warn('[ai/chat]', {
-            stage: 'on_finish_background_failed',
-            error: finishErr instanceof Error ? finishErr.message : String(finishErr),
-          });
-        });
-        controller.close();
-      } catch (err) {
-        console.warn('[ai/chat]', {
-          stage: 'openrouter_stream_read_failed',
-          error: err instanceof Error ? err.message : String(err),
-        });
-        if (!streamStarted && onEmptyRetry) {
-          let retryText = (await onEmptyRetry()).trim();
-          if (retryText && piiShield) retryText = piiShield.detokenizeText(retryText);
-          retryText = preferSanitizedWriterOutput(retryText);
-          if (retryText) {
-            accumulated = retryText;
-            controller.enqueue(encoder.encode(retryText));
-          }
-        }
-        controller.close();
-      } finally {
-        reader.releaseLock();
-      }
-    },
-  });
-
-  // network path of the writer call (edge relay vs direct) → chat_perf_timings.llm_path
-  const outHeaders = new Headers(headers);
-  if (upstream.headers.get('x-nw-relayed') === '1') outHeaders.set('x-nw-relayed', '1');
-  return new Response(stream, {
-    status: 200,
-    headers: outHeaders,
-  });
-}
-
-async function createOpenRouterCheapTextResponse({
-  apiKey,
-  staticSystemPrompt,
-  dynamicSystemPrompt,
-  recentMessages,
-  maxOutputTokens,
-  temperature,
-  headers,
-  onFinish,
-  piiShield,
-  model,
-  restrictProvider = true,
-}: {
-  apiKey: string;
-  staticSystemPrompt: string;
-  dynamicSystemPrompt: string;
-  recentMessages: TextChatMessage[];
-  maxOutputTokens: number;
-  temperature: number;
-  headers: HeadersInit;
-  onFinish: (payload: StreamFinishPayload) => Promise<void>;
-  piiShield?: PiiShield | null;
-  model?: string;
-  restrictProvider?: boolean;
-}): Promise<Response> {
-  /**
-   * הפרומפט המשותף כבר מכיל placeholders של PII (למשל [[USER_FIRST_NAME]]) כשמגן
-   * ה-PII פעיל. בלי detokenize כאן — המשתמש היה רואה את המשתנה במקום השם. לכן
-   * מטוקנים את הקלט ומפענחים את הפלט בדיוק כמו הנתיב הראשי.
-   */
-  const tokenizedDynamic = piiShield ? piiShield.tokenizeText(dynamicSystemPrompt) : dynamicSystemPrompt;
-  const tokenizedSystem = `${staticSystemPrompt}\n\n${tokenizedDynamic}`;
-  const tokenizedMessages = piiShield ? piiShield.tokenizeMessages(recentMessages) : recentMessages;
-
-  const postCheap = (groqOnly: boolean) =>
-    meteredFetch(fetch, { feature: 'chat_cheap' })('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-        'HTTP-Referer': publicAppUrlForAiReferer(),
-        'X-Title': 'NuraWell',
-        'X-OpenRouter-Cache': 'false',
-      },
-      body: JSON.stringify({
-        model: model ?? CHAT_SAFETY_NET_MODEL,
-        temperature,
-        top_p: 0.95,
-        seed: randomSamplingSeed(),
-        max_tokens: Math.min(maxOutputTokens, 4000),
-        ...(groqOnly && CHAT_ROUTER_PROVIDER_ONLY.length
-          ? { provider: { only: [...CHAT_ROUTER_PROVIDER_ONLY] } }
-          : {}),
-        messages: [
-          { role: 'system', content: tokenizedSystem },
-          ...tokenizedMessages,
-        ],
-      }),
-    });
-
-  let response = await postCheap(restrictProvider);
-  if (!response.ok && restrictProvider) {
-    response = await postCheap(false);
-  }
-  if (!response.ok) {
-    const errorText = await response.text().catch(() => '');
-    throw new Error(
-      `OpenRouter cheap writer failed (${response.status}): ${errorText.slice(0, 500) || response.statusText}`
-    );
-  }
-
-  const data = (await response.json()) as {
-    choices?: Array<{ message?: { content?: string | null }; finish_reason?: string | null }>;
-    usage?: unknown;
-  };
-  const rawText = data.choices?.[0]?.message?.content?.trim() ?? '';
-  const text = preferSanitizedWriterOutput(piiShield ? piiShield.detokenizeText(rawText) : rawText);
-  const safeText = text && !isStubModelReply(text) ? text : '';
-  if (!safeText) {
-    throw new Error('OpenRouter cheap writer empty');
-  }
-  void Promise.resolve(
-    onFinish({
-      text: safeText,
-      usage: normalizeOpenRouterUsage(data.usage),
-      finishReason: data.choices?.[0]?.finish_reason ?? 'stop',
-    })
-  ).catch((finishErr) => {
-    console.warn('[ai/chat]', {
-      stage: 'cheap_on_finish_background_failed',
-      error: finishErr instanceof Error ? finishErr.message : String(finishErr),
-    });
-  });
-  return new Response(safeText, {
-    status: 200,
-    headers,
-  });
 }
 
 /**
@@ -1249,20 +650,9 @@ type ActiveJourneyContext = {
   todayTaskProgress: Map<string, TodayTaskSlotProgress>;
 } | null;
 
-function normalizeLine(s: string): string {
-  return s.replace(/\s+/g, ' ').trim();
-}
-
 /** שליפת RAG מ-Upstash — דורש משתני סביבה + AI_VECTOR_RAG_ENABLED לא 0 */
 function isVectorRagRetrieveEnabled(): boolean {
   const v = process.env.AI_VECTOR_RAG_ENABLED?.trim().toLowerCase();
-  if (v === '0' || v === 'false') return false;
-  return isUpstashVectorConfigured();
-}
-
-/** כתיבת וקטורים למסלול הרקע — AI_VECTOR_INGEST_ENABLED לא 0 */
-function isVectorIngestEnabled(): boolean {
-  const v = process.env.AI_VECTOR_INGEST_ENABLED?.trim().toLowerCase();
   if (v === '0' || v === 'false') return false;
   return isUpstashVectorConfigured();
 }
@@ -1280,6 +670,9 @@ function isVectorIngestEnabled(): boolean {
  *     לא נספרים, כי "תודה!!! 🙏🙏🙏" אינו תוכן.
  *  2. לא small talk — ברכות, אישורים קצרים, "תודה", "אוקיי", "מה נשמע" וכד׳.
  */
+/** user turns between two dossier batches (the rest is picked up when the session closes) */
+const MEMORY_BATCH_TURNS = 8;
+
 function shouldAttemptMemorySync(userMessage: string): boolean {
   const t = normalizeLine(userMessage);
   if (!t) return false;
@@ -1422,6 +815,8 @@ const chatContextRouterSchema = z.object({
   reason: z.string().max(280).optional(),
   summary: z.string().max(240).nullable().optional(),
   writer: z.enum(['terra', 'claude5', 'grok', 'llama4']).optional(),
+  /** lane picked by the cheap classifier (lib/ai/almog-lanes.ts); absent when it did not run or failed */
+  lane: z.enum(ALMOG_LANES).optional(),
   writer_confidence: z.number().min(0).max(100).optional(),
   intent: z.string().max(220).optional(),
   writer_scores: z
@@ -1564,6 +959,7 @@ function mergeContextDecisions(
     needs_assignments: Boolean(base.needs_assignments) || Boolean(extra.needs_assignments),
     needs_blockers: Boolean(base.needs_blockers) || Boolean(extra.needs_blockers),
     reason: base.reason,
+    lane: base.lane ?? extra.lane,
     summary: base.summary,
     writer: mergeWriterDecisions(
       base.writer,
@@ -1602,16 +998,18 @@ const CHAT_ROUTER_TIMEOUT_MS = (() => {
   const n = raw ? Number(raw) : NaN;
   // 2000ms: 1200 היה צר מדי ל-Llama scout ונפל ל-fallback תכופות (תשובות
   // גנריות בלי RAG). 2s נותן מרווח אמין, וה-heuristic מכסה גם אם בכל זאת ייפול.
-  return Number.isFinite(n) && n >= 600 && n <= 15000 ? Math.floor(n) : 5000;
+  return Number.isFinite(n) && n >= 600 && n <= 15000 ? Math.floor(n) : 2500; // flash-lite answers in ~0.5s; on timeout the regex fallback decides
 })();
 
 function buildChatContextRouterPrompt(
   userMessage: string,
   signals: ReturnType<typeof detectChatSignals>,
   historySnippet: string,
-  stickyLine?: string
+  stickyLine?: string,
+  repeatCount = 0
 ): string {
   const signalParts = [
+    repeatCount > 0 ? `repeat=${repeatCount}` : '',
     signals.blocker_mentioned ? `blocker=${signals.main_blocker ?? 'yes'}` : '',
     signals.emotional_hint ? `emotion=${signals.emotional_hint}` : '',
     signals.avoid_push_requested ? 'avoid_push=true' : '',
@@ -1640,15 +1038,13 @@ const ROUTER_NEED_CODES = {
 
 function parseCompactRouterDecision(raw: unknown): ChatContextDecision | null {
   if (!raw || typeof raw !== 'object') return null;
-  const o = raw as { w?: unknown; h?: unknown; n?: unknown };
-  const w = o.w === 'cheap' ? 'llama4' : o.w;
-  if (w !== 'terra' && w !== 'claude5' && w !== 'grok' && w !== 'llama4') return null;
-  const codes = new Set(Array.isArray(o.n) ? o.n.filter((x): x is string => typeof x === 'string') : []);
-  /** cheap lane = small talk / light turns only; knowledge or personal-context questions keep the strong writer. */
-  const needsDepth = ['know', 'prog', 'journey', 'prin', 'mem'].some((c) => codes.has(c));
-  const writer = w === 'llama4' && needsDepth ? 'terra' : w;
+  const parsed = raw as { l?: unknown; w?: unknown; h?: unknown; n?: unknown };
+  const lane = laneFromClassifierJson(parsed);
+  if (!lane) return null;
+  const codes = new Set(Array.isArray(parsed.n) ? parsed.n.filter((x): x is string => typeof x === 'string') : []);
+  const writer = routeForLane(lane, 'classifier').writer;
   const decision: ChatContextDecision = {
-    heavy_context: o.h === true || codes.size > 0,
+    heavy_context: parsed.h === true || codes.size > 0,
     needs_user_memory_rag: false,
     needs_system_knowledge_rag: false,
     needs_full_progress_report: false,
@@ -1658,7 +1054,8 @@ function parseCompactRouterDecision(raw: unknown): ChatContextDecision | null {
     needs_blockers: false,
     writer,
     writer_confidence: 85,
-    reason: `router:${String(o.w)}${codes.size ? `:${[...codes].join('+')}` : ''}`,
+    lane,
+    reason: `router:${lane}${codes.size ? `:${[...codes].join('+')}` : ''}`,
   };
   for (const [code, key] of Object.entries(ROUTER_NEED_CODES)) if (codes.has(code)) decision[key] = true;
   return decision;
@@ -1666,12 +1063,12 @@ function parseCompactRouterDecision(raw: unknown): ChatContextDecision | null {
 
 /** JSON קטוע (max_tokens) — מחלצים w/h/n מה שנכתב עד החיתוך במקום ליפול להיוריסטיקה. */
 function salvageRouterJson(raw: string): ChatContextDecision | null {
-  const w = raw.match(/"w"\s*:\s*"(\w+)"/)?.[1];
-  if (!w) return null;
+  const lane = salvageLane(raw);
+  if (!lane) return null;
   const h = /"h"\s*:\s*true/.test(raw);
   const nBlock = raw.match(/"n"\s*:\s*\[([^\]]*)/)?.[1] ?? '';
   const n = [...nBlock.matchAll(/"(\w+)"/g)].map((m) => m[1]!);
-  return parseCompactRouterDecision({ w, h, n });
+  return parseCompactRouterDecision({ l: lane, h, n });
 }
 
 /**
@@ -1690,8 +1087,8 @@ async function attemptContextRoute(opts: {
   debugId: string;
   provider: 'openrouter';
   stickyLine?: string;
+  repeatCount?: number;
   /** false → בלי נעילת ספק (fallback לניתוב הרגיל של OpenRouter). */
-  pinProvider?: boolean;
 }): Promise<ChatContextDecision | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), opts.timeoutMs);
@@ -1702,12 +1099,11 @@ async function attemptContextRoute(opts: {
         temperature: 0,
         max_tokens: 90,
         response_format: { type: 'json_object' },
-        ...chatRouterProviderPrefs(opts.pinProvider !== false),
+        ...chatRouterProviderPrefs(opts.model),
         messages: [
           {
             role: 'system',
-            content:
-              writerRouterInstructions(),
+            content: laneClassifierInstructions(),
           },
           {
             role: 'user',
@@ -1715,7 +1111,8 @@ async function attemptContextRoute(opts: {
               opts.userMessage,
               opts.signals,
               opts.historySnippet,
-              opts.stickyLine
+              opts.stickyLine,
+              opts.repeatCount ?? 0
             ),
           },
         ],
@@ -1742,7 +1139,7 @@ async function attemptContextRoute(opts: {
       choices?: Array<{ message?: { content?: string | null } }>;
     };
     const raw = data.choices?.[0]?.message?.content?.trim();
-    console.info('[ai/chat]', { stage: 'router_llm_done', ms: Date.now() - perfRouterT0, out_chars: raw?.length ?? 0 });
+    console.info('[ai/chat]', { stage: 'router_llm_done', model: opts.model, ms: Date.now() - perfRouterT0, out_chars: raw?.length ?? 0 });
     if (!raw) return null;
     const parsed = parseCompactRouterDecision(parseLlmJsonObject(raw)) ?? salvageRouterJson(raw);
     if (!parsed) {
@@ -1767,7 +1164,8 @@ async function routeChatContextWithCheapModel(
   signals: ReturnType<typeof detectChatSignals>,
   debugId: string,
   historySnippet: string,
-  stickyLine?: string
+  stickyLine?: string,
+  repeatCount = 0
 ): Promise<ChatContextDecision> {
   const openrouterKey = process.env.OPENROUTER_API_KEY?.trim();
   if (!openrouterKey) {
@@ -1783,25 +1181,23 @@ async function routeChatContextWithCheapModel(
     apiKey: openrouterKey,
     model: CHAT_ROUTER_MODEL,
     extraHeaders: { 'HTTP-Referer': publicAppUrlForAiReferer(), 'X-Title': 'NuraWell' },
-    timeoutMs: CHAT_ROUTER_TIMEOUT_MS,
+    timeoutMs: Math.min(CHAT_ROUTER_PRIMARY_MS, CHAT_ROUTER_TIMEOUT_MS),
     userMessage,
     signals,
     historySnippet,
     debugId,
     provider: 'openrouter',
     stickyLine,
+    repeatCount,
   });
-  /**
-   * נעילת ספק (AI_CHAT_ROUTER_PROVIDER_ONLY) נכשלה → ניסיון אחד בניתוב הרגיל
-   * בזמן שנותר, לפני נפילה להיוריסטיקה.
-   */
+  /** primary failed or was slow → one try on the fallback model in the time left, then regex */
   const routerRemainingMs = CHAT_ROUTER_TIMEOUT_MS - (Date.now() - routerStartedAt);
-  if (!orDecision && CHAT_ROUTER_PROVIDER_ONLY.length && routerRemainingMs > 400) {
+  if (!orDecision && CHAT_ROUTER_FALLBACK_MODEL !== CHAT_ROUTER_MODEL && routerRemainingMs > 400) {
+    console.info('[ai/chat]', { debug_id: debugId, stage: 'lane_classifier_fallback', model: CHAT_ROUTER_FALLBACK_MODEL });
     orDecision = await attemptContextRoute({
-      pinProvider: false,
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
     apiKey: openrouterKey,
-    model: CHAT_ROUTER_MODEL,
+    model: CHAT_ROUTER_FALLBACK_MODEL,
     extraHeaders: { 'HTTP-Referer': publicAppUrlForAiReferer(), 'X-Title': 'NuraWell' },
     timeoutMs: routerRemainingMs,
     userMessage,
@@ -1810,6 +1206,7 @@ async function routeChatContextWithCheapModel(
     debugId,
     provider: 'openrouter',
     stickyLine,
+    repeatCount,
     });
   }
   // נכשל/timeout: במקום "בלי RAG" (שגרם לתשובות גנריות) — fallback היוריסטי
@@ -1824,68 +1221,6 @@ async function routeChatContextWithCheapModel(
     orDecision,
     heuristicContextDecision(userMessage, signals, orDecision.reason ?? 'router')
   );
-}
-
-function formatChatSummaryPromptBlock(summary: unknown): string | null {
-  return formatConversationFilePromptBlock(summary);
-}
-
-async function summarizeChatTurnWithCheapModel({
-  previousSummary,
-  userMessage,
-  assistantMessage,
-}: {
-  previousSummary?: string;
-  userMessage: string;
-  assistantMessage: string;
-}): Promise<string | null> {
-  const openrouterKey = process.env.OPENROUTER_API_KEY?.trim();
-  if (!openrouterKey || !assistantMessage.trim()) return null;
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8_000);
-  try {
-    const response = await meteredFetch(fetch, { feature: 'chat_turn_summary' })('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${openrouterKey}`,
-        'HTTP-Referer': publicAppUrlForAiReferer(),
-        'X-Title': 'NuraWell',
-      },
-      body: JSON.stringify({
-        model: CHAT_ROUTER_MODEL,
-        temperature: 0,
-        max_tokens: 700,
-        provider: { only: [...CHAT_ROUTER_PROVIDER_ONLY] },
-        messages: [
-          {
-            role: 'system',
-            content: conversationFileSystemInstructions(),
-          },
-          {
-            role: 'user',
-            content: buildConversationFileUserPrompt({
-              previousFile: previousSummary,
-              userMessage,
-              assistantMessage,
-            }),
-          },
-        ],
-      }),
-      signal: controller.signal,
-    });
-    if (!response.ok) return null;
-    const data = (await response.json()) as {
-      choices?: Array<{ message?: { content?: string | null } }>;
-    };
-    const summary = normalizeLine(data.choices?.[0]?.message?.content ?? '').slice(0, 2800);
-    return summary || null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 function extractFirstName(fullName: string | null | undefined): string | null {
@@ -2437,31 +1772,6 @@ async function fetchNotificationContextBlock(
   }
 }
 
-function uiMessageText(msg: unknown): string {
-  if (!msg || typeof msg !== 'object') return '';
-  if ('content' in msg && typeof (msg as { content: unknown }).content === 'string') {
-    return (msg as { content: string }).content;
-  }
-  if ('parts' in msg && Array.isArray((msg as { parts: unknown }).parts)) {
-    return ((msg as { parts: unknown[] }).parts ?? [])
-      .map((p) => {
-        if (!p || typeof p !== 'object') return '';
-        const type = (p as { type?: unknown }).type;
-        const text = (p as { text?: unknown }).text;
-        if (type === 'text' && typeof text === 'string') return text;
-        return '';
-      })
-      .join('');
-  }
-  return '';
-}
-
-function uiMessageRole(msg: unknown): 'system' | 'user' | 'assistant' | null {
-  if (!msg || typeof msg !== 'object') return null;
-  const r = (msg as { role?: unknown }).role;
-  return r === 'system' || r === 'user' || r === 'assistant' ? r : null;
-}
-
 // Pre-existing orchestration handler; splitting it is tracked separately (perf audit).
 // skipcq: JS-R1005
 /** Warm-up on chat open (same function as POST, so this instance stays warm). No AI generation, no cost. */
@@ -2476,6 +1786,7 @@ export async function POST(request: Request) {
   return withAiUsage({ feature: 'chat' }, () => handleChatPost(request));
 }
 
+// skipcq: JS-0067, JS-R1005 -- module-scope route handler (not a global); long linear pipeline, split tracked separately
 async function handleChatPost(request: Request) {
   const debugId = crypto.randomUUID();
   const startedAt = Date.now();
@@ -2489,13 +1800,30 @@ async function handleChatPost(request: Request) {
   const { supabase, user } = auth;
   setAiUsageUser(user.id);
   stage = 'auth_ok';
+  const perfAuthAt = Date.now();
+  /**
+   * perf: read-only lookups that do not use the message text start right after auth, so they overlap the
+   * rate limit and the billing gates instead of queueing behind them (the DB is a transatlantic round trip
+   * away). Same queries and the same decisions, taken in the same order below: the gates still run only after
+   * the rate limit (they consume quota), and nothing reads the text before the consent gate.
+   */
+  const healthConsentPromise = healthConsentStatus(user.id);
+  const profilePromise = fetchChatProfileRow(supabase, user.id);
+  // observed by the router bundle below; this guard only keeps an early return from leaving it unhandled
+  profilePromise.catch(() => undefined);
+  const testerGateModulePromise = import('@/lib/module-api/qc/lib-ai-testers-chat-gate');
+  const billingModulePromise = import('@/lib/module-api/billing/lib-billing-entitlements');
+  testerGateModulePromise.catch(() => undefined);
+  billingModulePromise.catch(() => undefined);
+  // Parent-license gate: enforced centrally in requireApiSession (403 license_required), like every product API.
 
   /**
    * Rate limit + body במקביל אחרי auth — בלתי תלויים; חוסך RTT קטן בכל בקשה.
    */
   const [rateResult, rawBody] = await Promise.all([
-    consumeMultiRateLimits(user.id, 'ai_chat', chatRateLimitWindows()),
-    readJsonBody(request),
+    // per-minute and per-hour windows checked together (two round trips → one); same 429 verdict
+    consumeMultiRateLimitsParallel(user.id, 'ai_chat', chatRateLimitWindows()),
+    readJsonBody(request, { maxBytes: CHAT_MAX_BODY_BYTES }),
   ]);
   if (!rateResult.ok) {
     console.warn('[ai/chat]', {
@@ -2511,6 +1839,15 @@ async function handleChatPost(request: Request) {
     );
   }
   stage = 'rate_ok';
+  const perfRateAt = Date.now();
+  // Plan limits (daily messages, monthly AI spend): 402 plan_limit. No-op unless BILLING_ENFORCE; fails open; crisis text never blocked.
+  // AI tester accounts (Ops → סוכני AI) get their own always-on daily/monthly caps in place of the plan check.
+  const testerGate = await (await testerGateModulePromise).testerChatGate(createAdminClient, user);
+  const planLimit = testerGate.handled
+    ? testerGate.response
+    : await (await billingModulePromise).chatPlanLimitResponse(createAdminClient, user, rawBody.ok ? rawBody.value : null);
+  if (planLimit) return planLimit;
+  const perfGatesAt = Date.now();
 
   if (!rawBody.ok) return rawBody.response;
 
@@ -2544,6 +1881,9 @@ async function handleChatPost(request: Request) {
     console.error('[ai/chat]', { debug_id: debugId, stage: 'empty_message' });
     return new Response(JSON.stringify({ error: 'Empty user message' }), { status: 400 });
   }
+  if (lastUserText.length > CHAT_MAX_USER_CHARS) {
+    return new Response(JSON.stringify({ error: 'message_too_long', max_chars: CHAT_MAX_USER_CHARS }), { status: 413 });
+  }
 
   /**
    * Health-consent hard gate — runs before ANY use of the text (router, embeddings, models,
@@ -2571,7 +1911,17 @@ async function handleChatPost(request: Request) {
       });
     }
   }
-  const healthConsentOff = (await healthConsentStatus(user.id)) !== 'granted';
+  /**
+   * crisis safety net FIRST: deterministic, independent of the model and of health consent.
+   * (Before this ran after the consent gate, so a user without consent who wrote a self-harm
+   * disclosure got the generic consent notice.) Only the category is recorded, never the text.
+   */
+  const crisisSignal = detectCrisisSignals(lastUserText);
+  if (crisisSignal.redFlag && !parsed.data.resume_assistant) {
+    void recordCrisisSignal(createAdminClient(), user.id, 'chat', crisisSignal).catch(() => {});
+  }
+  const healthConsentOff = (await healthConsentPromise) !== 'granted';
+  const perfConsentAt = Date.now();
   if (healthConsentOff) {
     messages = sanitizeIncomingMessages(messages as never).messages as typeof messages;
     // No resume_assistant exemption: a crafted/replayed resume must not carry health text
@@ -2585,6 +1935,7 @@ async function handleChatPost(request: Request) {
         debugId,
         ensureSession: ensureChatSession,
         insert: insertAiInteraction,
+        crisisReply: crisisSignal.redFlag ? (crisisSignal.escalationMessage ?? undefined) : undefined,
       });
     }
   }
@@ -2592,17 +1943,27 @@ async function handleChatPost(request: Request) {
   const almogRegisterPromise = import('../../../../../lib/ai/almog-register').then(({ resolveAlmogRegister }) =>
     resolveAlmogRegister(createAdminClient(), user.id, lastUserText),
   ).catch(() => 'casual' as const);
-  /** crisis safety net: deterministic, independent of the model (card is shown client-side by the same detector) */
-  const crisisSignal = detectCrisisSignals(lastUserText);
-  if (crisisSignal.redFlag && !parsed.data.resume_assistant) {
-    void recordCrisisSignal(createAdminClient(), user.id, 'chat', crisisSignal).catch(() => {});
-  }
 
   stage = 'message_ok';
   const earlySignals = detectChatSignals(lastUserText);
+  /** "כן" to Almog's suggestion is an agreement to act, not a trivial ack → main writer + agent tools */
+  const lastAlmogText = [...messages.slice(0, -1)].reverse().find((m) => uiMessageRole(m) === 'assistant');
+  const answersAlmogOffer = isAnswerToAlmogOffer(lastUserText, lastAlmogText ? uiMessageText(lastAlmogText) : null);
   const trivialBypass =
-    CHAT_TRIVIAL_BYPASS_ENABLED && !crisisSignal.redFlag && isTrivialBypassEligible(lastUserText, earlySignals);
+    CHAT_TRIVIAL_BYPASS_ENABLED &&
+    !crisisSignal.redFlag &&
+    !answersAlmogOffer &&
+    isTrivialBypassEligible(lastUserText, earlySignals);
   const routerHistorySnippet = buildRouterHistorySnippet(messages);
+  /** earlier user messages in this conversation that ask the same thing (lexical) → classifier + reassure lane */
+  const repeatCount = countRepeats(
+    lastUserText,
+    messages
+      .slice(0, -1)
+      .filter((m) => uiMessageRole(m) === 'user')
+      .map((m) => uiMessageText(m))
+      .slice(-20)
+  );
   /** מוקדם — מאפשר session/transcript/embed במקביל לנתב (בלי לשנות החלטות). */
   const sessionId = parsed.data.session_id ?? crypto.randomUUID();
   const notificationId = parsed.data.notification_id;
@@ -2614,9 +1975,12 @@ async function handleChatPost(request: Request) {
    * לא חוסם TTFB; אם מוכן לפני ה-response נשלח ב-header + marker בזרם.
    */
   let resolvedEmojiReaction: MentorEmojiReaction | null = null;
-  const emojiReactionPromise: Promise<MentorEmojiReaction | null> = decideEmojiReaction({
-    userMessage: lastUserText,
-  })
+  // crisis turn: never react with an emoji (and skip the LLM call)
+  const emojiReactionPromise: Promise<MentorEmojiReaction | null> = (crisisSignal.redFlag
+    ? Promise.resolve(null)
+    : decideEmojiReaction({
+        userMessage: lastUserText,
+      }))
     .then((reaction) => {
       resolvedEmojiReaction = reaction;
       return reaction;
@@ -2635,9 +1999,27 @@ async function handleChatPost(request: Request) {
    * במקביל לקריאת ה-LLM שלו (בתור כבד). כך זמן הנתב (~1ש') "מוסתר" מאחורי שליפות
    * ה-DB במקום להצטבר עליהן. trivialBypass כבר ידוע כאן — אין שינוי תוצאה, רק תזמון.
    */
-  const profilePromise = fetchChatProfileRow(supabase, user.id);
+  /**
+   * perf: role (test-account cost guard) + 24h chat spend (routing-v3 soft cap) used to run one after
+   * the other right before the writer. Same queries, same decisions — just started here, in parallel.
+   */
+  const roleRowPromise: Promise<{ role?: string } | null> = (async () => {
+    const { data } = await createAdminClient().from('profiles').select('role').eq('id', user.id).maybeSingle();
+    return (data as { role?: string } | null) ?? null;
+  })().catch(() => null);
+  const dailyChatSpendPromise: Promise<number> = (async () => {
+        const since = new Date(Date.now() - 24 * 3600_000).toISOString();
+        const { data: spendRows } = await createAdminClient()
+          .from('ai_usage_events')
+          .select('cost_usd')
+          .eq('user_id', user.id)
+          .eq('feature', 'chat')
+          .gte('created_at', since)
+          .limit(2000);
+        return (spendRows ?? []).reduce((n, r) => n + Number((r as { cost_usd?: unknown }).cost_usd ?? 0), 0);
+      })().catch(() => 0);
   /** unified task plan (main tasks + ladder levels + recent level changes) — started early, awaited at prompt build */
-  const taskPlanPromise = import('../../../../../lib/tasks')
+  const taskPlanPromise = import('@/lib/module-api/journey/lib-tasks')
     .then(({ getPlan }) => getPlan(createAdminClient(), user.id))
     .catch(() => null);
   /** perf: מתחיל מיד כש-profile מוכן (במקביל לנתב), במקום אחרי כל שליפות ההקשר. */
@@ -2679,6 +2061,9 @@ async function handleChatPost(request: Request) {
   const mentorStrategyPromise = trivialBypass
     ? Promise.resolve('')
     : getActiveContext(supabase, user.id).catch(() => '');
+  const notableChangesPromise = trivialBypass
+    ? Promise.resolve('')
+    : getNotableChangesBlock(supabase, user.id).catch(() => '');
   const mentorUserContextPromise = trivialBypass
     ? Promise.resolve('')
     : getMentorContext(supabase, user.id).catch((mentorCtxErr) => {
@@ -2693,8 +2078,10 @@ async function handleChatPost(request: Request) {
     ? Promise.resolve([])
     : fetchUserGuideSummaries(supabase, user.id).catch(() => []);
   const challengeContextPromise = fetchChallengeAlmogContextBlock(supabase, user.id).catch(() => null);
+  let sessionOwnedElsewhere = false;
   const ensureSessionPromise = ensureChatSession(supabase, { sessionId, userId: user.id }).catch(
     (sessionErr) => {
+      if (sessionErr instanceof Error && sessionErr.message === 'chat_session_owned_elsewhere') sessionOwnedElsewhere = true;
       console.warn('[ai/chat]', {
         debug_id: debugId,
         stage: 'ensure_chat_session_failed',
@@ -2786,15 +2173,75 @@ async function handleChatPost(request: Request) {
    * הנתב רץ אחרי profile (sticky) אבל במקביל לשאר שליפות ה-DB שכבר התחילו.
    * בתור טריוויאלי/ברכה עם sticky — מדלגים על LLM הנתב (כותב נשאר sticky/פרימיום).
    */
+  /**
+   * perf: journey cap, enrollments and the knowledge-base searches run in parallel with the lane
+   * classifier instead of after it (read-only, same inputs). Used only when the decision needs them;
+   * small talk never starts them.
+   */
+  const buildJourneyCapPromise = () =>
+    Promise.all([journeyProgressRowsPromise, journeyPromise])
+          .then(([rows, activeCtx]) =>
+            fetchJourneyProgressCapForRag(supabase, user.id, {
+              progressRows: rows.map((r) => ({
+                step_id: String(r.step_id ?? ''),
+                is_completed: Boolean(r.is_completed),
+                updated_at: r.updated_at ?? new Date(0).toISOString(),
+              })).filter((r) => r.step_id),
+              activeHint: activeCtx
+                ? {
+                    stepNumber: activeCtx.stepNumber ?? null,
+                    stationTitle: activeCtx.stationTitle ?? null,
+                  }
+                : null,
+            })
+          )
+          .catch((capErr) => {
+            console.warn('[ai/chat]', {
+              debug_id: debugId,
+              stage: 'journey_cap_read_failed',
+              error: capErr instanceof Error ? capErr.message : String(capErr),
+            });
+            return null;
+          });
+  const buildEnrolledPromise = () =>
+    fetchUserEnrolledCourseIds(supabase, user.id).catch((enrErr) => {
+        console.warn('[ai/chat]', {
+          debug_id: debugId,
+          stage: 'enrollments_read_failed',
+          error: enrErr instanceof Error ? enrErr.message : String(enrErr),
+        });
+        return [] as string[];
+      });
+  const speculativeContext = !trivialBypass && !isCasualGreeting(lastUserText) && !looksLikeSpam(lastUserText);
+  const speculativeJourneyCapPromise = speculativeContext ? buildJourneyCapPromise() : null;
+  const speculativeEnrolledPromise = speculativeContext ? buildEnrolledPromise() : null;
+  const speculativeKnowledgePromise: Promise<{ qv: number[]; skHits: Awaited<ReturnType<typeof queryAlmogSystemKnowledgeForUser>> | null; principleHits: Awaited<ReturnType<typeof queryAlmogSystemKnowledgeForUser>> | null } | null> =
+    speculativeContext && !guideContextHint && isSystemKnowledgeVectorConfigured() && speculativeJourneyCapPromise && speculativeEnrolledPromise
+      ? Promise.all([speculativeEmbedPromise, speculativeJourneyCapPromise, speculativeEnrolledPromise])
+          .then(async ([qv, cap, enrolled]) => {
+            if (!qv) return null;
+            const filter = cap ? buildAlmogSystemKnowledgeFilter({ maxStepNumber: cap.maxStepNumber, enrolledCourseIds: enrolled }) : null;
+            const [skHits, principleHits] = await Promise.all([
+              filter ? queryAlmogSystemKnowledgeForUser({ questionEmbedding: qv, filter, topK: 5 }) : Promise.resolve(null),
+              queryAlmogSystemKnowledgeForUser({ questionEmbedding: qv, filter: buildAlmogPrinciplesFilter({ enrolledCourseIds: enrolled }), topK: 4 }),
+            ]);
+            return { qv, skHits, principleHits };
+          })
+          .catch(() => null)
+      : Promise.resolve(null);
+
+  let perfProfileReadyAt = 0;
   const routerBundlePromise = (async () => {
     const profilePeek = await profilePromise;
+    perfProfileReadyAt = Date.now();
     const stickyStance = parseChatWriterStance(profilePeek.ai_context.writer_stance);
     const stickyLine = stickyStance
       ? `${stickyStance.writer} · ${stickyStance.reason} · turns=${stickyStance.turns}`
       : undefined;
     // small talk (greeting / thanks / short done-report): no router call, cheap lane, light context
     const skipRouterLlm =
-      isTrivialBypassEligible(lastUserText, earlySignals) || isCasualGreeting(lastUserText);
+      (isTrivialBypassEligible(lastUserText, earlySignals) || isCasualGreeting(lastUserText) || looksLikeSpam(lastUserText)) &&
+      !isCrisisWording(lastUserText);
 
     if (skipRouterLlm) {
       const heuristic = heuristicContextDecision(
@@ -2816,12 +2263,25 @@ async function handleChatPost(request: Request) {
       };
     }
 
+    /**
+     * AI_CHAT_LANE_CLASSIFIER=off → no classifier call; the lane comes from the regex fallback (much worse:
+     * it misreads questions as arguments and misses sarcasm and worry loops). The old AI_CHAT_CONTEXT_ROUTER=heuristic
+     * switch is ignored on purpose: it was set when the router was a slow Llama, and it silently turned routing into regex.
+     */
+    if ((process.env.AI_CHAT_LANE_CLASSIFIER ?? '').trim().toLowerCase() === 'off') {
+      return {
+        profilePeek,
+        contextDecision: heuristicContextDecision(lastUserText, earlySignals, 'heuristic_router'),
+      };
+    }
+
     const contextDecision = await routeChatContextWithCheapModel(
       lastUserText,
       earlySignals,
       debugId,
       routerHistorySnippet,
-      stickyLine
+      stickyLine,
+      repeatCount
     );
     return { profilePeek, contextDecision };
   })();
@@ -2891,30 +2351,38 @@ async function handleChatPost(request: Request) {
     sticky: stickyStance,
     userMessage: lastUserText,
   });
-  let v3: ReturnType<typeof routeV3> | null = routingV3Enabled() ? routeV3(lastUserText, heuristicAnalysis.tags) : null;
-  if (v3 && !v3.lane.startsWith('claude')) {
-    // abuse-only soft cap: heavy daily spend → cheap lane (never block, never for safety turns)
-    const since = new Date(Date.now() - 24 * 3600_000).toISOString();
-    const { data: spendRows } = await createAdminClient()
-      .from('ai_usage_events')
-      .select('cost_usd')
-      .eq('user_id', user.id)
-      .eq('feature', 'chat')
-      .gte('created_at', since)
-      .limit(2000);
-    const spent = (spendRows ?? []).reduce((n, r) => n + Number(r.cost_usd ?? 0), 0);
-    if (spent > dailySoftCapUsd()) v3 = { writer: v3.writer === 'grok' ? 'grok' : v3.writer, slug: 'openai/gpt-5.6-luna', lane: 'soft_cap_luna', light: true };
+  /**
+   * Lane (lib/ai/almog-lanes.ts): safety floor → cheap classifier → regex fallback. The classifier is the
+   * same call that sets needs_*; it sees the last turns and the repeat count, so sarcasm, paraphrase and
+   * "third time asking because scared" route right. The floor (crisis wording / crisis detector) can't be overridden.
+   */
+  const crisisFloor = crisisSignal.redFlag || isCrisisWording(lastUserText) || heuristicAnalysis.tags.includes('safety');
+  const turnLane: AlmogLane = crisisFloor
+    ? 'crisis'
+    : contextDecision.lane ??
+      (looksLikeSpam(lastUserText) ? 'spam' : fallbackLane(lastUserText, repeatCount));
+  const laneSource = crisisFloor ? 'floor' : contextDecision.lane ? 'classifier' : 'fallback';
+  const laneRoute = routeForLane(turnLane, laneSource, lastUserText);
+  /** character card of this turn: from the lane, so a cost override changes the model but not who Almog is */
+  const turnVoice = voiceForLane(laneRoute);
+  let v3: { writer: ChatWriterKey; slug: string | null; lane: string; light?: boolean } | null = laneRoute;
+  if (turnLane !== 'crisis' && turnLane !== 'truth' && turnLane !== 'reassure') {
+    // abuse-only soft cap: heavy daily spend → cheap lane (never block, never for safety/boundary turns)
+    const spent = await dailyChatSpendPromise;
+    if (spent > dailySoftCapUsd()) v3 = { writer: 'llama4', slug: MODEL_DEFAULTS.chatWriterEveryday.slug, lane: 'soft_cap_luna', light: true };
   }
+  let internalTestAccount = false;
   {
-    // cost guard: internal test accounts (prod e2e) never hit premium writers
-    const { data: roleRow } = await createAdminClient().from('profiles').select('role').eq('id', user.id).maybeSingle();
-    const testLane = testAccountWriterOverride((roleRow as { role?: string } | null)?.role);
+    // cost guard: internal accounts (role test/admin, @test.com) never hit premium writers
+    const roleRow = await roleRowPromise;
+    const testLane = testAccountWriterOverride(roleRow?.role, user.email ?? null);
+    internalTestAccount = testLane !== null;
     if (testLane) v3 = testLane;
   }
-  const routedWriter = v3?.writer ?? stickyResult.writer;
+  const routedWriter = v3?.writer ?? 'llama4';
   const cheapTrivialWriter = trivialBypass && routedWriter === 'llama4';
   mcfg = resolveChatModelRuntime(routedWriter, v3?.slug);
-  if (v3) console.info('[ai/chat]', { debug_id: debugId, stage: 'routing_v3', lane: v3.lane, slug: mcfg.slug });
+  console.info('[ai/chat]', { debug_id: debugId, stage: 'routing_lane', lane: v3?.lane, voice: turnVoice, source: laneSource, repeats: repeatCount, slug: mcfg.slug });
   effectiveModel = cheapTrivialWriter ? chatTrivialWriterSlug() : mcfg.slug;
   /** תקרת פלט קצרה רק לתודה/ברכה — לא לשיחות מהותיות. */
   const shortTurnOutput =
@@ -2964,6 +2432,12 @@ async function handleChatPost(request: Request) {
   const reasoningParam = buildReasoningParam(useReasoningForTurn);
 
   const chatSession = await ensureSessionPromise;
+  if (sessionOwnedElsewhere) {
+    return new Response(JSON.stringify({ error: 'session_invalid', message: 'השיחה לא נמצאה. מתחילים שיחה חדשה.' }), {
+      status: 409,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
 
   if (chatSession?.status === 'closed') {
     return new Response(
@@ -2994,45 +2468,15 @@ async function handleChatPost(request: Request) {
 
   const journeyCapPromise =
     contextDecision.needs_journey_knowledge || contextDecision.needs_system_knowledge_rag
-      ? Promise.all([journeyProgressRowsPromise, journeyPromise])
-          .then(([rows, activeCtx]) =>
-            fetchJourneyProgressCapForRag(supabase, user.id, {
-              progressRows: rows.map((r) => ({
-                step_id: String(r.step_id ?? ''),
-                is_completed: Boolean(r.is_completed),
-                updated_at: r.updated_at ?? new Date(0).toISOString(),
-              })).filter((r) => r.step_id),
-              activeHint: activeCtx
-                ? {
-                    stepNumber: activeCtx.stepNumber ?? null,
-                    stationTitle: activeCtx.stationTitle ?? null,
-                  }
-                : null,
-            })
-          )
-          .catch((capErr) => {
-            console.warn('[ai/chat]', {
-              debug_id: debugId,
-              stage: 'journey_cap_read_failed',
-              error: capErr instanceof Error ? capErr.message : String(capErr),
-            });
-            return null;
-          })
+      ? speculativeJourneyCapPromise ?? buildJourneyCapPromise()
       : Promise.resolve(null);
 
   const enrolledPromise =
     contextDecision.needs_journey_knowledge ||
     contextDecision.needs_system_knowledge_rag ||
     contextDecision.needs_principles
-    ? fetchUserEnrolledCourseIds(supabase, user.id).catch((enrErr) => {
-        console.warn('[ai/chat]', {
-          debug_id: debugId,
-          stage: 'enrollments_read_failed',
-          error: enrErr instanceof Error ? enrErr.message : String(enrErr),
-        });
-        return [] as string[];
-      })
-    : Promise.resolve([] as string[]);
+      ? speculativeEnrolledPromise ?? buildEnrolledPromise()
+      : Promise.resolve([] as string[]);
 
   let skipUserPersist = false;
   if (parsed.data.resume_assistant) {
@@ -3190,7 +2634,10 @@ async function handleChatPost(request: Request) {
   const cleanHistory = mergedMessages.map((m) =>
     m.role === 'assistant' ? { ...m, content: stripReplyQuoteMarker(stripRawChatUi(stripEmojiReactionMarker(m.content)).replace(/⟦NW_UIR?:[^⟧]*⟧/g, '')) } : m
   );
-  const recentMessages = almogPromptV2Enabled() ? budgetHistoryV2(cleanHistory) : cleanHistory;
+  const recentMessages = almogPromptV2Enabled()
+    ? budgetHistoryV2(cleanHistory, Boolean(chatSession?.live_conversation_file?.trim()))
+    : // older turns are carried by the session's rolling summary (live file) → only the tail goes verbatim
+      keepVerbatimTailWhenSummarized(cleanHistory, Boolean(chatSession?.live_conversation_file?.trim()));
 
   const genderCorrection = detectGenderCorrectionFromRecentMessages(recentMessages);
   const profileGender = genderCorrection ?? profileRow.gender;
@@ -3287,8 +2734,9 @@ async function handleChatPost(request: Request) {
     if (needUserRag || needSystemRag || needPrinciples || needConversationRag) {
       try {
         const qv = (await speculativeEmbedPromise) ?? (await embedTextForRag(lastUserText));
-        const specMem = await speculativeMemoryRagPromise;
+        const [specMem, specKnow] = await Promise.all([speculativeMemoryRagPromise, speculativeKnowledgePromise]);
         const specUsable = specMem !== null && specMem.qv === qv;
+        const specKnowUsable = specKnow !== null && specKnow.qv === qv && !guideContextHint;
         const [userMemoryBlock, skHits, principleHits, conversationMemoryBlock] = await Promise.all([
           needUserRag && specUsable
             ? Promise.resolve(specMem.userBlock)
@@ -3299,14 +2747,18 @@ async function handleChatPost(request: Request) {
                 queryVector: qv,
               })
             : Promise.resolve(''),
-          needSystemRag && skFilter
+          needSystemRag && skFilter && specKnowUsable && specKnow.skHits
+            ? Promise.resolve(specKnow.skHits)
+            : needSystemRag && skFilter
             ? queryAlmogSystemKnowledgeForUser({
                 questionEmbedding: qv,
                 filter: skFilter,
                 topK: guideRagTopK,
               })
             : Promise.resolve(null),
-          needPrinciples && principlesFilter
+          needPrinciples && principlesFilter && specKnowUsable && specKnow.principleHits
+            ? Promise.resolve(specKnow.principleHits)
+            : needPrinciples && principlesFilter
             ? queryAlmogSystemKnowledgeForUser({ questionEmbedding: qv, filter: principlesFilter, topK: 4 })
             : Promise.resolve(null),
           needConversationRag && specUsable
@@ -3518,8 +2970,12 @@ async function handleChatPost(request: Request) {
     if (routerSummary) {
       contextSections.push(`[נתב-הקשר] ${routerSummary.slice(0, 240)}`);
     }
-    if (sessionLiveFileBlock) contextSections.push(sessionLiveFileBlock);
-    if (crossSessionBlock) contextSections.push(crossSessionBlock);
+    /** user-derived blocks are fenced as data (prompt-injection guard, lib/ai/fence-user-data.ts) */
+    const sessionLiveFileFenced = fenceUserData('קובץ השיחה', sessionLiveFileBlock);
+    const crossSessionFenced = fenceUserData('סיכומי שיחות קודמות', crossSessionBlock);
+    const ragMemoryFenced = () => fenceUserData('זיכרונות רלוונטיים', ragMemoryBlock);
+    if (sessionLiveFileFenced) contextSections.push(sessionLiveFileFenced);
+    if (crossSessionFenced) contextSections.push(crossSessionFenced);
     const turnCountBlock = formatSessionTurnCountBlock(recentMessages.length);
     if (turnCountBlock) contextSections.push(turnCountBlock);
 
@@ -3545,8 +3001,11 @@ async function handleChatPost(request: Request) {
      * נשלף סמנטית לפי ההודעה (needs_principles) — נכנס רק כשרלוונטי.
      */
     if (principlesBlock) contextSections.push(principlesBlock);
-    if (workingMemoryBlock) contextSections.push(workingMemoryBlock);
-    if (memoryDossierBlock) contextSections.push(memoryDossierBlock);
+    { const f = fenceUserData('זיכרון עבודה', workingMemoryBlock); if (f) contextSections.push(f); }
+    { const f = fenceUserData('תיק זיכרון', memoryDossierBlock); if (f) contextSections.push(f); }
+    // always-on core state: recent deviations (streak broken / unusual success / SOS after quiet)
+    const notableChangesBlock = await notableChangesPromise;
+    if (notableChangesBlock) contextSections.push(notableChangesBlock);
     if (mentorStrategyBlock && !leanLightTurn) contextSections.push(mentorStrategyBlock);
     if (mentorUserContextBlock && !leanLightTurn) contextSections.push(mentorUserContextBlock);
     /**
@@ -3556,8 +3015,8 @@ async function handleChatPost(request: Request) {
      */
     for (const block of commitmentBlocks) contextSections.push(block);
     if (journeyFollowUpBlock) contextSections.push(journeyFollowUpBlock);
-    if (lifeContextBlock) contextSections.push(lifeContextBlock);
-    if (onboardingContextBlock) contextSections.push(onboardingContextBlock);
+    { const f = fenceUserData('הקשר חיים', lifeContextBlock); if (f) contextSections.push(f); }
+    { const f = fenceUserData('תשובות היכרות', onboardingContextBlock); if (f) contextSections.push(f); }
 
     if (turnSignalsBlock) contextSections.push(turnSignalsBlock);
     if (turnHabitBlock) contextSections.push(turnHabitBlock);
@@ -3631,10 +3090,10 @@ async function handleChatPost(request: Request) {
     {
       const plan = await taskPlanPromise;
       if (plan && plan.length) {
-        const { planForPrompt, changeTaskLevel } = await import('../../../../../lib/tasks');
+        const { planForPrompt, changeTaskLevel } = await import('@/lib/module-api/journey/lib-tasks');
         /** explicit "make it easier/harder" → do it for real before the reply (no claimed-but-not-done actions) */
         if (!parsed.data.resume_assistant) {
-          const { detectLevelIntent } = await import('../../../../../lib/tasks/chat-intent');
+          const { detectLevelIntent } = await import('@/lib/module-api/journey/lib-tasks-chat-intent');
           const accepted = plan.filter((t) => t.status === 'accepted');
           const intent = detectLevelIntent(lastUserText, accepted.map((t) => t.level.title));
           const target = intent ? accepted[intent.targetIndex] : null;
@@ -3664,13 +3123,10 @@ async function handleChatPost(request: Request) {
         );
       }
     }
-    if (!crisisSignal.redFlag) {
-      const { CHAT_UI_PROMPT } = await import('../../../../../lib/ai/chat-ui/blocks');
-      contextSections.push(CHAT_UI_PROMPT);
-    }
+    // CHAT_UI_PROMPT (~9.9K chars, static) now sits in the cached system prefix below, not in this per-turn tail
     const repetitionHint = await repetitionHintPromise;
     if (repetitionHint) contextSections.push(repetitionHint);
-    if (ragMemoryBlock) contextSections.push(ragMemoryBlock);
+    { const f = ragMemoryFenced(); if (f) contextSections.push(f); }
     // מצב רוח מהפרופיל כפול לזיכרון העבודה — מדלגים אם הזיכרון כבר נשלח.
     if (moodFromProfile && !(leanContext && workingMemoryBlock))
       contextSections.push(moodFromProfile);
@@ -3689,7 +3145,7 @@ async function handleChatPost(request: Request) {
      *      לפני שהוא יוצר את התשובה. עם reasoningEffort=medium זה הסל-ביטחון
      *      הכי אפקטיבי לחוקים שעלולים להתפספס כשהפרומפט גדל.
      */
-    const writerPersona = buildAlmogWriterPersona(mcfg.writer);
+    const writerPersona = buildAlmogWriterPersona(turnVoice);
     const continuityAnchor =
       '[חובה · רצף] אותו אדם. הודעות *השיחה הזו* = מקור האמת להודעה. יעד/משימות/זיכרון = רקע שקט, לא מריבה להמשיך ואל תתוודה עליהם. אם אין תשובה קודמת שלך פה — זו פתיחה. כרטיס הכותב = האופי. ה-DNA לא כלוב.';
     const hasPriorAssistantTurn = recentMessages.some(
@@ -3701,7 +3157,9 @@ async function handleChatPost(request: Request) {
     const turnStance = [
       continuityAnchor,
       freshSessionLine,
-      writerStancePrompt(heuristicAnalysis.tags),
+      // the "simple" stance ("short and warm") is for acknowledgements only, not for a greeting or an everyday message
+      laneStancePrompt(turnLane, repeatCount) ??
+        writerStancePrompt(turnVoice === 'everyday' ? heuristicAnalysis.tags.filter((tag) => tag !== 'simple') : heuristicAnalysis.tags),
       // [נתב] line removed: it named the models (Claude/Grok/Terra/Llama) to the writer — leak risk, no quality value (judge test 2026-10-14).
     ]
       .filter(Boolean)
@@ -3712,7 +3170,7 @@ async function handleChatPost(request: Request) {
       const kept = contextSections.filter((x) => !heavy.test(x.trim()));
       contextSections.splice(0, contextSections.length, ...kept);
     }
-    if (v3?.lane === 'gpt_empathy') {
+    if (v3?.lane === 'empathy') {
       // Terra empathy: journey/progress/lessons/strategy sections don't help an emotional reply (judge: 51 pairs, equal wins, -16% prompt tokens). Memory + plan stay.
       const terraHeavy = new Set(
         [mentorStrategyBlock, guideContextBlock, stationRules.trim(), journeyStateLine.trim(), upcomingLessonsLine]
@@ -3721,14 +3179,39 @@ async function handleChatPost(request: Request) {
       const kept = contextSections.filter((x) => !terraHeavy.has(x) && !terraHeavy.has(x.trim()));
       contextSections.splice(0, contextSections.length, ...kept);
     }
-    if (almogPromptV2Enabled()) {
+    // Test accounts only (same rule as the Luna test lane); real users stay OFF unless the global flag is set.
+    if ((contextCondenserEnabled() || internalTestAccount) && openrouterKey) {
+      // Off by default. Rewrites only recall blocks (vector memories + cross-session summaries); dossier/core state, safety, commitments untouched. Fail-safe → full context.
+      const condensable = new Set([ragMemoryFenced(), crossSessionFenced].filter(Boolean));
+      const c = await condenseContextSections({
+        sections: contextSections,
+        userMessage: lastUserText,
+        condensable: (x) => condensable.has(x),
+        timeoutMs: Number(process.env.ALMOG_CONTEXT_CONDENSER_TIMEOUT_MS) || 700,
+        call: async (p, signal) => {
+          const r = await meteredFetch(fetch, { userId: user.id, feature: 'almog_context_condenser' })('https://openrouter.ai/api/v1/chat/completions', {
+            method: 'POST',
+            signal,
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${openrouterKey}` },
+            body: JSON.stringify({ model: process.env.ALMOG_CONTEXT_CONDENSER_MODEL || MODEL_DEFAULTS.chatWriterEveryday.slug, max_tokens: 400, messages: [{ role: 'system', content: p.system }, { role: 'user', content: p.user }] }),
+          });
+          if (!r.ok) throw new Error(`condenser_${r.status}`);
+          const j = (await r.json()) as { choices?: Array<{ message?: { content?: string } }> };
+          return j.choices?.[0]?.message?.content ?? '';
+        },
+      });
+      console.info('[ai/chat]', { debug_id: debugId, stage: 'context_condenser', condensed: c.condensed, reason: c.reason, saved_chars: c.savedChars });
+      contextSections.splice(0, contextSections.length, ...c.sections);
+    }
+    {
+      // budget applies to every prompt version (it used to run only with ALMOG_PROMPT_V2=1)
       const b = budgetContextSectionsV2(contextSections);
       console.info('[ai/chat]', { debug_id: debugId, stage: 'context_budget_v2', before: b.before, after: b.after, trimmed: b.trimmed, dropped: b.dropped, sizes: sectionSizes(contextSections) });
       contextSections.splice(0, contextSections.length, ...b.sections);
     }
     const previousReactionBlock = buildPreviousReactionPromptBlock(dbTurns ?? [], lastUserText);
     const replyQuoteBlock = buildReplyQuotePromptBlock(recentMessages);
-    const dynamicSystemPrompt = [
+    const coachingDynamicPrompt = [
       ...(healthConsentOff ? [HEALTH_CONSENT_OFF_PROMPT] : []),
       '— מה שידוע לך על השיחה הזו —',
       writerPersona,
@@ -3744,12 +3227,27 @@ async function handleChatPost(request: Request) {
       userQuoted ? buildUserQuotedNote(stripReplyQuoteMarker(userQuoted.content)) : null,
       '',
       mcfg.finalGuardrails,
-      buildAlmogVoiceSticky(mcfg.writer),
+      buildAlmogVoiceSticky(turnVoice),
     ]
       .filter((s) => s !== null && s !== undefined)
       .join('\n');
+    /**
+     * Crisis red flag → ONE short dedicated safety prompt (lib/ai/chat-pipeline/crisis-prompt.ts): no plan,
+     * tasks, memory dump or UI blocks. Same history, same writer routing, same PII shield.
+     */
+    const crisisTurn = crisisSignal.redFlag;
+    const dynamicSystemPrompt = crisisTurn
+      ? buildCrisisTurnPrompt({ addressing: addressingFooter, healthConsentOffPrompt: healthConsentOff ? HEALTH_CONSENT_OFF_PROMPT : null })
+      : coachingDynamicPrompt;
+    /**
+     * Static, byte-identical every turn → cached by the provider (Claude/OpenAI cache_control, Grok automatic).
+     * The chat-card rules are static too, so they ride in the cached prefix instead of the uncached tail.
+     */
+    const writerStaticPrompt = crisisTurn
+      ? CRISIS_SAFETY_SYSTEM_PROMPT
+      : `${mcfg.mainWriterSystemPrompt}\n\n${(await import('../../../../../lib/ai/chat-ui/blocks')).CHAT_UI_PROMPT}`;
     // הכותב הראשי מקבל את הפרומפט המתאים למודל; משמש גם ל-empty-retry שלו.
-    const systemPromptWithMemory = `${mcfg.mainWriterSystemPrompt}\n\n${dynamicSystemPrompt}`;
+    const systemPromptWithMemory = `${writerStaticPrompt}\n\n${dynamicSystemPrompt}`;
 
     stage = 'stream_init';
     const perfContextDoneAt = Date.now();
@@ -3784,6 +3282,14 @@ async function handleChatPost(request: Request) {
         debug_id: debugId,
         stage: 'system_prompt_size',
         chars: systemPromptCharCount,
+        // per-part breakdown (chars; ~4.2 chars/token for this Hebrew prompt) for cost audits
+        parts: {
+          static_cached: mcfg.mainWriterSystemPrompt.length,
+          dynamic_tail: dynamicSystemPrompt.length,
+          guardrails: mcfg.finalGuardrails.length,
+          history: recentMessages.reduce((n, m) => n + m.content.length, 0),
+          sections: sectionSizes(contextSections),
+        },
         history_msgs: recentMessages.length,
         prompt_cache_enabled: mcfg.supportsPromptCache,
         heavy_context: useHeavyContext,
@@ -3801,44 +3307,15 @@ async function handleChatPost(request: Request) {
 
     const handleChatFinish = async ({ text, usage, finishReason }: StreamFinishPayload) => {
         const finishStage = 'on_finish';
-        let t = (text ?? '').trim();
-        let effectiveFinishReason = finishReason ?? 'stop';
-
-        if (finishReason === 'length' && t) {
-          try {
-            const runCont = async (partialAssistant: string) => {
-              const out = await generateText({
-                model: openrouter.chat(effectiveModel),
-                temperature: 0.65,
-                maxOutputTokens: 800,
-                providerOptions: {},
-                messages: [
-                  {
-                    role: 'user',
-                    content:
-                      'המשך בעברית את תשובת אלמוג מהמקום שנקטע. אל תחזור על התחילה. השלם את המחשבה עד הסוף.',
-                  },
-                  { role: 'assistant', content: partialAssistant },
-                  { role: 'user', content: 'המשך.' },
-                ],
-              });
-              return { text: out.text ?? '', finishReason: out.finishReason };
-            };
-            t = await stitchModelTextUntilComplete(
-              { text: t, finishReason: 'length' },
-              async () => ({ text: '', finishReason: 'stop' }),
-              [],
-              { maxContinuations: 1, lightweightContinue: runCont }
-            );
-            effectiveFinishReason = 'stop';
-          } catch (contErr) {
-            console.warn('[ai/chat]', {
-              debug_id: debugId,
-              stage: `${finishStage}_continuation_failed`,
-              error: contErr instanceof Error ? contErr.message : String(contErr),
-            });
-          }
-        }
+        /**
+         * Saved text = exactly what the user saw. The old finish=length continuation was dropped: it ran
+         * before after() was registered, sent the detokenised partial (real name) to the model without the
+         * PII shield, and its text was stored but never shown. 4096 output tokens leave ample room; a cut
+         * reply is logged below (`output_near_cap`) and stored with finish_reason 'length'.
+         */
+        const t = (text ?? '').trim();
+        const effectiveFinishReason = finishReason ?? 'stop';
+        const interruptedTurn = isInterruptedFinish(effectiveFinishReason);
 
         const bubbleParts = splitAssistantBubbles(stripRawChatUi(stripEmojiReactionMarker(t)), recentMessages)
           .map((b) => ({ text: preferSanitizedWriterOutput(b.raw), quoteN: b.quoteN }))
@@ -3880,7 +3357,8 @@ async function handleChatPost(request: Request) {
               resolvedEmojiReaction ??
               (await Promise.race([
                 emojiReactionPromise,
-                new Promise<null>((resolve) => setTimeout(() => resolve(null), 2200)),
+                // >= the decision timeout (3.4s): a reaction the user saw live is never lost on reload
+                new Promise<null>((resolve) => setTimeout(() => resolve(null), 3500)),
               ]));
             if (!reaction) return;
             await persistUserEmojiReaction(supabase, {
@@ -3942,59 +3420,57 @@ async function handleChatPost(request: Request) {
 
 
         /**
-         * Persist assistant + bump session — אחרי סגירת stream.
-         * לא חוסם את useChat; אותו תוכן/מטא־דאטה כמו קודם.
+         * Persist assistant + bump session (persistence stage, lib/ai/chat-pipeline/persist-turn.ts).
+         * Awaited here — the route holds the function alive with after(turnFinisher.settled), registered
+         * before the Response is returned, so this also completes after a client abort.
          */
-        after(async () => {
-          try {
-            // One stored row per bubble, in order (sequential inserts keep created_at ordering).
-            for (let bi = 0; bi < bubbles.length; bi += 1) {
-            const bubble = bubbles[bi]!;
-            const replyToMessageId =
-              bubble.quoteN != null
-                ? await resolveReplyQuoteMessageId(supabase, { userId: user.id, sessionId, n: bubble.quoteN }).catch(() => null)
-                : null;
-            const last = bi === bubbles.length - 1;
-            await insertAiInteraction(supabase, {
-              user_id: user.id,
-              session_id: sessionId,
-              role: 'assistant',
-              content: bubble.text,
-              ...(replyToMessageId ? { reply_to_message_id: replyToMessageId } : {}),
-              model_name: assistantModelName,
-              ...(last ? { tokens_used: totalTokens } : {}),
-              metadata: !last ? { edge: true, streamed: true, bubble_index: bi, bubble_count: bubbles.length, writer: mcfg.writer } : {
-                ...(bubbles.length > 1 ? { bubble_index: bi, bubble_count: bubbles.length } : {}),
-                edge: true,
-                streamed: true,
-                safety_net_used: safetyNetUsed,
-                trivial_bypass: trivialBypass,
-                fallback_used: !t,
-                // Token counts and cost live in ai_usage_events (metered per provider call).
-                finish_reason: effectiveFinishReason,
-                continued_after_length: finishReason === 'length' && t !== (text ?? '').trim(),
-                writer: mcfg.writer,
-              },
-            });
-            }
-          } catch (persistErr) {
-            console.error('[ai/chat]', {
-              debug_id: debugId,
-              stage: `${finishStage}_persist_assistant`,
-              error: persistErr instanceof Error ? persistErr.message : String(persistErr),
-            });
+        const persistPromise = persistAssistantTurn(
+          supabase,
+          { insert: insertAiInteraction, bump: bumpChatSessionTurn, resolveQuote: resolveReplyQuoteMessageId },
+          {
+            userId: user.id,
+            sessionId,
+            bubbles,
+            assistantText,
+            modelName: assistantModelName,
+            totalTokens,
+            finishReason: effectiveFinishReason,
+            writer: mcfg.writer,
+            lastMeta: {
+              edge: true,
+              streamed: true,
+              safety_net_used: safetyNetUsed,
+              trivial_bypass: trivialBypass,
+              fallback_used: !t,
+              // Token counts and cost live in ai_usage_events (metered per provider call).
+              finish_reason: effectiveFinishReason,
+              writer: mcfg.writer,
+            },
+            onError: (persistStage, persistErr) =>
+              console.error('[ai/chat]', {
+                debug_id: debugId,
+                stage: `${finishStage}_${persistStage}`,
+                error: persistErr instanceof Error ? persistErr.message : String(persistErr),
+              }),
           }
-
-          try {
-            await bumpChatSessionTurn(supabase, {
-              sessionId,
-              userId: user.id,
-              preview: assistantText,
-            });
-          } catch {
-            /* non-blocking */
+        );
+        /**
+         * The reply as finally stored: the QC edit when there is one. Summaries, the live conversation
+         * file, the dossier batch and the pending memory log wait for it (bounded) so they never keep
+         * the pre-edit wording.
+         */
+        let settleFinalReply: ((text: string | null) => void) | null = null;
+        const finalReplyPromise = new Promise<string | null>((resolve) => {
+          settleFinalReply = resolve;
+        });
+        const finalAssistantText = async (): Promise<string> =>
+          (await Promise.race([finalReplyPromise, new Promise<null>((r) => setTimeout(() => r(null), 20_000))])) ?? assistantText;
+        /** QC reads the stored row → runs after persistence, awaited at the end of this handler. */
+        const runReplyQc = async () => {
+          if (interruptedTurn) {
+            settleFinalReply?.(null);
+            return;
           }
-
           // Post-send quality check (cheap model, fail-silent, flag + daily cap). Runs only after
           // the reply was delivered and stored, so it never adds latency. Redacted turns never get here.
           try {
@@ -4010,14 +3486,16 @@ async function handleChatPost(request: Request) {
               gender: profileGender,
               healthConsentOff,
               crisis: crisisSignal.redFlag,
+              firstName,
             });
+            settleFinalReply?.(qc.status === 'edited' ? qc.fixed : null);
             if (qc.status !== 'disabled') {
               console.info('[ai/chat]', { debug_id: debugId, stage: 'reply_qc', status: qc.status, ...('reason' in qc ? { reason: qc.reason } : {}) });
             }
           } catch {
-            /* fail-silent */
+            settleFinalReply?.(null);
           }
-        });
+        };
 
         after(async () => {
           try {
@@ -4034,12 +3512,13 @@ async function handleChatPost(request: Request) {
         after(async () => {
           try {
             const admin = createAdminClient();
+            const finalReply = await finalAssistantText();
             const updatedSummary = await updateSessionLiveConversationFile(admin, {
               sessionId,
               userId: user.id,
               previousFile: chatSession?.live_conversation_file,
               userMessage: lastUserText,
-              assistantMessage: assistantText,
+              assistantMessage: finalReply,
               turnAt: new Date().toISOString(),
             });
             if (updatedSummary) {
@@ -4054,7 +3533,7 @@ async function handleChatPost(request: Request) {
               userId: user.id,
               existingTitle: chatSession?.title ?? null,
               userMessage: lastUserText,
-              assistantMessage: assistantText,
+              assistantMessage: finalReply,
               liveFile: updatedSummary ?? chatSession?.live_conversation_file,
               messageCount: Number(chatSession?.message_count ?? 0) + 2,
               healthConsentOff,
@@ -4290,21 +3769,29 @@ async function handleChatPost(request: Request) {
         });
 
         /**
-         * חילוץ זיכרון מאוחד (Llama 4) — *רקע מלא* דרך after(), לא חוסם את Qwen.
-         * קריאת חילוץ אחת בלבד להודעה: בונה את ה-dossier + ai_context + vector facts.
-         * Gating: מדלגים על small-talk ("תודה"/"היי") כדי לא לבזבז טוקנים.
+         * Memory dossier, batched (2026-12-19): one extraction every MEMORY_BATCH_TURNS user turns over the
+         * dated slice since the last batch, plus one at session close (close-session.ts) for the rest. Was one
+         * LLM call per message. Vector facts are written once, by the close reconcile, not here.
          */
-        if (shouldAttemptMemorySync(lastUserText)) {
+        const userTurnsInSession = messages.filter((m) => uiMessageRole(m) === 'user').length;
+        if (shouldAttemptMemorySync(lastUserText) && userTurnsInSession % MEMORY_BATCH_TURNS === 0) {
           after(async () => {
             try {
               const admin = createAdminClient();
+              const today = new Date().toISOString().slice(0, 10);
+              const slice = messages
+                .map((m) => ({ role: uiMessageRole(m), text: normalizeLine(uiMessageText(m)) }))
+                .filter((m) => (m.role === 'user' || m.role === 'assistant') && m.text)
+                .slice(-MEMORY_BATCH_TURNS * 2)
+                .map((m) => `[${today}] ${m.role === 'user' ? 'משתמש' : 'אלמוג'}: ${m.text.slice(0, 900)}`);
+              slice.push(`[${today}] אלמוג: ${normalizeLine(await finalAssistantText()).slice(0, 900)}`);
               const dossierIng = await ingestChatTurnIntoMemoryDossier({
                 adminSupabase: admin,
                 userId: user.id,
                 userMessage: lastUserText,
-                assistantMessage: assistantText,
+                transcript: slice.join('\n'),
                 habitTitles: journeyHabits.map((h) => h.title),
-                enableVectorWrites: isVectorIngestEnabled(),
+                enableVectorWrites: false,
               });
               if (
                 dossierIng.dossier_updated ||
@@ -4339,7 +3826,7 @@ async function handleChatPost(request: Request) {
               const admin = createAdminClient();
               const rawChatText = formatChatTurnForPendingLog({
                 userMessage: lastUserText,
-                assistantMessage: assistantText,
+                assistantMessage: await finalAssistantText(),
               });
               const enqueue = await enqueuePendingChatLog({
                 admin,
@@ -4370,12 +3857,13 @@ async function handleChatPost(request: Request) {
          * חילוץ התחייבויות אלמוג — enqueue + process כולו ב-after().
          * לא חוסם סגירת stream. אם after() נקטע ב-Edge — cron/sync-reminders מנקזים.
          */
-        if (
+        // a half-written reply never becomes a reminder promise
+        if (!interruptedTurn && (
           shouldAttemptCommitmentExtraction(assistantText) ||
           detectExplicitReminderPromise(assistantText) ||
           mentionsReminderKeyword(lastUserText) ||
           mentionsReminderKeyword(assistantText)
-        ) {
+        )) {
           const habitTitleToId: Record<string, string> = {};
           for (const h of journeyHabits) {
             if (h.title && h.id) habitTitleToId[h.title] = h.id;
@@ -4431,6 +3919,14 @@ async function handleChatPost(request: Request) {
             }
           });
         }
+
+        // every after() above is registered synchronously; the stored reply (+ QC on it) is what the
+        // route's after(turnFinisher.settled) waits for
+        const persisted = await persistPromise;
+        if (interruptedTurn) {
+          console.warn('[ai/chat]', { debug_id: debugId, stage: `${finishStage}_interrupted`, finish_reason: effectiveFinishReason, saved_rows: persisted.rows, chars: assistantText.length });
+        }
+        await runReplyQc();
       };
 
     stage = 'stream_response';
@@ -4453,27 +3949,42 @@ async function handleChatPost(request: Request) {
 
     const cheapWriterKey = openrouterKey;
 
-    const emptyRetryHandler = async () => {
+    /**
+     * Persistence keep-alive, registered BEFORE the Response is returned: the function stays alive until
+     * the assistant turn is stored, also when the client aborts or the stream fails (persist-turn.ts).
+     * Every writer path calls `finishTurn`; the handler runs at most once.
+     */
+    const turnFinisher = createTurnFinisher<StreamFinishPayload>(handleChatFinish, {
+      onError: (finishErr) =>
+        console.warn('[ai/chat]', {
+          debug_id: debugId,
+          stage: 'on_finish_failed',
+          error: finishErr instanceof Error ? finishErr.message : String(finishErr),
+        }),
+    });
+    after(turnFinisher.settled);
+    const finishTurn = turnFinisher.finish;
+
+    /**
+     * Empty/stub stream → ONE fallback generation (grok lane). Bounded cost: a turn makes at most 3 writer
+     * calls (primary + 1 retry on 429/5xx, then either this or the single-attempt safety net).
+     */
+    const emptyRetryHandler = async (signal?: AbortSignal) => {
       const grokSlug = openRouterSlugForWriter('grok');
-      const run = async (slug: string) => {
+      try {
         const retry = await generateText({
-          model: openrouter.chat(slug),
+          model: openrouter.chat(grokSlug),
           temperature: Math.max(0.75, CHAT_TEMPERATURE - 0.1),
           maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS,
-          system: `${mcfg.mainWriterSystemPrompt}\n\n${
+          abortSignal: signal,
+          system: `${writerStaticPrompt}\n\n${
             piiShield ? piiShield.tokenizeText(dynamicSystemPrompt) : dynamicSystemPrompt
           }`,
           messages: piiShield
             ? piiShield.tokenizeMessages(recentMessages)
             : recentMessages,
         });
-        return (retry.text ?? '').trim();
-      };
-      try {
-        let retryText = await run(grokSlug);
-        if (!retryText && grokSlug !== CHAT_SAFETY_NET_MODEL) {
-          retryText = await run(CHAT_SAFETY_NET_MODEL);
-        }
+        const retryText = (retry.text ?? '').trim();
         if (retryText) {
           console.info('[ai/chat]', {
             debug_id: debugId,
@@ -4488,30 +3999,36 @@ async function handleChatPost(request: Request) {
           stage: 'stream_empty_retry_failed',
           error: retryErr instanceof Error ? retryErr.message : String(retryErr),
         });
-        try {
-          const fallbackText = await run(CHAT_SAFETY_NET_MODEL);
-          return piiShield ? piiShield.detokenizeText(fallbackText) : fallbackText;
-        } catch {
-          return '';
-        }
+        return '';
       }
     };
 
-    /** Contextual Recall — כלי recall רק בתור עמוק/רגשי (חוסך טוקנים). */
+    /** Contextual Recall — כלי recall רק בתור עמוק/רגשי (חוסך טוקנים). לא בתור משבר. */
     const useMemoryRecallTools =
       !trivialBypass &&
+      !crisisTurn &&
       shouldAttemptMemoryRecall(lastUserText, {
         emotional: Boolean(earlySignals.emotional_hint),
         blocker: earlySignals.blocker_mentioned,
         heavyContext: useHeavyContext,
       });
 
-    /** קריאת הכותב הראשי — עם כלי זיכרון (streamText) או נתיב סטרימינג קלאסי. */
+    /**
+     * Almog as an agent: when the user asks him to DO something (remind, add, set a goal, agree to a plan),
+     * the turn gets the write tools so he acts now instead of only promising. Never on a crisis turn.
+     */
+    const useAgentTools =
+      !trivialBypass &&
+      !crisisTurn &&
+      agentChatToolsEnabled() &&
+      hasAgentActionIntent(lastUserText);
+
+    /** קריאת הכותב הראשי — עם כלי זיכרון/סוכן (streamText) או נתיב סטרימינג קלאסי. */
     const runClaudeWriter = () => {
-      if (useMemoryRecallTools) {
+      if (useMemoryRecallTools || useAgentTools) {
         return createMemoryRecallStreamResponse({
           model: openrouter.chat(effectiveModel),
-          staticSystemPrompt: mcfg.mainWriterSystemPrompt,
+          staticSystemPrompt: writerStaticPrompt,
           dynamicSystemPrompt,
           recentMessages,
           userId: user.id,
@@ -4519,11 +4036,15 @@ async function handleChatPost(request: Request) {
           temperature: CHAT_TEMPERATURE,
           maxOutputTokens: effectiveMaxOutputTokens,
           headers: upstreamHeaders,
+          sessionId,
           piiShield,
           providerOptions: {},
           debugId,
+          abortSignal: request.signal,
           onEmptyRetry: emptyRetryHandler,
-          onFinish: handleChatFinish,
+          onFinish: finishTurn,
+          includeRecall: useMemoryRecallTools,
+          agent: useAgentTools,
         });
       }
 
@@ -4531,7 +4052,7 @@ async function handleChatPost(request: Request) {
         apiKey: openrouterKey,
         referer: publicAppUrlForAiReferer(),
         model: effectiveModel,
-        staticSystemPrompt: mcfg.mainWriterSystemPrompt,
+        staticSystemPrompt: writerStaticPrompt,
         dynamicSystemPrompt,
         recentMessages,
         temperature: CHAT_TEMPERATURE,
@@ -4542,12 +4063,14 @@ async function handleChatPost(request: Request) {
         supportsPromptCache: mcfg.supportsPromptCache,
         providerOnly: mcfg.providerOnly,
         cacheConvId: sessionId,
+        signal: request.signal,
         onEmptyRetry: emptyRetryHandler,
-        onFinish: handleChatFinish,
+        onFinish: finishTurn,
       });
     };
 
     let upstream: Response;
+    try {
     if (cheapTrivialWriter) {
       /**
        * עוקף-כותב: הודעה טריוויאלית (תודה/אישור/דיווח-ביצוע קצר). מודל זול
@@ -4562,7 +4085,7 @@ async function handleChatPost(request: Request) {
           model: effectiveModel,
           restrictProvider: Boolean(mcfg.providerOnly?.length),
           // קול עקבי גם בעוקף-הזול (תודה/אישור קצר) — Llama4 + פרומפט lean.
-          staticSystemPrompt: mcfg.mainWriterSystemPrompt,
+          staticSystemPrompt: writerStaticPrompt,
           dynamicSystemPrompt,
           recentMessages,
           temperature: Math.max(0.75, CHAT_TEMPERATURE - 0.1),
@@ -4571,8 +4094,9 @@ async function handleChatPost(request: Request) {
             ...upstreamHeaders,
             'x-ai-writer': 'openrouter-cheap-trivial',
           },
-          onFinish: handleChatFinish,
+          onFinish: finishTurn,
           piiShield,
+          signal: request.signal,
         });
         console.info('[ai/chat]', {
           debug_id: debugId,
@@ -4592,6 +4116,8 @@ async function handleChatPost(request: Request) {
       try {
         upstream = await runClaudeWriter();
       } catch (primaryErr) {
+        // client already left / writer timed out: no fallback model for a reply nobody will read
+        if (primaryErr instanceof WriterAbortedError || request.signal.aborted) throw primaryErr;
         console.warn('[ai/chat]', {
           debug_id: debugId,
           stage: 'primary_writer_failed_using_safety_net',
@@ -4605,7 +4131,7 @@ async function handleChatPost(request: Request) {
           apiKey: cheapWriterKey,
           referer: publicAppUrlForAiReferer(),
           model: CHAT_SAFETY_NET_MODEL,
-          staticSystemPrompt: BASE_SYSTEM_PROMPT,
+          staticSystemPrompt: crisisTurn ? CRISIS_SAFETY_SYSTEM_PROMPT : BASE_SYSTEM_PROMPT,
           dynamicSystemPrompt,
           recentMessages,
           temperature: CHAT_TEMPERATURE,
@@ -4617,19 +4143,24 @@ async function handleChatPost(request: Request) {
           piiShield,
           reasoning: null,
           supportsPromptCache: false,
-          onEmptyRetry: emptyRetryHandler,
-          onFinish: handleChatFinish,
+          signal: request.signal,
+          // the single fallback: one attempt, no further empty-retry chain
+          maxAttempts: 1,
+          onFinish: finishTurn,
         });
       }
+    }
+    } catch (writerErr) {
+      turnFinisher.abandon();
+      throw writerErr;
     }
 
     const perfWriterOpenAt = Date.now();
     const llmPath = upstream.headers.get('x-nw-relayed') === '1' ? 'relay_iad1' : 'direct';
     upstream = withChatPerfTiming(upstream, ({ firstByteAt, endAt, aborted }) => {
       // persisted (Hobby logs keep ~1h): no user id, no text — numbers only; 30-day retention in DB
-      void createAdminClient()
-        .from('chat_perf_timings')
-        .insert({
+      const perfRow = {
+          lane: turnLane,
           writer: String(mcfg.writer ?? ''),
           model: assistantModelName,
           router_ms: perfRouterDoneAt - startedAt,
@@ -4642,10 +4173,17 @@ async function handleChatPost(request: Request) {
           router_fallback: contextDecision.reason === 'cheap_router_failed_heuristic',
           aborted,
           llm_path: llmPath,
-        })
-        .then(({ error }) => {
-          if (error) console.warn('[ai/chat] perf persist failed', error.message);
-        });
+        };
+      const perfTable = createAdminClient().from('chat_perf_timings');
+      const persistPerf = async () => {
+        const { error } = await perfTable.insert(perfRow);
+        if (!error) return;
+        // a database without migration 000280 has no lane column: keep the timing row without it
+        const { lane: _lane, ...withoutLane } = perfRow;
+        const retry = /lane/u.test(error.message) ? await createAdminClient().from('chat_perf_timings').insert(withoutLane) : { error };
+        if (retry.error) console.warn('[ai/chat] perf persist failed', retry.error.message);
+      };
+      persistPerf().catch(() => undefined);
       console.info('[ai/chat]', {
         debug_id: debugId,
         stage: 'perf_timings',
@@ -4660,6 +4198,14 @@ async function handleChatPost(request: Request) {
         router_skipped: contextDecision.reason === 'trivial_skip_router_sticky',
         router_fallback: contextDecision.reason === 'cheap_router_failed_heuristic',
         aborted,
+        // where router_ms goes (all from request start): auth → rate limit+body → billing gates → consent → profile
+        pre_ms: {
+          auth: perfAuthAt - startedAt,
+          rate: perfRateAt - startedAt,
+          gates: perfGatesAt - startedAt,
+          consent: perfConsentAt - startedAt,
+          profile: perfProfileReadyAt ? perfProfileReadyAt - startedAt : null,
+        },
       });
     });
     const upstreamWriter = upstream.headers.get('x-ai-writer');
@@ -4739,10 +4285,13 @@ async function handleChatPost(request: Request) {
     const decoder = new TextDecoder();
     const encoder = new TextEncoder();
     let hadVisibleText = false;
+    /** client disconnect → cancel propagates to the writer stream, which aborts the upstream fetch and saves once */
+    const outerReader = upstreamWithHeaders.body.getReader();
+    let clientCancelled = false;
 
     const stream = new ReadableStream<Uint8Array>({
       async start(controller) {
-        const reader = upstreamWithHeaders.body!.getReader();
+        const reader = outerReader;
         const uiFilter = createRawUiStreamFilter();
         try {
           /** Marker בתחילת הזרם — הלקוח מחלץ ומציג על הודעת המשתמש. */
@@ -4773,6 +4322,8 @@ async function handleChatPost(request: Request) {
               }
             }
           }
+          // client left: no cards/proposal/reaction work for a closed response
+          if (clientCancelled) return;
           const trailing = decoder.decode();
           if (!hadVisibleText && trailing.trim().length > 0) hadVisibleText = true;
           if (!hadVisibleText) {
@@ -4791,7 +4342,7 @@ async function handleChatPost(request: Request) {
                 const uiPlan = (await taskPlanPromise) ?? [];
                 const offers =
                   rawUi.pick === 'offer'
-                    ? await import('../../../../../lib/tasks').then(({ listOffers }) => listOffers(createAdminClient(), user.id)).catch(() => [])
+                    ? await import('@/lib/module-api/journey/lib-tasks').then(({ listOffers }) => listOffers(createAdminClient(), user.id)).catch(() => [])
                     : [];
                 const ui = resolveChatUi(rawUi, uiPlan, offers);
                 if (hasResolvedContent(ui)) {
@@ -4816,6 +4367,7 @@ async function handleChatPost(request: Request) {
                 controller.enqueue(
                   encoder.encode(encodeResolvedChatUi({ proposals: [{ kind: 'habit', title: prop.title, replaces: null, proposalId: prop.id }] }))
                 );
+                await markProposalShown(createAdminClient(), prop.id, prop.shownCount).catch(() => undefined);
               }
             } catch (propErr) {
               console.warn('[ai/chat]', { debug_id: debugId, stage: 'task_proposal_card_failed', error: propErr instanceof Error ? propErr.message : String(propErr) });
@@ -4835,10 +4387,18 @@ async function handleChatPost(request: Request) {
           }
           controller.close();
         } catch (streamErr) {
-          controller.error(streamErr);
+          if (!clientCancelled) controller.error(streamErr);
         } finally {
-          reader.releaseLock();
+          try {
+            reader.releaseLock();
+          } catch {
+            /* released by cancel */
+          }
         }
+      },
+      cancel(reason) {
+        clientCancelled = true;
+        void outerReader.cancel(reason).catch(() => {});
       },
     });
 

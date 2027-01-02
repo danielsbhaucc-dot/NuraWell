@@ -1,15 +1,16 @@
 import { sealTableRow } from '@/lib/crypto/pii-seal';
 import { meteredFetch } from '@/lib/ai/usage-meter';
-import { isHealthText } from '@/lib/privacy/health-text';
+import { isHealthText } from '@/lib/module-api/privacy-retention/lib-privacy-health-text';
 /**
  * שם ענייני לשיחה — מודל זול ללא reasoning (Llama 4 Maverick) ברקע, לא בנתיב ה-UI.
  */
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { publicAppUrlForAiReferer } from '../../public-app-url';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 export const CHAT_SESSION_TITLE_MODEL =
-  process.env.CHAT_SESSION_TITLE_MODEL?.trim() || 'meta-llama/llama-4-maverick';
+  process.env.CHAT_SESSION_TITLE_MODEL?.trim() || MODEL_DEFAULTS.chatRouter.slug;
 
 const TITLE_MAX_CHARS = 48;
 const GENERIC_TITLE =
@@ -34,7 +35,7 @@ export function sanitizeChatSessionTitle(raw: string | null | undefined): string
 
 export function titleFromSummaryFallback(summary: string | null | undefined): string | null {
   if (!summary?.trim()) return null;
-  const first = summary.replace(/\s+/g, ' ').trim().split(/[.!?…]/)[0] ?? summary;
+  const first = summary.replace(/\s+/g, ' ').trim().replace(/^•\s*(?:\[[^\]]*\]\s*)?(?:המשתמש כתב:\s*)?/, '').split(/[.!?…]/)[0] ?? summary;
   return sanitizeChatSessionTitle(first);
 }
 

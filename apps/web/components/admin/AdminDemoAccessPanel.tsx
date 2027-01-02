@@ -1,5 +1,7 @@
 'use client';
 
+import { hebrewError } from '@/lib/client/hebrew-error';
+import { OpsArea } from '@/components/admin/OpsArea';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Check,
@@ -11,6 +13,9 @@ import {
   Trash2,
   Unplug,
 } from 'lucide-react';
+import { opsGlassBtnClass, opsGlassBtnDangerClass,
+  opsGlassBtnWarnClass, opsGlassBtnPrimaryClass, opsGlassCardClass, opsInputClass } from '@/components/admin/OpsPanel';
+import { cn } from '@/lib/cn';
 import { encodeImageToWebpBlob, isWebpEncodeUnsupportedError } from '@/lib/client/encodeAlmogAvatarWebp';
 import { confirmDialog } from '@/components/shared/dialogs';
 
@@ -83,7 +88,7 @@ export function AdminDemoAccessPanel() {
       const linksData = await linksRes.json();
       const usersData = await usersRes.json();
       if (!linksRes.ok) {
-        setError(linksData.error ?? 'טעינת קישורים נכשלה');
+        setError(hebrewError(linksData.error, 'הקישורים לא נטענו. אפשר לנסות שוב.'));
         return;
       }
       setLinks(linksData.links ?? []);
@@ -98,7 +103,7 @@ export function AdminDemoAccessPanel() {
         );
       }
     } catch {
-      setError('שגיאת רשת');
+      setError('אין תקשורת עם השרת. אפשר לנסות שוב.');
     } finally {
       setLoading(false);
     }
@@ -131,13 +136,13 @@ export function AdminDemoAccessPanel() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? 'שמירה נכשלה');
+        setError(hebrewError(data.error, 'שמירה נכשלה'));
         return;
       }
       setDefaultTargetId(id);
       if (!targetUserId) setTargetUserId(id);
     } catch {
-      setError('שגיאת רשת');
+      setError('אין תקשורת עם השרת. אפשר לנסות שוב.');
     } finally {
       setBusy(null);
     }
@@ -163,7 +168,7 @@ export function AdminDemoAccessPanel() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? 'יצירה נכשלה');
+        setError(hebrewError(data.error, 'יצירה נכשלה'));
         return;
       }
       setCreatedUrl(data.demo_url);
@@ -173,7 +178,7 @@ export function AdminDemoAccessPanel() {
       setMaxClaims('');
       await load();
     } catch {
-      setError('שגיאת רשת');
+      setError('אין תקשורת עם השרת. אפשר לנסות שוב.');
     } finally {
       setBusy(null);
     }
@@ -191,19 +196,19 @@ export function AdminDemoAccessPanel() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? 'הפעולה נכשלה');
+        setError(hebrewError(data.error, 'הפעולה נכשלה'));
         return;
       }
       await load();
     } catch {
-      setError('שגיאת רשת');
+      setError('אין תקשורת עם השרת. אפשר לנסות שוב.');
     } finally {
       setBusy(null);
     }
   };
 
   const deleteLink = async (id: string) => {
-    if (!(await confirmDialog({ title: 'למחוק את הקישור?', message: 'כל הסשנים הפעילים ינותקו.', danger: true, confirmLabel: 'מחק' }))) return;
+    if (!(await confirmDialog({ title: 'למחוק את הקישור?', message: 'מי שמחובר דרכו ינותק.', danger: true, confirmLabel: 'מחיקה' }))) return;
     setBusy(`delete-${id}`);
     try {
       const res = await fetch(`/api/v1/admin/demo-access/${id}`, {
@@ -212,12 +217,12 @@ export function AdminDemoAccessPanel() {
       });
       if (!res.ok) {
         const data = await res.json();
-        setError(data.error ?? 'מחיקה נכשלה');
+        setError(hebrewError(data.error, 'מחיקה נכשלה'));
         return;
       }
       await load();
     } catch {
-      setError('שגיאת רשת');
+      setError('אין תקשורת עם השרת. אפשר לנסות שוב.');
     } finally {
       setBusy(null);
     }
@@ -247,12 +252,12 @@ export function AdminDemoAccessPanel() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? 'העלאה נכשלה');
+        setError(hebrewError(data.error, 'העלאה נכשלה'));
         return;
       }
       await load();
     } catch {
-      setError('שגיאת רשת');
+      setError('אין תקשורת עם השרת. אפשר לנסות שוב.');
     } finally {
       setBusy(null);
     }
@@ -270,7 +275,7 @@ export function AdminDemoAccessPanel() {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 text-slate-600">
+      <div className="flex items-center gap-2 text-ink-soft">
         <Loader2 className="h-5 w-5 animate-spin" />
         טוען קישורים…
       </div>
@@ -278,28 +283,23 @@ export function AdminDemoAccessPanel() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {error ? (
-        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
+        <p className="rounded-xl bg-coral-100 px-4 py-3 text-sm text-coral-800">{error}</p>
       ) : null}
 
-      <section className="rounded-3xl border border-teal-200/60 bg-linear-to-br from-teal-50/80 via-gc to-amber-50/50 p-5 shadow-xs sm:p-6">
-        <h2 className="text-lg font-black text-slate-900">פתיחת גישת דמו</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          לינק + סיבה + שם אורח (אופציונלי) + סיסמה זמנית (אופציונלי). האורח רואה את נתוני משתמש היעד
-          כאילו מחובר אליו — בלי הרשאות מנהל.
-        </p>
-
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+      <OpsArea title="קישור חדש" description="מי שפותח את הקישור רואה את האפליקציה כמו המשתמש שנבחר, בלי הרשאות ניהול.">
+      <section className={cn(opsGlassCardClass, 'ops-lead')}>
+        <div className="grid gap-4 sm:grid-cols-2">
           <label className="block sm:col-span-2">
-            <span className="mb-1.5 block text-sm font-semibold text-slate-700">
-              משתמש דמו ברירת מחדל (נבחר אוטומטית כאן, וגם גדעון משתמש בו)
+            <span className="mb-1.5 block text-sm font-semibold text-ink-soft">
+              משתמש קבוע לדמו (נבחר כאן לבד, וגם אצל גדעון)
             </span>
             <select
               value={defaultTargetId}
               disabled={busy === 'default'}
               onChange={(e) => void saveDefaultTarget(e.target.value)}
-              className="w-full rounded-2xl border border-slate-200 bg-gc px-3 py-2.5 text-sm"
+              className={opsInputClass}
             >
               <option value="">לא הוגדר</option>
               {users.map((u) => (
@@ -311,21 +311,21 @@ export function AdminDemoAccessPanel() {
           </label>
 
           <label className="block sm:col-span-2">
-            <span className="mb-1.5 block text-sm font-semibold text-slate-700">חיפוש משתמש יעד</span>
+            <span className="mb-1.5 block text-sm font-semibold text-ink-soft">חיפוש משתמש</span>
             <input
               value={userQuery}
               onChange={(e) => setUserQuery(e.target.value)}
-              placeholder="שם / אימייל / test / admin…"
-              className="w-full rounded-2xl border border-slate-200 bg-gc px-3 py-2.5 text-sm"
+              placeholder="שם או מייל"
+              className={opsInputClass}
             />
           </label>
 
           <label className="block sm:col-span-2">
-            <span className="mb-1.5 block text-sm font-semibold text-slate-700">משתמש יעד *</span>
+            <span className="mb-1.5 block text-sm font-semibold text-ink-soft">בשם מי לצפות</span>
             <select
               value={targetUserId}
               onChange={(e) => setTargetUserId(e.target.value)}
-              className="w-full rounded-2xl border border-slate-200 bg-gc px-3 py-2.5 text-sm"
+              className={opsInputClass}
             >
               <option value="">בחרו משתמש…</option>
               {filteredUsers.map((u) => (
@@ -339,31 +339,31 @@ export function AdminDemoAccessPanel() {
           </label>
 
           <label className="block sm:col-span-2">
-            <span className="mb-1.5 block text-sm font-semibold text-slate-700">סיבה / מטרה *</span>
+            <span className="mb-1.5 block text-sm font-semibold text-ink-soft">למה הקישור נפתח</span>
             <input
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="למשל: הדגמה למפתח / סקירת מוצר לרופא"
-              className="w-full rounded-2xl border border-slate-200 bg-gc px-3 py-2.5 text-sm"
+              placeholder="למשל: הדגמה לרופאה"
+              className={opsInputClass}
             />
           </label>
 
           <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-slate-700">שם אורח (לא חובה)</span>
+            <span className="mb-1.5 block text-sm font-semibold text-ink-soft">שם אורח (לא חובה)</span>
             <input
               value={guestName}
               onChange={(e) => setGuestName(e.target.value)}
               placeholder="דולב"
-              className="w-full rounded-2xl border border-slate-200 bg-gc px-3 py-2.5 text-sm"
+              className={opsInputClass}
             />
           </label>
 
           <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-slate-700">תוקף</span>
+            <span className="mb-1.5 block text-sm font-semibold text-ink-soft">תוקף</span>
             <select
               value={ttlMinutes}
               onChange={(e) => setTtlMinutes(Number(e.target.value))}
-              className="w-full rounded-2xl border border-slate-200 bg-gc px-3 py-2.5 text-sm"
+              className={opsInputClass}
             >
               {TTL_OPTIONS.map((o) => (
                 <option key={o.minutes} value={o.minutes}>
@@ -374,18 +374,18 @@ export function AdminDemoAccessPanel() {
           </label>
 
           <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-slate-700">סיסמה זמנית (לא חובה)</span>
+            <span className="mb-1.5 block text-sm font-semibold text-ink-soft">סיסמה זמנית (לא חובה)</span>
             <input
               type="text"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="למשל: welcome-dolev"
-              className="w-full rounded-2xl border border-slate-200 bg-gc px-3 py-2.5 text-sm"
+              className={opsInputClass}
             />
           </label>
 
           <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-slate-700">מקס׳ כניסות (לא חובה)</span>
+            <span className="mb-1.5 block text-sm font-semibold text-ink-soft">כמה פעמים אפשר להיכנס (לא חובה)</span>
             <input
               type="number"
               min={1}
@@ -393,7 +393,7 @@ export function AdminDemoAccessPanel() {
               value={maxClaims}
               onChange={(e) => setMaxClaims(e.target.value)}
               placeholder="ללא הגבלה"
-              className="w-full rounded-2xl border border-slate-200 bg-gc px-3 py-2.5 text-sm"
+              className={opsInputClass}
             />
           </label>
         </div>
@@ -402,52 +402,52 @@ export function AdminDemoAccessPanel() {
           type="button"
           disabled={busy === 'create' || !targetUserId || reason.trim().length < 2}
           onClick={createLink}
-          className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-teal-700 px-5 py-2.5 text-sm font-bold text-gc disabled:opacity-50 sm:w-auto"
+          className={cn(opsGlassBtnPrimaryClass, 'mt-5 w-full sm:w-auto')}
         >
           {busy === 'create' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}
-          צור קישור גישה
+          יצירת קישור גישה
         </button>
 
         {createdUrl ? (
-          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-3 py-3">
-            <code className="min-w-0 flex-1 break-all text-xs text-emerald-950">{createdUrl}</code>
+          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-hairline bg-surface/85 px-3 py-3">
+            <code className="min-w-0 flex-1 break-all text-xs text-primary-950">{createdUrl}</code>
             <button
               type="button"
               onClick={() => copyUrl(createdUrl)}
-              className="inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-gc"
+              className="inline-flex items-center gap-1 rounded-xl bg-primary-700 px-3 py-2 text-xs font-bold text-on-dark"
             >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              {copied ? 'הועתק' : 'העתק'}
+              {copied ? 'הועתק' : 'העתקה'}
             </button>
           </div>
         ) : null}
       </section>
+      </OpsArea>
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-black text-slate-900">קישורים קיימים</h2>
+      <OpsArea title="קישורים קיימים">
         {links.length === 0 ? (
-          <p className="text-sm text-slate-500">עדיין אין קישורי דמו.</p>
+          <p className="text-sm text-ink-soft">עדיין אין קישורי דמו.</p>
         ) : (
-          links.map((link) => {
+          <div className="divide-y divide-hairline/70 overflow-hidden rounded-3xl bg-surface shadow-float ring-1 ring-hairline/70">
+          {links.map((link) => {
             const expired = new Date(link.expires_at).getTime() <= Date.now();
             const revoked = Boolean(link.revoked_at);
             return (
               <article
                 key={link.id}
-                className="rounded-3xl border border-slate-200/70 bg-background-card/70 p-4 shadow-xs backdrop-blur-md sm:p-5"
+                className="p-4 sm:p-5"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
                   <div className="min-w-0">
-                    <p className="font-bold text-slate-900">
+                    <p className="font-bold text-ink">
                       {link.guest_name ? `${link.guest_name} · ` : ''}
                       {link.reason}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500 wrap-break-word">
-                      יעד: {link.target_name || 'ללא שם'}
-                      {link.target_email ? ` · ${link.target_email}` : ''} · דרגה במקור:{' '}
-                      {link.target_role}
+                    <p className="mt-1 text-xs text-ink-soft wrap-break-word">
+                      בשם {link.target_name || 'ללא שם'}
+                      {link.target_email ? ` · ${link.target_email}` : ''}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-ink-soft">
                       תוקף: {new Date(link.expires_at).toLocaleString('he-IL')}
                       {expired ? ' (פג)' : ''}
                       {revoked ? ' · בוטל' : ''}
@@ -455,12 +455,12 @@ export function AdminDemoAccessPanel() {
                       כניסות: {link.claim_count}
                       {link.max_claims != null ? `/${link.max_claims}` : ''}
                       {' · '}
-                      סשנים פעילים: {link.active_sessions}
+                      מחוברים עכשיו: {link.active_sessions}
                       {link.requires_password ? ' · עם סיסמה' : ''}
                     </p>
                   </div>
                   <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-                    <label className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 bg-gc px-3 py-2 text-xs font-semibold text-slate-700">
+                    <label className={cn(opsGlassBtnClass, 'cursor-pointer')}>
                       <ImagePlus className="h-3.5 w-3.5" />
                       רקע
                       <input
@@ -479,36 +479,36 @@ export function AdminDemoAccessPanel() {
                       type="button"
                       disabled={!!busy}
                       onClick={() => patchLink(link.id, 'disconnect_sessions')}
-                      className="inline-flex items-center gap-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900"
+                      className={opsGlassBtnWarnClass}
                     >
                       {busy === `disconnect_sessions-${link.id}` ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
                         <Unplug className="h-3.5 w-3.5" />
                       )}
-                      נתק סשנים
+                      ניתוק מי שמחובר
                     </button>
                     <button
                       type="button"
                       disabled={!!busy || revoked}
                       onClick={() => patchLink(link.id, 'revoke')}
-                      className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800 disabled:opacity-50"
+                      className={opsGlassBtnDangerClass}
                     >
                       {busy === `revoke-${link.id}` ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
                         <Power className="h-3.5 w-3.5" />
                       )}
-                      בטל קישור
+                      ביטול קישור
                     </button>
                     <button
                       type="button"
                       disabled={!!busy}
                       onClick={() => deleteLink(link.id)}
-                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-gc px-3 py-2 text-xs font-semibold text-slate-700"
+                      className={opsGlassBtnDangerClass}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
-                      מחק
+                      מחיקה
                     </button>
                   </div>
                 </div>
@@ -522,9 +522,10 @@ export function AdminDemoAccessPanel() {
                 ) : null}
               </article>
             );
-          })
+          })}
+          </div>
         )}
-      </section>
+      </OpsArea>
     </div>
   );
 }

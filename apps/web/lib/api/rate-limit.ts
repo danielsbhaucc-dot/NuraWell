@@ -13,18 +13,7 @@
  * Edge-friendly: בלי תלות ב-Node API. השימוש ב-REST של Upstash מתאים גם ל-edge.
  */
 
-const memoryWindows = new Map<string, { count: number; resetAt: number }>();
-
-let lastMemoryCleanupAt = 0;
-const MEMORY_CLEANUP_INTERVAL_MS = 60_000;
-
-function gcMemoryWindows(now: number) {
-  if (now - lastMemoryCleanupAt < MEMORY_CLEANUP_INTERVAL_MS) return;
-  lastMemoryCleanupAt = now;
-  for (const [key, entry] of memoryWindows.entries()) {
-    if (entry.resetAt <= now) memoryWindows.delete(key);
-  }
-}
+import { fixedWindowMemory, fixedWindowUpstash, rateLimitResponse as sharedRateLimitResponse } from '@core/security-privacy/rate-limit';
 
 export type RateLimitResult = {
   ok: boolean;
@@ -54,84 +43,17 @@ function isUpstashRedisConfigured(): boolean {
   );
 }
 
-/**
- * INCR+EXPIRE atomic לתוך Upstash Redis REST. שורד restart של edge instance ומכסה
- * את כל ה-instances ביחד.
- */
-async function checkUpstashRedis(input: RateLimitInput, now: number): Promise<RateLimitResult | null> {
-  const url = process.env.UPSTASH_REDIS_REST_URL!.trim().replace(/\/+$/, '');
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN!.trim();
-  const bucket = Math.floor(now / 1000 / input.windowSeconds);
-  const redisKey = `rl:${input.namespace}:${input.key}:${bucket}`;
-  const resetAt = (bucket + 1) * input.windowSeconds * 1000;
-
-  /**
-   * `pipeline` שולח קבוצת פקודות באטומיות-סבירה (לא transaction אמיתי אבל
-   * מספיק טוב לחלון fixed window — אם אחת נפלה, השנייה לא תהרוס את הגישה).
-   */
-  const body = JSON.stringify([
-    ['INCR', redisKey],
-    ['EXPIRE', redisKey, String(input.windowSeconds + 5)],
-  ]);
-
-  let count = 0;
-  try {
-    const res = await fetch(`${url}/pipeline`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body,
-    });
-    if (!res.ok) {
-      throw new Error(`upstash redis ${res.status}`);
-    }
-    const json = (await res.json()) as Array<{ result?: unknown; error?: string }> | null;
-    const first = json?.[0];
-    if (first && typeof first.result === 'number') {
-      count = first.result;
-    }
-  } catch {
-    // Redis down → fail over to Postgres/memory instead of blocking all traffic.
-    return null;
-  }
-
-  const remaining = Math.max(0, input.limit - count);
-  return {
-    ok: count <= input.limit,
-    limit: input.limit,
-    remaining,
-    resetAt,
-  };
+/** Upstash window + memory fallback come from the shared platform-core package (@core/security-privacy/rate-limit). */
+// skipcq: JS-0067 -- ES module scope
+function checkUpstashRedis(input: RateLimitInput, now: number): Promise<RateLimitResult | null> {
+  return fixedWindowUpstash(
+    { url: (process.env.UPSTASH_REDIS_REST_URL ?? '').trim(), token: (process.env.UPSTASH_REDIS_REST_TOKEN ?? '').trim() },
+    input,
+    now
+  );
 }
 
-function checkMemory(input: RateLimitInput, now: number): RateLimitResult {
-  gcMemoryWindows(now);
-  const mapKey = `${input.namespace}:${input.key}`;
-  const existing = memoryWindows.get(mapKey);
-  const windowMs = input.windowSeconds * 1000;
-
-  if (!existing || existing.resetAt <= now) {
-    const fresh = { count: 1, resetAt: now + windowMs };
-    memoryWindows.set(mapKey, fresh);
-    return {
-      ok: true,
-      limit: input.limit,
-      remaining: input.limit - 1,
-      resetAt: fresh.resetAt,
-    };
-  }
-
-  existing.count += 1;
-  const remaining = Math.max(0, input.limit - existing.count);
-  return {
-    ok: existing.count <= input.limit,
-    limit: input.limit,
-    remaining,
-    resetAt: existing.resetAt,
-  };
-}
+const checkMemory = (input: RateLimitInput, now: number): RateLimitResult => fixedWindowMemory(input, now);
 
 // skipcq: JS-0067, JS-R1005 -- module-scoped (ES module)
 function supabaseRest(): { url: string; key: string } | null {
@@ -175,6 +97,16 @@ async function checkPostgres(
 
 const loggedHits = new Map<string, number>();
 
+/**
+ * Audit writes go through the field-encryption fetch wrapper like every other admin_audit_log writer: ids/codes/counts
+ * in plain `facts`, anything else in `detail` (sealed enc:v2, system 'audit' key). These entries carry facts only.
+ */
+// skipcq: JS-0067 -- module-scoped (ES module)
+async function auditFetch(url: string, init: RequestInit): Promise<Response> {
+  const { withFieldDecryption } = await import('@/lib/security/field-fetch');
+  return withFieldDecryption(fetch)(url, init);
+}
+
 /** Best-effort audit entry (admin_audit_log, method SECURITY) — once per namespace+key per window. */
 // skipcq: JS-0067, JS-R1005 -- module-scoped (ES module)
 async function logLimitHit(input: RateLimitInput, result: RateLimitResult): Promise<void> {
@@ -188,13 +120,13 @@ async function logLimitHit(input: RateLimitInput, result: RateLimitResult): Prom
     const data = new TextEncoder().encode(`rl:${k}`);
     const digest = await crypto.subtle.digest('SHA-256', data);
     const keyTag = Array.from(new Uint8Array(digest)).slice(0, 6).map((b) => b.toString(16).padStart(2, '0')).join('');
-    await fetch(`${cfg.url}/rest/v1/admin_audit_log`, {
+    await auditFetch(`${cfg.url}/rest/v1/admin_audit_log`, {
       method: 'POST',
       headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify({
         method: 'SECURITY',
         path: 'rate_limited',
-        detail: { namespace: input.namespace, limit: input.limit, window_s: input.windowSeconds, key_tag: keyTag },
+        facts: { namespace: input.namespace, limit: input.limit, window_s: input.windowSeconds, key_tag: keyTag },
       }),
       cache: 'no-store',
     });
@@ -244,13 +176,13 @@ async function logFallback(backend: 'redis' | 'postgres', namespace: string, now
   const cfg = supabaseRest();
   if (!cfg) return;
   try {
-    await fetch(`${cfg.url}/rest/v1/admin_audit_log`, {
+    await auditFetch(`${cfg.url}/rest/v1/admin_audit_log`, {
       method: 'POST',
       headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify({
         method: 'SECURITY',
         path: spike ? 'rate_limit_fallback_spike' : 'rate_limit_fallback',
-        detail: { backend, namespace, failures_in_window: fallbackState.count, severity: spike ? 'high' : 'medium' },
+        facts: { backend, namespace, failures_in_window: fallbackState.count, severity: spike ? 'high' : 'medium' },
       }),
       cache: 'no-store',
     });
@@ -298,25 +230,30 @@ export async function consumeMultiRateLimits(
 }
 
 /**
- * בונה תגובת 429 סטנדרטית עם כותרות `X-RateLimit-*` ו-`Retry-After`.
+ * Same verdict as consumeMultiRateLimits, with the windows checked at the same time instead of one after the
+ * other (each check is a network round trip). The first failing window, in the given order, decides the 429,
+ * exactly as before. One difference: when a window refuses, the other windows were still counted (the sequential
+ * version stops at the first refusal), which is stricter, never looser. For latency-sensitive routes (chat).
  */
-export function rateLimitResponse(result: RateLimitResult, message?: string): Response {
-  const retryAfterSec = Math.max(1, Math.ceil((result.resetAt - Date.now()) / 1000));
-  return new Response(
-    JSON.stringify({
-      error: message ?? 'יותר מדי בקשות. נסה שוב בעוד מספר שניות.',
-      retry_after_seconds: retryAfterSec,
-    }),
-    {
-      status: 429,
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Retry-After': String(retryAfterSec),
-        'X-RateLimit-Limit': String(result.limit),
-        'X-RateLimit-Remaining': String(result.remaining),
-        'X-RateLimit-Reset': String(Math.floor(result.resetAt / 1000)),
-        'Cache-Control': 'no-cache, no-transform',
-      },
-    }
+// skipcq: JS-0067 -- ES module export
+export async function consumeMultiRateLimitsParallel(
+  key: string,
+  namespace: string,
+  windows: Array<{ limit: number; windowSeconds: number }>
+): Promise<RateLimitResult> {
+  const results = await Promise.all(
+    windows.map((w) => consumeRateLimit({ key, namespace, limit: w.limit, windowSeconds: w.windowSeconds }))
   );
+  return (
+    results.find((r) => !r.ok) ??
+    results.at(-1) ?? { ok: true, limit: 0, remaining: 0, resetAt: Date.now() }
+  );
+}
+
+/**
+ * בונה תגובת 429 סטנדרטית עם כותרות `X-RateLimit-*` ו-`Retry-After` (shared: @core/security-privacy/rate-limit).
+ */
+// skipcq: JS-0067 -- ES module export
+export function rateLimitResponse(result: RateLimitResult, message?: string): Response {
+  return sharedRateLimitResponse(result, message ?? 'יותר מדי בקשות. נסה שוב בעוד מספר שניות.');
 }

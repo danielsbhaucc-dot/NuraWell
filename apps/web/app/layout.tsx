@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from 'next';
+import { PUBLIC_APP_URL_DEFAULT } from '@/lib/public-app-url';
 import { headers } from 'next/headers';
-import { AccessibilityToolbarClient } from '@/components/a11y/AccessibilityToolbarClient';
-import { accessibilityBootstrapScript } from '@/lib/a11y/apply-preferences';
+import { AccessibilityToolbarClient } from '@/lib/module-api/a11y/components-a11y-AccessibilityToolbarClient';
+import { accessibilityBootstrapScript } from '@/lib/module-api/a11y/lib-a11y-kit';
 import { DialogHost } from '@/components/shared/dialogs';
-import { CookieNotice } from '@/components/legal/cookies/CookieNotice';
+import { CookieNotice } from '@/lib/module-api/legal/components-legal-cookies-CookieNotice';
 import { fontVariables } from './fonts';
+import { moduleGate } from '@/lib/platform/authorize';
 import './globals.css';
 
 /** Same-origin metadata (manifest, OG URLs) — avoids manifest fetch getting HTML from the wrong host on Vercel. */
@@ -26,7 +28,7 @@ function metadataBaseUrl(): URL {
       /* fall through */
     }
   }
-  return new URL('https://nurawell.co.il/');
+  return new URL(`${PUBLIC_APP_URL_DEFAULT}/`);
 }
 
 export const metadata: Metadata = {
@@ -93,6 +95,7 @@ export const viewport: Viewport = {
   ],
 };
 
+// skipcq: JS-0067
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -100,14 +103,19 @@ export default async function RootLayout({
 }>) {
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   const siteOrigin = metadataBaseUrl().origin;
+  // Console toggle drives the toolbar. moduleOn never throws and fails open on central outage.
+  const a11yOn = await moduleGate.moduleOn('a11y').catch(() => true);
   return (
     <html lang="he" dir="rtl" translate="no" className={`notranslate ${fontVariables}`} suppressHydrationWarning>
       <head>
         <meta name="google" content="notranslate" />
-        <script
-          nonce={nonce}
-          dangerouslySetInnerHTML={{ __html: accessibilityBootstrapScript() }}
-        />
+        {a11yOn ? (
+          <script
+            nonce={nonce}
+            // skipcq: JS-0440 -- static bootstrap script from our own code, CSP nonce
+            dangerouslySetInnerHTML={{ __html: accessibilityBootstrapScript() }}
+          />
+        ) : null}
         <script
           nonce={nonce}
           type="application/ld+json"
@@ -126,11 +134,11 @@ export default async function RootLayout({
       <body className="min-h-screen bg-background font-sans antialiased notranslate">
         <a
           href="#main-content"
-          className="absolute inset-s-[-10000px] top-auto z-100 overflow-hidden focus:fixed focus:inset-s-4 focus:top-16 focus:h-auto focus:w-auto focus:overflow-visible focus:rounded-xl focus:bg-teal-600 focus:px-4 focus:py-3 focus:text-white focus:shadow-lg focus:outline-hidden focus:ring-2 focus:ring-teal-300"
+          className="absolute inset-s-[-10000px] top-auto z-100 overflow-hidden focus:fixed focus:inset-s-4 focus:top-16 focus:h-auto focus:w-auto focus:overflow-visible focus:rounded-xl focus:bg-secondary-600 focus:px-4 focus:py-3 focus:text-on-dark focus:shadow-lg focus:outline-hidden focus:ring-2 focus:ring-secondary-300"
         >
           דלג לתוכן הראשי
         </a>
-        <AccessibilityToolbarClient>{children}</AccessibilityToolbarClient>
+        <AccessibilityToolbarClient enabled={a11yOn}>{children}</AccessibilityToolbarClient>
         <DialogHost />
         <CookieNotice />
       </body>

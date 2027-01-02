@@ -1,0 +1,21 @@
+{
+  "$schema": "../area.schema.json",
+  "id": "a11y",
+  "name": "נגישות",
+  "kind": "area",
+  "distribution": "sellable",
+  "category": "ui",
+  "core": false,
+  "toggleable": true,
+  "alwaysOn": [],
+  "owns": [
+    "apps/web/app/accessibility/",
+    "apps/web/components/a11y/",
+    "apps/web/lib/a11y/",
+    "apps/web/lib/module-api/a11y/"
+  ],
+  "description": "Accessibility preferences and tools (behavior unchanged).",
+  "api": [
+    "apps/web/lib/module-api/a11y/"
+  ]
+}

@@ -9,10 +9,8 @@ export default function OpsAccessibilityPage() {
     <div className="space-y-5 sm:space-y-6">
       <OpsPageHeader
         icon={Accessibility}
-        eyebrow="נגישות"
-        title="כלי נגישות"
-        tone="emerald"
-        description="ביקורת alt במדיה, יצירה אוטומטית בעברית, ומעקב אחר פערי נגישות בתוכן."
+        title="נגישות"
+        description="תיאורים לתמונות ולמדיה, ומה עוד חסר בתוכן."
       />
       <AdminAccessibilityPanel />
     </div>

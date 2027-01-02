@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '../../../../lib/supabase/server';
 import { CourseDetailClient } from '../../../../components/course/CourseDetailClient';
-import { canAccessGuide, type GuideCourseRow, type GuideEnrollmentRow } from '../../../../lib/guides/access';
+import { canAccessGuide, openChapters, type GuideCourseRow, type GuideEnrollmentRow } from '../../../../lib/guides/access';
 import { resolveGuideBackgroundUrl } from '../../../../lib/guides/resolve-background';
 
 interface PageProps {
@@ -65,7 +65,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
   if (!user) redirect('/login');
   {
     // SaaS content gate (no-op until BILLING_ENFORCE=1)
-    const { getEntitlements, hasFeature } = await import('@/lib/billing/entitlements');
+    const { getEntitlements, hasFeature } = await import('@/lib/module-api/billing/lib-billing-entitlements');
     const { createAdminClient } = await import('@/lib/supabase/admin');
     const ent = await getEntitlements(createAdminClient(), user.id);
     if (ent.enforced && !hasFeature(ent, 'guides')) redirect('/upgrade?reason=guides');
@@ -106,8 +106,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
       .map(p => p.lesson_id)
   );
 
-  const publishedLessons = (course.lessons || [])
-    .filter(l => l.is_published !== false)
+  const publishedLessons = openChapters(course.lessons)
     .sort((a, b) => a.sort_order - b.sort_order)
     .map(l => ({ ...l, is_completed: completedLessonIds.has(l.id) }));
 

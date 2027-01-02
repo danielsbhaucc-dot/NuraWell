@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import {
+  knowledgeSearchFilter,
   resolveJourneyStepMeta,
   syncKnowledgeVectorsForRow,
   type AlmogKnowledgeRow,
 } from '@/lib/admin/almog-knowledge';
-import { isSystemKnowledgeVectorConfigured } from '@/lib/ai/system-knowledge-vector';
+import { isSystemKnowledgeVectorConfigured } from '@/lib/module-api/agent/lib-ai-system-knowledge-vector';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { consumeMultiRateLimits, rateLimitResponse } from '@/lib/api/rate-limit';
@@ -91,10 +92,7 @@ export async function GET(request: Request) {
   if (dataType) query = query.eq('data_type', dataType);
   if (stepId) query = query.eq('step_id', stepId);
   if (courseId) query = query.eq('course_id', courseId);
-  if (q?.trim()) {
-    const term = q.trim().replace(/%/g, '\\%');
-    query = query.or(`title.ilike.%${term}%,body.ilike.%${term}%`);
-  }
+  if (q?.trim()) query = query.or(knowledgeSearchFilter(q));
 
   const { data, error, count } = await query;
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });

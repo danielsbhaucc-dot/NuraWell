@@ -2,16 +2,16 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ImageUp, Loader2, CheckCircle2, AlertTriangle, Upload, UserCircle } from 'lucide-react';
-import type { MentorId } from '@/lib/mentors/registry';
-import { MENTORS } from '@/lib/mentors/registry';
+import type { MentorId } from '@/lib/module-api/agent/lib-mentors-registry';
+import { MENTORS } from '@/lib/module-api/agent/lib-mentors-registry';
 import { useMentorAvatarUrl } from '@/lib/client/useMentorAvatarUrl';
 import {
   encodeImageToWebpBlob,
   isWebpEncodeUnsupportedError,
 } from '@/lib/client/encodeAlmogAvatarWebp';
-import { OpenMediaManagerButton } from '@/components/media-manager/OpenMediaManagerButton';
-import { applyMentorAvatarFromAsset } from '@/lib/media-manager/apply-asset';
-import type { MediaAsset } from '@/components/media-manager/types';
+import { OpenMediaManagerButton } from '@/lib/module-api/site-content/components-media-manager-OpenMediaManagerButton';
+import { applyMentorAvatarFromAsset } from '@/lib/module-api/site-content/lib-media-manager-apply-asset';
+import type { MediaAsset } from '@/lib/module-api/site-content/components-media-manager-types';
 
 type UploadResult = {
   ok?: boolean;
@@ -86,7 +86,7 @@ export function AdminMentorAvatarPanel({ mentorId }: AdminMentorAvatarPanelProps
       setUploadTick((t) => t + 1);
       void refresh();
     } catch {
-      setResult({ error: 'שגיאת רשת' });
+      setResult({ error: 'אין תקשורת עם השרת. אפשר לנסות שוב.' });
     } finally {
       setBusy(false);
     }
@@ -94,40 +94,40 @@ export function AdminMentorAvatarPanel({ mentorId }: AdminMentorAvatarPanelProps
 
   return (
     <section
-      className="relative mb-6 overflow-hidden rounded-3xl border border-gc/40 bg-background-card/45 p-4 shadow-[0_12px_40px_rgba(15,23,42,0.12)] backdrop-blur-2xl sm:p-6"
+      className="relative mb-6 overflow-hidden rounded-3xl bg-surface ring-1 ring-hairline/70 p-4 shadow-float sm:p-6"
       dir="rtl"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex-1 text-right">
+        <div className="flex-1 text-start">
           <h2
-            className="flex flex-wrap items-center gap-2 text-lg font-black text-slate-800 sm:text-xl"
-            style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+            className="flex flex-wrap items-center gap-2 text-lg font-black text-ink sm:text-xl"
+            style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
           >
-            <UserCircle className="h-6 w-6 shrink-0 text-emerald-500" aria-hidden />
-            {ready && hasCustom ? `עדכון — ${mentor.name}` : mentor.name}
+            <UserCircle className="h-6 w-6 shrink-0 text-primary-500" aria-hidden />
+            {ready && hasCustom ? `עדכון: ${mentor.name}` : mentor.name}
           </h2>
-          <p className="mt-1.5 text-sm text-slate-600">{mentor.description}</p>
+          <p className="mt-1.5 text-sm text-ink-soft">{mentor.description}</p>
           {ready && cdnConfigured && cdnHostname ? (
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-ink-faint mt-2">
               CDN <span className="font-semibold">{cdnHostname}</span>
-              <code className="mx-1 rounded bg-slate-100 px-1" dir="ltr">
+              <code className="mx-1 rounded bg-surface px-1" dir="ltr">
                 /{mentor.objectKey}
               </code>
             </p>
           ) : null}
         </div>
         <div className="flex shrink-0 justify-center sm:justify-end">
-          <div className="relative h-20 w-20 overflow-hidden rounded-2xl ring-2 ring-emerald-200/80">
+          <div className="relative h-20 w-20 overflow-hidden rounded-2xl ring-2 ring-primary-200/80">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={preview} alt="תצוגה מקדימה של אוatar מנטור" className="h-full w-full object-cover" />
+            <img src={preview} alt="תצוגה מקדימה של אווטאר המנטור" className="h-full w-full object-cover" />
           </div>
         </div>
       </div>
 
       <OpenMediaManagerButton
         kind="image"
-        label="העלאת תמונה"
-        className="mb-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-emerald-300/60 bg-emerald-800/10 px-4 py-3 text-sm font-bold text-emerald-900 sm:w-auto"
+        label="בחירה מספריית המדיה"
+        className="mb-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-primary-300/60 bg-primary-800/10 px-4 py-3 text-sm font-bold text-primary-900 sm:w-auto"
         onPicked={(asset: MediaAsset) => {
           void (async () => {
             if (!asset.object_key || busy) return;
@@ -144,7 +144,7 @@ export function AdminMentorAvatarPanel({ mentorId }: AdminMentorAvatarPanelProps
               setUploadTick((t) => t + 1);
               void refresh();
             } catch {
-              setResult({ error: 'שגיאת רשת' });
+              setResult({ error: 'אין תקשורת עם השרת. אפשר לנסות שוב.' });
             } finally {
               setBusy(false);
             }
@@ -175,32 +175,32 @@ export function AdminMentorAvatarPanel({ mentorId }: AdminMentorAvatarPanelProps
         }}
         className={[
           'mt-5 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-8 transition-all',
-          dragOver ? 'border-emerald-500 bg-emerald-50/90' : 'border-emerald-200/90 bg-emerald-50/40',
+          dragOver ? 'border-primary-500 bg-primary-50/90' : 'border-ink-400/50 bg-surface-sunken/60 hover:border-primary-600',
         ].join(' ')}
       >
-        <Upload className="h-6 w-6 text-emerald-600" />
-        <p className="text-sm font-bold text-slate-800">גרור תמונה או לחץ לבחירה</p>
-        {file ? <p className="text-xs text-emerald-800">{file.name}</p> : null}
+        <Upload className="h-6 w-6 text-primary-600" />
+        <p className="text-sm font-bold text-ink">לגרור לכאן תמונה או ללחוץ לבחירה</p>
+        {file ? <p className="text-xs text-primary-800">{file.name}</p> : null}
       </label>
 
       <button
         type="button"
         onClick={() => void onUpload()}
         disabled={!file || busy}
-        className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-emerald-600 to-teal-500 px-6 py-3 font-bold text-gc disabled:opacity-45 sm:w-auto sm:self-end"
+        className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-primary-700 px-6 py-3 font-bold text-on-dark disabled:opacity-45 sm:w-auto sm:self-end"
       >
         {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImageUp className="h-5 w-5" />}
-        שמור תמונת {mentor.name}
+        שמירת תמונת {mentor.name}
       </button>
 
       {result?.error ? (
-        <p className="mt-3 text-sm text-red-800 flex gap-2">
+        <p className="mt-3 text-sm text-coral-800 flex gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           {result.error}
         </p>
       ) : null}
       {result?.ok ? (
-        <p className="mt-3 text-sm text-emerald-900 flex gap-2">
+        <p className="mt-3 text-sm text-primary-900 flex gap-2">
           <CheckCircle2 className="w-4 h-4" />
           נשמר ב-R2
           {result.saved_percent != null ? ` · ${result.saved_percent}% פחות נפח` : null}

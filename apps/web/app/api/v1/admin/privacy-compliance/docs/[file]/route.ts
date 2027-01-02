@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 import { requireOpsApiAdmin } from '@/lib/api/require-ops-api-admin';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isKnownDocFile } from '@/lib/privacy/compliance-checklist';
-import { loadLegalObject } from '@/lib/legal/evidence-storage';
-import { sha256Hex } from '@/lib/legal/evidence-crypto';
+import { loadLegalObject } from '@/lib/module-api/legal/lib-legal-evidence-storage';
+import { sha256Hex } from '@/lib/module-api/legal/lib-legal-evidence-crypto';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -25,7 +25,12 @@ export async function GET(request: Request, ctx: { params: Promise<{ file: strin
     try { bytes = await loadLegalObject(row.storage_key); } catch { bytes = null; }
   }
   if (!bytes || sha256Hex(bytes) !== row.sha256) return new NextResponse('Unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } });
-  await db.from('admin_audit_log').insert({ actor_id: auth.user.id, method: 'COMPLIANCE', path: `privacy_doc_download:${file}` });
+  // Audit-required: no audit row, no download (fail closed).
+  const { error: auditErr } = await db.from('admin_audit_log').insert({ actor_id: auth.user.id, method: 'COMPLIANCE', path: `privacy_doc_download:${file}` });
+  if (auditErr) {
+    console.error('[privacy-doc] audit', auditErr.message);
+    return new NextResponse('Unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  }
   const pdf = file.endsWith('.pdf');
   return new NextResponse(new Uint8Array(bytes), {
     headers: {

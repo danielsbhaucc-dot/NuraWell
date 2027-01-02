@@ -5,6 +5,7 @@
  * אלמוג חייב לייצר ניסוח מקורי (חוק הדינמיות ב-ALMOG_VOICE_DNA).
  */
 
+import { fenceUserData } from '@/lib/module-api/agent/lib-ai-fence-user-data';
 import type { ReengagementMove } from './reengagement-moves';
 
 /** הקשר מוטיבציה מה-onboarding, ל-Identity Reconnection (יום 7). */
@@ -75,7 +76,7 @@ export function identityContextBlock(ctx: IdentityContext | null | undefined): s
     lines.push(`- לפני ההפסקה היה ברצף של ${ctx.streakDays} ימים (loss aversion עדין — חבל לזרוק)`);
   }
   if (typeof ctx.userWords === 'string' && ctx.userWords.trim()) {
-    lines.push(`- במילים שלו מה-onboarding: "${ctx.userWords.trim()}"`);
+    lines.push(`- במילים שלו מה-onboarding:\n${fenceUserData('מילים של המשתמש', ctx.userWords)}`);
   }
   if (typeof ctx.stepTitle === 'string' && ctx.stepTitle.trim()) {
     lines.push(`- הצעד שבו עצר במסע: ${ctx.stepTitle.trim()}`);

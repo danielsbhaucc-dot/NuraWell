@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { buildPublicUrlForUpload } from '@/lib/cdn/public-media';
-import { getPublicCdnAudioUrl } from '@/lib/cdn/public-audio';
+import { buildPublicUrlForUpload } from '@/lib/module-api/site-content/lib-cdn-public-media';
+import { getPublicCdnAudioUrl } from '@/lib/module-api/site-content/lib-cdn-public-audio';
 import type { GameItem, QuizQuestion, QuestionTtsMeta } from '@/lib/types/journey';
 import { TTS_ELEVENLABS_CREDIT, TTS_MODEL_ID, TTS_VOICE_ID } from './constants';
 import { synthesizeQuestionSpeech } from './elevenlabs';
@@ -173,7 +173,7 @@ async function ensureItemTts(params: {
   }
 
   try {
-    const buffer = await synthesizeQuestionSpeech(normalized);
+    const buffer = await synthesizeQuestionSpeech(normalized, 'tts_step_questions');
     const { sizeBytes } = await uploadTtsMp3ToR2({ objectKey, buffer });
     const url = buildTtsUrl(objectKey, contentHash);
     if (!url) {

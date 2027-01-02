@@ -1,5 +1,7 @@
+import { aiRouteGuard } from '@/lib/ai/ai-route-guard';
 import { enterAiUsage } from '@/lib/ai/usage-meter';
 import { createAiProvider } from '@/lib/ai/provider-factory';
+import { groqCompatFetch } from '@/lib/ai/groq-compat';
 import { z } from 'zod';
 import { generateText } from 'ai';
 import { buildUserContext } from '../../../../../lib/ai/memory';
@@ -8,6 +10,7 @@ import { insertAiInteraction } from '../../../../../lib/ai/insert-ai-interaction
 import { LESSON_FEEDBACK_PROMPT } from '../../../../../lib/ai/prompts';
 import { readJsonBody } from '../../../../../lib/api/json-request';
 import { requireApiSession } from '../../../../../lib/api/route-guards';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 /** Vercel Edge — תגובת משוב AI מהירה */
 export const runtime = 'nodejs';
@@ -26,7 +29,9 @@ const lessonFeedbackSchema = z.object({
   summary: z.string().trim().max(1200).optional(),
 });
 
-function buildFallbackFeedback(payload: z.infer<typeof lessonFeedbackSchema>): string {
+type LessonEvent = z.infer<typeof lessonFeedbackSchema>;
+
+function buildFallbackFeedback(payload: LessonEvent): string {
   if (payload.interaction_type === 'quiz') {
     if ((payload.score ?? 0) >= 80) {
       return 'אהבתי את הדרך שבה שמרת פוקוס בחידון. רואים שאתה כבר תופס את העיקר, ועכשיו מספיק לחזק נקודה אחת קטנה כדי לעגן את זה סופית.';
@@ -47,12 +52,53 @@ function buildFallbackFeedback(payload: z.infer<typeof lessonFeedbackSchema>): s
   return 'טוב שהמשכת גם בלי התחייבות מלאה כרגע. לפעמים מספיק רק להשאיר דלת פתוחה לצעד קטן בהמשך היום.';
 }
 
-const openrouter = createAiProvider();
+/** groqCompatFetch: low reasoning + token headroom, so the thinking never eats the whole answer budget */
+const openrouter = createAiProvider({ fetch: groqCompatFetch, timeoutMs: 20_000 });
+
+/** What happened in the lesson, as the message the model answers. */
+function describeEvent(payload: LessonEvent): string {
+  return [
+    `סוג אינטראקציה: ${payload.interaction_type}`,
+    payload.score !== undefined ? `ציון: ${payload.score}` : null,
+    payload.is_correct !== undefined ? `תשובה נכונה: ${payload.is_correct ? 'כן' : 'לא'}` : null,
+    payload.commitment_text ? `התחייבות שנבחרה: ${payload.commitment_text}` : null,
+    payload.summary ? `פירוט נוסף מהלקוח: ${payload.summary}` : null,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+type ModelAnswer = {
+  /** empty when the call failed or came back blank: the caller shows the canned text */
+  text: string;
+  usage?: { totalTokens?: number; promptTokens?: number; completionTokens?: number };
+};
+
+async function askModel(instructions: string, event: string): Promise<ModelAnswer> {
+  try {
+    const out = await generateText({
+      model: openrouter.chat(MODEL_DEFAULTS.cheapCard.slug),
+      temperature: 0.72,
+      maxOutputTokens: 180,
+      instructions,
+      messages: [{ role: 'user', content: event }],
+    });
+    return { text: (out.text ?? '').trim(), usage: out.usage };
+  } catch (e) {
+    console.warn('[lesson-feedback] model call failed, canned text used', { error: e instanceof Error ? e.name : 'unknown' });
+    return { text: '' };
+  }
+}
 
 export async function POST(request: Request) {
   try {
     const auth = await requireApiSession(request);
     if (!auth.ok) return auth.response;
+    {
+      const user = auth.user;
+      const guarded = await aiRouteGuard(user, 'lesson_feedback');
+      if (guarded) return guarded;
+    }
 
     const raw = await readJsonBody(request);
     if (!raw.ok) return raw.response;
@@ -83,15 +129,7 @@ export async function POST(request: Request) {
       .filter(Boolean)
       .join('\n\n');
 
-    const userEventText = [
-      `סוג אינטראקציה: ${payload.interaction_type}`,
-      payload.score !== undefined ? `ציון: ${payload.score}` : null,
-      payload.is_correct !== undefined ? `תשובה נכונה: ${payload.is_correct ? 'כן' : 'לא'}` : null,
-      payload.commitment_text ? `התחייבות שנבחרה: ${payload.commitment_text}` : null,
-      payload.summary ? `פירוט נוסף מהלקוח: ${payload.summary}` : null,
-    ]
-      .filter(Boolean)
-      .join('\n');
+    const userEventText = describeEvent(payload);
 
     await insertAiInteraction(supabase, {
       user_id: user.id,
@@ -100,36 +138,15 @@ export async function POST(request: Request) {
       content: userEventText,
       context_type: 'lesson',
       context_id: contextId,
-      model_name: 'openai/gpt-5-mini',
+      model_name: MODEL_DEFAULTS.cheapCard.slug,
       metadata: {
         interaction_type: payload.interaction_type,
       },
     });
 
-    let assistantReply = '';
-    let usage:
-      | { totalTokens?: number; promptTokens?: number; completionTokens?: number }
-      | undefined;
-    let fallbackUsed = false;
-
-    try {
-      const out = await generateText({
-        model: openrouter.chat('openai/gpt-5-mini'),
-        temperature: 0.72,
-        maxOutputTokens: 180,
-        instructions: systemPrompt,
-        messages: [{ role: 'user', content: userEventText }],
-      });
-      assistantReply = (out.text ?? '').trim();
-      usage = out.usage;
-    } catch {
-      fallbackUsed = true;
-    }
-
-    if (!assistantReply) {
-      fallbackUsed = true;
-      assistantReply = buildFallbackFeedback(payload);
-    }
+    const answer = await askModel(systemPrompt, userEventText);
+    const assistantReply = answer.text || buildFallbackFeedback(payload);
+    const { usage } = answer;
 
     await insertAiInteraction(supabase, {
       user_id: user.id,
@@ -138,13 +155,13 @@ export async function POST(request: Request) {
       content: assistantReply,
       context_type: 'lesson',
       context_id: contextId,
-      model_name: 'openai/gpt-5-mini',
+      model_name: MODEL_DEFAULTS.cheapCard.slug,
       tokens_used: usage?.totalTokens,
       metadata: {
         interaction_type: payload.interaction_type,
         input_tokens: usage?.promptTokens,
         output_tokens: usage?.completionTokens,
-        fallback_used: fallbackUsed,
+        fallback_used: !answer.text,
       },
     });
 

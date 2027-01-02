@@ -1,4 +1,4 @@
-import { withAiUsage } from '@/lib/ai/usage-meter';
+import { withAiUsage } from '@/lib/module-api/agent/lib-ai-usage-meter';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { timingSafeEqualStr } from '@/lib/api/timing-safe-equal';
 import { consumeRateLimit } from '@/lib/api/rate-limit';
@@ -15,7 +15,7 @@ import { endSim, getSim, isSimExit, isSimStart, recordSimAttempt, SIM_MINUTES, S
 
 type TgChat = { id: number; type?: string };
 type TgUser = { id: number; is_bot?: boolean };
-type Update = {
+export type Update = {
   message?: { chat: TgChat; from?: TgUser; text?: string; message_id?: number };
   callback_query?: { id: string; from?: TgUser; data?: string; message?: { chat: TgChat; message_id: number } };
 };
@@ -36,6 +36,8 @@ export function authorizedSender(u: Update, allowed = allowedChatIds()): string 
   if (!/^\d{1,20}$/.test(chatId) || fromId !== chatId) return null;
   return allowed.has(chatId) && allowed.has(fromId) ? chatId : null;
 }
+
+export const TURN_FAILED_TEXT = '⚠️ לא הצלחתי לענות הפעם בגלל תקלה. אפשר לשלוח שוב בעוד רגע.';
 
 /** Secret-token header check (set via setWebhook secret_token). Fails closed when env is missing. */
 export function verifyTelegramSecret(header: string | null, secret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim()): boolean {
@@ -112,6 +114,13 @@ async function handleTelegramUpdateInner(db: SupabaseClient, channel: CeoChannel
     await killSwitch(db, `admin:${chatId}`, 'telegram command');
     await channel.send(chatId, '⛔ גדעון כבוי. כל הפעולות הממתינות בוטלו. הפעלה מחדש: Ops ← גדעון ← אבטחה (דורש Face ID).', undefined, { kind: 'reply' });
     return { killed: true };
+  }
+  // Hidden-admin enrollment + device-notice buttons: env-allowlisted (verified) owner chat only, never the DB-verified set.
+  {
+    const strict = authorizedSender(u, envAllowed);
+    const { handleEnrollUpdate } = await import('@/lib/ops/enroll-telegram');
+    const out = await handleEnrollUpdate(db, channel, u, strict);
+    if (out) return out;
   }
   if (detectDeviceChange(rawText)) {
     const replace = /(החלפתי|חדש|נגנב|איבדתי|אבד)/.test(rawText);
@@ -214,7 +223,11 @@ async function handleTelegramUpdateInner(db: SupabaseClient, channel: CeoChannel
   const msgId = u.message?.message_id;
   if (msgId) await channel.react?.(chatId, msgId, '👀');
   await channel.typing?.(chatId);
-  const r = await (deps.runTurn ?? runCeoTurn)(db, `${channel.name}:${chatId}`, text.slice(0, 4000));
+  const r = await (deps.runTurn ?? runCeoTurn)(db, `${channel.name}:${chatId}`, text.slice(0, 4000)).catch(async (e: unknown) => {
+    // never leave Daniel without an answer; the route still reports the error
+    await channel.send(chatId, TURN_FAILED_TEXT, undefined, { kind: 'reply' }).catch(() => {});
+    throw e;
+  });
   await channel.send(chatId, r.text, r.buttons, { kind: 'reply' });
   for (const c of r.cards ?? []) await channel.send(chatId, c.text, c.buttons, { kind: 'reply' });
   return { ok: true };

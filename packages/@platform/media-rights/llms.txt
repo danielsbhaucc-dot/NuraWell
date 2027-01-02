@@ -1,0 +1,6 @@
+# @platform/media-rights (media-rights)
+Commercial-use proof for images: licence policy for CC0, approved stock and approved AI models, a full rights record written inside the file as XMP, and a keyless CC0 search. Pure logic.
+Install: node scripts/modules/install.mjs media-rights --target <repo>
+API: rightsProblems, assertCommercial, buildXmp, readXmp, searchCc0, creditLine. The host writes the packet into the file (for example with an image library).
+Must not change: an unknown model, stock site or licence is refused.
+Read README.he.md for the full page. Do not add env reads or app imports.

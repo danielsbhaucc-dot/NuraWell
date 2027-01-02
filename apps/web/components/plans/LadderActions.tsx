@@ -4,7 +4,7 @@ import { MessageCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { Button, Sheet } from '@/components/ui';
-import { dispatchOpenAlmogChatWithPrefill } from '@/lib/notifications/open-almog-chat';
+import { dispatchOpenAlmogChatWithPrefill } from '@/lib/module-api/notifications/lib-notifications-open-almog-chat';
 
 /** "קשה לי" / "קל לי" / "לדבר עם אלמוג" for one habit — the only client part of a plan habit. */
 export function LadderActions({
@@ -52,15 +52,15 @@ export function LadderActions({
   return (
     <>
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={!canStepDown} onClick={() => setSheet('easier')} className="inline-flex min-h-10 flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-amber-50 px-2 text-[13px] font-bold text-amber-800 ring-1 ring-amber-200 transition hover:bg-amber-100 active:scale-[0.98] disabled:opacity-40">
+        <button type="button" disabled={!canStepDown} onClick={() => setSheet('easier')} className="inline-flex min-h-11 flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-full bg-accent-400/16 px-3 text-sm font-bold text-accent-800 ring-1 ring-inset ring-accent-600/25 backdrop-blur-md shadow-[inset_0_1px_0_rgba(246,242,233,0.4),0_4px_14px_-6px_rgba(4,20,14,0.25)] transition duration-200 hover:bg-accent-400/24 motion-safe:active:scale-[0.97] motion-reduce:transition-none disabled:opacity-40">
           <span aria-hidden>🌱</span>
           {easierLabel}
         </button>
-        <button type="button" disabled={!canStepUp} onClick={() => setSheet('harder')} className="inline-flex min-h-10 flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-emerald-50 px-2 text-[13px] font-bold text-emerald-800 ring-1 ring-emerald-200 transition hover:bg-emerald-100 active:scale-[0.98] disabled:opacity-40">
+        <button type="button" disabled={!canStepUp} onClick={() => setSheet('harder')} className="inline-flex min-h-11 flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-full bg-primary-500/12 px-3 text-sm font-bold text-primary-800 ring-1 ring-inset ring-primary-600/20 backdrop-blur-md shadow-[inset_0_1px_0_rgba(246,242,233,0.4),0_4px_14px_-6px_rgba(4,20,14,0.25)] transition duration-200 hover:bg-primary-500/18 motion-safe:active:scale-[0.97] motion-reduce:transition-none disabled:opacity-40">
           <span aria-hidden>💪</span>
           קל לי
         </button>
-        <button type="button" onClick={() => dispatchOpenAlmogChatWithPrefill(`לגבי "${title}": `)} className="inline-flex min-h-10 flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-linear-to-br from-emerald-600 to-teal-500 px-2 text-[13px] font-bold text-white shadow-[0_4px_12px_rgba(5,150,105,0.25)] transition hover:brightness-105 active:scale-[0.98]">
+        <button type="button" onClick={() => dispatchOpenAlmogChatWithPrefill(`לגבי "${title}": `)} className="inline-flex min-h-11 flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-full bg-linear-to-br from-forest-700 to-primary-700 px-3 text-sm font-bold text-on-dark ring-1 ring-inset ring-glow/25 shadow-[inset_0_1px_0_rgba(238,244,234,0.2),0_6px_16px_-6px_rgba(4,20,14,0.45)] transition duration-200 hover:brightness-110 motion-safe:active:scale-[0.97] motion-reduce:transition-none">
           <MessageCircle className="h-3.5 w-3.5" aria-hidden />
           לאלמוג
         </button>
@@ -71,7 +71,7 @@ export function LadderActions({
         </p>
       ) : null}
       <Sheet open={sheet !== null} onClose={() => setSheet(null)} title={sheet === 'easier' ? easierLabel : 'קל לי'}>
-        <p className="text-sm text-primary-800/80">
+        <p className="text-sm text-ink-soft">
           {sheet === 'easier'
             ? 'אני אקל צעד אחד, אעקוב אחרי ההצלחה ואחזיר בהדרגה להרגל המלא.'
             : 'אני אעלה צעד אחד. תמיד אפשר לחזור.'}

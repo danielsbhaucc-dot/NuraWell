@@ -1,9 +1,10 @@
 import {
   deleteKnowledgeDocVectors,
+  deleteKnowledgeDocVectorsFrom,
   ingestKnowledgeDoc,
   type AlmogKnowledgeDocInput,
-} from '@/lib/ai/system-knowledge-store';
-import { isSystemKnowledgeVectorConfigured } from '@/lib/ai/system-knowledge-vector';
+} from '@/lib/module-api/agent/lib-ai-system-knowledge-store';
+import { isSystemKnowledgeVectorConfigured } from '@/lib/module-api/agent/lib-ai-system-knowledge-vector';
 
 export type AlmogKnowledgeRow = {
   id: string;
@@ -94,13 +95,20 @@ export async function syncKnowledgeVectorsForRow(
     throw new Error('OPENROUTER_API_KEY חסר');
   }
 
-  const prev = prevChunkCount ?? row.chunk_count;
-  if (prev > 0) {
-    await deleteKnowledgeDocVectors(row.id, prev);
-  }
-
+  // Ids are docId:index, so writing first replaces the old parts in place. Deleting first would leave Almog
+  // without this document whenever the embedding call fails.
   const result = await ingestKnowledgeDoc(rowToDocInput(row));
+  await deleteKnowledgeDocVectorsFrom(row.id, result.chunkCount, prevChunkCount ?? row.chunk_count);
   return { chunkCount: result.chunkCount };
+}
+
+/** Each character is escaped once for LIKE and once more for the quoted PostgREST value, in a single pass. */
+const SEARCH_ESCAPES: Record<string, string> = { '\\': '\\\\\\\\', '%': '\\\\%', _: '\\\\_', '"': '\\"' };
+
+/** PostgREST `or` filter for the list search. Quoted, because a comma or parenthesis in the term is syntax there. */
+export function knowledgeSearchFilter(term: string): string {
+  const quoted = `"%${term.trim().replace(/[\\%_"]/g, (c) => SEARCH_ESCAPES[c]!)}%"`;
+  return `title.ilike.${quoted},body.ilike.${quoted}`;
 }
 
 export async function deleteKnowledgeRowVectors(row: Pick<AlmogKnowledgeRow, 'id' | 'chunk_count'>): Promise<void> {

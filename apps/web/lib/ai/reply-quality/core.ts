@@ -2,14 +2,17 @@
  * Almog post-send reply quality check — pure logic (prompt, verdict parsing, guardrails).
  * Runs only after the reply was streamed and persisted (zero added latency); see ./run.ts.
  */
-import { isHealthChatMessage, isRedactedContent } from '../../privacy/health-chat-redaction';
+import { applyPiiDetectors } from '../privacy/pii-patterns';
+import { maskName, unmaskName } from '../privacy/name-mask';
+import { isHealthChatMessage, isRedactedContent } from '@/lib/module-api/privacy-retention/lib-privacy-health-chat-redaction';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
 
 export const REPLY_QC_FEATURE = 'almog_reply_qc';
 /**
  * Cheap + fast tier on OpenRouter: $0.25 / $1.50 per 1M tokens in/out (~$0.00014 per check, measured).
  * gemini-2.5-flash-lite is ~3x cheaper but produced garbled/NUL-byte fixes in Hebrew — rejected.
  */
-export const REPLY_QC_MODEL = 'google/gemini-3.1-flash-lite';
+export const REPLY_QC_MODEL: string = MODEL_DEFAULTS.replyQc.slug;
 /** Only edit a reply that is at most this old (ms since it was stored). */
 export const REPLY_QC_MAX_AGE_MS = 60_000;
 export const REPLY_QC_TIMEOUT_MS = 8_000;
@@ -66,6 +69,33 @@ If there is no clear defect, answer {"ok":true}. Style preferences are NOT defec
 If there is a defect, answer {"ok":false,"fixed":"<the full corrected reply>"} with the SMALLEST possible edit:
 change or remove only the defective words/sentence; keep everything else verbatim (wording, emojis, line breaks, markdown,
 and any tokens like [NAME] or ⟦...⟧ exactly). Never add new content, advice, facts or numbers. Hebrew only. JSON only.`;
+
+/**
+ * Privacy: before the QC call, mask the user's first name as [NAME] and every PII match
+ * (same detectors as notifications) as ⟦P1⟧, ⟦P2⟧… The model is told to keep tokens verbatim;
+ * restore() puts the real values back into the fixed text.
+ */
+export function maskReplyQcInput(
+  input: ReplyQcInput,
+  firstName?: string | null
+): { masked: ReplyQcInput; restore: (text: string) => string } {
+  const values: string[] = [];
+  const mask = (t: string) =>
+    applyPiiDetectors(maskName(t ?? '', firstName), (v) => {
+      let i = values.indexOf(v);
+      if (i < 0) i = values.push(v) - 1;
+      return `⟦P${i + 1}⟧`;
+    });
+  const masked: ReplyQcInput = {
+    ...input,
+    reply: mask(input.reply),
+    lastUserText: mask(input.lastUserText),
+    previousReplies: input.previousReplies.map(mask),
+  };
+  const restore = (text: string) =>
+    unmaskName(text.replace(/⟦P(\d+)⟧/g, (m, n) => values[Number(n) - 1] ?? m), firstName);
+  return { masked, restore };
+}
 
 export function buildReplyQcMessages(input: ReplyQcInput): Array<{ role: 'system' | 'user'; content: string }> {
   const prev = input.previousReplies.slice(-2);

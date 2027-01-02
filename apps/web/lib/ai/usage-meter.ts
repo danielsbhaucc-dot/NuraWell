@@ -1,4 +1,5 @@
 import { guardOutboundBody, restoreAiResponse } from '@/lib/ai/privacy/outbound-pii-guard';
+import { blockedProviderResponse, estimateCallUsd, parentAiAdmit, parentAiFinish } from '@/lib/central/ai-controls';
 /**
  * Measured AI spend. Wraps fetch for OpenRouter chat/embeddings calls:
  *  - asks OpenRouter to include billed cost (`usage: { include: true }`),
@@ -19,6 +20,11 @@ const als: Als | null = AlsCtor ? new AlsCtor() : null;
 /** Run `fn` with AI-usage attribution (user + feature) for every metered call inside it. */
 export function withAiUsage<T>(meta: AiUsageMeta, fn: () => T): T {
   return als ? als.run({ ...(als.getStore() ?? {}), ...meta }, fn) : fn();
+}
+
+/** Names a shared helper's own AI call. A name already set by the caller (route, cron, job) wins. */
+export function withDefaultAiFeature<T>(feature: string, fn: () => T): T {
+  return als?.getStore()?.feature ? fn() : withAiUsage({ feature }, fn);
 }
 
 /**
@@ -90,6 +96,30 @@ async function record(row: Record<string, unknown>) {
   }).catch(() => {});
 }
 
+/**
+ * For calls that bypass meteredFetch (OpenRouter Batch API): record the usage a batch result carries,
+ * so batch jobs (periodic chat summaries) show up in ai_usage_events instead of looking like they never ran.
+ * Voice calls use it too: `model` starts with `elevenlabs/` and prompt_tokens holds characters.
+ */
+export async function recordBatchUsage(params: {
+  feature: string;
+  model: string | null;
+  usage: { prompt_tokens?: number; completion_tokens?: number; cost?: number; prompt_tokens_details?: { cached_tokens?: number } } | null | undefined;
+}): Promise<void> {
+  const u = params.usage;
+  if (!u) return;
+  const userId = currentAiUserId();
+  await record({
+    user_id: userId && UUID.test(userId) ? userId : null,
+    feature: params.feature.slice(0, 60),
+    model: params.model,
+    prompt_tokens: u.prompt_tokens ?? null,
+    completion_tokens: u.completion_tokens ?? null,
+    cached_tokens: u.prompt_tokens_details?.cached_tokens ?? null,
+    cost_usd: typeof u.cost === 'number' ? u.cost : 0,
+  });
+}
+
 function schedule(p: Promise<unknown>) {
   const safe = p.catch(() => {});
   try {
@@ -136,8 +166,15 @@ export function meteredFetch(baseFetch?: typeof fetch, fixedMeta?: { userId?: st
     try {
       shield.assertNoRawPii(JSON.stringify(body));
     } catch {
-      // never prints the value; visible in Vercel logs for auditing
-      console.error('[pii-guard] residual identifier in outbound AI payload', { feature: ctx.feature ?? null, url });
+      // mask it in place instead of sending it raw; never prints the value
+      try {
+        body = JSON.parse(shield.maskResidual(JSON.stringify(body))) as Record<string, unknown>;
+        shield.assertNoRawPii(JSON.stringify(body));
+        console.warn('[pii-guard] residual identifier re-masked', { feature: ctx.feature ?? null, url });
+      } catch {
+        console.error('[pii-guard] blocked: identifier could not be masked', { feature: ctx.feature ?? null, url });
+        return new Response(JSON.stringify({ error: { message: 'pii_guard_blocked' } }), { status: 422, headers: { 'content-type': 'application/json' } });
+      }
     }
     if (!/openrouter\.ai/.test(url)) {
       return restoreAiResponse(await base(input, { ...init, body: JSON.stringify(body) }), shield);
@@ -145,11 +182,36 @@ export function meteredFetch(baseFetch?: typeof fetch, fixedMeta?: { userId?: st
     const feature = ctx.feature ?? (url.endsWith('embeddings') ? 'embeddings' : untaggedFeature(url));
     const reqModel = typeof body.model === 'string' ? body.model : null;
     if (!url.endsWith('embeddings')) body.usage = { include: true };
+    /**
+     * Privacy: health/coaching text may only reach OpenRouter providers that do not store or train on
+     * prompts (privacy policy + Amendment 13). Applied centrally to every metered OpenRouter call.
+     * Emergency switch: OPENROUTER_DATA_COLLECTION=allow.
+     */
+    if (process.env.OPENROUTER_DATA_COLLECTION?.trim() !== 'allow') {
+      const prev = body.provider && typeof body.provider === 'object' ? (body.provider as Record<string, unknown>) : {};
+      body.provider = { ...prev, data_collection: 'deny' };
+    }
+    const estimate = estimateCallUsd(body);
+    const started = Date.now();
+    const admitted = await parentAiAdmit({ feature, model: estimate.model, estUsd: estimate.estUsd, maxTokens: estimate.maxTokens });
+    if (admitted.status === 'blocked' || admitted.status === 'approval_required') {
+      return blockedProviderResponse(admitted.reason);
+    }
+    const runId = admitted.status === 'run' ? admitted.runId : null;
     const res = restoreAiResponse(await base(input, { ...init, body: JSON.stringify(body) }), shield);
-    if (!res.ok || !res.body) return res;
+    if (!res.ok || !res.body) {
+      if (runId) void parentAiFinish(runId, { ok: false, costUsd: 0, tokensIn: 0, tokensOut: 0, ms: Date.now() - started, error: `provider_${res.status}` });
+      return res;
+    }
 
-    const save = (u: Usage | null, model: string | null) =>
-      u && record({
+    const save = (u: Usage | null, model: string | null) => {
+      if (runId) {
+        void parentAiFinish(runId, {
+          ok: true, costUsd: typeof u?.cost === 'number' ? u.cost : 0,
+          tokensIn: u?.prompt_tokens ?? 0, tokensOut: u?.completion_tokens ?? 0, ms: Date.now() - started,
+        });
+      }
+      return u && record({
         user_id: userId && UUID.test(userId) ? userId : null,
         feature: feature.slice(0, 60),
         model: model ?? reqModel,
@@ -158,6 +220,7 @@ export function meteredFetch(baseFetch?: typeof fetch, fixedMeta?: { userId?: st
         cached_tokens: u.prompt_tokens_details?.cached_tokens ?? null,
         cost_usd: typeof u.cost === 'number' ? u.cost : 0,
       });
+    };
 
     const isStream = (res.headers.get('content-type') ?? '').includes('event-stream');
     if (!isStream) {

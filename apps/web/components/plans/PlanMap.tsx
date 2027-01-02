@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { habitIcon } from '@/lib/journey/habit-icons';
+import { habitIcon } from '@/lib/module-api/journey/lib-journey-habit-icons';
 
 export type MapStation = { id: string; title: string; total: number; done: number; state: 'done' | 'current' | 'locked'; habitKey?: string | null };
 
@@ -52,8 +52,8 @@ export function PlanMap({ stations, startIndex = 0 }: { stations: MapStation[]; 
             s.state === 'locked'
               ? 'bg-cream/80 text-brand-700/70 border border-primary-100 shadow-[0_6px_16px_rgba(11,107,75,0.10)] backdrop-blur-sm opacity-80'
               : s.state === 'current'
-                ? 'bg-brand-700 text-white ring-4 ring-primary-300/70 shadow-[0_0_0_8px_rgba(52,211,153,0.18),0_0_24px_rgba(16,185,129,0.55)]'
-                : 'bg-brand-700 text-white shadow-[0_6px_16px_rgba(11,107,75,0.30)]';
+                ? 'bg-brand-700 text-on-dark ring-4 ring-primary-300/70 shadow-[0_0_0_8px_rgba(52,211,153,0.18),0_0_24px_rgba(16,185,129,0.55)]'
+                : 'bg-brand-700 text-on-dark shadow-[0_6px_16px_rgba(11,107,75,0.30)]';
           return (
             <li
               key={s.id}
@@ -70,12 +70,13 @@ export function PlanMap({ stations, startIndex = 0 }: { stations: MapStation[]; 
                 <Icon className="size-6" strokeWidth={1.75} aria-hidden />
                 <span className="sr-only">{`תחנה ${startIndex + i + 1}: ${s.title}${s.state === 'done' ? ' (הושלמה)' : s.state === 'locked' ? ' (נעולה)' : ' (התחנה הנוכחית)'}`}</span>
               </Link>
+              {/* Label box is sized in px, like the map geometry, so 200% text wraps inside it instead of pushing past the screen edge. */}
               <div
-                className={`absolute top-1/2 w-32 -translate-y-1/2 ${labelSide === 'end' ? 'right-full mr-3 text-left' : 'left-full ml-3 text-right'} ${s.state === 'locked' ? 'opacity-60' : ''}`}
+                className={`absolute top-1/2 w-[128px] -translate-y-1/2 break-words ${labelSide === 'end' ? 'right-full mr-[12px] text-left' : 'left-full ml-[12px] text-right'} ${s.state === 'locked' ? 'opacity-60' : ''}`}
               >
                 <span className="line-clamp-2 text-sm font-semibold text-primary-900">{s.title}</span>
                 {s.total && s.state !== 'locked' ? (
-                  <span className="block text-xs text-primary-800/70">
+                  <span className="block text-xs text-ink-soft">
                     {s.done}/{s.total} · {pct}%
                   </span>
                 ) : null}

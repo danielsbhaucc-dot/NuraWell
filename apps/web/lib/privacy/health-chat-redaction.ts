@@ -105,6 +105,8 @@ export async function respondWithHealthRedaction(p: {
   ensureSession: (sb: any, a: { sessionId: string; userId: string }) => Promise<unknown>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   insert: (sb: any, row: InsertRow) => Promise<void>;
+  /** Crisis red flag: reply with the deterministic safety message instead of the consent notice (text still not stored). */
+  crisisReply?: string;
 }): Promise<Response> {
   let gender: string | null = null;
   try {
@@ -121,12 +123,12 @@ export async function respondWithHealthRedaction(p: {
       .select('id', { count: 'exact', head: true })
       .eq('session_id', p.sessionId)
       .eq('user_id', p.userId)
-      .contains('metadata', { redaction_notice: true });
+      .is('redaction_notice', true); // flag column (000204): metadata is encrypted
     priorNotices = Number(count ?? 0);
   } catch {
     /* treat as first notice */
   }
-  const reply = almogRedactionReply(gender, { variant: priorNotices });
+  const reply = p.crisisReply ?? almogRedactionReply(gender, { variant: priorNotices });
   try {
     await p.ensureSession(p.supabase, { sessionId: p.sessionId, userId: p.userId });
     await p.insert(p.supabase, {
@@ -135,7 +137,7 @@ export async function respondWithHealthRedaction(p: {
     });
     await p.insert(p.supabase, {
       user_id: p.userId, session_id: p.sessionId, role: 'assistant', content: reply,
-      metadata: { redaction_notice: true },
+      metadata: p.crisisReply ? { crisis_reply: true } : { redaction_notice: true },
     });
   } catch {
     console.warn('[ai/chat]', { debug_id: p.debugId, stage: 'health_redaction_persist_failed' });
@@ -148,6 +150,7 @@ export async function respondWithHealthRedaction(p: {
       'x-debug-id': p.debugId,
       'x-ai-writer': 'health-redaction',
       'x-almog-redacted': '1',
+      ...(p.crisisReply ? { 'x-almog-crisis': '1' } : {}),
     },
   });
 }

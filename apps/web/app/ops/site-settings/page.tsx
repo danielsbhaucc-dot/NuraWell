@@ -9,10 +9,8 @@ export default function OpsSiteSettingsPage() {
     <div className="space-y-5 sm:space-y-6">
       <OpsPageHeader
         icon={Globe}
-        eyebrow="תצורה"
         title="הגדרות אתר"
-        tone="sky"
-        description="כתובת האפליקציה הציבורית, רקעי התחברות/הרשמה ומסך ה-Coming Soon — מחולקים לטאבים. הערכים נשמרים במסד הנתונים."
+        description="כתובת האפליקציה, הרקעים של ההתחברות וההרשמה ומסך ״בקרוב״."
       />
       <SiteSettingsTabs />
     </div>

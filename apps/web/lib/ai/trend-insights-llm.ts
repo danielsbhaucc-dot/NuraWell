@@ -5,6 +5,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { openrouter } from './client';
 import { buildCoachingStylePromptBlock } from './almog-coaching-style';
 import { buildUserContext } from './memory';
+import { MODEL_DEFAULTS } from '@/lib/ai/models';
+import { findForeignScript } from '@/lib/text/hebrew-guard';
 
 export type WeightTrendStats = {
   count: number;
@@ -38,7 +40,7 @@ export type TrendInsightResult = {
 
 type MeasurementRow = { measured_at: string; weight_kg: number | null };
 
-const TREND_MODEL = 'openai/gpt-5-mini';
+const TREND_MODEL = MODEL_DEFAULTS.cheapCard.slug;
 
 const TREND_SYSTEM_PROMPT = `${ALMOG_NUTRITION_SAFETY_RULES}
 
@@ -118,11 +120,11 @@ function buildFallbackInsight(stats: WeightTrendStats): TrendInsight | null {
   if (stats.plateau) {
     return {
       summary:
-        'המשקל יציב כבר כמה שבועות — זה לא בהכרח "תקוע", לפעמים הגוף פשוט מתייצב לפני הצעד הבא.',
+        'המשקל יציב כבר כמה שבועות, זה לא בהכרח "תקוע", לפעמים הגוף פשוט מתייצב לפני הצעד הבא.',
       checklist: [
         'תשתדל לשתות מספיק מים לאורך היום',
         'תמדוד באותה שעה ובאותם תנאים (בבוקר, אחרי שירותים)',
-        'תוודא שאתה ישן מספיק — שינה משפיעה ישירות',
+        'תוודא שאתה ישן מספיק, שינה משפיעה ישירות',
       ],
       tone: 'plateau',
     };
@@ -134,7 +136,7 @@ function buildFallbackInsight(stats: WeightTrendStats): TrendInsight | null {
       (stats.goalKg > (stats.latestKg ?? 0) && stats.changeKg > 0);
     if (towardGoal && Math.abs(stats.changeKg) >= 0.3) {
       return {
-        summary: `יפה — ${Math.abs(stats.changeKg)} ק"ג לכיוון הנכון. זה בדיוק מה שמתמדה עושה לאורך זמן.`,
+        summary: `יפה, ${Math.abs(stats.changeKg)} ק"ג לכיוון הנכון. זה בדיוק מה שמתמדה עושה לאורך זמן.`,
         checklist: ['תמשיך עם מה שעובד', 'תשמור על העקביות גם בסופ"ש'],
         tone: 'positive',
       };
@@ -142,8 +144,8 @@ function buildFallbackInsight(stats: WeightTrendStats): TrendInsight | null {
   }
 
   return {
-    summary: 'יש לך כמה מדידות — בוא נמשיך לעקוב יחד ונראה את התמונה הגדולה.',
-    checklist: ['תמדוד פעם-פעמיים בשבוע', 'אל תיבהל מתנודות יומיות — מסתכלים על המגמה'],
+    summary: 'יש לך כמה מדידות, בוא נמשיך לעקוב יחד ונראה את התמונה הגדולה.',
+    checklist: ['תמדוד פעם-פעמיים בשבוע', 'אל תיבהל מתנודות יומיות, מסתכלים על המגמה'],
     tone: 'neutral',
   };
 }
@@ -213,7 +215,7 @@ export async function buildTrendInsight(params: {
         { role: 'system', content: TREND_SYSTEM_PROMPT },
         { role: 'user', content: userContent },
       ],
-    });
+    }, { timeout: 20_000, maxRetries: 0 }); // the route has 30s; the ready-made fallback covers a slow model
 
     const parsed = JSON.parse(completion.choices[0]?.message?.content ?? '{}') as Record<
       string,
@@ -230,6 +232,10 @@ export async function buildTrendInsight(params: {
           .map((x) => x.trim().slice(0, 120))
           .slice(0, 3)
       : [];
+
+    if (findForeignScript([summary, checklist]) !== null) {
+      return { stats, insight: fallback, used_fallback: true, model: TREND_MODEL };
+    }
 
     const tone = ['positive', 'plateau', 'concern', 'neutral'].includes(parsed.tone as string)
       ? (parsed.tone as TrendInsight['tone'])

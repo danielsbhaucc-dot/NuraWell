@@ -8,9 +8,10 @@
  * Privacy: the recipient's first name is masked as [NAME] before the call; nothing else identifying is sent.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { meteredFetch } from '@/lib/ai/usage-meter';
-import { REPLY_QC_MODEL, parseReplyQcVerdict, validateReplyQcFix } from '@/lib/ai/reply-quality/core';
+import { meteredFetch } from '@/lib/module-api/agent/lib-ai-usage-meter';
+import { REPLY_QC_MODEL, parseReplyQcVerdict, validateReplyQcFix } from '@/lib/module-api/agent/lib-ai-reply-quality-core';
 import { lintNotifyHebrew, type NotifyGender } from './notify-hebrew-lint';
+import { validateNotifyText } from './validate-notify-text';
 
 export const NOTIFY_QC_FEATURE = 'almog_notify_qc';
 const NOTIFY_QC_TIMEOUT_MS = 8_000;
@@ -43,20 +44,8 @@ Light natural slang ("וואלה", "סבבה", "יאללה") is the intended sty
 Do not touch correct greetings ("בוקר אור", "וואלה") or anything that is already fine. Keep meaning, length, emojis and tokens like [NAME] exactly. Never add advice, facts or numbers. If it is already natural and correct, answer {"ok":true}. When unsure: {"ok":true}.
 Otherwise answer {"ok":false,"fixed":"<the full corrected notification>"}. Hebrew only. JSON only.`;
 
-function escapeRe(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-export function maskName(text: string, firstName?: string | null): string {
-  const n = firstName?.trim();
-  if (!n || n.length < 2) return text;
-  return text.replace(new RegExp(escapeRe(n), 'gu'), '[NAME]');
-}
-
-export function unmaskName(text: string, firstName?: string | null): string {
-  const n = firstName?.trim();
-  return n ? text.replace(/\[NAME\]/g, n) : text;
-}
+export { maskName, unmaskName } from '@/lib/module-api/agent/lib-ai-privacy-name-mask';
+import { maskName, unmaskName } from '@/lib/module-api/agent/lib-ai-privacy-name-mask';
 
 let capCache: { day: string; spent: number; at: number } | null = null;
 
@@ -76,6 +65,19 @@ async function overCap(admin: SupabaseClient | null): Promise<boolean> {
   const spent = (data ?? []).reduce((s, r) => s + Number((r as { cost_usd?: number }).cost_usd ?? 0), 0);
   capCache = { day, spent, at: Date.now() };
   return spent >= cap;
+}
+
+/** true when `next` passes validateNotifyText, or fails it for the same reason `prev` already did */
+export function passesGateNoWorse(
+  prev: string,
+  next: string,
+  opts: { firstName?: string | null; gender?: NotifyGender }
+): boolean {
+  const gateOpts = { firstName: opts.firstName, gender: opts.gender, maxChars: 100_000, minChars: 1 };
+  const after = validateNotifyText(next, gateOpts);
+  if (after.ok) return true;
+  const before = validateNotifyText(prev, gateOpts);
+  return !before.ok && before.reason === after.reason;
 }
 
 export type NotifyQcResult = { text: string; status: 'ok' | 'edited' | 'rejected' | 'no_verdict' | 'disabled' | 'cap' | 'error' };
@@ -122,6 +124,9 @@ export async function qcNotifyText(
     const fixed = unmaskName(v.fixed, opts.firstName);
     const lint = lintNotifyHebrew(fixed, { firstName: opts.firstName, gender: opts.gender });
     if (lint.issues.length) return { text, status: 'rejected' };
+    // the editor must not reintroduce what the deterministic gate blocks (Almog in the feminine,
+    // placeholders, reasoning leakage, Latin): an edit that fails a check the original passed is dropped
+    if (!passesGateNoWorse(text, lint.text, opts)) return { text, status: 'rejected' };
     return { text: lint.text, status: 'edited' };
   } catch {
     return { text, status: 'error' };

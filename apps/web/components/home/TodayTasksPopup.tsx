@@ -12,23 +12,23 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { useDialogA11y } from '@/lib/a11y/use-dialog-a11y';
-import { ALMOG_AVATAR_FALLBACK } from '../../lib/ai/almog-avatar';
-import { buildTaskDoneChatPrefill } from '../../lib/ai/almog-greeting';
+import { useDialogA11y } from '@/lib/module-api/a11y/lib-a11y-use-dialog-a11y';
+import { ALMOG_AVATAR_FALLBACK } from '@/lib/module-api/agent/lib-ai-almog-avatar';
+import { buildTaskDoneChatPrefill } from '@/lib/module-api/agent/lib-ai-almog-greeting';
 import {
   buildTaskReportHintFromPendingRow,
   type TaskReportHint,
-} from '../../lib/ai/task-report-hint';
+} from '@/lib/module-api/agent/lib-ai-task-report-hint';
 import { useAlmogAvatarUrl } from '../../lib/client/useAlmogAvatarUrl';
-import { slotLabel } from '../../lib/journey/task-schedule';
+import { slotLabel } from '@/lib/module-api/journey/lib-journey-task-schedule';
 import {
   buildTaskTimeHint,
   pickNextTaskForNow,
-} from '../../lib/journey/pick-next-task-for-now';
+} from '@/lib/module-api/journey/lib-journey-pick-next-task-for-now';
 import type { JourneyTaskSlot } from '../../lib/types/journey';
-import type { PendingTaskTodayRow } from '../../lib/journey/journey-report-parse';
-import type { UserScheduleProfile } from '../../lib/journey/pick-next-task-for-now';
-import type { AlmogTodayRow } from '../../lib/tasks/user-task-ssot';
+import type { PendingTaskTodayRow } from '@/lib/module-api/journey/lib-journey-journey-report-parse';
+import type { UserScheduleProfile } from '@/lib/module-api/journey/lib-journey-pick-next-task-for-now';
+import type { AlmogTodayRow } from '@/lib/module-api/journey/lib-tasks-user-task-ssot';
 
 interface TodayTasksPopupProps {
   open: boolean;
@@ -208,8 +208,8 @@ export function TodayTasksPopup({
   const headerTitle =
     pendingCount > 0
       ? name
-        ? `${name}, בוא נסגור את מה שפתוח`
-        : 'בוא נסגור את מה שפתוח'
+        ? `${name}, בואו נסגור את מה שפתוח`
+        : 'בואו נסגור את מה שפתוח'
       : name
         ? `${name}, יפה מאוד היום`
         : 'יפה מאוד היום';
@@ -252,28 +252,24 @@ export function TodayTasksPopup({
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="relative w-full max-w-sm rounded-[28px] overflow-hidden flex flex-col"
+            className="home-sheet relative w-full max-w-sm rounded-[28px] overflow-hidden flex flex-col"
             initial={{ y: 20, opacity: 0, scale: 0.96 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 20, opacity: 0, scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 340, damping: 30 }}
             style={{
               maxHeight: '100%',
-              background:
-                'linear-gradient(168deg, rgba(248,251,246,0.78) 0%, rgba(236,253,245,0.62) 52%, rgba(248,251,246,0.72) 100%)',
-              border: '1px solid rgba(167,243,208,0.35)',
-              boxShadow: '0 32px 80px rgba(4,47,36,0.32), inset 0 1px 0 rgba(248,251,246,0.85)',
-              backdropFilter: 'blur(28px) saturate(1.5)',
-              WebkitBackdropFilter: 'blur(28px) saturate(1.5)',
+              border: '1px solid rgba(207,208,214,0.35)',
+              boxShadow: '0 32px 80px rgba(4,47,36,0.32), inset 0 1px 0 rgba(246,242,233,0.85)',
             }}
           >
             <button
               type="button"
               onClick={onClose}
-              className="absolute top-3.5 inset-e-3.5 z-20 flex h-8 w-8 items-center justify-center rounded-full text-white/90 hover:text-white transition-colors"
+              className="absolute top-3.5 inset-e-3.5 z-20 flex h-11 w-11 items-center justify-center rounded-full text-on-dark hover:text-on-dark transition-colors"
               style={{
-                background: 'rgba(255,255,255,0.18)',
-                border: '1px solid rgba(255,255,255,0.28)',
+                background: 'rgba(246,242,233,0.18)',
+                border: '1px solid rgba(246,242,233,0.28)',
               }}
               aria-label="סגירה"
             >
@@ -284,16 +280,16 @@ export function TodayTasksPopup({
               className="relative shrink-0 px-5 pt-5 pb-4 text-start overflow-hidden"
               style={{
                 background:
-                  'linear-gradient(145deg, rgba(3,77,58,0.92) 0%, rgba(4,120,87,0.88) 42%, rgba(13,148,136,0.85) 100%)',
-                borderBottom: '1px solid rgba(255,255,255,0.12)',
-                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18)',
+                  'linear-gradient(145deg, #0b4a5c 0%, #0a6a70 55%, #0b7f76 100%)',
+                borderBottom: '1px solid rgba(246,242,233,0.12)',
+                boxShadow: 'inset 0 1px 0 rgba(246,242,233,0.18)',
               }}
             >
               <span
                 aria-hidden
                 className="pointer-events-none absolute -inset-e-10 -top-8 h-32 w-32 rounded-full"
                 style={{
-                  background: 'radial-gradient(circle, rgba(255,255,255,0.22), transparent 68%)',
+                  background: 'radial-gradient(circle, rgba(246,242,233,0.22), transparent 68%)',
                 }}
               />
               <div className="relative flex items-center gap-3">
@@ -308,31 +304,31 @@ export function TodayTasksPopup({
                     src={avatarUrl}
                     alt=""
                     className="h-12 w-12 rounded-full object-cover"
-                    style={{ background: 'rgba(255,255,255,0.15)' }}
+                    style={{ background: 'rgba(246,242,233,0.15)' }}
                     onError={(e) => {
                       e.currentTarget.onerror = null;
                       e.currentTarget.src = ALMOG_AVATAR_FALLBACK;
                     }}
                   />
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-bold tracking-wide text-emerald-100/85">
+                <div className="min-w-0 flex-1 pe-10">
+                  <p className="text-xs font-bold tracking-wide text-primary-100/85">
                     אלמוג · המנטור שלך
                   </p>
                   <h2
                     id={titleId}
-                    className="text-lg font-black text-white leading-tight mt-0.5"
-                    style={{ fontFamily: "'Rubik','Heebo',sans-serif" }}
+                    className="text-lg font-black text-on-dark leading-tight mt-0.5"
+                    style={{ fontFamily: "var(--font-rubik),var(--font-heebo),sans-serif" }}
                   >
                     {headerTitle}
                   </h2>
-                  <p className="text-xs font-semibold text-emerald-50/90 mt-1">{headerMeta}</p>
+                  <p className="text-xs font-semibold text-primary-50/90 mt-1">{headerMeta}</p>
                 </div>
               </div>
 
               {pendingCount + doneCount > 0 ? (
                 <div className="relative mt-3.5">
-                  <div className="flex justify-between text-[10px] font-bold text-emerald-50/85 mb-1.5">
+                  <div className="flex justify-between text-xs font-bold text-primary-50/85 mb-1.5">
                     <span>התקדמות היום</span>
                     <span>
                       {doneCount}/{pendingCount + doneCount}
@@ -340,7 +336,7 @@ export function TodayTasksPopup({
                   </div>
                   <div
                     className="h-2 rounded-full overflow-hidden"
-                    style={{ background: 'rgba(255,255,255,0.2)' }}
+                    style={{ background: 'rgba(246,242,233,0.2)' }}
                   >
                     <div
                       className="h-full rounded-full transition-all duration-500"
@@ -357,35 +353,26 @@ export function TodayTasksPopup({
 
             <div
               className="p-4 space-y-2.5 overflow-y-auto flex-1 min-h-0"
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(236,253,245,0.28) 100%)',
-              }}
             >
               {pendingTasks.length === 0 && doneTasks.length === 0 && almogTasks.length === 0 ? (
                 <div
-                  className="rounded-2xl p-4 text-start"
-                  style={{
-                    background: '#F7FBF4',
-                    border: '1px solid rgba(167,243,208,0.55)',
-                    boxShadow: '0 6px 20px rgba(6,78,59,0.06)',
-                  }}
+                  className="glass-surface-home rounded-2xl p-4 text-start"
                 >
                   <div className="flex items-center gap-2 mb-1">
-                    <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <p className="text-sm font-black text-emerald-900">המסע מחכה לך</p>
+                    <Sparkles className="w-4 h-4 text-primary-600 shrink-0" />
+                    <p className="text-sm font-black text-primary-900">המסע מחכה לך</p>
                   </div>
-                  <p className="text-xs text-emerald-800/85 leading-relaxed mb-3">
+                  <p className="text-xs text-primary-800/85 leading-relaxed mb-3">
                     {name
-                      ? `${name}, עוד לא לקחנו משימות. בוא נתחיל ביחד כשמתאים לך.`
-                      : 'עוד לא לקחנו משימות. בוא נתחיל ביחד כשמתאים לך.'}
+                      ? `${name}, עוד לא לקחנו משימות. בואו נתחיל ביחד כשמתאים לך.`
+                      : 'עוד לא לקחנו משימות. בואו נתחיל ביחד כשמתאים לך.'}
                   </p>
                   <button
                     type="button"
                     onClick={openChatGeneral}
-                    className="w-full flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-black text-white"
+                    className="w-full flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-black text-on-dark"
                     style={{
-                      background: 'linear-gradient(145deg, #047857, #10b981)',
+                      background: 'linear-gradient(145deg, #065f46, #04805d)',
                       boxShadow: '0 6px 18px rgba(4,120,87,0.22)',
                     }}
                   >
@@ -401,13 +388,7 @@ export function TodayTasksPopup({
                 return (
                   <article
                     key={`almog-${task.id}`}
-                    className="w-full text-start rounded-2xl p-3.5"
-                    style={{
-                      background: 'rgba(248,251,246,0.55)',
-                      border: '1px solid rgba(167,243,208,0.4)',
-                      boxShadow:
-                        '0 4px 14px rgba(6,78,59,0.05), inset 0 1px 0 rgba(248,251,246,0.65)',
-                    }}
+                    className="glass-surface-home w-full text-start rounded-2xl p-3.5"
                   >
                     <button
                       type="button"
@@ -419,19 +400,15 @@ export function TodayTasksPopup({
                     >
                       <div className="flex items-start gap-3">
                         <div
-                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl"
-                          style={{
-                            background: 'rgba(236,253,245,0.95)',
-                            border: '1px solid rgba(110,231,183,0.4)',
-                          }}
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-900/8 text-xl"
                         >
-                          ✨
+                          🌿
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-black text-emerald-950 leading-snug">
+                          <p className="text-sm font-black text-primary-950 leading-snug">
                             {task.title}
                           </p>
-                          <p className="text-[10px] font-medium text-emerald-800/70 mt-0.5">
+                          <p className="text-xs font-medium text-ink-soft mt-0.5">
                             מאלמוג · פתוח
                             {(task.similarCount ?? 1) > 1
                               ? ` · ${task.similarCount} ניסוחים דומים אוחדו`
@@ -455,9 +432,9 @@ export function TodayTasksPopup({
                           type="button"
                           disabled={busy}
                           onClick={() => void handleMarkAlmog(task)}
-                          className="flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-[11px] font-black text-white disabled:opacity-60"
+                          className="flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-black text-on-dark disabled:opacity-60"
                           style={{
-                            background: 'linear-gradient(145deg, #047857, #10b981)',
+                            background: 'linear-gradient(145deg, #065f46, #04805d)',
                           }}
                         >
                           {busy ? (
@@ -470,9 +447,9 @@ export function TodayTasksPopup({
                         <button
                           type="button"
                           onClick={() => openChatForAlmog(task)}
-                          className="flex items-center justify-center gap-1.5 rounded-xl bg-glass/85 backdrop-blur-md py-2.5 text-[11px] font-black text-emerald-800 shadow-[0_1px_3px_rgba(4,47,36,0.08)] ring-1 ring-emerald-200 transition hover:bg-emerald-50 active:scale-[0.98]"
+                          className="flex items-center justify-center gap-1.5 rounded-xl bg-glass/85 backdrop-blur-md py-2.5 text-xs font-black text-primary-800 shadow-[0_1px_3px_rgba(4,47,36,0.08)] ring-1 ring-primary-200 transition hover:bg-primary-50 active:scale-[0.98]"
                         >
-                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-linear-to-br from-teal-500 to-emerald-500 text-white">
+                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-(image:--brand-fill) text-on-dark">
                             <MessageCircle className="h-3 w-3" aria-hidden />
                           </span>
                           לדבר על זה עם אלמוג
@@ -497,20 +474,7 @@ export function TodayTasksPopup({
                 return (
                   <article
                     key={task.id}
-                    className="w-full text-start rounded-2xl p-3.5"
-                    style={{
-                      background: isFeatured
-                        ? 'linear-gradient(170deg, rgba(248,251,246,0.72) 0%, rgba(255,251,235,0.58) 100%)'
-                        : 'rgba(248,251,246,0.55)',
-                      border: isFeatured
-                        ? '1px solid rgba(245,158,11,0.38)'
-                        : '1px solid rgba(167,243,208,0.4)',
-                      boxShadow: isFeatured
-                        ? '0 10px 24px rgba(245,158,11,0.1), inset 0 1px 0 rgba(248,251,246,0.75)'
-                        : '0 4px 14px rgba(6,78,59,0.05), inset 0 1px 0 rgba(248,251,246,0.65)',
-                      backdropFilter: 'blur(12px)',
-                      WebkitBackdropFilter: 'blur(12px)',
-                    }}
+                    className="glass-surface-home w-full text-start rounded-2xl p-3.5"
                   >
                     <button
                       type="button"
@@ -521,43 +485,35 @@ export function TodayTasksPopup({
                     >
                       <div className="flex items-start gap-3">
                         <div
-                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl"
-                          style={{
-                            background: isFeatured
-                              ? 'linear-gradient(145deg, #fef3c7, #fde68a)'
-                              : 'rgba(236,253,245,0.95)',
-                            border: isFeatured
-                              ? '1px solid rgba(245,158,11,0.35)'
-                              : '1px solid rgba(110,231,183,0.4)',
-                          }}
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-900/8 text-xl"
                         >
                           {task.emoji}
                         </div>
                         <div className="min-w-0 flex-1">
                           {isFeatured ? (
                             <span
-                              className="inline-block text-[9px] font-bold text-amber-900 mb-1 px-2 py-0.5 rounded-full"
+                              className="inline-block text-xs font-bold text-accent-900 mb-1 px-2 py-0.5 rounded-full"
                               style={{
-                                background: 'rgba(254,240,138,0.85)',
+                                background: 'rgba(207,208,214,0.85)',
                                 border: '1px solid rgba(245,158,11,0.3)',
                               }}
                             >
                               מומלץ עכשיו
                             </span>
                           ) : null}
-                          <p className="text-sm font-black text-emerald-950 leading-snug">
+                          <p className="text-sm font-black text-primary-950 leading-snug">
                             {task.title}
                           </p>
-                          <p className="text-[10px] font-medium text-emerald-800/70 mt-0.5">
+                          <p className="text-xs font-medium text-ink-soft mt-0.5">
                             {task.stepTitle} · צעד {task.stepNumber}
                           </p>
                           {timeHint ? (
                             <span
-                              className="inline-block text-[10px] font-bold mt-2 px-2.5 py-0.5 rounded-full text-emerald-900"
+                              className="inline-block text-xs font-bold mt-2 px-2.5 py-0.5 rounded-full text-primary-900"
                               style={{
                                 background: isFeatured
-                                  ? 'rgba(254,240,138,0.55)'
-                                  : 'rgba(167,243,208,0.45)',
+                                  ? 'rgba(207,208,214,0.55)'
+                                  : 'rgba(207,208,214,0.45)',
                                 border: '1px solid rgba(110,231,183,0.35)',
                               }}
                             >
@@ -582,9 +538,9 @@ export function TodayTasksPopup({
                           type="button"
                           disabled={busy}
                           onClick={() => void handleMarkJourney(task)}
-                          className="flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-[11px] font-black text-white disabled:opacity-60"
+                          className="flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-black text-on-dark disabled:opacity-60"
                           style={{
-                            background: 'linear-gradient(145deg, #047857, #10b981)',
+                            background: 'linear-gradient(145deg, #065f46, #04805d)',
                           }}
                         >
                           {busy ? (
@@ -597,9 +553,9 @@ export function TodayTasksPopup({
                         <button
                           type="button"
                           onClick={() => openChatForJourney(task)}
-                          className="flex items-center justify-center gap-1.5 rounded-xl bg-glass/85 backdrop-blur-md py-2.5 text-[11px] font-black text-emerald-800 shadow-[0_1px_3px_rgba(4,47,36,0.08)] ring-1 ring-emerald-200 transition hover:bg-emerald-50 active:scale-[0.98]"
+                          className="flex items-center justify-center gap-1.5 rounded-xl bg-glass/85 backdrop-blur-md py-2.5 text-xs font-black text-primary-800 shadow-[0_1px_3px_rgba(4,47,36,0.08)] ring-1 ring-primary-200 transition hover:bg-primary-50 active:scale-[0.98]"
                         >
-                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-linear-to-br from-teal-500 to-emerald-500 text-white">
+                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-(image:--brand-fill) text-on-dark">
                             <MessageCircle className="h-3 w-3" aria-hidden />
                           </span>
                           לדבר על זה עם אלמוג
@@ -614,36 +570,29 @@ export function TodayTasksPopup({
 
               {doneTasks.length > 0 ? (
                 <>
-                  <p className="text-[10px] font-bold text-emerald-800/50 px-1 pt-1">
+                  <div aria-hidden className="home-divider" />
+                  <p className="text-xs font-bold text-ink-soft px-1 pt-1">
                     כבר סגרת היום
                   </p>
                   {doneTasks.map((task) => (
                     <article
                       key={`done-${task.id}`}
-                      className="rounded-2xl p-3.5"
-                      style={{
-                        background: 'rgba(248,251,246,0.85)',
-                        border: '1px solid rgba(167,243,208,0.4)',
-                      }}
+                      className="glass-surface-home rounded-2xl p-3.5"
                     >
                       <div className="flex items-start gap-3">
                         <div
-                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl opacity-80"
-                          style={{
-                            background: 'rgba(236,253,245,0.9)',
-                            border: '1px solid rgba(167,243,208,0.5)',
-                          }}
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-900/8 text-xl"
                         >
                           {task.emoji}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-black text-emerald-900/75 leading-snug line-through decoration-emerald-600/30">
+                          <p className="text-sm font-black text-primary-900/75 leading-snug line-through decoration-primary-600/30">
                             {task.title}
                           </p>
                           <span
-                            className="text-[10px] font-bold px-2 py-0.5 rounded-full text-emerald-800 inline-flex items-center gap-1 mt-1"
+                            className="text-xs font-bold px-2 py-0.5 rounded-full text-primary-800 inline-flex items-center gap-1 mt-1"
                             style={{
-                              background: 'rgba(167,243,208,0.5)',
+                              background: 'rgba(207,208,214,0.5)',
                               border: '1px solid rgba(110,231,183,0.4)',
                             }}
                           >
@@ -661,7 +610,7 @@ export function TodayTasksPopup({
             <div
               className="px-4 py-3.5 shrink-0 space-y-2.5"
               style={{
-                background: 'rgba(255,255,255,0.38)',
+                background: 'rgba(246,242,233,0.38)',
                 borderTop: '1px solid rgba(167,243,208,0.32)',
                 backdropFilter: 'blur(16px)',
                 WebkitBackdropFilter: 'blur(16px)',
@@ -672,9 +621,9 @@ export function TodayTasksPopup({
                   <button
                     type="button"
                     onClick={onMarkDone}
-                    className="flex flex-col items-center justify-center gap-1 rounded-2xl py-3.5 text-[11px] font-black text-white"
+                    className="flex flex-col items-center justify-center gap-1 rounded-2xl py-3.5 text-xs font-black text-on-dark"
                     style={{
-                      background: 'linear-gradient(145deg, #047857, #10b981)',
+                      background: 'linear-gradient(145deg, #065f46, #04805d)',
                       boxShadow: '0 8px 22px rgba(4,120,87,0.28)',
                     }}
                   >
@@ -684,9 +633,9 @@ export function TodayTasksPopup({
                   <button
                     type="button"
                     onClick={openChatGeneral}
-                    className="flex flex-col items-center justify-center gap-1 rounded-2xl py-3.5 text-[11px] font-black text-white"
+                    className="flex flex-col items-center justify-center gap-1 rounded-2xl py-3.5 text-xs font-black text-on-dark"
                     style={{
-                      background: 'linear-gradient(145deg, #0f766e, #14b8a6)',
+                      background: 'linear-gradient(145deg, #0b4a5c, #0d7480)',
                       boxShadow: '0 8px 22px rgba(15,118,110,0.25)',
                     }}
                   >
@@ -698,9 +647,9 @@ export function TodayTasksPopup({
                 <button
                   type="button"
                   onClick={openChatGeneral}
-                  className="w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-black text-white"
+                  className="w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-black text-on-dark"
                   style={{
-                    background: 'linear-gradient(145deg, #047857, #10b981)',
+                    background: 'linear-gradient(145deg, #065f46, #04805d)',
                     boxShadow: '0 8px 22px rgba(4,120,87,0.25)',
                   }}
                 >
@@ -708,9 +657,9 @@ export function TodayTasksPopup({
                   ספר לאלמוג איך מרגיש
                 </button>
               )}
-              <p className="text-center text-[11px] font-medium text-emerald-800/65 leading-relaxed">
+              <p className="text-center text-xs font-medium text-ink-soft leading-relaxed">
                 {pendingCount > 0
-                  ? 'לחיצה על משימה פותחת סימון מהיר — או מעבר לצ׳אט אם בא לך'
+                  ? 'לחיצה על משימה פותחת סימון מהיר, או מעבר לצ׳אט אם בא לך'
                   : 'יום מצוין. מחר נמשיך 🌱'}
               </p>
             </div>

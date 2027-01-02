@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, FileText, Loader2, Receipt, RefreshCw, TrendingUp, Wallet, Users, UserPlus } from 'lucide-react';
+import { OpsArea } from '@/components/admin/OpsArea';
+import { opsGlassBtnClass } from '@/components/admin/OpsPanel';
 import type { CostLedgerPayload } from '@/lib/admin/cost-ledger';
 
 const ils = (n: number | null | undefined, d = 2) => (n == null ? '—' : `₪${n.toLocaleString('he-IL', { minimumFractionDigits: d, maximumFractionDigits: d })}`);
@@ -12,10 +14,10 @@ const CAT_LABEL: Record<string, string> = { ai: 'AI', infra: 'תשתית', tools
 
 function Kpi({ icon: Icon, label, value, sub }: { icon: typeof Wallet; label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-2xl border border-gc/60 bg-linear-to-br from-emerald-50/80 to-background-card/60 p-4 shadow-sm backdrop-blur-xl">
-      <div className="flex items-center gap-2 text-xs font-bold text-emerald-700"><Icon className="h-4 w-4" aria-hidden />{label}</div>
-      <div className="mt-1 text-2xl font-black text-slate-900" dir="ltr">{value}</div>
-      {sub ? <div className="mt-1 text-xs text-slate-500">{sub}</div> : null}
+    <div className="bg-surface p-4">
+      <div className="flex items-center gap-2 text-[13px] font-semibold text-ink-soft"><Icon className="h-4 w-4" aria-hidden />{label}</div>
+      <div className="mt-1 text-2xl font-extrabold tabular-nums text-ink"><bdi dir="ltr">{value}</bdi></div>
+      {sub ? <div className="mt-1 text-[13px] leading-snug text-ink-soft">{sub}</div> : null}
     </div>
   );
 }
@@ -41,11 +43,11 @@ export function AdminCostLedger() {
   useEffect(() => { void load(); }, [load]);
 
   if (loading && !data) {
-    return <div className="flex items-center justify-center gap-2 rounded-2xl border border-gc/60 bg-background-card/55 p-8 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />טוען עלויות וקבלות…</div>;
+    return <div className="flex items-center justify-center gap-2 rounded-3xl bg-surface shadow-float ring-1 ring-hairline/70 p-8 text-sm text-ink-soft"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />טוען עלויות וקבלות…</div>;
   }
   if (error && !data) {
     return (
-      <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-800">
+      <div className="rounded-xl bg-coral-100 px-3 py-2 text-sm font-medium text-coral-800">
         {error} <button type="button" onClick={() => void load()} className="underline">רענון</button>
       </div>
     );
@@ -56,85 +58,86 @@ export function AdminCostLedger() {
   const flags = [...data.missing.map((f) => ({ ...f, kind: 'קבלה חסרה' })), ...data.spikes.map((f) => ({ ...f, kind: 'קפיצה' }))];
 
   return (
-    <section dir="rtl" className="space-y-4" aria-labelledby="ledger-title">
-      <div className="flex items-center justify-between gap-2">
-        <h2 id="ledger-title" className="flex items-center gap-2 text-lg font-black text-slate-900"><Wallet className="h-5 w-5 text-emerald-600" aria-hidden />עלות כוללת חודשית — קבלות + שימוש</h2>
-        <button type="button" onClick={() => void load()} disabled={loading} className="inline-flex items-center gap-1 rounded-xl border border-gc/60 bg-background-card/60 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-background-card disabled:opacity-50">
+    <OpsArea
+      title="העלות החודשית"
+      actions={
+        <button type="button" onClick={() => void load()} disabled={loading} className={opsGlassBtnClass}>
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden />רענון
         </button>
-      </div>
+      }
+    >
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi icon={Wallet} label={`סה״כ ${monthLabel(cur.month)} עד היום`} value={ils(cur.totalIls)} sub={`צפי לסוף החודש: ${ils(data.projectedCurrentIls)} · חודש הבא: ${ils(data.projectedNextIls)}`} />
-        <Kpi icon={Users} label="עלות למשתמש פעיל (חציון)" value={ils(cur.perActiveMedianIls)} sub={`ממוצע ${ils(cur.perActiveMeanIls)} · p90 ${ils(cur.perActiveP90Ils)} · ${cur.activeUsers} פעילים`} />
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-hairline/70 shadow-float ring-1 ring-hairline/70 lg:grid-cols-4">
+        <Kpi icon={Wallet} label={`סה״כ ${monthLabel(cur.month)} עד היום`} value={ils(cur.totalIls)} sub={`צפי לסוף החודש: ${ils(data.projectedCurrentIls)}, חודש הבא: ${ils(data.projectedNextIls)}`} />
+        <Kpi icon={Users} label="עלות למשתמש פעיל (חציון)" value={ils(cur.perActiveMedianIls)} sub={`ממוצע ${ils(cur.perActiveMeanIls)}, ${cur.activeUsers} פעילים`} />
         <Kpi icon={TrendingUp} label="עלות למשתמש משלם" value={ils(cur.perPayingIls)} sub={`${cur.payingUsers} משלמים`} />
-        <Kpi icon={UserPlus} label="עלות שולית למשתמש נוסף" value={ils(cur.marginalIls)} sub="רק עלות משתנה — קבועות לא גדלות" />
+        <Kpi icon={UserPlus} label="עלות שולית למשתמש נוסף" value={ils(cur.marginalIls)} sub="רק מה שגדל עם כל משתמש" />
       </div>
 
       {flags.length ? (
         <ul className="space-y-1.5">
           {flags.map((f, i) => (
-            <li key={i} className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /><span><b>{f.kind} · {f.label}:</b> {f.message}</span>
+            <li key={i} className="flex items-start gap-2 rounded-xl bg-accent-100 px-3 py-2.5 text-sm text-accent-900">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /><span><b>{f.kind}, {f.label}:</b> {f.message}</span>
             </li>
           ))}
         </ul>
       ) : null}
 
-      <div className="rounded-2xl border border-gc/60 bg-background-card/55 p-4 backdrop-blur-xl">
-        <h3 className="mb-3 text-sm font-black text-slate-800">מגמה (3 חודשים + נוכחי)</h3>
+      <div className="rounded-3xl bg-surface shadow-float ring-1 ring-hairline/70 p-4">
+        <h3 className="mb-3 text-base font-extrabold text-ink">העלות בארבעת החודשים האחרונים</h3>
         <div className="space-y-2">
           {data.months.map((m) => {
             const v = m.partial ? data.projectedCurrentIls : m.totalIls;
             return (
               <div key={m.month} className="flex items-center gap-2 text-xs">
-                <span className="w-14 shrink-0 font-bold text-slate-600">{monthLabel(m.month)}</span>
-                <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-100">
-                  <div className={`h-full rounded-full ${m.partial ? 'bg-emerald-300' : 'bg-emerald-500'}`} style={{ width: `${(v / maxMonth) * 100}%` }} />
+                <span className="w-14 shrink-0 font-bold text-ink-soft">{monthLabel(m.month)}</span>
+                <div className="h-3 flex-1 overflow-hidden rounded-full bg-surface-sunken">
+                  <div className={`h-full rounded-full ${m.partial ? 'bg-primary-400' : 'bg-primary-700'}`} style={{ width: `${(v / maxMonth) * 100}%` }} />
                 </div>
-                <span className="w-36 shrink-0 text-left font-bold text-slate-800" dir="ltr">{ils(m.totalIls)}{m.partial ? ` → ${ils(data.projectedCurrentIls, 0)}` : ''}</span>
-                <span className="hidden w-28 shrink-0 text-slate-500 sm:block">{m.activeUsers} פעילים · {ils(m.perActiveMedianIls)}</span>
+                <span className="w-36 shrink-0 text-start font-bold text-ink" dir="ltr">{ils(m.totalIls)}{m.partial ? ` → ${ils(data.projectedCurrentIls, 0)}` : ''}</span>
+                <span className="hidden w-28 shrink-0 text-ink-soft sm:block">{m.activeUsers} פעילים, {ils(m.perActiveMedianIls)}</span>
               </div>
             );
           })}
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-gc/60 bg-background-card/55 backdrop-blur-xl">
+      <div className="overflow-x-auto rounded-3xl bg-surface shadow-float ring-1 ring-hairline/70">
         <table className="w-full min-w-[560px] text-sm">
-          <caption className="p-3 text-right text-sm font-black text-slate-800">על מה אני משלם — {monthLabel(cur.month)}</caption>
-          <thead className="text-xs text-slate-500"><tr><th className="p-2 text-right">ספק</th><th className="p-2 text-right">שירות</th><th className="p-2 text-right">סוג</th><th className="p-2 text-right">מקור המספר</th><th className="p-2 text-left">החודש</th></tr></thead>
+          <caption className="p-3 text-start text-base font-extrabold text-ink">על מה משלמים, {monthLabel(cur.month)}</caption>
+          <thead className="text-xs text-ink-soft"><tr><th className="p-2 text-start">ספק</th><th className="p-2 text-start">שירות</th><th className="p-2 text-start">סוג</th><th className="p-2 text-start">מקור המספר</th><th className="p-2 text-end">החודש</th></tr></thead>
           <tbody>
             {cur.byVendor.map((v) => (
-              <tr key={v.vendor} className="border-t border-gc/40">
-                <td className="p-2 font-bold text-slate-800">{v.label}{v.plan ? <span className="mr-1 text-xs font-normal text-slate-500">({v.plan})</span> : null}</td>
-                <td className="p-2 text-xs text-slate-600">{v.service}</td>
-                <td className="p-2 text-xs">{CAT_LABEL[v.category]} · {v.kind === 'fixed' ? 'קבוע' : 'לפי שימוש'}</td>
-                <td className="p-2 text-xs text-slate-600">{SOURCE_LABEL[v.source]}{v.cashOutIls > 0 ? ` · טעינת קרדיט ${ils(v.cashOutIls)}` : ''}</td>
-                <td className="p-2 text-left font-bold" dir="ltr">{ils(v.ils)}</td>
+              <tr key={v.vendor} className="border-t border-hairline">
+                <td className="p-2 font-bold text-ink">{v.label}{v.plan ? <span className="ms-1 text-xs font-normal text-ink-soft">({v.plan})</span> : null}</td>
+                <td className="p-2 text-xs text-ink-soft">{v.service}</td>
+                <td className="p-2 text-xs">{CAT_LABEL[v.category]}, {v.kind === 'fixed' ? 'קבוע' : 'לפי שימוש'}</td>
+                <td className="p-2 text-xs text-ink-soft">{SOURCE_LABEL[v.source]}{v.cashOutIls > 0 ? `, טעינת קרדיט ${ils(v.cashOutIls)}` : ''}</td>
+                <td className="p-2 text-start font-bold" dir="ltr">{ils(v.ils)}</td>
               </tr>
             ))}
           </tbody>
-          <tfoot><tr className="border-t border-gc/60 font-black"><td className="p-2" colSpan={4}>סה״כ (קבוע {ils(cur.fixedIls)} · משתנה {ils(cur.variableIls)})</td><td className="p-2 text-left" dir="ltr">{ils(cur.totalIls)}</td></tr></tfoot>
+          <tfoot><tr className="border-t border-hairline font-extrabold"><td className="p-2" colSpan={4}>סה״כ (קבוע {ils(cur.fixedIls)}, משתנה {ils(cur.variableIls)})</td><td className="p-2 text-start" dir="ltr">{ils(cur.totalIls)}</td></tr></tfoot>
         </table>
       </div>
 
-      <div className="rounded-2xl border border-gc/60 bg-background-card/55 p-4 backdrop-blur-xl">
-        <h3 className="mb-2 flex items-center gap-2 text-sm font-black text-slate-800"><Receipt className="h-4 w-4" aria-hidden />קבלות שנקלטו</h3>
-        {data.receipts.length === 0 ? <p className="text-sm text-slate-500">עוד לא נקלטו קבלות בתקופה.</p> : (
-          <ul className="divide-y divide-gc/40">
+      <div className="rounded-3xl bg-surface shadow-float ring-1 ring-hairline/70 p-4">
+        <h3 className="mb-2 flex items-center gap-2 text-base font-extrabold text-ink"><Receipt className="h-4 w-4" aria-hidden />קבלות שנקלטו</h3>
+        {data.receipts.length === 0 ? <p className="text-sm text-ink-soft">עוד לא נקלטו קבלות בתקופה.</p> : (
+          <ul className="divide-y divide-hairline/60">
             {data.receipts.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
-                <span className="w-20 shrink-0 text-xs text-slate-500" dir="ltr">{r.date ?? '—'}</span>
-                <span className="font-bold text-slate-800">{r.vendorLabel}</span>
-                {r.plan ? <span className="text-xs text-slate-500">{r.plan}</span> : null}
+                <span className="w-20 shrink-0 text-xs text-ink-soft" dir="ltr">{r.date ?? 'בלי תאריך'}</span>
+                <span className="font-bold text-ink">{r.vendorLabel}</span>
+                {r.plan ? <span className="text-xs text-ink-soft">{r.plan}</span> : null}
                 <span className="font-bold" dir="ltr">{r.amount == null ? 'ללא סכום' : `${r.amount} ${r.currency ?? ''}`}</span>
-                {r.ils != null && r.currency !== 'ILS' ? <span className="text-xs text-slate-500" dir="ltr">≈ {ils(r.ils)}</span> : null}
-                {r.vatIls ? <span className="text-xs text-slate-500">מע״מ {ils(r.vatIls)}</span> : null}
-                {r.trust !== 'verified' ? <span className="rounded-full bg-amber-100 px-2 text-xs text-amber-800">{r.trust === 'rejected' ? 'נדחתה' : 'לבדיקה'}</span> : null}
+                {r.ils != null && r.currency !== 'ILS' ? <span className="text-xs text-ink-soft" dir="ltr">≈ {ils(r.ils)}</span> : null}
+                {r.vatIls ? <span className="text-xs text-ink-soft">מע״מ {ils(r.vatIls)}</span> : null}
+                {r.trust !== 'verified' ? <span className="rounded-full bg-accent-100 px-2 text-xs text-accent-800">{r.trust === 'rejected' ? 'נדחתה' : 'לבדיקה'}</span> : null}
                 <span className="ms-auto flex flex-wrap gap-2">
                   {r.files.map((f) => (
-                    <a key={f.i} href={`/api/v1/admin/costs/receipt-file?id=${r.id}&i=${f.i}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:underline">
+                    <a key={f.i} href={`/api/v1/admin/costs/receipt-file?id=${r.id}&i=${f.i}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-primary-800 hover:underline">
                       <FileText className="h-3.5 w-3.5" aria-hidden />{f.name}
                     </a>
                   ))}
@@ -143,10 +146,10 @@ export function AdminCostLedger() {
             ))}
           </ul>
         )}
-        <p className="mt-3 text-xs text-slate-500">
-          קבלות נקלטות אוטומטית מ: {data.coverage.filter((c) => c.autoReceipts).map((c) => c.label).join(', ')}. שער המרה: {data.fx.source}{data.fx.usdIls ? ` (1$ = ₪${data.fx.usdIls})` : ''}. חשבונית היא מקור האמת לחודש שלה; עד שמגיעה — הערכה לפי שימוש. טעינות קרדיט לא נספרות פעמיים.
+        <p className="mt-3 text-xs text-ink-soft">
+          קבלות נקלטות אוטומטית מ: {data.coverage.filter((c) => c.autoReceipts).map((c) => c.label).join(', ')}. שער המרה: {data.fx.source}{data.fx.usdIls ? ` (1$ = ₪${data.fx.usdIls})` : ''}. חשבונית היא מקור האמת לחודש שלה; עד שהיא מגיעה מוצגת הערכה לפי שימוש. טעינות קרדיט לא נספרות פעמיים.
         </p>
       </div>
-    </section>
+    </OpsArea>
   );
 }
