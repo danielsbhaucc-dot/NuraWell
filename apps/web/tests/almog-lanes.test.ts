@@ -7,6 +7,7 @@ import {
   laneStancePrompt,
   looksLikeSpam,
   preLane,
+  voiceForLane,
   routeForLane,
   salvageLane,
   type AlmogLane,
@@ -117,5 +118,28 @@ describe('almog lanes: spam regex is linear (CodeQL ReDoS)', () => {
     expect(looksLikeSpam('https://a.example/x https://b.example/y')).toBe(true);
     expect(looksLikeSpam('תראה את זה https://a.example/x')).toBe(false);
     expect(preLane('תודה ❤️')?.lane).toBe('routine');
+  });
+});
+
+describe('voiceForLane: the character follows the lane, not the model', () => {
+  const voice = (lane: Parameters<typeof routeForLane>[0], text = '') => voiceForLane(routeForLane(lane, 'classifier', text));
+
+  it('everyday talk and greetings get the companion card', () => {
+    expect(voice('routine', 'אכלתי סלט בצהריים ואני כבר רעב')).toBe('everyday');
+    expect(voice('routine', 'היי')).toBe('everyday');
+    expect(voice('routine', 'בוקר טוב 🙂')).toBe('everyday');
+  });
+  it('only an acknowledgement gets the one-sentence card', () => {
+    expect(voice('routine', 'תודה רבה!')).toBe('llama4');
+    expect(voice('routine', 'עשיתי')).toBe('llama4');
+  });
+  it('emotional and boundary lanes keep their card', () => {
+    expect(voice('empathy')).toBe('terra');
+    expect(voice('spar')).toBe('grok');
+    for (const lane of ['crisis', 'truth', 'reassure'] as const) expect(voice(lane)).toBe('claude5');
+  });
+  it('greetings keep the personal context, acknowledgements do not need it', () => {
+    expect(routeForLane('routine', 'fast', 'היי').light).toBe(false);
+    expect(routeForLane('routine', 'fast', 'תודה').light).toBe(true);
   });
 });

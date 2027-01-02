@@ -63,7 +63,7 @@ export function almogVoiceRule(gender?: HebrewGender, register: AlmogRegister = 
 export function almogRegisterHint(register: AlmogRegister | null | undefined): string {
   return register === 'formal'
     ? 'משלב קבוע למשתמש הזה: מנומס-חם. המשתמש כותב בצורה מסודרת — בלי סלנג ובלי כינויי חיבה, אבל עדיין אישי ופשוט (לא "הנך"/"יקירי").'
-    : 'משלב קבוע למשתמש הזה: קליל-חם עם קצת סלנג (מותאם מגדר). שמור עליו בכל ההודעות.';
+    : 'משלב קבוע למשתמש הזה: קליל-חם עם קצת סלנג (מותאם מגדר). שמור עליו בכל ההודעות, חוץ מרגע כואב או רציני: שם בלי סלנג ובלי כינויים.';
 }
 
 const H = 'א-ת';
